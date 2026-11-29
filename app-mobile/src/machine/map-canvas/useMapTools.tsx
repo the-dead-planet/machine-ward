@@ -6,13 +6,12 @@ import { CartoConfigPanel } from "../controls/CartoConfigPanel";
 
 export const useMapTools = (map: MobileMap) => {
     const { cartomancer, toolsStation } = useMobileMachineWard();
-    const [isInitialised] = useSubjectState(cartomancer.isInitialised$);
+    const [mapRef] = useSubjectState(map.map$);
     const [gaugeControls] = useSubjectState(cartomancer.gaugeControls$);
     const clickedZoom = useRef<number>(null);
 
     useEffect(() => {
-        const m = map.map$.value;
-        if (!isInitialised || !m) {
+        if (!mapRef) {
             return;
         }
 
@@ -20,18 +19,17 @@ export const useMapTools = (map: MobileMap) => {
             gaugeControls,
             toolsStation,
             cartomancer,
-            m.getViewState,
+            mapRef.getViewState,
             map.camera$.value?.easeTo,
         );
 
         return () => {
             removeCompassToolIcon();
         };
-    }, [map, isInitialised, gaugeControls.showCompass]);
+    }, [map, mapRef, gaugeControls.showCompass]);
 
     useEffect(() => {
-        const m = map.map$.value;
-        if (!isInitialised || !m) {
+        if (!mapRef) {
             return;
         }
 
@@ -40,14 +38,14 @@ export const useMapTools = (map: MobileMap) => {
             toolsStation,
             cartomancer,
             clickedZoom,
-            m.getViewState,
+            mapRef.getViewState,
             map.camera$.value?.easeTo,
         );
 
         return () => {
             removeZoomToolIcons();
         };
-    }, [map, isInitialised, gaugeControls.showZoomButtons]);
+    }, [map, mapRef, gaugeControls.showZoomButtons]);
 
     useEffect(() => {
         const removeMapLayoutToolPanel = addMapLayoutToolPanel(CartoConfigPanel, toolsStation, cartomancer);
