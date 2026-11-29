@@ -23,6 +23,7 @@ import { useHudInteraction } from "../../hud/useHudInteraction";
 import { Tooltip } from "../tooltip";
 import { MutableViewStyle } from "../../model";
 import { Caption, Text } from "../../design-system/typography";
+import { ButtonIconMotion } from "./ButtonIconMotion";
 
 const styles = StyleSheet.create({
     container: {
@@ -71,6 +72,7 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
     icon,
     iconRotateX = 0,
     iconRotateZ = 0,
+    iconMotion,
     children,
     style,
     disabled,
@@ -198,17 +200,19 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
                     : undefined
             }
         >
-            <Icon
-                icon={icon}
-                width={iconSize}
-                height={iconSize}
-                color={textColor}
-                filter={
-                    showTextGlow
-                        ? `drop-shadow(0px 0px 12px ${appearance.effects.glowColor})`
-                        : undefined
-                }
-            />
+            <ButtonIconMotion motion={iconMotion}>
+                <Icon
+                    icon={icon}
+                    width={iconSize}
+                    height={iconSize}
+                    color={textColor}
+                    filter={
+                        showTextGlow
+                            ? `drop-shadow(0px 0px 12px ${appearance.effects.glowColor})`
+                            : undefined
+                    }
+                />
+            </ButtonIconMotion>
         </View>
     ) : null;
 

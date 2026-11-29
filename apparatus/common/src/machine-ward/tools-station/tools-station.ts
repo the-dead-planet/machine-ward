@@ -8,6 +8,8 @@ import {
     ToolIcon,
     ObservedToolIcon,
     ToolIconPlacement,
+    ToolIconVisibility,
+    ToolIconTooltip,
     TopToolsProps,
     ToolbarSizeRef,
     ReservedToolbar,
@@ -16,6 +18,7 @@ import {
     ToolPopupProps,
 } from "./model";
 import { type TranslationId } from "../translatron";
+import type { IconMotion } from "@ui";
 import { type PanelLayout } from "../machine-layout";
 
 export class ToolsStation<TMap> {
@@ -124,9 +127,9 @@ export class ToolsStation<TMap> {
             }
 
             return combineLatest(
-                toolIcons.map(([id, { placement$, icon$, ...toolIcon }]) =>
-                    combineLatest([placement$, icon$]).pipe(
-                        map(([placement, icon]): ObservedToolIcon<TMap> => ({ id, placement, icon, ...toolIcon }))
+                toolIcons.map(([id, { placement$, icon$, visibility$, iconMotion$, ...toolIcon }]) =>
+                    combineLatest([placement$, icon$, visibility$, iconMotion$]).pipe(
+                        map(([placement, icon, visibility, iconMotion]): ObservedToolIcon<TMap> => ({ id, placement, icon, visibility, iconMotion, ...toolIcon }))
                     )
                 )
             );
@@ -162,10 +165,14 @@ export class ToolsStation<TMap> {
     };
 
     public getToolIconsByPlacement = (toolIcons: ObservedToolIcon<TMap>[]) => {
-        return toolIcons.reduce<{ [key in ToolIconPlacement]: ObservedToolIcon<TMap>[] }>((acc, val) => {
-            acc[val.placement].push(val);
-            return acc;
-        }, { right: [], left: [] });
+        const tools: Record<ToolIconPlacement, ObservedToolIcon<TMap>[]> = { right: [], left: [] };
+        for (const tool of toolIcons) {
+            if (tool.visibility === 'shown') {
+                tools[tool.placement].push(tool);
+            }
+        }
+        tools.right.sort((first, second) => first.order - second.order);
+        return tools;
     };
 
     /**
@@ -249,13 +256,16 @@ export class ToolsStation<TMap> {
      */
     public addToolIcon = (
         id: string,
-        { tooltip, value = null, icon, placement, disabled = false, onClick, active = false, rotate = 0, pitch = 0 }: {
+        { tooltip, value = null, icon, placement, disabled = false, onClick, active = false, visibility = 'shown', iconMotion, order = 0, rotate = 0, pitch = 0 }: {
             icon?: string,
             value?: string | null,
-            tooltip: TranslationId | ((value: string | null) => TranslationId),
+            tooltip: ToolIconTooltip;
             placement: ToolIconPlacement;
             disabled?: boolean;
             active?: boolean;
+            visibility?: ToolIconVisibility;
+            iconMotion?: IconMotion;
+            order?: number;
             rotate?: number;
             pitch?: number;
             onClick?: (map: TMap) => void;
@@ -270,6 +280,9 @@ export class ToolsStation<TMap> {
             placement$: new BehaviorSubject(placement),
             disabled$: new BehaviorSubject(disabled),
             active$: new BehaviorSubject(active),
+            visibility$: new BehaviorSubject(visibility),
+            iconMotion$: new BehaviorSubject(iconMotion),
+            order,
             rotate$: new BehaviorSubject(rotate),
             pitch$: new BehaviorSubject(pitch),
             onClick

@@ -3,7 +3,7 @@ import classNames from "classnames";
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { Icons } from "@ui";
-import { Cartomancer, glitchmitter } from "@apparatus";
+import { Cartomancer, glitchmitter, useMapLoadStatusTool } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { useMapTools } from "./useMapTools";
 import { useWebMachineWard } from "@web-apparatus";
@@ -28,47 +28,7 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
     const [isStyleLoaded, setIsStyleLoaded] = useSubjectState(cartomancer.isStyleLoaded$);
     const [selectedStyle] = useSubjectState(cartomancer.selectedStyle$);
 
-    /**
-     * Safely updates style and resolves when the `map.isStyleLoaded()` check resolves.
-     */
-    const updateStyle = async (
-        map: maplibregl.Map,
-        style: string | maplibregl.StyleSpecification,
-        abortSignal: AbortSignal,
-        onError?: (err: unknown) => void
-    ) => {
-        try {
-            setIsStyleLoaded(false);
-            map.setStyle(style);
-            await validateStyleLoaded(map, abortSignal);
-            setIsStyleLoaded(true);
-        } catch (err) {
-            onError?.(err);
-        }
-    };
-
-    /**
-     * Subscribes to map `idle` events and resolves when `map.isStyleLoaded()` resolves.
-     */
-    const validateStyleLoaded = (
-        map: maplibregl.Map,
-        abortSignal: AbortSignal
-    ): Promise<void> => {
-        return new Promise((resolve, reject) => {
-            const isLoadedHandler = () => {
-                if (abortSignal.aborted) {
-                    map.off('idle', isLoadedHandler);
-                    reject("User aborted map style validation.")
-                } else
-                    if (map.isStyleLoaded()) {
-                        map.off('idle', isLoadedHandler);
-                        resolve();
-                    }
-            }
-
-            map.on('idle', isLoadedHandler);
-        });
-    };
+    const [styleError, setStyleError] = useState<Error | null>(null);
 
     useEffect(() => {
         const abortController = new AbortController();
@@ -175,17 +135,41 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
             return;
         }
 
-        const abortController = new AbortController();
-        updateStyle(map, nextStyle.style, abortController.signal, (err) => {
-            if (!abortController.signal.aborted) {
-                glitchmitter.transmit(err)
-            }
-        });
+        setIsStyleLoaded(false);
+        setStyleError(null);
 
-        return () => {
-            abortController.abort();
+        const cleanup = () => {
+            map.off('render', onRender);
+            map.off('error', onError);
         };
-    }, [selectedStyle.id]);
+        const onRender = () => {
+            if (map.isStyleLoaded()) {
+                cleanup();
+                setIsStyleLoaded(true);
+            }
+        };
+        const onError = (event: maplibregl.ErrorEvent) => {
+            // Source and tile errors don't mean the style itself failed to load.
+            if ('sourceId' in event || 'tile' in event) {
+                return;
+            }
+            cleanup();
+            setStyleError(new Error(event.error.message, { cause: event.error }));
+        };
+
+        map.on('render', onRender);
+        map.on('error', onError);
+
+        try {
+            // A URL style diff can leave the previous style idle while the new one downloads.
+            map.setStyle(nextStyle.style, { diff: typeof nextStyle.style !== 'string' });
+        } catch (error) {
+            cleanup();
+            setStyleError(error instanceof Error ? error : new Error(String(error)));
+        }
+
+        return cleanup;
+    }, [map, selectedStyle.id]);
 
     useEffect(() => {
         if (!isInitialised) {
@@ -213,6 +197,8 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
     }, [isInitialised]);
 
     useMapTools(map);
+
+    useMapLoadStatusTool(isStyleLoaded, styleError);
 
     useEffect(() => {
         const abortController = new AbortController();

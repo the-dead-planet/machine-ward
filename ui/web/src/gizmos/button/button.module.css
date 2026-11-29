@@ -29,6 +29,22 @@
     transform: rotateX(var(--rotate-x)) rotateZ(var(--rotate-z));
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .rotate {
+        transition: transform 80ms linear;
+    }
+
+    .spin {
+        animation: spin 800ms linear infinite;
+    }
+}
+
+@keyframes spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
 .button > .label {
     color: inherit;
     font-weight: inherit;

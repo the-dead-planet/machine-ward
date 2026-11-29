@@ -46,6 +46,7 @@ export { default as KebabMenu } from './output/kebab-menu.svg';
 export { default as LightBulbCogWheel } from './output/light-bulb-cog-wheel.svg';
 export { default as LightBulbHeart } from './output/light-bulb-heart.svg';
 export { default as Link } from './output/link.svg';
+export { default as Loading } from './output/loading.svg';
 export { default as ExternalLink } from './output/external-link.svg';
 export { default as MinusOutlined } from './output/minus-outlined.svg';
 export { default as Minus } from './output/minus.svg';
