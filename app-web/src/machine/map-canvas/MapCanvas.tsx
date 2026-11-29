@@ -139,10 +139,10 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
         setStyleError(null);
 
         const cleanup = () => {
-            map.off('idle', onIdle);
+            map.off('render', onRender);
             map.off('error', onError);
         };
-        const onIdle = () => {
+        const onRender = () => {
             if (map.isStyleLoaded()) {
                 cleanup();
                 setIsStyleLoaded(true);
@@ -157,11 +157,12 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
             setStyleError(new Error(event.error.message, { cause: event.error }));
         };
 
-        map.on('idle', onIdle);
+        map.on('render', onRender);
         map.on('error', onError);
 
         try {
-            map.setStyle(nextStyle.style);
+            // A URL style diff can leave the previous style idle while the new one downloads.
+            map.setStyle(nextStyle.style, { diff: typeof nextStyle.style !== 'string' });
         } catch (error) {
             cleanup();
             setStyleError(error instanceof Error ? error : new Error(String(error)));
