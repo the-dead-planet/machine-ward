@@ -15,6 +15,7 @@ const en: TranslationTable<MachineTranslationKey>['en'] = {
     'startup-download-complete': 'Downloaded',
     'startup-download-failed': 'Download failed',
     'loading-map': 'Loading map...',
+    'map-style-updating': 'The map style is being updated.',
     'map-loading-failed': 'The map could not be loaded.',
     'startup-welcome': 'The management of the dead planet welcomes you...',
     'aligning-gears': 'Aligning the gears',

@@ -12,6 +12,7 @@ const pl: TranslationTable<MachineTranslationKey>['pl'] = {
     'startup-download-failed': 'Pobieranie nie powiodło się',
     'shared-libraries': 'Odzyskane części',
     'loading-map': 'Ładowanie mapy...',
+    'map-style-updating': 'Trwa aktualizacja stylu mapy.',
     'map-loading-failed': 'Nie udało się wczytać mapy.',
     'startup-welcome': 'Zarząd martwej planety wita Cię...',
     'aligning-gears': 'Ustawianie zębatek',

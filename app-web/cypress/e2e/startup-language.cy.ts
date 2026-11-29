@@ -113,10 +113,7 @@ describe('Startup language', () => {
             },
         });
         cy.document().then((document) => {
-            const expectedDownloads = ['Zestaw do budowy interfejsu użytkownika', 'Aparatura'];
-            if ([...document.scripts].some((script) => /\/tinker-chest\./.test(script.src))) {
-                expectedDownloads.push('Skrzynia majsterkowicza');
-            }
+            const expectedDownloads = ['Zestaw do budowy interfejsu użytkownika', 'Aparatura', 'Skrzynia majsterkowicza'];
             const groupedLibraries = [
                 {
                     bundle: '/web-ui.',

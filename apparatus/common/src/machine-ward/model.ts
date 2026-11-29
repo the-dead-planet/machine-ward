@@ -74,6 +74,7 @@ export enum MachineTranslationKey {
     UnderConstruction = 'under-construction',
     PoweringUpMachineWard = 'powering-up-machine-ward',
     LoadingMap = 'loading-map',
+    MapStyleUpdating = 'map-style-updating',
     MapLoadingFailed = 'map-loading-failed',
     StartupWelcome = 'startup-welcome',
     StartupDownloadPending = 'startup-download-pending',

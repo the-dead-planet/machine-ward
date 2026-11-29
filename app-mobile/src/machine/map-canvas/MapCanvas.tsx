@@ -8,7 +8,6 @@ import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { useMapTools } from "./useMapTools";
 import { useMapPanResponder } from "./useMapPanResponder";
 import { MapCanvasContainer } from "./MapCanvasContainer";
-import { MapLoadingIndicator } from './MapLoadingIndicator';
 import { useMapLoading } from './useMapLoading';
 
 const styles = StyleSheet.create({
@@ -48,7 +47,6 @@ export const MapCanvas: FC<Props> = ({
 }) => {
     const { cartomancer, signaliumBureau, toolsStation } = useMobileMachineWard();
     const [dragPan] = useSubjectState(map.dragPan$);
-    const loading = useMapLoading();
     const [onPressHandlers] = useSubjectState(map.onPressHandlers$);
     const [onLongPressHandlers] = useSubjectState(map.onLongPressHandlers$);
     const clickedZoom = useRef<number>(null);
@@ -81,6 +79,14 @@ export const MapCanvas: FC<Props> = ({
 
     useMapTools(map);
 
+    const {
+        isReady,
+        onMapFailed,
+        onMapRendered,
+        onStyleLoaded,
+        selectedStyle,
+    } = useMapLoading();
+
     return (
         <>
             <MapCanvasContainer map={map}>
@@ -90,12 +96,12 @@ export const MapCanvas: FC<Props> = ({
                         style={styles.mapView}
                         androidView="texture"
                         dragPan={dragPan}
-                        mapStyle={Cartomancer.styles[loading.selectedStyle.id]?.style as StyleSpecification}
-                        onDidFinishRenderingMapFully={loading.onMapRendered}
-                        onDidFinishLoadingStyle={loading.onStyleLoaded}
+                        mapStyle={Cartomancer.styles[selectedStyle.id]?.style as StyleSpecification}
+                        onDidFinishRenderingMapFully={onMapRendered}
+                        onDidFinishLoadingStyle={onStyleLoaded}
                         logo={false}
                         scaleBar={false}
-                        onDidFailLoadingMap={loading.onMapFailed}
+                        onDidFailLoadingMap={onMapFailed}
                         onRegionWillChange={() => {
                             cartomancer.bounds$.next(null);
                             map.cameraMoving$.next(true);
@@ -122,11 +128,10 @@ export const MapCanvas: FC<Props> = ({
                         }}
                     >
                         <Camera ref={(r) => map.camera$.next(r)} />
-                        {loading.isReady ? children : null}
+                        {isReady ? children : null}
                     </MaplibreMap>
                 </View>
             </MapCanvasContainer>
-            {loading.isVisible ? <MapLoadingIndicator hasFailed={loading.hasFailed} onDismiss={loading.dismiss} /> : null}
         </>
     );
 };

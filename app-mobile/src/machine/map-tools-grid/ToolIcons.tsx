@@ -70,6 +70,9 @@ export const ToolIcons: FC<Props> = ({
     const { len, hasSpacer, toolIconsByPlacement } = useToolIcons(placement);
     const Component = placement === 'left' ? ToolIconLeft : ToolIconRight;
     const iconShadow: ViewStyle = resolveElevationStyle(theme, 'floating');
+    const icons = placement === 'right'
+        ? [...toolIconsByPlacement[placement]].reverse()
+        : toolIconsByPlacement[placement];
 
     if (len === 0) {
         return null;
@@ -96,7 +99,7 @@ export const ToolIcons: FC<Props> = ({
             ) : null}
             {!map
                 ? null
-                : toolIconsByPlacement[placement].map((toolIcon, index) => {
+                : icons.map((toolIcon, index) => {
                     const i = index + 1 + (hasSpacer ? 1 : 0);
                     const isStaggered = placement === 'left'
                         ? i % 2 === 0

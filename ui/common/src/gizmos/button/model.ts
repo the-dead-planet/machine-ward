@@ -3,6 +3,8 @@ import { AppearanceProps, ActiveGlow, SurfaceVariant, CornerVariant } from "../.
 import { TooltipProps } from "../tooltip";
 import { FontType } from "../../design-system/typography";
 
+export type IconMotion = 'spin';
+
 export interface ButtonProps extends AppearanceProps<SurfaceVariant> {
     fontType?: FontType;
     /** Always-visible action text below the button's shape. */
@@ -16,6 +18,7 @@ export interface ButtonProps extends AppearanceProps<SurfaceVariant> {
     corners?: CornerVariant;
     iconRotateX?: number;
     iconRotateZ?: number;
+    iconMotion?: IconMotion;
     tooltip?: ReactNode;
     tooltipPlacement?: TooltipProps['placement'];
     showTooltipConnection?: boolean;

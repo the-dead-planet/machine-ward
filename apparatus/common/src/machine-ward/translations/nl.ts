@@ -12,6 +12,7 @@ const nl: TranslationTable<MachineTranslationKey>['nl'] = {
     'startup-download-failed': 'Download mislukt',
     'shared-libraries': 'Geborgen onderdelen',
     'loading-map': 'Kaart laden...',
+    'map-style-updating': 'De kaartstijl wordt bijgewerkt.',
     'map-loading-failed': 'De kaart kon niet worden geladen.',
     'startup-welcome': 'Het bestuur van de dode planeet heet je welkom...',
     'aligning-gears': 'Tandwielen uitlijnen',

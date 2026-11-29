@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MachineGear, Translatron } from '@apparatus';
 import { WebMachineWard } from './machine-ward';
 import { ErrorFallbackPage } from './pages';
+import "./fonts.css";
 import "./index.css";
 import { WebChronoLens } from "@web-apparatus";
 

@@ -15,6 +15,7 @@ interface Props {
 export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
     map,
     icon,
+    iconMotion,
     anchorRef$,
     value$,
     disabled$,
@@ -31,7 +32,7 @@ export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
     const [active] = useSubjectState(active$);
     const [rotate] = useSubjectState(rotate$);
     const [pitch] = useSubjectState(pitch$);
-    const effectiveTooltip = typeof tooltip === 'function' ? tooltip(value) : tooltip;
+    const effectiveTooltip = typeof tooltip === 'function' ? tooltip(value, icon) : tooltip;
     const ariaLabel = useTranslation(effectiveTooltip);
 
     return (
@@ -41,6 +42,7 @@ export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
             }}
             accessibilityLabel={ariaLabel}
             icon={icon as unknown as ComponentType<SvgProps>}
+            iconMotion={iconMotion}
             iconRotateX={pitch}
             iconRotateZ={-rotate}
             tooltip={<T {...effectiveTooltip} />}
@@ -54,7 +56,7 @@ export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
             activeGlow={theme.isDark ? "animate-borders-glow" : 'none'}
             color="primary"
             highlighted={active}
-            onPress={() => onClick?.(map)}
+            onPress={onClick ? () => onClick(map) : undefined}
             disabled={disabled}
             style={style}
         >

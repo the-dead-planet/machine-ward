@@ -41,6 +41,8 @@ export class Cartomancer<TMap> {
         'custom-roads': customRoadsMapStyle
     }
 
+    public static cartomancerFailedNoticeId = 'cartomancer-failed';
+
     private defaultStyleId: keyof typeof Cartomancer.styles;
 
     public static defaultGaugeControls: GaugeControlsType = {

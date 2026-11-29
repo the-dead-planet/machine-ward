@@ -1,6 +1,7 @@
 import { act, render } from "@testing-library/react-native";
 import { ComponentProps } from "react";
 import { BehaviorSubject } from "rxjs";
+import { ToolsStation } from "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station";
 import { Map as MaplibreMap } from "@maplibre/maplibre-react-native";
 import { MobileMap } from "@mobile-apparatus";
 import { MapCanvas } from "../src/machine/map-canvas/MapCanvas";
@@ -14,19 +15,27 @@ const mockCartomancer = {
     selectedStyle$: new BehaviorSubject({ id: "background" }),
 };
 let mockMapProps: ComponentProps<typeof MaplibreMap>;
+const mockToolsStation = new ToolsStation();
 
 jest.mock("@mobile-apparatus", () => ({
     useMobileMachineWard: () => ({
+        namespace: "machine-ward",
+        translationKey: { LoadingMap: "loading-map", MapLoadingFailed: "map-loading-failed" },
         cartomancer: mockCartomancer,
-        toolsStation: {},
-        signaliumBureau: { removeNotice: jest.fn() },
+        toolsStation: mockToolsStation,
+        signaliumBureau: { addNotice: jest.fn(), removeNotice: jest.fn() },
     }),
 }));
 jest.mock("@apparatus", () => ({
+    ...jest.requireActual("@apparatus"),
     Cartomancer: { styles: { background: { style: {} } } },
     updateCompassIcon: jest.fn(),
     updateCurrentZoomIcon: jest.fn(),
+    useMapLoadStatusTool: jest.fn(),
     useTranslate: () => () => '',
+}));
+jest.mock("@ui", () => ({
+    Icons: { NounProject: { Loading: "loading", Hazard: "hazard" } },
 }));
 jest.mock("@maplibre/maplibre-react-native", () => {
     const { View } = jest.requireActual<typeof import("react-native")>("react-native");
@@ -42,7 +51,6 @@ jest.mock("@maplibre/maplibre-react-native", () => {
 jest.mock("../src/machine/map-canvas/useMapTools", () => ({ useMapTools: () => {} }));
 jest.mock("../src/machine/map-canvas/useMapPanResponder", () => ({ useMapPanResponder: () => ({ panHandlers: {} }) }));
 jest.mock("../src/machine/map-canvas/MapCanvasContainer", () => ({ MapCanvasContainer: ({ children }: { children: React.ReactNode }) => children }));
-jest.mock("../src/machine/map-canvas/MapLoadingIndicator", () => ({ MapLoadingIndicator: () => null }));
 
 test("clears native bounds during movement, publishes them at region end, and clears them on unmount", async () => {
     const map = {

@@ -12,6 +12,7 @@ const ru: TranslationTable<MachineTranslationKey>['ru'] = {
     'startup-download-failed': 'Ошибка скачивания',
     'shared-libraries': 'Детали из утиля',
     'loading-map': 'Загрузка карты...',
+    'map-style-updating': 'Стиль карты обновляется.',
     'map-loading-failed': 'Не удалось загрузить карту.',
     'startup-welcome': 'Администрация мёртвой планеты приветствует вас...',
     'aligning-gears': 'Выравнивание шестерён',

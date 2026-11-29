@@ -12,6 +12,7 @@ const jp: TranslationTable<MachineTranslationKey>['jp'] = {
     'startup-download-failed': 'ダウンロード失敗',
     'shared-libraries': '回収部品',
     'loading-map': '地図を読み込み中...',
+    'map-style-updating': '地図のスタイルを更新しています。',
     'map-loading-failed': '地図を読み込めませんでした。',
     'startup-welcome': '死せる惑星の管理部があなたを歓迎します...',
     'aligning-gears': 'ギアの位置を調整中',
