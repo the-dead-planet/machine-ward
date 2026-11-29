@@ -1,5 +1,6 @@
 export * from './useToolPanelSizeClamp';
 export * from './useToolIcons';
+export * from './useMapLoadStatusTool';
 export * from './useEffectiveRightPanelWidth';
 export * from './useToolPanelHeader';
 export * from './useSideToolPanel';

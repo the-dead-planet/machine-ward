@@ -1,9 +1,13 @@
 import { ComponentType, RefObject } from "react";
 import { BehaviorSubject } from "rxjs";
 import { TranslationId } from "../translatron";
+import type { IconMotion } from "@ui";
 
 export type ToolPanelPlacement = 'right' | 'left' | 'bottom';
 export type ToolIconPlacement = 'right' | 'left';
+export type ToolIconVisibility = 'shown' | 'hidden';
+export type ToolIconTooltip = TranslationId | ((value: string | null, icon?: string) => TranslationId);
+export type ReservedToolbar = 'topBar' | 'notices' | 'bottomPanel';
 
 export interface ToolPanelProps<TMap> {
     map: TMap;
@@ -33,9 +37,12 @@ export interface ToolIcon<TMap> {
     value$: BehaviorSubject<string | null>;
     placement$: BehaviorSubject<ToolIconPlacement>;
     disabled$: BehaviorSubject<boolean>;
-    tooltip: TranslationId | ((value: string | null) => TranslationId);
+    tooltip: ToolIconTooltip;
     onClick?: (map: TMap) => void;
     active$: BehaviorSubject<boolean>;
+    visibility$: BehaviorSubject<ToolIconVisibility>;
+    iconMotion$: BehaviorSubject<IconMotion | undefined>;
+    order: number;
     rotate$: BehaviorSubject<number>;
     pitch$: BehaviorSubject<number>;
 }
@@ -44,11 +51,14 @@ export interface ObservedToolIcon<TMap> {
     id: string;
     anchorRef$: BehaviorSubject<ToolIconAnchorRef>;
     icon?: string;
-    tooltip: TranslationId | ((value: string | null) => TranslationId);
+    tooltip: ToolIconTooltip;
     placement: ToolIconPlacement;
     value$: BehaviorSubject<string | null>;
     disabled$: BehaviorSubject<boolean>;
     active$: BehaviorSubject<boolean>;
+    visibility: ToolIconVisibility;
+    iconMotion?: IconMotion;
+    order: number;
     rotate$: BehaviorSubject<number>;
     pitch$: BehaviorSubject<number>;
     onClick?: (map: TMap) => void;

@@ -14,6 +14,7 @@ interface Props {
 export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
     map,
     icon,
+    iconMotion,
     anchorRef$,
     value$,
     disabled$,
@@ -30,7 +31,7 @@ export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
     const [active] = useSubjectState(active$);
     const [rotate] = useSubjectState(rotate$);
     const [pitch] = useSubjectState(pitch$);
-    const effectiveTooltip = typeof tooltip === 'function' ? tooltip(value) : tooltip;
+    const effectiveTooltip = typeof tooltip === 'function' ? tooltip(value, icon) : tooltip;
     const ariaLabel = useTranslation(effectiveTooltip);
 
     return (
@@ -41,8 +42,9 @@ export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
                 }}
                 aria-label={ariaLabel}
                 icon={icon}
-                iconRotateZ={pitch}
-                iconRotateX={-rotate}
+                iconMotion={iconMotion}
+                iconRotateZ={-rotate}
+                iconRotateX={pitch}
                 tooltip={<T {...effectiveTooltip} />}
                 tooltipPlacement="left"
                 showTooltipConnection

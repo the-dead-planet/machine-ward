@@ -32,4 +32,31 @@ describe('Tool icon updates', () => {
         registrySubscription.unsubscribe();
         station.cleanUp();
     });
+
+    it('excludes hidden tool icons from placement lists until they are shown', () => {
+        const station = new ToolsStation<unknown>();
+        const tooltip = { n: 'test', t: 'images' };
+        const status = station.addToolIcon('map-load-status', {
+            placement: 'right',
+            tooltip,
+            visibility: 'hidden',
+            order: 5,
+        });
+        const addCompass = () => station.addToolIcon('compass', { placement: 'right', tooltip, order: 1 });
+        addCompass();
+        let visibleIds: string[] = [];
+        const subscription = station.toolIconsByPlacement$.subscribe((tools) => {
+            visibleIds = station.getToolIconsByPlacement(tools).right.map(({ id }) => id);
+        });
+
+        expect(visibleIds).to.deep.equal(['compass']);
+        status.visibility$.next('shown');
+        station.removeToolIcon('compass');
+        expect(visibleIds).to.deep.equal(['map-load-status']);
+        addCompass();
+        expect(visibleIds).to.deep.equal(['compass', 'map-load-status']);
+
+        subscription.unsubscribe();
+        station.cleanUp();
+    });
 });

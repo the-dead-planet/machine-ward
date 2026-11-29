@@ -12,6 +12,7 @@ const zoomInIconId = 'cartomancer-zoom-in';
 const currentZoomIconId = 'cartomancer-current-zoom';
 const zoomOutIconId = 'cartomancer-zoom-out';
 const mapLayoutControlsId = 'map-layout-controls';
+export const mapLoadStatusToolIconId = 'map-load-status';
 
 export const addAttributionTool = <TMap>(
     toolsStation: ToolsStation<TMap>,
@@ -37,32 +38,32 @@ export const addCompassToolIcon = <TMap>(
         return () => { };
     }
 
+    const compassToolIcon = toolsStation.addToolIcon(compassToolIconId, {
+        icon: Icons.NounProject.North as unknown as string,
+        placement: 'right',
+        order: 1,
+        tooltip: { n: cartomancer.namespace, t: cartomancer.translationKey.Compass },
+        onClick: () => {
+            getViewState()
+                .then(({ center }) => {
+                    if (abortController.signal.aborted) {
+                        return;
+                    }
+                    easeTo?.({ center, bearing: 0, pitch: 0 });
+                })
+                .catch(console.error)
+        },
+    });
+
     getViewState()
         .then(({ bearing, pitch }) => {
             if (abortController.signal.aborted) {
                 return;
             }
-            toolsStation.addToolIcon(compassToolIconId, {
-                icon: Icons.NounProject.North as unknown as string,
-                rotate: bearing,
-                pitch,
-                placement: 'right',
-                tooltip: { n: cartomancer.namespace, t: cartomancer.translationKey.Compass },
-                onClick: () => {
-                    getViewState()
-                        .then(({ center }) => {
-                            if (abortController.signal.aborted) {
-                                return;
-                            }
-                            easeTo?.({ center, bearing: 0, pitch: 0 });
-                        })
-                        .catch(console.error)
-                },
-            });
+            compassToolIcon.rotate$.next(Math.round(bearing));
+            compassToolIcon.pitch$.next(Math.round(pitch));
         })
-        .catch((err) => {
-            console.error(err);
-        });
+        .catch(console.error);
 
     return () => {
         abortController.abort();
@@ -93,36 +94,6 @@ export const addZoomToolIcons = <TMap>(
         return () => { };
     }
 
-    toolsStation.addToolIcon(zoomInIconId, {
-        icon: Icons.NounProject.Plus as unknown as string,
-        onClick: () => {
-            getViewState()
-                .then((viewState) => {
-                    clickedZoom.current = Math.max((clickedZoom.current ?? 0) + 1, Math.floor(viewState.zoom + 1));
-                    easeTo?.({ zoom: clickedZoom.current, center: viewState.center });
-                });
-        },
-        placement: 'right',
-        tooltip: { n: cartomancer.namespace, t: cartomancer.translationKey.ZoomIn },
-    });
-
-    toolsStation.addToolIcon(currentZoomIconId, {
-        value: '20.0',
-        onClick: () => {
-            getViewState()
-                .then((viewState) => {
-                    easeTo?.({ zoom: Math.round(viewState.zoom), center: viewState.center });
-                })
-                .catch(console.error);
-        },
-        placement: 'right',
-        tooltip: (value) => ({
-            n: cartomancer.namespace,
-            t: cartomancer.translationKey.RoundCurrentZoom,
-            p: typeof value === 'string' ? { zoom: Number(value).toFixed(0) } : undefined,
-        }),
-    });
-
     toolsStation.addToolIcon(zoomOutIconId, {
         icon: Icons.NounProject.Minus as unknown as string,
         onClick: () => {
@@ -135,6 +106,39 @@ export const addZoomToolIcons = <TMap>(
         },
         placement: 'right',
         tooltip: { n: cartomancer.namespace, t: cartomancer.translationKey.ZoomOut },
+        order: 2,
+    });
+
+    toolsStation.addToolIcon(currentZoomIconId, {
+        value: '20.0',
+        onClick: () => {
+            getViewState()
+                .then((viewState) => {
+                    easeTo?.({ zoom: Math.round(viewState.zoom), center: viewState.center });
+                })
+                .catch(console.error);
+        },
+        placement: 'right',
+        order: 3,
+        tooltip: (value) => ({
+            n: cartomancer.namespace,
+            t: cartomancer.translationKey.RoundCurrentZoom,
+            p: typeof value === 'string' ? { zoom: Number(value).toFixed(0) } : undefined,
+        }),
+    });
+
+    toolsStation.addToolIcon(zoomInIconId, {
+        icon: Icons.NounProject.Plus as unknown as string,
+        onClick: () => {
+            getViewState()
+                .then((viewState) => {
+                    clickedZoom.current = Math.max((clickedZoom.current ?? 0) + 1, Math.floor(viewState.zoom + 1));
+                    easeTo?.({ zoom: clickedZoom.current, center: viewState.center });
+                });
+        },
+        placement: 'right',
+        tooltip: { n: cartomancer.namespace, t: cartomancer.translationKey.ZoomIn },
+        order: 4,
     });
 
     return () => {

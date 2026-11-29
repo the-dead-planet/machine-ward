@@ -17,6 +17,9 @@ export const ToolIcons: FC<Props> = ({
 }) => {
     const { hasSpacer, toolIconsByPlacement } = useToolIcons(placement);
     const Component = placement === 'left' ? ToolIconLeft : ToolIconRight;
+    const icons = placement === 'right'
+        ? [...toolIconsByPlacement[placement]].reverse()
+        : toolIconsByPlacement[placement];
 
     return (
         <div
@@ -27,7 +30,7 @@ export const ToolIcons: FC<Props> = ({
             {hasSpacer ? <div /> : null}
             {!map
                 ? null
-                : toolIconsByPlacement[placement].map((toolIcon) => (
+                : icons.map((toolIcon) => (
                     <Component
                         key={toolIcon.id}
                         map={map}

@@ -41,6 +41,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
     icon,
     iconRotateX = 0,
     iconRotateZ = 0,
+    iconMotion,
     tooltip,
     tooltipPlacement,
     showTooltipConnection,
@@ -95,6 +96,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
                     }
                     className={classNames(styles.icon, {
                         [styles.rotate]: iconRotateX || iconRotateZ,
+                        [styles.spin]: iconMotion === 'spin',
                     })}
                 />
             ) : null}

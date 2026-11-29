@@ -8,13 +8,17 @@ import {
     ToolIcon,
     ObservedToolIcon,
     ToolIconPlacement,
+    ToolIconVisibility,
+    ToolIconTooltip,
     TopToolsProps,
     ToolbarSizeRef,
+    ReservedToolbar,
     ToolIconAnchorRef,
     ToolPopup,
     ToolPopupProps,
 } from "./model";
 import { type TranslationId } from "../translatron";
+import type { IconMotion } from "@ui";
 import { type PanelLayout } from "../machine-layout";
 
 export class ToolsStation<TMap> {
@@ -63,11 +67,13 @@ export class ToolsStation<TMap> {
     public activeBottomPanelToolId$ = new BehaviorSubject<string | null>(null);
     public activeBottomSecondaryPanelToolId$ = new BehaviorSubject<string | null>(null);
 
-    public topBarSizeRef: ToolbarSizeRef = { current: null };
-    public topToolbarSizeRef: ToolbarSizeRef = { current: null };
+    public readonly measuredToolbarHeights$ = new BehaviorSubject<Record<ReservedToolbar, number>>({
+        topBar: 0,
+        notices: 0,
+        bottomPanel: 0,
+    });
     public rightToolPanelSizeRef: ToolbarSizeRef = { current: null };
     public leftToolPanelSizeRef: ToolbarSizeRef = { current: null };
-    public bottomToolPanelSizeRef: ToolbarSizeRef = { current: null };
     public bottomSecondaryToolPanelSizeRef: ToolbarSizeRef = { current: null };
 
     /**
@@ -78,14 +84,18 @@ export class ToolsStation<TMap> {
 
     /**
      * Vertical space occupied by the toolbars that frame the map area
-     * (top bar, gears toolbar and bottom tool panel).
+     * (top bar, notice toolbar and bottom tool panel).
      */
     public getReservedToolbarHeight = (): number =>
-        (this.topBarSizeRef.current?.clientHeight ?? 0)
-        + (this.topToolbarSizeRef.current?.clientHeight ?? 0)
-        + (this.bottomToolPanelSizeRef.current?.clientHeight ?? 0);
+        Object.values(this.measuredToolbarHeights$.value).reduce((total, height) => total + height, 0);
 
-    public panelWidths$ = new BehaviorSubject<PanelLayout>({ leftWidth: 360, rightWidth: 360, bottomSecondaryHeight: 300 });
+    public setToolbarHeight = (toolbar: ReservedToolbar, height: number): void => {
+        if (this.measuredToolbarHeights$.value[toolbar] !== height) {
+            this.measuredToolbarHeights$.next({ ...this.measuredToolbarHeights$.value, [toolbar]: height });
+        }
+    };
+
+    public panelLayout$ = new BehaviorSubject<PanelLayout>({ leftWidth: 360, rightWidth: 360, bottomSecondaryHeight: 300 });
 
     /**
      * Tools to display in icons around the map.
@@ -117,9 +127,9 @@ export class ToolsStation<TMap> {
             }
 
             return combineLatest(
-                toolIcons.map(([id, { placement$, icon$, ...toolIcon }]) =>
-                    combineLatest([placement$, icon$]).pipe(
-                        map(([placement, icon]): ObservedToolIcon<TMap> => ({ id, placement, icon, ...toolIcon }))
+                toolIcons.map(([id, { placement$, icon$, visibility$, iconMotion$, ...toolIcon }]) =>
+                    combineLatest([placement$, icon$, visibility$, iconMotion$]).pipe(
+                        map(([placement, icon, visibility, iconMotion]): ObservedToolIcon<TMap> => ({ id, placement, icon, visibility, iconMotion, ...toolIcon }))
                     )
                 )
             );
@@ -155,10 +165,14 @@ export class ToolsStation<TMap> {
     };
 
     public getToolIconsByPlacement = (toolIcons: ObservedToolIcon<TMap>[]) => {
-        return toolIcons.reduce<{ [key in ToolIconPlacement]: ObservedToolIcon<TMap>[] }>((acc, val) => {
-            acc[val.placement].push(val);
-            return acc;
-        }, { right: [], left: [] });
+        const tools: Record<ToolIconPlacement, ObservedToolIcon<TMap>[]> = { right: [], left: [] };
+        for (const tool of toolIcons) {
+            if (tool.visibility === 'shown') {
+                tools[tool.placement].push(tool);
+            }
+        }
+        tools.right.sort((first, second) => first.order - second.order);
+        return tools;
     };
 
     /**
@@ -242,13 +256,16 @@ export class ToolsStation<TMap> {
      */
     public addToolIcon = (
         id: string,
-        { tooltip, value = null, icon, placement, disabled = false, onClick, active = false, rotate = 0, pitch = 0 }: {
+        { tooltip, value = null, icon, placement, disabled = false, onClick, active = false, visibility = 'shown', iconMotion, order = 0, rotate = 0, pitch = 0 }: {
             icon?: string,
             value?: string | null,
-            tooltip: TranslationId | ((value: string | null) => TranslationId),
+            tooltip: ToolIconTooltip;
             placement: ToolIconPlacement;
             disabled?: boolean;
             active?: boolean;
+            visibility?: ToolIconVisibility;
+            iconMotion?: IconMotion;
+            order?: number;
             rotate?: number;
             pitch?: number;
             onClick?: (map: TMap) => void;
@@ -263,6 +280,9 @@ export class ToolsStation<TMap> {
             placement$: new BehaviorSubject(placement),
             disabled$: new BehaviorSubject(disabled),
             active$: new BehaviorSubject(active),
+            visibility$: new BehaviorSubject(visibility),
+            iconMotion$: new BehaviorSubject(iconMotion),
+            order,
             rotate$: new BehaviorSubject(rotate),
             pitch$: new BehaviorSubject(pitch),
             onClick

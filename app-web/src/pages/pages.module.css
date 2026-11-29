@@ -3,11 +3,9 @@
     box-sizing: border-box;
     display: flex;
     flex: 1;
-    background-color: black;
-    color: white;
-    font-family: Space Grotesk, Arial, sans-serif;
-}
-
-.text {
-    margin: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--appearance-default-surface, var(--startup-background));
+    color: var(--appearance-default-glyphs, var(--startup-color));
+    font-family: var(--font-special-messaging, "Syne Mono", monospace);
 }
