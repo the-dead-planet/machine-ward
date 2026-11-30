@@ -64,6 +64,7 @@ export { default as PlusOutlined } from './output/plus-outlined.svg';
 export { default as Plus } from './output/plus.svg';
 export { default as Previous } from './output/previous.svg';
 export { default as Recording } from './output/recording.svg';
+export { default as Rename } from './output/rename.svg';
 export { default as ReplaceFile } from './output/replace-file.svg';
 export { default as ResumeRecording } from './output/resume-recording.svg';
 export { default as Rocket01 } from './output/rocket-01.svg';
