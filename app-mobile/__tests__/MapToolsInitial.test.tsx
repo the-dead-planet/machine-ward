@@ -48,11 +48,15 @@ jest.mock('../src/machine/controls/CartoConfigPanel', () => ({
     CartoConfigPanel: () => null,
 }));
 
-test('adds compass and zoom tools as soon as the native map ref is available', async () => {
-    const { unmount } = await renderHook(() => useMapTools(map));
+test('waits for the native map to be ready before adding compass and zoom tools', async () => {
+    const { rerender, unmount } = await renderHook((ready: boolean) => useMapTools(map, ready), { initialProps: false });
     expect(mockToolsStation.toolIcons$.value.size).toBe(0);
 
     await act(() => map.map$.next(mapRef));
+    expect(mockToolsStation.toolIcons$.value.size).toBe(0);
+    expect(mapRef.getViewState).not.toHaveBeenCalled();
+
+    await rerender(true);
     expect([...mockToolsStation.toolIcons$.value.keys()]).toEqual([
         'cartomancer-compass',
         'cartomancer-zoom-out',

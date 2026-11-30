@@ -1,4 +1,4 @@
-import { FC, ReactNode, useEffect, useRef } from "react";
+import { ComponentRef, FC, ReactNode, useCallback, useEffect, useRef } from "react";
 import { BehaviorSubject } from "rxjs";
 import { GestureResponderEvent, StyleSheet, View } from "react-native";
 import { Camera, Map as MaplibreMap, LogManager, StyleSpecification } from "@maplibre/maplibre-react-native";
@@ -51,6 +51,12 @@ export const MapCanvas: FC<Props> = ({
     const [onLongPressHandlers] = useSubjectState(map.onLongPressHandlers$);
     const clickedZoom = useRef<number>(null);
     const panResponder = useMapPanResponder(map);
+    const setMapRef = useCallback((ref: ComponentRef<typeof MaplibreMap> | null) => {
+        map.map$.next(ref);
+    }, [map]);
+    const setCameraRef = useCallback((ref: ComponentRef<typeof Camera> | null) => {
+        map.camera$.next(ref);
+    }, [map]);
 
     useEffect(() => {
         return () => cartomancer.bounds$.next(null);
@@ -77,8 +83,6 @@ export const MapCanvas: FC<Props> = ({
         };
     }, []);
 
-    useMapTools(map);
-
     const {
         isReady,
         onMapFailed,
@@ -86,13 +90,15 @@ export const MapCanvas: FC<Props> = ({
         onStyleLoaded,
         selectedStyle,
     } = useMapLoading();
+    
+    useMapTools(map, isReady);
 
     return (
         <>
             <MapCanvasContainer map={map}>
                 <View style={styles.mapView} {...panResponder.panHandlers}>
                     <MaplibreMap
-                        ref={(r) => map.map$.next(r)}
+                        ref={setMapRef}
                         style={styles.mapView}
                         androidView="texture"
                         dragPan={dragPan}
@@ -127,7 +133,7 @@ export const MapCanvas: FC<Props> = ({
                             }
                         }}
                     >
-                        <Camera ref={(r) => map.camera$.next(r)} />
+                        <Camera ref={setCameraRef} />
                         {isReady ? children : null}
                     </MaplibreMap>
                 </View>
