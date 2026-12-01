@@ -17,3 +17,8 @@
     min-width: 0;
     max-width: 20ch;
 }
+
+.rename-input {
+    width: 20ch;
+    min-width: 0;
+}

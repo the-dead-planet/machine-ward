@@ -33,6 +33,7 @@ const InteractiveFileInput = (args: ComponentProps<typeof FileInput>) => {
                 setFileName(files.map((file) => file.name).join(", "))
             }
             onPurge={() => setFileName(null)}
+            onRename={fileName ? setFileName : undefined}
         />
     );
 };

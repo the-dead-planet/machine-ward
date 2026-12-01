@@ -15,16 +15,18 @@ export interface FileInputProps<TFile> extends AppearanceProps {
     mutiple?: boolean;
     fileName: string | null | undefined;
     fileNameProps?: TypographyProps;
+    renameLabel?: string;
+    onRename?: (name: string) => void;
     fileLabel: string;
     fileTooltipPlacement?: TooltipPlacement;
-    purgeLabel: string;
+    purgeLabel?: string;
     purgeTooltipPlacement?: TooltipPlacement;
-    cancelLabel: string;
+    cancelLabel?: string;
     noNameLabel: string;
     actionButtons?: { id: string; element: ReactNode }[];
     onUpload: (files: TFile[]) => void;
-    onPurge: () => void;
-    purgeText: string;
+    onPurge?: () => void;
+    purgeText?: string;
     onError?: (error: Error) => void;
     onIsLoadingChange?: (isLoading: boolean) => void;
 }

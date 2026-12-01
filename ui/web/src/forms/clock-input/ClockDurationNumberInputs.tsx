@@ -14,11 +14,12 @@ export const ClockDurationNumberInputs: FC<ClockDurationNumberInputsProps> = ({
     const { minutes, seconds, onMinutesChange, onSecondsChange } =
         useClockDurationInput({ value, min, onChange });
     const disabled = appearanceProps.disabled || !onChange;
+    const vertical = numberInputPlacement === "above" || numberInputPlacement === "below";
 
     return (
         <div className={styles["duration-number-inputs"]}>
             <CompanionNumberInput
-                placement={numberInputPlacement}
+                stretchWidth={vertical}
                 {...appearanceProps}
                 value={minutes}
                 onChange={onMinutesChange}
@@ -30,7 +31,7 @@ export const ClockDurationNumberInputs: FC<ClockDurationNumberInputsProps> = ({
                 unit="min"
             />
             <CompanionNumberInput
-                placement={numberInputPlacement}
+                stretchWidth={vertical}
                 {...appearanceProps}
                 value={seconds}
                 onChange={onSecondsChange}

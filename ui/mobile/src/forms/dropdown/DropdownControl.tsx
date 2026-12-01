@@ -1,7 +1,7 @@
 import { ComponentType, ReactNode } from "react";
 import { Pressable, PressableProps, StyleSheet } from "react-native";
 import { SvgProps } from "react-native-svg";
-import { AppearanceProps, FillVariant, Icons, useTheme } from "@ui";
+import { AppearanceProps, FillVariant, Icons, Theme, useTheme } from "@ui";
 import { Icon } from "../../design-system/icons";
 import { Text } from "../../design-system/typography";
 import { useHudInteraction } from "../../hud/useHudInteraction";
@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         borderRadius: 0,
+        paddingHorizontal: Number.parseInt(Theme.spacing.xs, 10),
     },
     label: {
         flex: 1,
@@ -28,6 +29,7 @@ interface Props
     prepend?: ReactNode;
     trigger?: boolean;
     expanded?: boolean;
+    accessibilityLabel?: string;
     onPress: PressableProps["onPress"];
 }
 
@@ -45,6 +47,7 @@ export function DropdownControl({
     prepend,
     trigger = false,
     expanded,
+    accessibilityLabel,
     onPress,
 }: Props) {
     const theme = useTheme();
@@ -80,6 +83,7 @@ export function DropdownControl({
                 onPress?.(event);
             }}
             accessibilityRole={trigger ? "combobox" : "menuitem"}
+            accessibilityLabel={accessibilityLabel}
             accessibilityState={{
                 disabled,
                 expanded,
@@ -90,7 +94,6 @@ export function DropdownControl({
                 styles.control,
                 {
                     height: controlSize.height,
-                    paddingHorizontal: controlSize.paddingInline,
                     paddingVertical: controlSize.paddingBlock,
                     gap: controlSize.gap,
                     backgroundColor: appearance.surface,

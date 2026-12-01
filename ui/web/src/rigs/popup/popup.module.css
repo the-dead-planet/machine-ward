@@ -9,3 +9,8 @@
     position: absolute;
     pointer-events: auto;
 }
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+}

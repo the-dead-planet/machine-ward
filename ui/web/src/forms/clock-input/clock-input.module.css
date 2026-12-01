@@ -22,6 +22,7 @@
 .with-duration-inputs {
     width: 100%;
     min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .container:not([data-disabled="true"]):not([data-highlighted="true"]):not(
@@ -147,9 +148,9 @@
     flex-direction: column;
 }
 
-.number-input-above > .duration-number-inputs,
-.number-input-below > .duration-number-inputs {
+.control-row:is(.number-input-above, .number-input-below) > .duration-number-inputs {
     width: 100%;
+    min-width: 0;
 }
 
 .control-row > .duration-number-inputs {

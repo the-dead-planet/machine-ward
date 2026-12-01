@@ -6,14 +6,15 @@ import {
     DEFAULT_SIZE,
     fillVariantOptions,
     sizeOptions,
+    SizeVariant,
+    themeSizes,
 } from "../../design-system";
 import { StoryControls } from "../../storybook";
-import { NumberInputPlacement, NumberInputProps } from "./model";
+import { NumberInputProps } from "./model";
 
 export const getCompanionNumberInputWidth = (
-    placement: NumberInputPlacement = "end",
-): number | "100%" =>
-    placement === "above" || placement === "below" ? "100%" : 80;
+    size: SizeVariant = DEFAULT_SIZE,
+): number => themeSizes.control[size].fontSize * 5.5;
 
 export const numberInputStoryArgs: Omit<NumberInputProps, "onChange"> = {
     label: "Value",

@@ -38,7 +38,13 @@ export function Dropdown<T>({
     placeholder = "Select...",
     disabled = false,
     highlighted = false,
-}: Omit<DropdownProps<T>, "options"> & { options: MobileOption<T>[] }) {
+    fitOptions = false,
+    accessibilityLabel,
+}: Omit<DropdownProps<T>, "options"> & {
+    options: MobileOption<T>[];
+    fitOptions?: boolean;
+    accessibilityLabel?: string;
+}) {
     const {
         visible: isOpen,
         triggerRef,
@@ -69,6 +75,7 @@ export function Dropdown<T>({
                 <DropdownControl
                     {...controlProps}
                     trigger
+                    accessibilityLabel={accessibilityLabel}
                     expanded={isOpen}
                     disabled={disabled}
                     highlighted={highlighted || isOpen}
@@ -98,7 +105,7 @@ export function Dropdown<T>({
                         size={size}
                         accessibilityViewIsModal
                         onLayout={onLayout}
-                        style={menuPosition}
+                        style={fitOptions ? { ...menuPosition, minWidth: menuPosition.width, width: undefined } : menuPosition}
                     >
                         {options.map((option) => (
                             <DropdownControl

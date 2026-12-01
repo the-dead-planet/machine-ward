@@ -15,9 +15,11 @@ import {
     DEFAULT_SURFACE_VARIANT,
     FileInputProps,
     Icons,
+    useFileInputRename,
     useTheme,
 } from "@ui";
 import { useFileInput } from "./useFileInput";
+import { TextInput } from "../text-input";
 
 const styles = StyleSheet.create({
     container: {
@@ -31,6 +33,11 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         minWidth: 0,
         overflow: "hidden",
+    },
+    renameInput: {
+        width: 160,
+        minWidth: 0,
+        flexShrink: 1,
     },
 });
 
@@ -54,6 +61,8 @@ export const FileInput: FC<Props & ViewProps> = ({
     fileIcon = Icons.NounProject.Upload,
     fileName,
     fileNameProps,
+    renameLabel = "Rename",
+    onRename,
     fileUploadButtonProps,
     purgeButtonProps,
     purgeConfirmationDialogProps,
@@ -96,6 +105,8 @@ export const FileInput: FC<Props & ViewProps> = ({
         onError,
         onIsLoadingChange,
     });
+    const rename = useFileInputRename({ fileName, onRename });
+    const isRenaming = !!onRename && rename.draft !== null;
     const buttonAppearance: Partial<ButtonProps> = {
         color,
         variant,
@@ -127,7 +138,26 @@ export const FileInput: FC<Props & ViewProps> = ({
                     disabled={disabled || fileUploadButtonProps?.disabled}
                     onPress={handleUpload}
                 />
-                <Label
+                {isRenaming ? (
+                    <View style={styles.renameInput}>
+                        <TextInput
+                            autoFocus
+                            accessibilityLabel={renameLabel}
+                            returnKeyType="done"
+                            size={size}
+                            color={color}
+                            value={rename.draft ?? ""}
+                            onChange={rename.setDraft}
+                            onBlur={rename.cancel}
+                            onKeyPress={({ nativeEvent }) => {
+                                if (nativeEvent.key === "Escape") {
+                                    rename.cancel();
+                                }
+                            }}
+                            onSubmitEditing={({ nativeEvent }) => rename.save(nativeEvent.text)}
+                        />
+                    </View>
+                ) : <Label
                     color={color}
                     highlightColor={highlightColor}
                     shade={glyphsShade}
@@ -140,11 +170,23 @@ export const FileInput: FC<Props & ViewProps> = ({
                     style={styles.fileName}
                 >
                     {fileName || noNameLabel}
-                </Label>
+                </Label>}
+                {onRename && !isRenaming && (
+                    <Button
+                        {...buttonAppearance}
+                        icon={Icons.NounProject.Rename}
+                        corners="circle"
+                        accessibilityLabel={renameLabel}
+                        tooltip={renameLabel}
+                        tooltipPlacement={fileTooltipPlacement}
+                        showTooltipConnection
+                        onPress={rename.start}
+                    />
+                )}
                 {actionButtons?.map(({ id, element }) => (
                     <Fragment key={id}>{element}</Fragment>
                 ))}
-                <Button
+                {onPurge && <Button
                     {...buttonAppearance}
                     icon={Icons.NounProject.Clear}
                     accessibilityLabel={purgeLabel}
@@ -155,9 +197,9 @@ export const FileInput: FC<Props & ViewProps> = ({
                     disabled={
                         disabled || !fileName || purgeButtonProps?.disabled
                     }
-                />
+                />}
             </View>
-            {showPurgeDialog && !disabled ? (
+            {onPurge && purgeLabel && cancelLabel && showPurgeDialog && !disabled ? (
                 <Dialog
                     color={color}
                     header={purgeLabel}

@@ -13,11 +13,10 @@ describe("addDecimalStep", () => {
 });
 
 describe("companion number input width", () => {
-    it("uses one fixed horizontal width and fills vertical layouts", () => {
-        expect(getCompanionNumberInputWidth()).to.equal(80);
-        expect(getCompanionNumberInputWidth("start")).to.equal(80);
-        expect(getCompanionNumberInputWidth("end")).to.equal(80);
-        expect(getCompanionNumberInputWidth("above")).to.equal("100%");
-        expect(getCompanionNumberInputWidth("below")).to.equal("100%");
+    it("uses a compact default and scales up for larger controls", () => {
+        expect(getCompanionNumberInputWidth()).to.equal(getCompanionNumberInputWidth("sm"));
+        expect(getCompanionNumberInputWidth()).to.be.lessThan(80);
+        expect(getCompanionNumberInputWidth("md")).to.be.greaterThan(getCompanionNumberInputWidth("sm"));
+        expect(getCompanionNumberInputWidth("lg")).to.be.greaterThan(getCompanionNumberInputWidth("md"));
     });
 });

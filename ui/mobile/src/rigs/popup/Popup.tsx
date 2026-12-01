@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { DEFAULT_COLOR, DEFAULT_FILL_VARIANT, PopupProps, useTheme } from '@ui';
 import { HudContent } from '../../hud/HudContent';
+import { Button } from '../../gizmos/button';
 import { resolveLayerStyle } from '../../design-system/theme';
 import { usePopupPosition } from './usePopupPosition';
 import { usePopupTransition } from './usePopupTransition';
@@ -28,6 +29,10 @@ const styles = StyleSheet.create({
     },
     content: {
         flexShrink: 1,
+    },
+    footer: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
     },
 });
 
@@ -50,6 +55,7 @@ export const Popup: FC<Props> = ({
     overlayStyle,
     popupStyle,
     children,
+    actions,
     variant = DEFAULT_FILL_VARIANT,
     color = DEFAULT_COLOR,
     highlightColor = color,
@@ -104,6 +110,18 @@ export const Popup: FC<Props> = ({
                 onPress={(event) => event.stopPropagation()}
             >
                 <HudContent appearance={appearance}>{children}</HudContent>
+                {actions && (
+                    <View style={styles.footer}>
+                        {actions.secondary && (
+                            <Button variant={variant} color={color} onPress={actions.secondary.onPress}>
+                                {actions.secondary.label}
+                            </Button>
+                        )}
+                        <Button variant="fill" color={color} onPress={actions.primary.onPress}>
+                            {actions.primary.label}
+                        </Button>
+                    </View>
+                )}
             </Pressable>
         </Animated.View>
     );

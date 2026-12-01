@@ -16,7 +16,8 @@ import { useTabstripLayout } from './useTabstripLayout';
 
 const styles = StyleSheet.create({
     root: { alignSelf: 'stretch', width: '100%' },
-    header: { flexDirection: 'row' },
+    headerRow: { flexDirection: 'row', alignItems: 'flex-start' },
+    header: { flexDirection: 'row', flex: 1 },
     content: { width: '100%' },
     measurement: { position: 'absolute', opacity: 0, flexDirection: 'row' },
     spreadItem: { flex: 1 },
@@ -43,6 +44,7 @@ export const Tabstrip: FC<TabstripProps> = ({
     overflowAccessibilityLabel,
     actions,
     children,
+    headerEnd,
 }) => {
     const theme = useTheme();
     const {
@@ -83,6 +85,7 @@ export const Tabstrip: FC<TabstripProps> = ({
 
     return (
         <View style={styles.root}>
+            <View style={styles.headerRow}>
             <View
                 style={styles.header}
                 accessibilityRole="tablist"
@@ -92,6 +95,9 @@ export const Tabstrip: FC<TabstripProps> = ({
             >
                 {visibleIndexes.map((optionIndex) => {
                     const option = options[optionIndex];
+                    if (!option) {
+                        return null;
+                    }
                     const selected = option.value === value;
                     const width = optionWidths[optionIndex] ?? 0;
                     const button = (
@@ -218,6 +224,8 @@ export const Tabstrip: FC<TabstripProps> = ({
                         }
                     />
                 </View>
+            </View>
+                {headerEnd}
             </View>
             {children !== undefined && children !== null ? (
                 <View key={value} style={[styles.content, contentStyle]}>

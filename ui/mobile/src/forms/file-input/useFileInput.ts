@@ -24,7 +24,7 @@ export const useFileInput = (
         );
     const confirmPurge = () => {
         if (!disabled && props.fileName) {
-            props.onPurge();
+            props.onPurge?.();
         }
         setShowPurgeDialog(false);
     };
