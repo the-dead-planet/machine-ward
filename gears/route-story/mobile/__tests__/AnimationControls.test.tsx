@@ -32,7 +32,7 @@ jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
 
 const mockIsPlaying = new BehaviorSubject(false);
 
-test("counts the latest assigned photos only while Timing is visible", async () => {
+test("counts the latest assigned photos only while Timing is mounted", async () => {
     const animatrix = new Animatrix();
     const distanceFraction = jest.fn(() => 0);
     const images$ = new BehaviorSubject<MarkerImage<MobileMarkerImageData>[]>([
@@ -40,12 +40,9 @@ test("counts the latest assigned photos only while Timing is visible", async () 
         { id: 2, name: "Unassigned", progress: 1 },
     ]);
     const displayedImageCount$ = getDisplayedImageCount$(images$);
-    const { result, rerender } = await renderHook(
-        ({ visible }) => useRecordingTiming(animatrix, displayedImageCount$, visible),
-        { initialProps: { visible: false } },
-    );
     expect(distanceFraction).not.toHaveBeenCalled();
-    await rerender({ visible: true });
+    const renderTiming = () => renderHook(() => useRecordingTiming(animatrix, displayedImageCount$));
+    const { result, unmount } = await renderTiming();
     expect(result.current.displayedImageCount).toBe(1);
     expect(result.current.totalRecordingDuration).toBe(33000);
     const reads = distanceFraction.mock.calls.length;
@@ -54,15 +51,14 @@ test("counts the latest assigned photos only while Timing is visible", async () 
     expect(readCount).toHaveBeenLastCalledWith(1);
     expect(distanceFraction).toHaveBeenCalledTimes(reads);
     summarySubscription.unsubscribe();
-    await act(() => result.current.setAnimationControls((previous) => ({ ...previous, displayImageDuration: 5000 })));
+    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, displayImageDuration: 5000 }));
     expect(result.current.totalRecordingDuration).toBe(35000);
     expect(distanceFraction).toHaveBeenCalledTimes(reads);
-    await rerender({ visible: false });
+    await unmount();
     await act(() => images$.next([...images$.value, { id: 3, name: "New", progress: 1, distanceFraction: 1 }]));
     expect(distanceFraction).toHaveBeenCalledTimes(reads);
-    expect(result.current.totalRecordingDuration).toBeUndefined();
-    await rerender({ visible: true });
-    expect(result.current.totalRecordingDuration).toBe(40000);
+    const remounted = await renderTiming();
+    expect(remounted.result.current.totalRecordingDuration).toBe(40000);
 });
 
 test("previews native camera changes only while paused", async () => {
