@@ -2,7 +2,7 @@
     background-color: var(--appearance-default-surface);
     position: relative;
     display: grid;
-    grid-template-columns: max-content max-content 1fr max-content max-content;
+    grid-template-columns: max-content max-content minmax(0, 1fr) max-content max-content;
     grid-template-rows: max-content max-content minmax(
             0,
             1fr

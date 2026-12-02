@@ -1,6 +1,6 @@
 import type * as maplibregl from "maplibre-gl";
 import { FC } from "react";
-import { useSubjectState } from "@tinker-chest";
+import { useObservableState } from "@tinker-chest";
 import { useWebMachineWard } from "@web-apparatus";
 
 interface Props {
@@ -9,13 +9,10 @@ interface Props {
 
 export const Popups: FC<Props> = ({ map }) => {
     const { toolsStation } = useWebMachineWard();
-    const [toolPopups] = useSubjectState(toolsStation.toolPopups$);
-
-    return (
-        <>
-            {[...toolPopups.entries()].map(([id, popup]) => (
-                <popup.contentComponent key={id} map={map} onClose={popup.onClose} />
-            ))}
-        </>
-    );
+    const active = useObservableState(toolsStation.activeToolPopup$, null);
+    if (!active) {
+        return null;
+    }
+    const { id, popup } = active;
+    return <popup.contentComponent key={id} map={map} onClose={() => toolsStation.closeToolPopup(id)} />;
 };

@@ -5,6 +5,7 @@ import { AppearanceProps, FillVariant, Icons, Theme, useTheme } from "@ui";
 import { Icon } from "../../design-system/icons";
 import { Text } from "../../design-system/typography";
 import { useHudInteraction } from "../../hud/useHudInteraction";
+import { Tooltip } from "../../gizmos/tooltip";
 
 const styles = StyleSheet.create({
     control: {
@@ -25,6 +26,8 @@ interface Props
             Pick<AppearanceProps<FillVariant>, "color" | "variant" | "size">
         > {
     label: string;
+    hideLabel?: boolean;
+    tooltip?: ReactNode;
     icon?: ComponentType<SvgProps>;
     prepend?: ReactNode;
     trigger?: boolean;
@@ -43,6 +46,8 @@ export function DropdownControl({
     disabled,
     highlighted,
     label,
+    hideLabel,
+    tooltip,
     icon,
     prepend,
     trigger = false,
@@ -72,7 +77,7 @@ export function DropdownControl({
             : appearance.glyphs;
     const controlSize = theme.sizes.control[size];
 
-    return (
+    const control = (
         <Pressable
             {...interaction}
             disabled={disabled}
@@ -115,7 +120,7 @@ export function DropdownControl({
                     color={glyphs}
                 />
             ) : null}
-            <Text
+             {!hideLabel && <Text
                 numberOfLines={1}
                 fontWeight={appearance.fontWeight}
                 style={[
@@ -128,7 +133,7 @@ export function DropdownControl({
                 ]}
             >
                 {label}
-            </Text>
+             </Text>}
             {trigger ? (
                 <Icon
                     icon={Icons.NounProject.ChevronDownDoubleSquareFill}
@@ -140,4 +145,5 @@ export function DropdownControl({
             ) : null}
         </Pressable>
     );
+    return tooltip ? <Tooltip content={tooltip} color={color} placement="top">{control}</Tooltip> : control;
 }

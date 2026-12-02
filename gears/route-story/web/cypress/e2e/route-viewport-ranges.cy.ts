@@ -19,12 +19,7 @@ describe("Route viewport ranges", () => {
         cy.wait(1100);
         cy.get('button[aria-label="Pan to image"]').first().click({ force: true });
         cy.get('input[aria-label="Slider"]').siblings('[class*="range-tracks"]').children({ timeout: 20000 }).should("have.length.at.least", 1);
-        cy.get('button[aria-label="Hide image markers"]').click();
-        cy.get('span[role="button"][aria-label*="Image"]').should("not.exist");
-        cy.window().should((window) => {
-            const state: { markerPlayerVisibility: boolean; viewportRangePlayerVisibility: boolean } = JSON.parse(window.localStorage.getItem("route-story:state")!);
-            expect(state.markerPlayerVisibility).to.equal(false);
-            expect(state.viewportRangePlayerVisibility).to.equal(true);
-        });
+        cy.get('button[aria-label="Hide image layer"]').click();
+        cy.get('input[aria-label="Slider"]').siblings('[class*="range-tracks"]').children().should("have.length.at.least", 1);
     });
 });

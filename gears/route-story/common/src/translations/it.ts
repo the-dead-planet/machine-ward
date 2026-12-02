@@ -2,6 +2,12 @@ import { GearTranslationKey, TranslationTable } from "@apparatus";
 import { RouteStoryTranslationKey } from "../model";
 
 const it: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['it'] = {
+    "playback-preset": 'Preimpostazione della videocamera',
+    "preset-fixed": 'Videocamera fissa',
+    "recording-camera-configuration": 'Configurazione della videocamera di registrazione',
+    "custom-preset": 'Personalizzata',
+    "preset-classic": 'Classica',
+    "rename-route": 'Rinomina percorso',
     "images": 'Immagini',
     "shape": 'Forma',
     "square": 'Quadrato',
@@ -15,7 +21,6 @@ const it: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['it'] 
     "gear-name": 'Storia del percorso',
     "gear-short-name": 'Storia',
     "gear-description": 'Crea una storia video dai tuoi tracciati GPS e dati immagine',
-    "fit-bounds": 'Acquisisci bersaglio',
     "player": 'Configurazione del lettore di percorso',
     "no-name": 'Designazione nulla',
     "upload-file": 'Carica file con tracce GPS',
@@ -43,10 +48,6 @@ const it: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['it'] 
     "active": 'Attivo',
     "inactive": 'Inattivo',
     "color": 'Colore',
-    "width": 'Larghezza',
-    "outline-color": 'Colore contorno',
-    "outline-width": 'Larghezza contorno',
-    "variant": 'Variante',
     "solid": 'Continua',
     "dashed": 'Tratteggiata',
     "size": 'Dimensione',
@@ -80,6 +81,9 @@ const it: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['it'] 
     "show-image-layer": 'Mostra livello immagini',
     "hide-image-layer": 'Nascondi livello immagini',
     "markers": 'Marcatori',
+    "timing": 'Tempi',
+    "playback-duration-configuration": 'Configurazione della durata di riproduzione',
+    "camera": 'Fotocamera',
 };
 
 export default it;

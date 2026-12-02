@@ -822,5 +822,29 @@
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
+  },
+  {
+    "id": "duration",
+    "title": "duration",
+    "creator": "mimumi",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "chart-line-variable",
+    "title": "chart line variable",
+    "creator": "Alvida",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "chart-line-constant",
+    "title": "chart line constant",
+    "creator": "Alvida",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
   }
 ]

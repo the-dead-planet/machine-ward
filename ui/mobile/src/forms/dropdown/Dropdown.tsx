@@ -36,6 +36,8 @@ export function Dropdown<T>({
     options,
     onChange,
     placeholder = "Select...",
+    iconOnly = false,
+    tooltip,
     disabled = false,
     highlighted = false,
     fitOptions = false,
@@ -80,6 +82,8 @@ export function Dropdown<T>({
                     disabled={disabled}
                     highlighted={highlighted || isOpen}
                     label={selectedOption?.label ?? placeholder}
+                    hideLabel={iconOnly}
+                    tooltip={tooltip}
                     icon={selectedOption?.icon}
                     prepend={
                         selectedOption?.selectedPrepend ??
@@ -113,6 +117,8 @@ export function Dropdown<T>({
                                 key={String(option.value)}
                                 highlighted={option.value === value}
                                 label={option.label}
+                                hideLabel={iconOnly}
+                                accessibilityLabel={iconOnly ? option.label : undefined}
                                 icon={option.icon}
                                 prepend={option.prepend}
                                 onPress={() => {

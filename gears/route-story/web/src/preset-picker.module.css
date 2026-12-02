@@ -1,0 +1,7 @@
+.picker {
+    flex-shrink: 0;
+}
+
+.options {
+    min-width: max-content;
+}

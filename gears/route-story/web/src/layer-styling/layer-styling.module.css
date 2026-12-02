@@ -1,7 +1,7 @@
 .popup {
     max-height: 100dvh;
     overflow: hidden;
-    width: min(480px, 100dvw);
+    width: min(480px, calc(100dvw - 96px));
 }
 
 .content {

@@ -12,7 +12,7 @@ import {
 import { FileInput } from "./FileInput";
 import { VariantGallery } from "../../storybook/VariantGallery";
 
-const InteractiveFileInput = (args: ComponentProps<typeof FileInput>) => {
+const InteractiveFileInput = (args: Extract<ComponentProps<typeof FileInput>, { onPurge: () => void }>) => {
     const [fileName, setFileName] = useState(args.fileName);
     return (
         <FileInput
@@ -114,7 +114,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => <InteractiveFileInput key={args.fileName} {...args} />,
+    render: (args) => (
+        <InteractiveFileInput
+            key={args.fileName}
+            {...args}
+            onPurge={meta.args.onPurge}
+            purgeLabel={args.purgeLabel ?? fileInputStoryArgs.purgeLabel}
+            purgeText={args.purgeText ?? fileInputStoryArgs.purgeText}
+            cancelLabel={args.cancelLabel ?? fileInputStoryArgs.cancelLabel}
+        />
+    ),
 };
 
 makeLiveEditStory(Playground, {
@@ -144,6 +153,10 @@ export const Gallery: Story = {
                         render={({ color, variant, size }) => (
                             <FileInput
                                 {...args}
+                                onPurge={meta.args.onPurge}
+                                purgeLabel={args.purgeLabel ?? fileInputStoryArgs.purgeLabel}
+                                purgeText={args.purgeText ?? fileInputStoryArgs.purgeText}
+                                cancelLabel={args.cancelLabel ?? fileInputStoryArgs.cancelLabel}
                                 color={color}
                                 variant={variant}
                                 size={size}

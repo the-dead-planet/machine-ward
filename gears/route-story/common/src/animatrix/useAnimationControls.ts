@@ -1,131 +1,111 @@
-import { BehaviorSubject } from "rxjs";
-import { MarkerImage, useMultipleTranslations, useTranslate } from "@apparatus";
+import { useEffect, useState } from "react";
+import { distinctUntilChanged, map, Observable, shareReplay } from "rxjs";
+import { ChronoLens, MarkerImage, SurveillanceState, useMultipleTranslations, useTranslate } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { millisecondsToDurationParts } from "@ui";
 import { Animatrix } from "./animatrix";
 
-export const formatAnimationDuration = (milliseconds: number): string => {
+export const formatRecordingTime = (milliseconds: number, { alwaysShowMinutes = false } = {}): string => {
     const { minutes, seconds } = millisecondsToDurationParts(milliseconds);
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
-    const pad = (value: number) => String(value).padStart(2, "0");
-    if (hours > 0) {
-        return `${pad(hours)}:${pad(remainingMinutes)}:${pad(seconds)}`;
-    }
-    if (remainingMinutes > 0) {
-        return `${pad(remainingMinutes)}:${pad(seconds)}`;
-    }
-    return String(seconds);
+    return alwaysShowMinutes || minutes > 0 ? `${minutes}min ${seconds}s` : `${seconds}s`;
 };
 
-export const useAnimationControls = <TImageData>(
-    animatrix: Animatrix,
-    images$: BehaviorSubject<MarkerImage<TImageData>[]>,
-) => {
-    const [animationControls, setAnimationControls] = useSubjectState(
-        animatrix.controls$,
-    );
-    const [searchQuery] = useSubjectState(animatrix.searchQuery$);
-    const [images] = useSubjectState(images$);
-    const translate = useTranslate();
-    const [
-        generalLabel,
-        followCurrentPointLabel,
-        autoRotateLabel,
-        cameraAngleLabel,
-        cameraRollLabel,
-        pitchLabel,
-        zoomLabel,
-        imagePauseDurationLabel,
-        routePlaybackDurationLabel,
-        playbackPacingLabel,
-        totalRecordingDurationLabel,
-        easeDurationLabel,
-        panToWholeRouteAtEndLabel,
-    ] = useMultipleTranslations([
-        { n: animatrix.namespace, t: animatrix.translationKey.General },
-        {
-            n: animatrix.namespace,
-            t: animatrix.translationKey.FollowCurrentPoint,
-        },
+export const playerPacingLayout = {
+    width: 48,
+    gap: 18,
+};
+
+export const recordingTimeColumns = (formattedTime: string): number =>
+    formattedTime.indexOf(' ') + 4;
+
+export const getDisplayedImageCount$ = <T>(images$: Observable<MarkerImage<T>[]>) => images$.pipe(
+    map((images) => images.reduce((count, image) => count + Number(image.distanceFraction !== undefined), 0)),
+    distinctUntilChanged(),
+    shareReplay({ bufferSize: 1, refCount: true }),
+);
+
+export const useCameraControls = (animatrix: Animatrix) => {
+    const [animationControls, setAnimationControls] = useSubjectState(animatrix.controls$);
+    const [followCurrentPointLabel, autoRotateLabel, pitchLabel, cameraAngleLabel, cameraRollLabel, zoomLabel] = useMultipleTranslations([
+        { n: animatrix.namespace, t: animatrix.translationKey.FollowCurrentPoint },
         { n: animatrix.namespace, t: animatrix.translationKey.AutoRotate },
+        { n: animatrix.namespace, t: animatrix.translationKey.Pitch },
         { n: animatrix.namespace, t: animatrix.translationKey.CameraAngle },
         { n: animatrix.namespace, t: animatrix.translationKey.CameraRoll },
-        { n: animatrix.namespace, t: animatrix.translationKey.Pitch },
         { n: animatrix.namespace, t: animatrix.translationKey.Zoom },
-        {
-            n: animatrix.namespace,
-            t: animatrix.translationKey.ImagePauseDuration,
-        },
-        {
-            n: animatrix.namespace,
-            t: animatrix.translationKey.RoutePlaybackDuration,
-        },
-        { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacing },
-        {
-            n: animatrix.namespace,
-            t: animatrix.translationKey.TotalRecordingDuration,
-        },
-        { n: animatrix.namespace, t: animatrix.translationKey.EaseDuration },
-        {
-            n: animatrix.namespace,
-            t: animatrix.translationKey.PanToWholeRouteAtEnd,
-        },
     ]);
-    const playbackPacingOptions = Animatrix.playbackPacingOptions.map(
-        ({ value, translationKey }) => ({
-            value,
-            label: translate({ n: animatrix.namespace, t: translationKey }),
-        }),
-    );
-    const matchesSearch = (label: string): boolean =>
-        label.toLowerCase().includes(searchQuery.toLowerCase());
-    const showGeneral = [
-        generalLabel,
-        imagePauseDurationLabel,
-        routePlaybackDurationLabel,
-        playbackPacingLabel,
-        totalRecordingDurationLabel,
-        panToWholeRouteAtEndLabel,
-        ...playbackPacingOptions.map(({ label }) => label),
-    ].some(matchesSearch);
-    const showFollowCurrentPoint = [
-        followCurrentPointLabel,
-        zoomLabel,
-        easeDurationLabel,
-        cameraAngleLabel,
-        cameraRollLabel,
-        pitchLabel,
-        autoRotateLabel,
-    ].some(matchesSearch);
-    const displayedImageCount = images.filter(
-        (image) => image.distanceFraction !== undefined,
-    ).length;
-    const totalRecordingDuration =
-        animationControls.routePlaybackDuration +
-        displayedImageCount * animationControls.displayImageDuration;
+    return { animationControls, setAnimationControls, followCurrentPointLabel, autoRotateLabel, pitchLabel, cameraAngleLabel, cameraRollLabel, zoomLabel };
+};
 
+export const useRecordingTiming = (
+    animatrix: Animatrix,
+    displayedImageCount$: Observable<number>,
+) => {
+    const [animationControls] = useSubjectState(animatrix.controls$);
+    const [displayedImageCount, setDisplayedImageCount] = useState<number>();
+    useEffect(() => {
+        const subscription = displayedImageCount$.subscribe(setDisplayedImageCount);
+        return () => subscription.unsubscribe();
+    }, [displayedImageCount$]);
+    const totalRecordingDuration = displayedImageCount !== undefined
+        ? animationControls.routePlaybackDuration + displayedImageCount * animationControls.displayImageDuration
+        : undefined;
+    return { animationControls, displayedImageCount, totalRecordingDuration };
+};
+
+const durationRanges = {
+    routePlaybackDuration: Animatrix.routePlaybackDurationRange,
+    displayImageDuration: Animatrix.displayImageDurationRange,
+};
+
+export const useRecordingDurationSteps = (animatrix: Animatrix) => {
+    const translate = useTranslate();
+    return (field: keyof typeof durationRanges, duration: string, value: number) => {
+        const [min, max] = durationRanges[field];
+        const step = 1000;
+        const directions: readonly (1 | -1)[] = [1, -1];
+        const options = {
+            value,
+            step,
+            min,
+            max,
+            onChange: (nextValue: number) => {
+                const controls = animatrix.controls$.value;
+                animatrix.controls$.next({ ...controls, [field]: nextValue });
+            },
+        };
+        const buttons = directions.map((direction) => ({
+            direction,
+            label: translate({
+                n: animatrix.namespace,
+                t: direction > 0 ? animatrix.translationKey.IncreaseDuration : animatrix.translationKey.DecreaseDuration,
+                p: { duration },
+            }),
+            disabled: value + direction * step < min || value + direction * step > max,
+        }));
+        return { options, buttons };
+    };
+};
+
+export const usePlaybackPacingOptions = (animatrix: Animatrix) => {
+    const translate = useTranslate();
+    return Animatrix.playbackPacingOptions.map(({ value, translationKey }) => ({
+        value,
+        label: translate({ n: animatrix.namespace, t: translationKey }),
+    }));
+};
+
+export const usePlaybackPacing = (animatrix: Animatrix, chronoLens: ChronoLens) => {
+    const [{ playbackPacing }, setControls] = useSubjectState(animatrix.controls$);
+    const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
+    const [surveillanceState] = useSubjectState(chronoLens.surveillanceState$);
     return {
-        animationControls,
-        setAnimationControls,
-        generalLabel,
-        followCurrentPointLabel,
-        autoRotateLabel,
-        cameraAngleLabel,
-        cameraRollLabel,
-        pitchLabel,
-        zoomLabel,
-        imagePauseDurationLabel,
-        routePlaybackDurationLabel,
-        playbackPacingLabel,
-        totalRecordingDurationLabel,
-        easeDurationLabel,
-        panToWholeRouteAtEndLabel,
-        playbackPacingOptions,
-        matchesSearch,
-        showGeneral,
-        showFollowCurrentPoint,
-        displayedImageCount,
-        totalRecordingDuration,
+        playbackPacing,
+        disabled: isPlaying || surveillanceState !== SurveillanceState.Stopped,
+        setPlaybackPacing: (nextPacing: typeof playbackPacing) => {
+            if (!chronoLens.isPlaying$.value && chronoLens.surveillanceState$.value === SurveillanceState.Stopped) {
+                setControls((controls) => ({ ...controls, playbackPacing: nextPacing }));
+            }
+        },
     };
 };

@@ -7,7 +7,9 @@ import {
 import { FileInputProps, useFileInputUpload } from "@ui";
 
 export const useFileInput = (
-    props: FileInputProps<DocumentPickerResponse> & {
+    props: Pick<FileInputProps<DocumentPickerResponse>,
+        "fileName" | "mutiple" | "disabled" | "onUpload" | "onPurge" | "onError" | "onIsLoadingChange"
+    > & {
         type: DocumentPickerOptions["type"];
     },
 ) => {

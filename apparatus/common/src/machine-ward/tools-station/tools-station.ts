@@ -25,12 +25,19 @@ export class ToolsStation<TMap> {
     public static placements: ToolPanelPlacement[] = ["right", "bottom", "left"];
 
     /**
-     * Tool popups to display
+     * Registered tool popups.
      * Tools have access to map context and will not be unmounted for the duration of the style updates. 
      * Do not update sources and layers in components passed in this prop as it might lead to MapLibre's `Style is not done loading` errors.
      * If a tool popup with a given `id` already exists, it will be overwritten.
      */
     public toolPopups$ = new BehaviorSubject<Map<string, ToolPopup<TMap>>>(new Map());
+    private readonly activeToolPopupId$ = new BehaviorSubject<string | null>(null);
+    public readonly activeToolPopup$ = combineLatest([this.toolPopups$, this.activeToolPopupId$]).pipe(
+        map(([popups, id]) => {
+            const popup = id === null ? undefined : popups.get(id);
+            return id !== null && popup ? { id, popup } : null;
+        }),
+    );
 
     /**
      * Tools to display in panels.
@@ -176,10 +183,9 @@ export class ToolsStation<TMap> {
     };
 
     /**
-     * Adds a new tool popup.
+     * Registers a tool popup without opening it.
      * Have access to map context and will not be unmounted for the duration of the style updates. 
      * Do not add/remove sources and layers in components passed in this prop as it might lead to MapLibre's `Style is not done loading` errors.
-     * If a tool popup with a given `id` already exists, it will be overwritten.
      */
     public addToolPopup = (
         id: string,
@@ -195,10 +201,29 @@ export class ToolsStation<TMap> {
         this.toolPopups$.next(nextToolPopups);
     };
 
+    public openToolPopup = (id: string) => {
+        const previousId = this.activeToolPopupId$.value;
+        if (previousId === id || !this.toolPopups$.value.has(id)) {
+            return;
+        }
+        const previousPopup = previousId === null ? undefined : this.toolPopups$.value.get(previousId);
+        this.activeToolPopupId$.next(id);
+        previousPopup?.onClose();
+    };
+
+    public closeToolPopup = (id: string) => {
+        if (this.activeToolPopupId$.value !== id) {
+            return;
+        }
+        this.activeToolPopupId$.next(null);
+        this.toolPopups$.value.get(id)?.onClose();
+    };
+
     /**
      * Removes the tool  popup with a given `id`.
      */
     public removeToolPopup = (id: string) => {
+        this.closeToolPopup(id);
         const nextToolPopups = new Map(this.toolPopups$.value);
         nextToolPopups.delete(id);
         this.toolPopups$.next(nextToolPopups);

@@ -90,7 +90,7 @@ export const MapCanvas: FC<Props> = ({
         onStyleLoaded,
         selectedStyle,
     } = useMapLoading();
-    
+
     useMapTools(map, isReady);
 
     return (

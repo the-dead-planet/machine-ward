@@ -1,9 +1,43 @@
-.panel {
-    margin-top: 6px;
-    display: inline-block;
+.route-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 15px 0;
+}
+
+.route-file {
+    margin-inline-start: 12px;
+    min-width: 0;
     max-width: 100%;
 }
 
-.content {
-    padding: 8px 16px;
+.recording-timing,
+.equation,
+.equation-term {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.recording-timing {
+    margin-inline-start: auto;
+    min-width: 0;
+}
+
+.equation {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.duration-steps {
+    display: flex;
+    flex-direction: column;
+}
+
+.equation > .equation-term {
+    column-gap: 2px;
 }

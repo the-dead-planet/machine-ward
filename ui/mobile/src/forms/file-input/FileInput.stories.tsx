@@ -33,6 +33,9 @@ const InteractiveFileInput = (args: ComponentProps<typeof FileInput>) => {
                 setFileName(files.map((file) => file.name).join(", "))
             }
             onPurge={() => setFileName(null)}
+            purgeLabel={args.purgeLabel ?? fileInputStoryArgs.purgeLabel}
+            purgeText={args.purgeText ?? fileInputStoryArgs.purgeText}
+            cancelLabel={args.cancelLabel ?? fileInputStoryArgs.cancelLabel}
             onRename={fileName ? setFileName : undefined}
         />
     );

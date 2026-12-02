@@ -17,9 +17,9 @@ import { TextInput } from "../text-input";
 import { useFileInput } from "./useFileInput";
 import styles from "./file-input.module.css";
 
-interface Props extends FileInputProps<File> {
+type Props = FileInputProps<File> & {
     accept: string;
-}
+};
 
 export const FileInput: FC<
     Props & Omit<ComponentProps<"div">, keyof Props>

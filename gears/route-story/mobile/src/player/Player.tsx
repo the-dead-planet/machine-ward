@@ -1,14 +1,15 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { OverlayComponentProps } from "@apparatus";
-import { useTheme } from "@ui";
+import { OverlayComponentProps, useMultipleTranslations } from "@apparatus";
+import { Icons, useTheme } from "@ui";
 import { useSubjectState } from "@tinker-chest";
-import { Divider } from "@mobile-ui";
-import { MobileMap } from "@mobile-apparatus";
+import { Divider, Dropdown, Icon } from "@mobile-ui";
+import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { RecordingButtons } from "./RecordingButtons";
 import { PlayButton } from "./player-slider/PlayButton";
 import { SliderWithMarkers } from "./player-slider/SliderWithMarkers";
-import { MarkerButton } from "./player-slider/MarkerButton";
+// import { MarkerButton } from "./player-slider/MarkerButton";
+import { playerPacingLayout, usePlaybackPacing, usePlaybackPacingOptions } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../model";
 
 const styles = StyleSheet.create({
@@ -100,7 +101,34 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
             style={!media.isLessThanMd ? styles.sliderDesktop : undefined}
         />
     );
-    const markerButton = <MarkerButton gearId={gearId} translationKey={translationKey} state$={state$} />;
+    // Keep the default player focused on essentials; saved-state restoration keeps markers visible while this toggle is hidden.
+    // const markerButton = <MarkerButton gearId={gearId} translationKey={translationKey} state$={state$} />;
+    const { chronoLens } = useMobileMachineWard();
+    const { playbackPacing, disabled: pacingDisabled, setPlaybackPacing } = usePlaybackPacing(animatrix, chronoLens);
+    const [pacingLabel, pacingTooltip] = useMultipleTranslations([
+        { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacing },
+        { n: animatrix.namespace, t: animatrix.translationKey.ChangePlaybackPacing },
+    ]);
+    const pacingOptions = usePlaybackPacingOptions(animatrix);
+    const pacingDropdown = (
+        <View style={{ width: playerPacingLayout.width }}>
+        <Dropdown
+            accessibilityLabel={pacingLabel}
+            tooltip={pacingTooltip}
+            color="tertiary"
+            size="xs"
+            iconOnly
+            disabled={pacingDisabled}
+            fitOptions
+            value={playbackPacing}
+            options={pacingOptions.map((option) => ({
+                ...option,
+                prepend: <Icon icon={option.value === 'distance' ? Icons.NounProject.ChartLineConstant : Icons.NounProject.ChartLineVariable} size="xs" color="tertiary" />,
+            }))}
+            onChange={setPlaybackPacing}
+        />
+        </View>
+    );
 
     if (media.isLessThanMd) {
         return (
@@ -111,7 +139,8 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
                     </View>
                     {playButton}
                     <View style={[styles.buttonGroup, styles.buttonGroupEnd]}>
-                        {markerButton}
+                        {/* {markerButton} */}
+                        {pacingDropdown}
                     </View>
                 </View>
                 <View style={styles.slider}>
@@ -125,10 +154,11 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
         <View style={[styles.player, styles.lg]}>
             {recordingButtons}
             <Divider color="neutral" orientation="vertical" mh="xs" mb="xl" />
-            <View style={styles.slider}>
+            <View style={[styles.slider, { columnGap: playerPacingLayout.gap }]}>
                 {playButton}
                 {sliderWithMarkers}
-                {markerButton}
+                {/* {markerButton} */}
+                {pacingDropdown}
             </View>
         </View>
     );

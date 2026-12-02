@@ -41,13 +41,9 @@ const styles = StyleSheet.create({
     },
 });
 
-interface Props extends Omit<
-    FileInputProps<DocumentPickerResponse>,
-    "fileIcon"
-> {
-    fileIcon?: string | ComponentType<SvgProps>;
+type Props = FileInputProps<DocumentPickerResponse, string | ComponentType<SvgProps>> & {
     type: DocumentPickerOptions["type"];
-}
+};
 
 export const FileInput: FC<Props & ViewProps> = ({
     color = DEFAULT_COLOR,
@@ -92,11 +88,6 @@ export const FileInput: FC<Props & ViewProps> = ({
         confirmPurge,
     } = useFileInput({
         fileName,
-        fileLabel,
-        purgeLabel,
-        cancelLabel,
-        noNameLabel,
-        purgeText,
         type,
         mutiple,
         disabled: disabledProp,
