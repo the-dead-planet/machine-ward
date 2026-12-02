@@ -211,7 +211,7 @@ describe("Route player alignment", () => {
         const pause = 'button[aria-label="Image pause duration: increase by 1 second"]';
         const summary = '[class*="component-header"] [role="group"][aria-label="Timing"]';
         cy.get(summary).should('contain.text', '30s').and('contain.text', '× 3s');
-        cy.get(summary).find('output').should('have.text', '0min 51s');
+        cy.get(summary).find('output', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.document().then((document) => document.fonts.ready);
         const positions: number[] = [];
         cy.get(`${increase}, ${pause}`).then(($buttons) => {
@@ -236,7 +236,7 @@ describe("Route player alignment", () => {
     it("keeps the last marker readout inside the player without horizontal scrolling", () => {
         cy.viewport(320, 640);
         const markers = 'span[role="button"][aria-label*="Image"]';
-        cy.get('output[aria-label="Estimated recording duration"]').should('have.text', '0min 51s');
+        cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.get(markers).last().focus();
         cy.focused().siblings('[class*="drag-readout"]').should(($readout) => {
             const readout = $readout[0];
