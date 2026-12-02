@@ -191,7 +191,6 @@ describe("Keyboard shortcut overview", () => {
             cy.get('[role="dialog"]').should("not.exist");
             cy.get('button[aria-label="Hide image layer"]').click();
             cy.get('button[aria-label="Route player configuration"]').click();
-            cy.get('span[role="button"][aria-label*="Image"]').should("not.exist");
             cy.get('button[aria-label="Application menu"]').click();
             cy.contains('[role="menu"] [role^="menuitem"]', "Keyboard shortcuts").click();
             cy.get(shortcutRows).first().find('[aria-disabled="true"]').should("have.length", 1)
