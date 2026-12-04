@@ -4,7 +4,7 @@ import { parsers, ToolPanelProps, useMultipleTranslations } from "@apparatus";
 import { MobileMap } from "@mobile-apparatus";
 import { FileInput } from "@mobile-ui";
 import { useSubjectState } from "@tinker-chest";
-import { Icons } from "@ui";
+import { Icons, useTheme } from "@ui";
 import { MobileRouteStoryProps } from "../model";
 import { RecordingTiming } from "./RecordingTiming";
 
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
         gap: 8,
-        paddingTop: 6,
+        paddingTop: 12,
         paddingHorizontal: 7,
     },
     routeFile: {
@@ -30,6 +30,7 @@ export const RouteName: FC<ToolPanelProps<MobileMap> & MobileRouteStoryProps> = 
     gearId, translationKey, map, data$, fileOperator, renameRoute, resetStory, animatrix, displayedImageCount$,
 }) => {
     const [{ routeName, geojson }] = useSubjectState(data$);
+    const [{ isLessThanMd }] = useSubjectState(useTheme().media$);
     const [fileLabel, noNameLabel, renameLabel, purgeLabel, cancelLabel, purgeStoryText] = useMultipleTranslations([
         { n: gearId, t: geojson ? translationKey.ReplaceFile : translationKey.UploadFile },
         { n: gearId, t: translationKey.NoName },
@@ -67,7 +68,7 @@ export const RouteName: FC<ToolPanelProps<MobileMap> & MobileRouteStoryProps> = 
                 type={acceptedFileTypes}
                 onUpload={(files) => fileOperator.uploadFile(files, map)}
             />
-            {geojson && <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$ }} />}
+            {geojson && !isLessThanMd && <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$ }} />}
         </View>
     );
 };

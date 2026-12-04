@@ -28,6 +28,9 @@ jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
     ...jest.requireActual(
         "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/useAnimationControls",
     ),
+    ...jest.requireActual(
+        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/useRecordingTiming",
+    ),
 }));
 
 const mockIsPlaying = new BehaviorSubject(false);

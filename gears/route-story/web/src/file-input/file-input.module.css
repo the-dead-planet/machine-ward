@@ -4,11 +4,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 15px 0;
+    padding: 12px 15px 0;
 }
 
 .route-file {
-    margin-inline-start: 12px;
     min-width: 0;
     max-width: 100%;
 }
@@ -25,6 +24,11 @@
 .recording-timing {
     margin-inline-start: auto;
     min-width: 0;
+}
+
+.recording-timing-narrow {
+    position: relative;
+    inset-block-start: -4px;
 }
 
 .equation {

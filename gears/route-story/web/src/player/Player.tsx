@@ -12,6 +12,7 @@ import { SliderWithMarkers } from "./player-slider/SliderWithMarkers";
 import { playerPacingLayout, usePlaybackPacing, usePlaybackPacingOptions } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { useWebMachineWard } from "@web-apparatus";
 import { WebRouteStoryProps } from "../model";
+import { RecordingTiming } from "../file-input/RecordingTiming";
 import styles from './player.module.css';
 
 export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = ({
@@ -29,9 +30,11 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
     imageMarkerOperator,
     fitBoundsHandler,
     animatrix,
+    displayedImageCount$,
 }) => {
     const theme = useTheme();
     const [media] = useSubjectState(theme.media$);
+    const [{ geojson }] = useSubjectState(data$);
 
     const recordingButtons = (
         <RecordingButtons
@@ -57,6 +60,9 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
             playerOperator={playerOperator}
             fitBoundsHandler={fitBoundsHandler}
             animatrix={animatrix}
+            timing={media.isLessThanMd && geojson ? (
+                <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$ }} />
+            ) : undefined}
             className={!media.isLessThanMd ? styles['slider-desktop'] : undefined}
         />
     );
@@ -88,6 +94,7 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
     );
 
     if (media.isLessThanMd) {
+        const { md, xs } = theme.sizes.control;
         return (
             <div className={styles.player}>
                 <div className={styles.buttons}>
@@ -95,7 +102,7 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
                         {recordingButtons}
                     </div>
                     {playButton}
-                    <div>
+                    <div style={{ marginBlockStart: (md.height - xs.height) / 2 }}>
                         {/* {markerButton} */}
                         {pacingDropdown}
                     </div>

@@ -18,6 +18,12 @@ describe("Bottom tool panel scrolling", () => {
             expect(area.clientHeight).to.be.greaterThan(0);
             expect(area.scrollHeight).to.equal(area.clientHeight);
         });
+        cy.get(toggle).focus();
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        cy.get("@scrollArea").should(($area) => {
+            const area = $area[0];
+            expect(area.contains(area.ownerDocument.activeElement)).to.equal(false);
+        });
 
         cy.get(toggle).click();
         cy.viewport(1000, 260);

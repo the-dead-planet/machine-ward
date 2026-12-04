@@ -10,9 +10,15 @@ import { PresetPicker } from "../PresetPicker";
 import { AnimationControls } from "./AnimationControls";
 
 export const CameraPopup: FC<ToolPopupProps<MobileMap> & RouteStoryLayerStylingPopupProps<MobileMap> & MobileRouteStoryProps> = ({
-    gearId, translationKey, icon, map, animatrix, playbackPresets, onClose,
+    gearId,
+    translationKey,
+    toolIcon,
+    map,
+    animatrix,
+    playbackPresets,
+    onClose,
 }) => {
-    const [anchor] = useSubjectState(icon.anchorRef$);
+    const [anchor] = useSubjectState(toolIcon.anchorRef$);
     const { width, height } = useWindowDimensions();
     const preset = useObservableState(playbackPresets.selected$, undefined);
     const disabled = useObservableState(playbackPresets.disabled$, DEFAULT_PRESETS_DISABLED);
@@ -44,7 +50,7 @@ export const CameraPopup: FC<ToolPopupProps<MobileMap> & RouteStoryLayerStylingP
                     color="primary"
                     variant="fill-inverse"
                     value="camera"
-                    onChange={() => {}}
+                    onChange={() => { }}
                     options={[{ value: 'camera', label: camera }]}
                     overflowAccessibilityLabel={title}
                     headerEnd={<PresetPicker {...{ gearId, translationKey, preset, disabled }} color="primary" applyPreset={playbackPresets.apply} />}

@@ -118,7 +118,7 @@ export const currentPointIconNames = [
 export type CurrentPointIconName = typeof currentPointIconNames[number];
 
 export interface RouteStoryLayerStylingPopupProps<TMap> {
-    icon: ToolIcon<TMap>;
+    toolIcon: ToolIcon<TMap>;
 }
 
 export interface RouteStoryProps<TMap, TChronoLens extends ChronoLens, TFile extends RouteStoryFile, TImageData> {

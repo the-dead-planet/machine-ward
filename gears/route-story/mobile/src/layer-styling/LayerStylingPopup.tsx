@@ -53,7 +53,7 @@ type Props = ToolPopupProps<MobileMap> &
     MobileRouteStoryProps;
 
 export const LayerStylingPopup: FC<Props> = ({
-    icon,
+    toolIcon,
     onClose,
     gearId,
     translationKey,
@@ -61,8 +61,8 @@ export const LayerStylingPopup: FC<Props> = ({
 }) => {
     const { width } = useWindowDimensions();
     const theme = useTheme();
-    const [active] = useSubjectState(icon.active$);
-    const [anchorRef] = useSubjectState(icon.anchorRef$);
+    const [active] = useSubjectState(toolIcon.active$);
+    const [anchorRef] = useSubjectState(toolIcon.anchorRef$);
     const [state, setState] = useSubjectState(state$);
     const [selectedStyle, setSelectedStyle] = useState("active");
     const tabstripRef = useRef<HostInstance>(null);

@@ -51,7 +51,7 @@ export const BottomToolPanel: FC<Props> = ({
                     />
                 )}
                 {visibleToolPanel ? (
-                    <div className={styles['slide-clip']}>
+                    <div className={styles['slide-clip']} inert={!toolPanel}>
                         <div className={styles['component']}>
                             {visibleToolPanel.headerComponent ? (
                                 <div className={styles['component-header']}>

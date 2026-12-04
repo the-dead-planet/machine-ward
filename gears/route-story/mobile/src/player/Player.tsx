@@ -11,6 +11,7 @@ import { SliderWithMarkers } from "./player-slider/SliderWithMarkers";
 // import { MarkerButton } from "./player-slider/MarkerButton";
 import { playerPacingLayout, usePlaybackPacing, usePlaybackPacingOptions } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../model";
+import { RecordingTiming } from "./RecordingTiming";
 
 const styles = StyleSheet.create({
     player: {
@@ -35,6 +36,9 @@ const styles = StyleSheet.create({
     },
     sliderDesktop: {
         marginTop: -15,
+    },
+    sliderBelowTiming: {
+        marginTop: 0,
     },
     buttons: {
         flexDirection: "row",
@@ -68,10 +72,13 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
     playerOperator,
     imageMarkerOperator,
     animatrix,
+    displayedImageCount$,
     fitBoundsHandler,
 }) => {
     const theme = useTheme();
     const [media] = useSubjectState(theme.media$);
+    const [{ geojson }] = useSubjectState(data$);
+    const showTimingAboveSlider = media.isLessThanMd && !!geojson;
 
     const recordingButtons = (
         <RecordingButtons
@@ -98,7 +105,7 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
             playerOperator={playerOperator}
             animatrix={animatrix}
             fitBoundsHandler={fitBoundsHandler}
-            style={!media.isLessThanMd ? styles.sliderDesktop : undefined}
+            style={!media.isLessThanMd ? styles.sliderDesktop : showTimingAboveSlider ? styles.sliderBelowTiming : undefined}
         />
     );
     // Keep the default player focused on essentials; saved-state restoration keeps markers visible while this toggle is hidden.
@@ -131,6 +138,7 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
     );
 
     if (media.isLessThanMd) {
+        const { md, xs } = theme.sizes.control;
         return (
             <View style={styles.player}>
                 <View style={styles.buttons}>
@@ -138,11 +146,12 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
                         {recordingButtons}
                     </View>
                     {playButton}
-                    <View style={[styles.buttonGroup, styles.buttonGroupEnd]}>
+                    <View style={[styles.buttonGroup, styles.buttonGroupEnd, { marginTop: (md.height - xs.height) / 2 }]}>
                         {/* {markerButton} */}
                         {pacingDropdown}
                     </View>
                 </View>
+                {showTimingAboveSlider && <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$ }} />}
                 <View style={styles.slider}>
                     {sliderWithMarkers}
                 </View>

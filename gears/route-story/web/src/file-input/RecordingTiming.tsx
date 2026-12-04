@@ -3,7 +3,7 @@ import { useMultipleTranslations } from "@apparatus";
 import { Button, Icon, Text, Tooltip, useStepRepeatButton } from "@web-ui";
 import { useSubjectState } from "@tinker-chest";
 import { FontType, Icons, useTheme } from "@ui";
-import { formatRecordingTime, playerPacingLayout, recordingTimeColumns, useRecordingDurationSteps, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { playerPacingLayout, RecordingTimingTerm, recordingTimeColumns, useRecordingDurationSteps, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../model";
 import styles from './file-input.module.css';
 
@@ -17,7 +17,7 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
     const [{ isLessThanMd }] = useSubjectState(theme.media$);
     const trackInset = theme.sizes.control.sm.thumbSize / 2
         + (isLessThanMd ? 0 : playerPacingLayout.width + playerPacingLayout.gap);
-    const { animationControls, displayedImageCount, totalRecordingDuration } = useRecordingTiming(animatrix, displayedImageCount$);
+    const { animationControls, terms } = useRecordingTiming(animatrix, displayedImageCount$);
     const { routePlaybackDuration, displayImageDuration } = animationControls;
     const durationSteps = useRecordingDurationSteps(animatrix);
 
@@ -42,25 +42,33 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
     const pauseSteps = durationSteps('displayImageDuration', displayImageDuration);
     const getRouteStepProps = useStepRepeatButton(routeSteps.options);
     const getPauseStepProps = useStepRepeatButton(pauseSteps.options);
-    const terms = [
-        { label: routeDurationLabel, value: formatRecordingTime(routePlaybackDuration), operator: '+', steps: routeSteps.buttons, getStepProps: getRouteStepProps },
-        { label: imagesLabel, value: `${displayedImageCount ?? '–'} × `, icon: true },
-        { label: imagePauseLabel, value: formatRecordingTime(displayImageDuration), operator: '=', steps: pauseSteps.buttons, getStepProps: getPauseStepProps },
-        { label: totalLabel, value: totalRecordingDuration === undefined ? '–' : formatRecordingTime(totalRecordingDuration, { alwaysShowMinutes: true }) },
+    const items: (RecordingTimingTerm & {
+        label: string;
+        isTotal?: boolean;
+        steps?: typeof routeSteps.buttons;
+        getStepProps?: typeof getRouteStepProps;
+    })[] = [
+        { ...terms.route, label: routeDurationLabel, steps: routeSteps.buttons, getStepProps: getRouteStepProps },
+        { ...terms.photos, label: imagesLabel },
+        { ...terms.pause, label: imagePauseLabel, steps: pauseSteps.buttons, getStepProps: getPauseStepProps },
+        { ...terms.total, label: totalLabel, isTotal: true },
     ];
 
     return (
-        <div className={styles['recording-timing']} style={{ marginInlineEnd: trackInset }}>
+        <div
+            className={isLessThanMd ? `${styles['recording-timing']} ${styles['recording-timing-narrow']}` : styles['recording-timing']}
+            style={{ marginInlineEnd: trackInset }}
+        >
             <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
                 <span className={styles['equation-term']} tabIndex={0} role="img" aria-label={durationConfigurationLabel}>
                     <Icon src={Icons.NounProject.Duration} color="tertiary" size="sm" />
                 </span>
             </Tooltip>
             <div className={styles['equation']} role="group" aria-label={timingLabel}>
-                {terms.map(({ label, value, icon, operator, steps, getStepProps }) => (
+                {items.map(({ label, value, icon, operator, steps, getStepProps, isTotal }) => (
                     <Fragment key={label}>
                         <span className={styles['equation-term']}>
-                            <Tooltip color="tertiary" content={label === totalLabel ? estimateHint : label} placement="top">
+                            <Tooltip color="tertiary" content={isTotal ? estimateHint : label} placement="top">
                                 <span className={styles['equation-term']} tabIndex={0}>
                                     {icon && <Icon src={Icons.NounProject.ImageMarker} color="tertiary" width={13} height={13} />}
                                     <Text
@@ -72,7 +80,7 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
                                         align="right"
                                         style={icon ? undefined : { minInlineSize: `${recordingTimeColumns(value)}ch` }}
                                     >
-                                        {label === totalLabel ? <output aria-label={totalLabel}>{value}</output> : value}
+                                        {isTotal ? <output aria-label={label}>{value}</output> : value}
                                     </Text>
                                 </span>
                             </Tooltip>

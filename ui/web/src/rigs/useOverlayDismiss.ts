@@ -58,7 +58,11 @@ export const useOverlayDismiss = ({
                 openOverlays[openOverlays.length - 1] === overlay
             ) {
                 event.preventDefault();
+                const restoreFocus = isOwnedTarget(document.activeElement);
                 close();
+                if (restoreFocus) {
+                    anchor?.current?.focus();
+                }
             }
         };
         document.addEventListener('mousedown', onMouseDown);

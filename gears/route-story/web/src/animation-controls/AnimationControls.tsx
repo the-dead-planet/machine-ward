@@ -7,6 +7,7 @@ import {
     ClockSliceInput,
     IconRotateInput,
     Slider,
+    Text,
     ToggleSwitch,
     Label,
 } from "@web-ui";
@@ -71,22 +72,16 @@ export const AnimationControls: FC<
                     </Checkbox>
             */}
                 <div className={styles["follow-row"]}>
-                    <div className={styles.field}>
-                         <Label color={color} htmlFor="animation-controls-follow-current-point">{followCurrentPointLabel}</Label>
-                         <ToggleSwitch
-                             color={color}
-                            id="animation-controls-follow-current-point"
-                            aria-label={followCurrentPointLabel}
-                            checked={followCurrentPoint}
-                            onChange={() =>
-                                setAnimationControls((prev) => ({
-                                    ...prev,
-                                    followCurrentPoint:
-                                        !prev.followCurrentPoint,
-                                }))
-                            }
-                        />
-                    </div>
+                    <ToggleSwitch
+                        className={styles.field}
+                        color={color}
+                        id="animation-controls-follow-current-point"
+                        label={<Text as="span" usage="label" color={color}>{followCurrentPointLabel}</Text>}
+                        checked={followCurrentPoint}
+                        onChange={(followCurrentPoint) =>
+                            setAnimationControls((prev) => ({ ...prev, followCurrentPoint }))
+                        }
+                    />
                     {followCurrentPoint && (
                         <div className={`${styles.field} ${styles.zoom}`}>
                              <Label color={color} htmlFor="animation-controls-zoom">

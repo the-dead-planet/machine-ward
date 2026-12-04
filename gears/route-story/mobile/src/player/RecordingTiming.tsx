@@ -4,7 +4,7 @@ import { useMultipleTranslations } from "@apparatus";
 import { Button, Icon, Text, Tooltip } from "@mobile-ui";
 import { useSubjectState } from "@tinker-chest";
 import { FontType, Icons, typographyUsageSpecifications, useStepRepeat, useTheme } from "@ui";
-import { formatRecordingTime, playerPacingLayout, recordingTimeColumns, useRecordingDurationSteps, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { playerPacingLayout, RecordingTimingTerm, recordingTimeColumns, useRecordingDurationSteps, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../model";
 
 const styles = StyleSheet.create({
@@ -14,6 +14,9 @@ const styles = StyleSheet.create({
         gap: 4,
         marginStart: "auto",
         flexShrink: 1,
+    },
+    recordingTimingNarrow: {
+        top: -4,
     },
     equation: {
         flexShrink: 1,
@@ -43,7 +46,7 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
     const [{ isLessThanMd }] = useSubjectState(theme.media$);
     const trackInset = theme.sizes.control.sm.thumbSize / 2
         + (isLessThanMd ? 0 : playerPacingLayout.width + playerPacingLayout.gap);
-    const { animationControls, displayedImageCount, totalRecordingDuration } = useRecordingTiming(animatrix, displayedImageCount$);
+    const { animationControls, terms } = useRecordingTiming(animatrix, displayedImageCount$);
     const { routePlaybackDuration, displayImageDuration } = animationControls;
     const durationSteps = useRecordingDurationSteps(animatrix);
 
@@ -66,30 +69,35 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
     const pauseSteps = durationSteps('displayImageDuration', displayImageDuration);
     const routeRepeat = useStepRepeat(routeSteps.options);
     const pauseRepeat = useStepRepeat(pauseSteps.options);
-    const terms = [
-        { label: routeDurationLabel, value: formatRecordingTime(routePlaybackDuration), operator: '+', steps: routeSteps.buttons, repeat: routeRepeat },
-        { label: imagesLabel, value: `${displayedImageCount ?? '–'} ×`, icon: true },
-        { label: imagePauseLabel, value: formatRecordingTime(displayImageDuration), operator: '=', steps: pauseSteps.buttons, repeat: pauseRepeat },
-        { label: totalLabel, value: totalRecordingDuration === undefined ? '–' : formatRecordingTime(totalRecordingDuration, { alwaysShowMinutes: true }) },
+    const items: (RecordingTimingTerm & {
+        label: string;
+        isTotal?: boolean;
+        steps?: typeof routeSteps.buttons;
+        repeat?: typeof routeRepeat;
+    })[] = [
+        { ...terms.route, label: routeDurationLabel, steps: routeSteps.buttons, repeat: routeRepeat },
+        { ...terms.photos, label: imagesLabel },
+        { ...terms.pause, label: imagePauseLabel, steps: pauseSteps.buttons, repeat: pauseRepeat },
+        { ...terms.total, label: totalLabel, isTotal: true },
     ];
 
     return (
-        <View style={[styles.recordingTiming, { marginEnd: trackInset }]}>
+        <View style={[styles.recordingTiming, isLessThanMd && styles.recordingTimingNarrow, { marginEnd: trackInset }]}>
             <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
                 <View accessible accessibilityRole="image" accessibilityLabel={durationConfigurationLabel}>
                     <Icon icon={Icons.NounProject.Duration} color="tertiary" size="sm" />
                 </View>
             </Tooltip>
             <View style={styles.equation}>
-                {terms.map(({ label, value, icon, operator, steps, repeat }) => (
+                {items.map(({ label, value, icon, operator, steps, repeat, isTotal }) => (
                     <Fragment key={label}>
                         <View style={[styles.equationTerm, styles.equationItem]}>
-                            <Tooltip color="tertiary" content={label === totalLabel ? estimateHint : label} placement="top">
+                            <Tooltip color="tertiary" content={isTotal ? estimateHint : label} placement="top">
                                 <View
                                     style={styles.equationTerm}
                                     accessible
                                     accessibilityLabel={`${label}: ${value}`}
-                                    accessibilityLiveRegion={label === totalLabel ? 'polite' : undefined}
+                                    accessibilityLiveRegion={isTotal ? 'polite' : undefined}
                                 >
                                     {icon && <Icon icon={Icons.NounProject.ImageMarker} color="tertiary" width={13} height={13} />}
                                     <Text

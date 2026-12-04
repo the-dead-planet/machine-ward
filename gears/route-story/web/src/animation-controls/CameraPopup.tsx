@@ -10,9 +10,9 @@ import { AnimationControls } from "./AnimationControls";
 import styles from "./animation-controls.module.css";
 
 export const CameraPopup: FC<ToolPopupProps<Map> & RouteStoryLayerStylingPopupProps<Map> & WebRouteStoryProps> = ({
-    gearId, translationKey, icon, map, animatrix, playbackPresets, onClose,
+    gearId, translationKey, toolIcon, map, animatrix, playbackPresets, onClose,
 }) => {
-    const [anchor] = useSubjectState(icon.anchorRef$);
+    const [anchor] = useSubjectState(toolIcon.anchorRef$);
     const preset = useObservableState(playbackPresets.selected$, undefined);
     const disabled = useObservableState(playbackPresets.disabled$, DEFAULT_PRESETS_DISABLED);
     const [title, camera, close, restore] = useMultipleTranslations([

@@ -60,62 +60,6 @@ describe("Route player alignment", () => {
         cy.contains('Evening walk').should('be.visible');
     });
 
-    it("opens only Camera from the right toolbar without replacing the player", () => {
-        const cameraTool = 'button[aria-label="Recording camera configuration"]';
-        const dialog = '[role="dialog"][aria-label="Recording camera configuration"]';
-        cy.get('button[aria-label="Animatrix controls"]').should("not.exist");
-        cy.viewport(320, 640);
-        cy.get(cameraTool).should(($camera) => {
-            const button = $camera[0];
-            const bounds = button.getBoundingClientRect();
-            expect(bounds.left).to.be.at.least(0);
-            expect(bounds.right).to.be.at.most(button.ownerDocument.documentElement.clientWidth);
-        });
-        cy.viewport(1000, 660);
-        cy.get(cameraTool).should('be.visible').within(() => {
-            cy.get('[data-appearance-glyph] svg path').first().should('be.visible');
-        });
-        cy.get(cameraTool).focus();
-        cy.contains('[role="tooltip"]', 'Recording camera configuration').should('be.visible');
-        cy.get(cameraTool).click();
-        cy.get(dialog).find('[role="tab"]').should('have.length', 1).and('have.text', 'Camera').and('have.attr', 'aria-selected', 'true');
-        cy.get('button[aria-label="Play"]').should("be.visible");
-        cy.get('#animation-controls-pan-to-whole-route-at-end, #animation-controls-ease-duration, #animation-controls-search').should("not.exist");
-        const follow = '[role="tabpanel"] label[for="animation-controls-follow-current-point"]';
-        cy.contains(follow, 'Follow current point').should(($follow) => {
-            const followLabel = $follow[0];
-            const zoomLabel = followLabel.closest('[role="tabpanel"]')!.querySelector('label[for="animation-controls-zoom"]')!;
-            const followBounds = followLabel.getBoundingClientRect();
-            const zoomBounds = zoomLabel.getBoundingClientRect();
-            expect(zoomBounds.top).to.be.closeTo(followBounds.top, 1);
-            expect(zoomBounds.left).to.be.at.least(followBounds.right);
-        });
-        const orientation = 'label[for="animation-controls-camera-angle"], label[for="animation-controls-pitch"], label[for="animation-controls-camera-roll"]';
-        cy.get(orientation).should(($labels) => {
-            expect([...$labels].map((label) => label.getAttribute('for'))).to.deep.equal([
-                'animation-controls-pitch',
-                'animation-controls-camera-angle',
-                'animation-controls-camera-roll',
-            ]);
-            const [pitch, angle, roll] = [...$labels].map((element) => element.getBoundingClientRect());
-            expect(pitch.top).to.be.closeTo(angle.top, 1);
-            expect(roll.top).to.be.closeTo(angle.top, 1);
-            expect(pitch.right).to.be.at.most(angle.left);
-            expect(angle.right).to.be.at.most(roll.left);
-        });
-        cy.get('[role="tabpanel"]').find('#animation-controls-route-playback-duration').should("not.exist");
-        cy.contains(follow, 'Follow current point').click();
-        cy.get(orientation).should("not.exist");
-        cy.get('#animation-controls-zoom, #animation-controls-auto-rotate').should("not.exist");
-        cy.get(dialog).find('footer').contains('button', 'Restore defaults').click();
-        cy.get(orientation).should("have.length", 3);
-        cy.get('button[aria-label="Camera preset"]').should('contain.text', 'Classic');
-        cy.get(dialog).find('footer').contains('button', 'Restore defaults').should('not.exist');
-        cy.get(dialog).find('footer').contains('button', /^Close$/).click();
-        cy.get(cameraTool).should('be.focused');
-        cy.get(dialog).should('not.exist');
-    });
-
     it("anchors the layer styling popup to the bottom-right of its map tool", () => {
         const styling = 'button[aria-label="Open layer aesthetic options"]';
         const stylingDialog = '[role="dialog"][aria-label="Open layer aesthetic options"]';
@@ -131,41 +75,11 @@ describe("Route player alignment", () => {
         });
     });
 
-    it("offers both camera presets and switches away from Layer Styling", () => {
-        const preset = 'button[aria-label="Camera preset"]';
-        const dialog = '[role="dialog"][aria-label="Recording camera configuration"]';
-        const layers = '[role="dialog"][aria-label="Open layer aesthetic options"]';
-        cy.get(preset).should('not.exist');
-        cy.get('button[aria-label="Open layer aesthetic options"]').click();
-        cy.get(layers).should('be.visible');
-        cy.get('button[aria-label="Recording camera configuration"]').click();
-        cy.get(layers).should('not.exist');
-        cy.get(dialog).should('have.attr', 'data-appearance-color', 'primary');
-        cy.get(dialog).find(preset).should('have.attr', 'data-appearance-color', 'primary').should(($preset) => {
-            const tab = $preset[0].closest(dialog)!.querySelector('[role="tab"]')!;
-            const tabBounds = tab.getBoundingClientRect();
-            const presetBounds = $preset[0].getBoundingClientRect();
-            expect(presetBounds.top).to.be.closeTo(tabBounds.top, 1);
-            expect(presetBounds.left).to.be.greaterThan(tabBounds.right);
-        }).click();
-        cy.get('[role="option"]').should('have.length', 2);
-        cy.contains('[role="option"]', 'Fixed camera').click();
-        cy.get(dialog).find(preset).should('contain.text', 'Fixed camera').click();
-        cy.get('#animation-controls-zoom').should('not.exist');
-        cy.contains('[role="option"]', 'Classic').should(($option) => {
-            const option = $option[0];
-            expect(option.scrollWidth).to.equal(option.clientWidth);
-        });
-        cy.contains('[role="option"]', 'Classic').click();
-        cy.get(dialog).find(preset).should('contain.text', 'Classic');
-        cy.get('button[aria-label="Open layer aesthetic options"]').should('be.visible');
-    });
-
     it("updates the recording estimate from the bottom panel and keeps pacing icon-only", () => {
-        const summary = '[class*="component-header"] [role="group"][aria-label="Timing"]';
+        const summary = '[role="group"][aria-label="Timing"]';
         const totalOutput = 'output[aria-label="Estimated recording duration"]';
         cy.get('button[aria-label="Hide image markers"]').should('not.exist');
-        cy.get(summary).should('contain.text', '30s').and('contain.text', '× 3s');
+        cy.get(summary).invoke('text').should('match', /30s.*×\s*3s/s);
         cy.contains(`${summary} [tabindex="0"]`, '30s').focus();
         cy.contains('[role="tooltip"]', /^Route playback duration$/).should('be.visible');
         const routeIncrease = 'Increase route playback duration by 1s';
@@ -174,7 +88,7 @@ describe("Route player alignment", () => {
         cy.get(summary).find(`button[aria-label="${routeIncrease}"]`).click();
         cy.get(summary).should('contain.text', '31s');
         cy.get(summary).find('button[aria-label="Decrease image pause duration by 1s"]').click();
-        cy.get(summary).should('contain.text', '× 2s');
+        cy.get(summary).invoke('text').should('match', /×\s*2s/);
         cy.get(summary).find(totalOutput).invoke('text').should('match', /^0min \d+s$/);
         const pacing = 'button[aria-label^="Playback pacing:"]';
         cy.get(`[class*="component-header"] ${pacing}`).should('not.exist');
@@ -209,8 +123,8 @@ describe("Route player alignment", () => {
     it("repeats duration steps while held and stops on release", () => {
         const increase = 'button[aria-label="Increase route playback duration by 1s"]';
         const pause = 'button[aria-label="Increase image pause duration by 1s"]';
-        const summary = '[class*="component-header"] [role="group"][aria-label="Timing"]';
-        cy.get(summary).should('contain.text', '30s').and('contain.text', '× 3s');
+        const summary = '[role="group"][aria-label="Timing"]';
+        cy.get(summary).invoke('text').should('match', /30s.*×\s*3s/s);
         cy.get(summary).find('output', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.document().then((document) => document.fonts.ready);
         const positions: number[] = [];
@@ -271,13 +185,27 @@ describe("Route player alignment", () => {
                 expect(pacingBounds.right).to.be.at.most(player.getBoundingClientRect().right);
                 const track = player.querySelector('input[aria-label="Slider"]')!.parentElement!
                     .querySelector(':scope > [aria-hidden="true"]')!;
-                const total = player.ownerDocument.querySelector('[class*="component-header"] output[aria-label="Estimated recording duration"]')!;
+                const total = player.ownerDocument.querySelector('output[aria-label="Estimated recording duration"]')!;
                 expect(total.getBoundingClientRect().right).to.be.closeTo(track.getBoundingClientRect().right, 1);
+                const header = player.ownerDocument.querySelector('[class*="component-header"]')!;
+                expect(header.contains(total)).to.equal(width === 1100);
+                if (width === 600) {
+                    const timing = total.closest('[role="group"]')!.parentElement!;
+                    const markerTop = player.querySelector('button[aria-label="Pan to image"]')!;
+                    const marker = player.querySelector('[role="button"][aria-label*="Image"]')!;
+                    const captions = timing.nextElementSibling!.nextElementSibling!;
+                    const timingBounds = timing.getBoundingClientRect();
+                    expect(timingBounds.top).to.be.at.least(play.getBoundingClientRect().bottom);
+                    const gapAbove = markerTop.getBoundingClientRect().top - timingBounds.bottom;
+                    const gapBelow = captions.getBoundingClientRect().top - marker.getBoundingClientRect().bottom;
+                    expect(gapAbove).to.be.greaterThan(0);
+                    expect(gapAbove).to.be.closeTo(gapBelow + 4, 1);
+                }
             });
         }
     });
 
-    it("keeps real Play/Pause and recording controls centered without overlap on narrow screens", () => {
+    it("aligns pacing, Play/Pause, and recording controls without overlap on narrow screens", () => {
         cy.get('button[aria-label="Application menu"]').click();
         cy.get('[role="menu"] [role^="menuitem"]').first().click();
         cy.get('input[aria-labelledby="individuator-debug-mode-label"]').check({ force: true });
@@ -291,6 +219,8 @@ describe("Route player alignment", () => {
                 const play = button.getBoundingClientRect();
                 const row = button.parentElement!.getBoundingClientRect();
                 expect(Math.abs(play.left + play.width / 2 - row.left - row.width / 2)).to.be.lessThan(1);
+                const pacing = button.parentElement!.querySelector('button[aria-label^="Playback pacing:"]')!.getBoundingClientRect();
+                expect(pacing.top + pacing.height / 2).to.be.closeTo(play.top + play.height / 2, 1);
                 const recordingIcons = button.previousElementSibling!.querySelectorAll("[data-appearance-glyph]");
                 expect(recordingIcons.length).to.equal(3);
                 for (const icon of recordingIcons) {

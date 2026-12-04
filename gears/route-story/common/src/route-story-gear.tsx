@@ -258,7 +258,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
 
     private addPopupTool(
         id: string,
-        glyph: string,
+        icon: string,
         title: TranslationId,
         Component: typeof this.layerStylingComponent,
         tooltip = title,
@@ -266,26 +266,26 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         order = 0,
     ): void {
         const { toolsStation } = this.apparatus;
-        const icon = toolsStation.addToolIcon(id, {
+        const toolIcon = toolsStation.addToolIcon(id, {
             placement,
             order,
-            icon: glyph,
+            icon,
             tooltip,
             onClick: () => {
-                if (icon.active$.value) {
+                if (toolIcon.active$.value) {
                     toolsStation.closeToolPopup(id);
                     return;
                 }
-                icon.active$.next(true);
+                toolIcon.active$.next(true);
                 toolsStation.openToolPopup(id);
             },
         });
         toolsStation.addToolPopup(id, {
             title,
-            onClose: () => icon.active$.next(false),
+            onClose: () => toolIcon.active$.next(false),
             contentComponent: this.wrapProps<RouteStoryLayerStylingPopupProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, ToolPopupProps<TMap>>(Component, {
                 ...this.getProps(),
-                icon,
+                toolIcon,
             }),
         });
     }
