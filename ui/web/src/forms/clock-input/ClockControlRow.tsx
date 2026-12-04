@@ -75,7 +75,6 @@ export const ClockControlRow: FC<ClockControlRowProps> = ({
                     />
                 ) : (
                     <CompanionNumberInput
-                        placement={numberInputPlacement}
                         {...appearanceProps}
                         variant={variant}
                         {...numberInput}

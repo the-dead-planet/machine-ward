@@ -41,6 +41,8 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
     icon,
     iconRotateX = 0,
     iconRotateZ = 0,
+    fitContent = false,
+    iconSize: customIconSize,
     iconMotion,
     tooltip,
     tooltipPlacement,
@@ -52,7 +54,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
     ...props
 }) => {
     const theme = useTheme();
-    const iconSize = theme.sizes.control[size].iconSize;
+    const iconSize = customIconSize ?? theme.sizes.control[size].iconSize;
     const effects = theme.appearancePolicies[variant].effects;
     const labelChildren = Children.toArray(children).filter(
         (child) => child !== "",
@@ -121,6 +123,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
                 corners === "hexagon" && effects.depth === "inset",
             [styles["has-icon"]]: !!icon,
             [styles["only-icon"]]: !!icon && !hasLabel,
+            [styles["fit-content"]]: fitContent && corners === "square",
         }),
     };
     const shapeProps = caption

@@ -36,7 +36,7 @@ export class Animatrix {
     public static easeDurationRange: [number, number] = [0, 1000];
     public static playbackPacingOptions: { value: PlaybackPacing; translationKey: AnimatrixTranslationKey }[] = [
         { value: 'timeline', translationKey: AnimatrixTranslationKey.TimelinePacing },
-        { value: 'distance', translationKey: AnimatrixTranslationKey.DistancePacing },
+        { value: 'distance', translationKey: AnimatrixTranslationKey.Constant },
     ];
 
     private controlsStorageId = 'animatrix:controls';

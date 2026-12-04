@@ -4,12 +4,12 @@ import { NumberInput } from "./NumberInput";
 import styles from "./number-input.module.css";
 
 export const CompanionNumberInput: FC<CompanionNumberInputProps> = ({
-    placement,
+    stretchWidth,
     ...props
 }) => (
     <div
         className={styles.companion}
-        style={{ width: getCompanionNumberInputWidth(placement) }}
+        style={{ width: stretchWidth ? "100%" : getCompanionNumberInputWidth(props.size) }}
     >
         <NumberInput {...props} />
     </div>

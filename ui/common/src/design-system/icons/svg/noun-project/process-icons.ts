@@ -1,3 +1,17 @@
+/**
+ * Noun Project icon processing utility.
+ *
+ * This script is original software code belonging to this project
+ * and is distributed under the project's licence.
+ *
+ * The third-party icon assets processed by this script are NOT
+ * covered by that licence. Their usage and redistribution are
+ * governed by their respective individual licences.
+ *
+ * See:
+ * - ./LICENSES.md
+ * - ./icon-registry.json
+ */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -175,6 +189,7 @@ export function processIcons(directory: string, iconName?: string): void {
         console.info(`✔ ${file} (${creator})`);
     }
 
+    registry.sort((first, second) => first.id.localeCompare(second.id, 'en'));
     fs.writeFileSync(registryFile, JSON.stringify(registry, null, 2));
     console.info('\nDone.');
 }

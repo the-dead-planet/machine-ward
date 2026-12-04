@@ -18,5 +18,9 @@ export interface PopupProps extends Pick<PanelProps, 'color' | 'highlightColor' 
     dismissOnClickAway?: boolean;
     visible: boolean;
     onClose: () => void;
+    actions?: {
+        primary: { label: ReactNode; onPress: () => void };
+        secondary?: { label: ReactNode; onPress: () => void };
+    };
     children: ReactNode;
 }

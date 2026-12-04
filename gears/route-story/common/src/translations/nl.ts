@@ -2,6 +2,12 @@ import { GearTranslationKey, TranslationTable } from "@apparatus";
 import { RouteStoryTranslationKey } from "../model";
 
 const nl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['nl'] = {
+    "playback-preset": 'Cameravoorinstelling',
+    "preset-fixed": 'Vaste camera',
+    "recording-camera-configuration": 'Camera-instellingen voor opname',
+    "custom-preset": 'Aangepast',
+    "preset-classic": 'Klassiek',
+    "rename-route": 'Route hernoemen',
     "images": 'Afbeeldingen',
     "shape": 'Vorm',
     "square": 'Vierkant',
@@ -15,7 +21,6 @@ const nl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['nl'] 
     "gear-name": 'Routeverhaal',
     "gear-short-name": 'Verhaal',
     "gear-description": 'Maak een videoverhaal van je GPS-sporen en beeldgegevens',
-    "fit-bounds": 'Doelwit vastleggen',
     "player": 'Routeplayerconfiguratie',
     "no-name": 'Aanduiding nietig',
     "upload-file": 'Bestand met GPS-tracks uploaden',
@@ -43,10 +48,6 @@ const nl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['nl'] 
     "active": 'Actief',
     "inactive": 'Inactief',
     "color": 'Kleur',
-    "width": 'Breedte',
-    "outline-color": 'Omtrekkleur',
-    "outline-width": 'Omtrekbreedte',
-    "variant": 'Variant',
     "solid": 'Doorgetrokken',
     "dashed": 'Gestrept',
     "size": 'Grootte',
@@ -80,6 +81,9 @@ const nl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['nl'] 
     "show-image-layer": 'Afbeeldingslaag tonen',
     "hide-image-layer": 'Afbeeldingslaag verbergen',
     "markers": 'Markeringen',
+    "timing": 'Timing',
+    "playback-duration-configuration": 'Instellingen voor afspeelduur',
+    "camera": 'Camera',
 };
 
 export default nl;

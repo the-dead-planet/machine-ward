@@ -36,7 +36,13 @@ export default function Example(args) {
     const [visible, setVisible] = useState(false);
     return <>
         <Button ref={anchor} onClick={() => setVisible(!visible)}>Toggle popup</Button>
-        <Popup {...args} anchor={anchor} visible={visible} onClose={() => setVisible(false)} />
+        <Popup
+            {...args}
+            anchor={anchor}
+            visible={visible}
+            onClose={() => setVisible(false)}
+            actions={{ primary: { label: 'Close', onPress: () => setVisible(false) } }}
+        />
     </>;
 }`,
 });
@@ -64,6 +70,9 @@ export const Gallery: Story = {
                                     anchor: { current: event.currentTarget },
                                     visible: true,
                                     onClose: () => setActive(null),
+                                    actions: {
+                                        primary: { label: 'Close', onPress: () => setActive(null) },
+                                    },
                                 })
                             }
                         >

@@ -8,12 +8,11 @@ import { GeoJson, getExifTimeEpoch, ParsingResultWithError } from '@tinker-chest
 import { MarkerImage, GearApparatus, parsers } from '@apparatus';
 import bbox from "@turf/bbox";
 import { parseImage, WebMarkerImageData } from './images/image-parser';
-import { AnimationControls } from './animation-controls/AnimationControls';
 import { RouteName } from './file-input/RouteName';
-import { AnimationControlsSearch } from './animation-controls/AnimationControlsSearch';
 import { WebChronoLens } from '@web-apparatus';
 import { RecChip } from './top-bar/RecChip';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
+import { CameraPopup } from './animation-controls/CameraPopup';
 import { registerImageMarkerShortcuts } from './images/tinkers';
 
 const SAMPLE_IMAGE_NAMES = [
@@ -29,12 +28,11 @@ const SAMPLE_IMAGE_NAMES = [
 export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoLens, File, WebMarkerImageData> {
    public routeUploadComponent = RouteName;
    public playerComponent = Player;
-   public animatrixHeaderComponent = AnimationControlsSearch;
-   public animatrixContentComponent = AnimationControls;
    public routeLayerComponent = RouteLayer;
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
+   public cameraComponent = CameraPopup;
    private unregisterImageMarkerShortcuts?: () => void;
 
    public override cleanup(): void {

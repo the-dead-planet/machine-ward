@@ -8,9 +8,14 @@ export interface DropdownOption<T> extends Option<T> {
     icon?: string;
 }
 
-export interface DropdownProps<T> extends AppearanceProps<FillVariant> {
+interface DropdownBaseProps<T> extends AppearanceProps<FillVariant> {
     value: T;
-    options: DropdownOption<T>[];
     onChange?: (value: T) => void;
     placeholder?: string;
+    tooltip?: ReactNode;
 }
+
+export type DropdownProps<T> = DropdownBaseProps<T> & (
+    | { iconOnly: true; options: (DropdownOption<T> & { label: string })[] }
+    | { iconOnly?: false; options: DropdownOption<T>[] }
+);

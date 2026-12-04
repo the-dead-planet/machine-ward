@@ -172,7 +172,6 @@ export const useTooltip = ({
     );
     const pointerOriginRef = useRef<{ x: number; y: number } | null>(null);
     const longPressRecognizedRef = useRef(false);
-    const pointerPressedRef = useRef(false);
 
     const getViewportSize = () => ({
         width: window.visualViewport?.width ?? window.innerWidth,
@@ -261,10 +260,11 @@ export const useTooltip = ({
 
     const child = Children.only(children) as ReactElement<ChildProps>;
     const childProps = child.props;
-    const isMenuTrigger = childProps["aria-haspopup"] === "menu";
+    const popupType = childProps["aria-haspopup"];
+    const isPopupTrigger = popupType === "menu" || popupType === "dialog";
 
     useEffect(() => {
-        if (!isMenuTrigger) {
+        if (!isPopupTrigger) {
             return;
         }
 
@@ -281,7 +281,7 @@ export const useTooltip = ({
             document.removeEventListener("pointerdown", pointerInput, true);
             document.removeEventListener("keydown", keyboardInput, true);
         };
-    }, [isMenuTrigger]);
+    }, [isPopupTrigger]);
 
     const trigger = cloneElement(child, {
         "aria-describedby": visible
@@ -305,7 +305,7 @@ export const useTooltip = ({
             }
         },
         onClick: (event: MouseEvent) => {
-            if (isMenuTrigger) {
+            if (isPopupTrigger) {
                 hoveredRef.current = false;
             }
             focusedRef.current = false;
@@ -332,8 +332,8 @@ export const useTooltip = ({
         },
         onFocus: (event: FocusEvent) => {
             const target = event.currentTarget;
-            // Menu and dialog dismissal can return focus to a menu button after a pointer action.
-            focusedRef.current = !isMenuTrigger || (!pointerInputRef.current && target.matches(":focus-visible"));
+            // Returning focus after a pointer dismissal shouldn't reopen the tooltip.
+            focusedRef.current = !isPopupTrigger || (!pointerInputRef.current && target.matches(":focus-visible"));
             if (focusedRef.current) {
                 setVisible(true);
             }
@@ -347,7 +347,6 @@ export const useTooltip = ({
             childProps.onBlur?.(event);
         },
         onPointerDown: (event: PointerEvent) => {
-            pointerPressedRef.current = true;
             clearLongPress();
             longPressRecognizedRef.current = false;
             pointerOriginRef.current = { x: event.clientX, y: event.clientY };
@@ -370,11 +369,10 @@ export const useTooltip = ({
             childProps.onPointerMove?.(event);
         },
         onPointerLeave: (event: PointerEvent) => {
-            if (pointerPressedRef.current || event.pointerType !== "mouse") {
+            if (pointerOriginRef.current || event.pointerType !== "mouse") {
                 clearLongPress();
                 pointerOriginRef.current = null;
                 longPressRecognizedRef.current = false;
-                pointerPressedRef.current = false;
                 setVisible(false);
             }
             childProps.onPointerLeave?.(event);
@@ -382,7 +380,6 @@ export const useTooltip = ({
         onPointerUp: (event: PointerEvent) => {
             clearLongPress();
             pointerOriginRef.current = null;
-            pointerPressedRef.current = false;
             if (event.pointerType !== "mouse") {
                 setVisible(false);
             }
@@ -392,7 +389,6 @@ export const useTooltip = ({
             clearLongPress();
             pointerOriginRef.current = null;
             longPressRecognizedRef.current = false;
-            pointerPressedRef.current = false;
             setVisible(false);
             childProps.onPointerCancel?.(event);
         },

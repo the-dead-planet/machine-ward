@@ -3,16 +3,14 @@ import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { clamp, useSubjectState } from "@tinker-chest";
 import {
     Animatrix,
-    useAnimationControls,
+    useCameraControls,
 } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { MobileRouteStoryProps } from "../model";
 
 export const useMobileAnimationControls = (
     animatrix: Animatrix,
-    images$: MobileRouteStoryProps["images$"],
     map: Pick<MobileMap, "camera$">,
 ) => {
-    const controls = useAnimationControls(animatrix, images$);
+    const controls = useCameraControls(animatrix);
     const { chronoLens } = useMobileMachineWard();
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
 

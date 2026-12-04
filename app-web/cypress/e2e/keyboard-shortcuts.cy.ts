@@ -190,7 +190,7 @@ describe("Keyboard shortcut overview", () => {
             cy.get('[role="dialog"]').trigger("keydown", { key: "Escape" });
             cy.get('[role="dialog"]').should("not.exist");
             cy.get('button[aria-label="Hide image layer"]').click();
-            cy.get('button[aria-label="Hide image markers"]').click();
+            cy.get('button[aria-label="Route player configuration"]').click();
             cy.get('button[aria-label="Application menu"]').click();
             cy.contains('[role="menu"] [role^="menuitem"]', "Keyboard shortcuts").click();
             cy.get(shortcutRows).first().find('[aria-disabled="true"]').should("have.length", 1)
@@ -200,7 +200,7 @@ describe("Keyboard shortcut overview", () => {
                 .and("have.text", "Not available - To make this shortcut available, show image markers on the map or in the open player.");
             cy.contains('[role="dialog"] button', /^Close$/).click();
             cy.get('[role="dialog"]').should("not.exist");
-            cy.get('button[aria-label="Show image markers"]').click();
+            cy.get('button[aria-label="Route player configuration"]').click();
             cy.get('span[role="button"][aria-pressed="true"]').should("exist");
             cy.get('button[aria-label="Gears"]').click();
             cy.contains('[role="menu"] label', "Route Story").click()

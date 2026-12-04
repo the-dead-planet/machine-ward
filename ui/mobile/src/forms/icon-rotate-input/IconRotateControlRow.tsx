@@ -84,7 +84,7 @@ export const IconRotateControlRow: FC<IconRotateControlRowProps> = ({
             )}
             {showNumberInput ? (
                 <CompanionNumberInput
-                    placement={numberInputPlacement}
+                    unit="°"
                     {...appearanceProps}
                     value={value}
                     onChange={(next) => onChange?.(next)}

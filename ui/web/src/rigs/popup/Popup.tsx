@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import { DEFAULT_FILL_VARIANT, PopupProps } from '@ui';
 import { Transition } from '../../motion/transition';
 import { Panel } from '../../hud';
+import { Button } from '../../gizmos/button';
 import { useOverlayDismiss } from '../useOverlayDismiss';
 import { usePopupPosition } from './usePopupPosition';
 import styles from './popup.module.css';
@@ -29,6 +30,7 @@ export const Popup: FC<Props> = ({
     className,
     style,
     children,
+    actions,
     ...props
 }) => {
     const { containerRef, popupPosition } = usePopupPosition({
@@ -69,6 +71,18 @@ export const Popup: FC<Props> = ({
                     elevationLayer="popup"
                 >
                     {children}
+                    {actions && (
+                        <footer className={styles.footer}>
+                            {actions.secondary && (
+                                <Button variant={variant} color={props.color} onClick={actions.secondary.onPress}>
+                                    {actions.secondary.label}
+                                </Button>
+                            )}
+                            <Button variant="fill" color={props.color} onClick={actions.primary.onPress}>
+                                {actions.primary.label}
+                            </Button>
+                        </footer>
+                    )}
                 </Panel>
             </Transition>
         </div>,

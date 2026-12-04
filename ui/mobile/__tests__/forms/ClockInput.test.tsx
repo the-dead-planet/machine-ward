@@ -161,10 +161,10 @@ test.each(["start", "end", "above", "below"] as const)(
         const vertical = numberInputPlacement === "above" || numberInputPlacement === "below";
         expect(flex).toBe(0);
         expect(screen.getByLabelText("Duration (minutes)").parent?.parent?.parent).toHaveStyle({
-            width: getCompanionNumberInputWidth(numberInputPlacement),
+            width: vertical ? "100%" : getCompanionNumberInputWidth(),
         });
         expect(screen.getByLabelText("Duration (seconds)").parent?.parent?.parent).toHaveStyle({
-            width: getCompanionNumberInputWidth(numberInputPlacement),
+            width: vertical ? "100%" : getCompanionNumberInputWidth(),
         });
         expect(StyleSheet.flatten(fields?.props.style).width).toBe(vertical ? "100%" : undefined);
         await screen.unmount();

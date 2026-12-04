@@ -10,8 +10,7 @@
     display: flex;
     align-items: center;
     height: var(--size-control-height);
-    padding: var(--size-control-padding-block)
-        var(--size-control-padding-inline);
+    padding: var(--size-control-padding-block) var(--spacing-xs);
     gap: var(--size-control-gap);
     font-size: var(--size-control-font-size);
     line-height: 1.1;

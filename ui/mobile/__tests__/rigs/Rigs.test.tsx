@@ -106,6 +106,36 @@ describe('Mobile rig content', () => {
         theme.destroy();
     });
 
+    it('only shows the FileInput rename action when opted in and submits from the mobile keyboard', async () => {
+        const theme = new Theme(themeSpecifications[ThemeName.Default].light, media);
+        const onRename = jest.fn();
+        const content = (rename?: (name: string) => void) => (
+            <ThemeContext.Provider value={theme}>
+                <FileInput
+                    type={['public.item']}
+                    fileName="route.gpx"
+                    fileLabel="Upload"
+                    noNameLabel="No file"
+                    renameLabel="Rename route"
+                    onUpload={() => undefined}
+                    onRename={rename}
+                />
+            </ThemeContext.Provider>
+        );
+        const screen = await render(content());
+        expect(screen.queryByRole('button', { name: 'Rename route' })).toBeNull();
+        await screen.rerender(content(onRename));
+        await fireEvent.press(screen.getByRole('button', { name: 'Rename route' }));
+        const editor = screen.getByLabelText('Rename route');
+        expect(editor).toHaveDisplayValue('route.gpx');
+        expect(screen.queryByRole('button', { name: 'Rename route' })).toBeNull();
+        await fireEvent(editor, 'submitEditing', { nativeEvent: { text: ' Evening walk ' } });
+        expect(onRename).toHaveBeenCalledWith('Evening walk');
+        expect(screen.getByRole('button', { name: 'Rename route' })).toBeVisible();
+        await screen.unmount();
+        theme.destroy();
+    });
+
     it('keeps FileInput labels independent of button interaction and disables both actions', async () => {
         const theme = new Theme(themeSpecifications[ThemeName.Default].light, media);
         const onPurge = jest.fn();

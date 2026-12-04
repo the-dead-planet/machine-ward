@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
-import { useSubjectState } from "@tinker-chest";
+import { useObservableState } from "@tinker-chest";
 
 interface Props {
     map: MobileMap;
@@ -8,13 +8,10 @@ interface Props {
 
 export const Popups: FC<Props> = ({ map }) => {
     const { toolsStation } = useMobileMachineWard();
-    const [toolPopups] = useSubjectState(toolsStation.toolPopups$);
-
-    return (
-        <>
-            {[...toolPopups.entries()].map(([id, popup]) => (
-                <popup.contentComponent key={id} map={map} onClose={popup.onClose} />
-            ))}
-        </>
-    );
+    const active = useObservableState(toolsStation.activeToolPopup$, null);
+    if (!active) {
+        return null;
+    }
+    const { id, popup } = active;
+    return <popup.contentComponent key={id} map={map} onClose={() => toolsStation.closeToolPopup(id)} />;
 };

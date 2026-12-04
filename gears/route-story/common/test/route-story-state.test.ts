@@ -5,7 +5,7 @@ import { StorageKeeper } from "@apparatus";
 import { cleanUpRouteStoryState, defaultRouteStoryState, restoreRouteStoryStyling } from "../src";
 
 describe("Route story saved state", () => {
-    it("restores styling without turning hidden layers and slider controls back on", () => {
+    it("restores styling without turning the hidden map layer or viewport ranges back on", () => {
         const state = cleanUpRouteStoryState({
             markerLayerVisibility: false,
             markerPlayerVisibility: false,
@@ -17,12 +17,11 @@ describe("Route story saved state", () => {
         expect(restoreRouteStoryStyling(state, defaultRouteStoryState)).to.deep.equal({
             ...defaultRouteStoryState,
             markerLayerVisibility: false,
-            markerPlayerVisibility: false,
             viewportRangePlayerVisibility: false,
         });
     });
 
-    it("persists independent player and layer visibility with route styling", async () => {
+    it("ignores saved timeline marker visibility while restoring other visibility and styling", async () => {
         const values = new Map<string, string>();
         const keeper = new StorageKeeper({
             getItem: async (key) => values.get(key) ?? null,
@@ -47,7 +46,7 @@ describe("Route story saved state", () => {
             "route-story:state",
             cleanUpRouteStoryState,
         );
-        expect(restored.value.markerPlayerVisibility).to.equal(false);
+        expect(restored.value.markerPlayerVisibility).to.equal(true);
         expect(restored.value.markerLayerVisibility).to.equal(false);
         expect(restored.value.viewportRangePlayerVisibility).to.equal(false);
         expect(restored.value.routeStyleActive).to.deep.equal(defaultRouteStoryState.routeStyleActive);

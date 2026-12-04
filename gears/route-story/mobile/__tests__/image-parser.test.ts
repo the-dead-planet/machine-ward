@@ -22,6 +22,7 @@ jest.mock('../src/animation-controls/AnimationControlsSearch', () => ({}));
 jest.mock('../src/animation-controls/AnimationControls', () => ({}));
 jest.mock('../src/top-bar/RecChip', () => ({}));
 jest.mock('../src/layer-styling/LayerStylingPopup', () => ({}));
+jest.mock('../src/animation-controls/CameraPopup', () => ({}));
 jest.mock('@bam.tech/react-native-image-resizer', () => ({ createResizedImage: jest.fn() }));
 jest.mock('@apparatus', () => ({ glitchmitter: { transmit: jest.fn() } }));
 jest.mock('@the-dead-planet/machine-ward-gears-route-story-common', () => {

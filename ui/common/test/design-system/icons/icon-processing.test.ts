@@ -37,6 +37,8 @@ describe('Icon processing', function () {
         const originalRegistry: RegistryEntry[] = JSON.parse(
             fs.readFileSync(registryFile, 'utf8'),
         );
+        expect(originalRegistry.map(({ id }) => id)).to.deep.equal(['first', 'second']);
+        fs.writeFileSync(registryFile, JSON.stringify([...originalRegistry].reverse()));
         const secondOutput = fs.readFileSync(
             path.join(directory, 'output/second.svg'),
             'utf8',
@@ -69,16 +71,17 @@ describe('Icon processing', function () {
         ).not.to.include('<text');
 
         fs.writeFileSync(
-            path.join(directory, 'raw/third.svg'),
+            path.join(directory, 'raw/middle.svg'),
             rawIcon('Dave'),
         );
-        processIcons(directory, 'third');
+        processIcons(directory, 'middle');
         const appendedRegistry: RegistryEntry[] = JSON.parse(
             fs.readFileSync(registryFile, 'utf8'),
         );
-        expect(appendedRegistry.slice(0, 2)).to.deep.equal(updatedRegistry);
-        expect(appendedRegistry[2]).to.include({
-            id: 'third',
+        expect(appendedRegistry.map(({ id }) => id)).to.deep.equal(['first', 'middle', 'second']);
+        expect([appendedRegistry[0], appendedRegistry[2]]).to.deep.equal(updatedRegistry);
+        expect(appendedRegistry[1]).to.include({
+            id: 'middle',
             creator: 'Dave',
         });
 
@@ -86,7 +89,7 @@ describe('Icon processing', function () {
             path.join(directory, 'raw/second.svg'),
             rawIcon('Bob'),
         );
-        fs.unlinkSync(path.join(directory, 'raw/third.svg'));
+        fs.unlinkSync(path.join(directory, 'raw/middle.svg'));
         processIcons(directory);
         expect(JSON.parse(fs.readFileSync(registryFile, 'utf8'))).to.deep.equal(
             updatedRegistry,

@@ -18,6 +18,11 @@ export interface ButtonProps extends AppearanceProps<SurfaceVariant> {
     corners?: CornerVariant;
     iconRotateX?: number;
     iconRotateZ?: number;
+    /**
+     * Removes the standard size and padding around content on square buttons.
+     */
+    fitContent?: boolean;
+    iconSize?: number;
     iconMotion?: IconMotion;
     tooltip?: ReactNode;
     tooltipPlacement?: TooltipProps['placement'];

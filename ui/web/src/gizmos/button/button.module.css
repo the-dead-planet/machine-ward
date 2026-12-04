@@ -19,6 +19,13 @@
     padding-inline: var(--size-control-icon-padding-inline);
 }
 
+.button.fit-content {
+    width: fit-content;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+}
+
 .icon {
     pointer-events: none;
     color: inherit;

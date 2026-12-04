@@ -2,7 +2,7 @@
     background-color: var(--appearance-default-surface);
     position: relative;
     display: grid;
-    grid-template-columns: max-content max-content 1fr max-content max-content;
+    grid-template-columns: max-content max-content minmax(0, 1fr) max-content max-content;
     grid-template-rows: max-content max-content minmax(
             0,
             1fr
@@ -27,7 +27,6 @@
 .icons {
     box-sizing: border-box;
     pointer-events: none;
-    overflow: hidden;
     z-index: 2;
 }
 
@@ -56,7 +55,7 @@
 }
 
 .icon-button {
-    filter: var(--elevation-floating-down-filter);
+    filter: var(--elevation-raised-down-filter);
 }
 
 .icons.left .icon-button:nth-child(even) {
@@ -209,9 +208,13 @@
     grid-template-rows: 1fr;
 }
 
+.toolbar.bottom .slide-clip {
+    min-height: 0;
+    overflow: clip;
+}
+
 .toolbar.bottom .component {
     max-height: 30dvh;
-    min-height: 0;
     overflow: auto;
 }
 

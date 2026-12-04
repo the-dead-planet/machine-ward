@@ -1,5 +1,5 @@
 import type * as maplibregl from "maplibre-gl";
-import { FC } from "react";
+import { FC, ReactNode } from "react";
 import { BehaviorSubject, Observable } from "rxjs";
 import classNames from "classnames";
 import { MarkerImage, useMultipleTranslations } from "@apparatus";
@@ -40,6 +40,7 @@ interface Props {
     fitBoundsHandler: (map: maplibregl.Map, boundingBox?: GeoJSON.BBox) => void;
     animatrix: Animatrix;
     className?: string;
+    timing?: ReactNode;
 }
 
 export const SliderWithMarkers: FC<Props> = ({
@@ -58,6 +59,7 @@ export const SliderWithMarkers: FC<Props> = ({
     fitBoundsHandler,
     animatrix,
     className,
+    timing,
 }) => {
     const [routeTimes] = useSubjectState(routeTimes$);
     const [progressMs] = useSubjectState(progressMs$);
@@ -87,7 +89,8 @@ export const SliderWithMarkers: FC<Props> = ({
     };
 
     return (
-        <div className={classNames(styles['container'], className)}>
+        <div className={classNames(styles['container'], { [styles['with-timing']]: !!timing }, className)}>
+            {timing}
             <div className={styles['slider-container']}>
                 {showImageMarkers ? (
                     <SliderMarkers

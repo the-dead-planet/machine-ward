@@ -1,12 +1,13 @@
 import { FC } from "react";
-import { ToolPanelProps, useMultipleTranslations } from "@apparatus";
+import { useMultipleTranslations } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { MobileMap } from "@mobile-apparatus";
 import { TextInput } from "@mobile-ui";
+import type { ColorVariant } from "@ui";
 import { MobileRouteStoryProps } from "../model";
 
-export const AnimationControlsSearch: FC<ToolPanelProps<MobileMap> & MobileRouteStoryProps> = ({
+export const AnimationControlsSearch: FC<Pick<MobileRouteStoryProps, "animatrix"> & { color: ColorVariant }> = ({
     animatrix,
+    color,
 }) => {
     const [searchQuery, setSearchQuery] = useSubjectState(animatrix.searchQuery$);
 
@@ -18,6 +19,7 @@ export const AnimationControlsSearch: FC<ToolPanelProps<MobileMap> & MobileRoute
 
     return (
         <TextInput
+            color={color}
             // id="animation-controls-search"
             variant="fill-inverse"
             value={searchQuery}

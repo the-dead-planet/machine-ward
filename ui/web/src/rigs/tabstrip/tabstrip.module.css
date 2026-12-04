@@ -4,6 +4,12 @@
     width: 100%;
 }
 
+.header-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+}
+
 .header {
     display: flex;
     position: relative;

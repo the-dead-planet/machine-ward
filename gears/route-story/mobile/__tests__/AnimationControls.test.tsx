@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react-native";
 import { BehaviorSubject } from "rxjs";
 import { CameraRef } from "@maplibre/maplibre-react-native";
 import { MarkerImage } from "@apparatus";
-import { Animatrix } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, getDisplayedImageCount$, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { useMobileAnimationControls } from "../src/animation-controls/useMobileAnimationControls";
 import { MobileMarkerImageData } from "../src/images/image-parser";
 
@@ -28,16 +28,44 @@ jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
     ...jest.requireActual(
         "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/useAnimationControls",
     ),
+    ...jest.requireActual(
+        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/useRecordingTiming",
+    ),
 }));
 
 const mockIsPlaying = new BehaviorSubject(false);
 
-test("shares timing totals and search, and previews native camera changes only while paused", async () => {
+test("counts the latest assigned photos only while Timing is mounted", async () => {
     const animatrix = new Animatrix();
+    const distanceFraction = jest.fn(() => 0);
     const images$ = new BehaviorSubject<MarkerImage<MobileMarkerImageData>[]>([
-        { id: 1, name: "Displayed", progress: 1, distanceFraction: 0 },
+        { id: 1, name: "Displayed", progress: 1, get distanceFraction() { return distanceFraction(); } },
         { id: 2, name: "Unassigned", progress: 1 },
     ]);
+    const displayedImageCount$ = getDisplayedImageCount$(images$);
+    expect(distanceFraction).not.toHaveBeenCalled();
+    const renderTiming = () => renderHook(() => useRecordingTiming(animatrix, displayedImageCount$));
+    const { result, unmount } = await renderTiming();
+    expect(result.current.displayedImageCount).toBe(1);
+    expect(result.current.totalRecordingDuration).toBe(33000);
+    const reads = distanceFraction.mock.calls.length;
+    const readCount = jest.fn();
+    const summarySubscription = displayedImageCount$.subscribe(readCount);
+    expect(readCount).toHaveBeenLastCalledWith(1);
+    expect(distanceFraction).toHaveBeenCalledTimes(reads);
+    summarySubscription.unsubscribe();
+    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, displayImageDuration: 5000 }));
+    expect(result.current.totalRecordingDuration).toBe(35000);
+    expect(distanceFraction).toHaveBeenCalledTimes(reads);
+    await unmount();
+    await act(() => images$.next([...images$.value, { id: 3, name: "New", progress: 1, distanceFraction: 1 }]));
+    expect(distanceFraction).toHaveBeenCalledTimes(reads);
+    const remounted = await renderTiming();
+    expect(remounted.result.current.totalRecordingDuration).toBe(40000);
+});
+
+test("previews native camera changes only while paused", async () => {
+    const animatrix = new Animatrix();
     const camera: CameraRef = {
         jumpTo: jest.fn(),
         easeTo: jest.fn(),
@@ -48,26 +76,8 @@ test("shares timing totals and search, and previews native camera changes only w
     };
     const map = { camera$: new BehaviorSubject<CameraRef | null>(camera) };
     const { result, unmount } = await renderHook(() =>
-        useMobileAnimationControls(animatrix, images$, map),
+        useMobileAnimationControls(animatrix, map),
     );
-    expect(result.current.displayedImageCount).toBe(1);
-    expect(result.current.totalRecordingDuration).toBe(33000);
-    await act(() => {
-        result.current.setAnimationControls((previous) => ({
-            ...previous,
-            displayImageDuration: 5000,
-            routePlaybackDuration: 60000,
-        }));
-    });
-    expect(result.current.totalRecordingDuration).toBe(65000);
-
-    await act(() => animatrix.searchQuery$.next("DISTANCE"));
-    expect(result.current.showGeneral).toBe(true);
-    expect(result.current.showFollowCurrentPoint).toBe(false);
-    await act(() => animatrix.searchQuery$.next("pitch"));
-    expect(result.current.showGeneral).toBe(false);
-    expect(result.current.showFollowCurrentPoint).toBe(true);
-    expect(result.current.matchesSearch(result.current.pitchLabel)).toBe(true);
 
     await act(() => {
         result.current.changeZoom(100);

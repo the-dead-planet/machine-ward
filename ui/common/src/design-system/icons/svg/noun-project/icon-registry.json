@@ -88,9 +88,25 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "bug",
+    "title": "bug",
+    "creator": "WR Graphic Garage",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
     "id": "camera-recording",
     "title": "camera recording",
-    "creator": "Vector Place",
+    "creator": "alfaf",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "camera-video",
+    "title": "camera video",
+    "creator": "Unknown Artist",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
@@ -152,6 +168,30 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "chart-line-constant",
+    "title": "chart line constant",
+    "creator": "Alvida",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "chart-line-variable",
+    "title": "chart line variable",
+    "creator": "Alvida",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "chevron-down-double",
+    "title": "chevron down double",
+    "creator": "Colourcreatype",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
     "id": "chevron-down-double-square-fill",
     "title": "chevron down double square fill",
     "creator": "Colourcreatype",
@@ -168,8 +208,8 @@
     "license": "CC BY 3.0"
   },
   {
-    "id": "chevron-down-double",
-    "title": "chevron down double",
+    "id": "chevron-down-single",
+    "title": "chevron down single",
     "creator": "Colourcreatype",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
@@ -184,14 +224,6 @@
     "license": "CC BY 3.0"
   },
   {
-    "id": "chevron-down-single",
-    "title": "chevron down single",
-    "creator": "Colourcreatype",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
     "id": "clear",
     "title": "clear",
     "creator": "The Icon Z",
@@ -200,17 +232,17 @@
     "license": "CC BY 3.0"
   },
   {
-    "id": "close-cross-fill",
-    "title": "close cross fill",
-    "creator": "Melisa Lutfiani",
+    "id": "close-cross",
+    "title": "close cross",
+    "creator": "Evloxx Studio",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
   },
   {
-    "id": "close-cross",
-    "title": "close cross",
-    "creator": "Evloxx Studio",
+    "id": "close-cross-fill",
+    "title": "close cross fill",
+    "creator": "Melisa Lutfiani",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
@@ -256,9 +288,25 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "duration",
+    "title": "duration",
+    "creator": "mimumi",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
     "id": "e-bike-side-01",
     "title": "e bike side 01",
     "creator": "Zero Team0",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "edit-time",
+    "title": "edit time",
+    "creator": "Miftakhul Rizky",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
@@ -288,9 +336,81 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "glitch",
+    "title": "glitch",
+    "creator": "gravisio",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "go-to",
+    "title": "go to",
+    "creator": "Zach Bogart",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "hazard",
+    "title": "hazard",
+    "creator": "Adrien Coquet",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "hide",
+    "title": "hide",
+    "creator": "Heztasia",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "hint",
+    "title": "hint",
+    "creator": "Nevan Hidayat",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
     "id": "image-marker",
     "title": "image marker",
     "creator": "Andrejs Kirma",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "image-marker-hidden",
+    "title": "image marker hidden",
+    "creator": "Andrejs Kirma",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "info",
+    "title": "info",
+    "creator": "Chehuna",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "intel",
+    "title": "intel",
+    "creator": "gravisio",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "jump-to",
+    "title": "jump to",
+    "creator": "Zach Bogart",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
@@ -320,6 +440,22 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "link",
+    "title": "link",
+    "creator": "Gregor Cresnar",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "loading",
+    "title": "loading",
+    "creator": "MUHAMAD KHOTIBUL UMAM",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
     "id": "map-layout",
     "title": "map layout",
     "creator": "khoiriyah",
@@ -328,16 +464,16 @@
     "license": "CC BY 3.0"
   },
   {
-    "id": "minus-outlined",
-    "title": "minus outlined",
+    "id": "minus",
+    "title": "minus",
     "creator": "Lorena Salagre",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
   },
   {
-    "id": "minus",
-    "title": "minus",
+    "id": "minus-outlined",
+    "title": "minus outlined",
     "creator": "Lorena Salagre",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
@@ -363,6 +499,14 @@
     "id": "navigate-to",
     "title": "navigate to",
     "creator": "Gulalicon",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "next",
+    "title": "next",
+    "creator": "Widyatmoko",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
@@ -408,14 +552,6 @@
     "license": "CC BY 3.0"
   },
   {
-    "id": "plus-outlined",
-    "title": "plus outlined",
-    "creator": "Lorena Salagre",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
     "id": "plus",
     "title": "plus",
     "creator": "Lorena Salagre",
@@ -424,9 +560,33 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "plus-outlined",
+    "title": "plus outlined",
+    "creator": "Lorena Salagre",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "previous",
+    "title": "previous",
+    "creator": "Widyatmoko",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
     "id": "recording",
     "title": "recording",
     "creator": "Lora",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "rename",
+    "title": "rename",
+    "creator": "Muhammad Ahsanu Nadia",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
@@ -496,6 +656,46 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "secured",
+    "title": "secured",
+    "creator": "pojok_icon",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "share",
+    "title": "share",
+    "creator": "Dierys Design",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "share-link",
+    "title": "share link",
+    "creator": "Dierys Design",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "show",
+    "title": "show",
+    "creator": "Heztasia",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "speed",
+    "title": "speed",
+    "creator": "Dierys Design",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
     "id": "stop-recording",
     "title": "stop recording",
     "creator": "shashank singh",
@@ -523,6 +723,14 @@
     "id": "target",
     "title": "target",
     "creator": "DinosoftLabs",
+    "source": "The Noun Project",
+    "href": "https://thenounproject.com",
+    "license": "CC BY 3.0"
+  },
+  {
+    "id": "time-management",
+    "title": "time management",
+    "creator": "Firza Alamsyah",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
@@ -643,150 +851,6 @@
     "id": "zeppelin-side-02",
     "title": "zeppelin side 02",
     "creator": "karyative",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "share",
-    "title": "share",
-    "creator": "Dierys Design",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "share-link",
-    "title": "share link",
-    "creator": "Dierys Design",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "link",
-    "title": "link",
-    "creator": "Gregor Cresnar",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "image-marker-hidden",
-    "title": "image marker hidden",
-    "creator": "Andrejs Kirma",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "next",
-    "title": "next",
-    "creator": "Widyatmoko",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "previous",
-    "title": "previous",
-    "creator": "Widyatmoko",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "show",
-    "title": "show",
-    "creator": "Heztasia",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "hide",
-    "title": "hide",
-    "creator": "Heztasia",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "info",
-    "title": "info",
-    "creator": "Chehuna",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "jump-to",
-    "title": "jump to",
-    "creator": "Zach Bogart",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "go-to",
-    "title": "go to",
-    "creator": "Zach Bogart",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "hint",
-    "title": "hint",
-    "creator": "Nevan Hidayat",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "glitch",
-    "title": "glitch",
-    "creator": "gravisio",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "bug",
-    "title": "bug",
-    "creator": "WR Graphic Garage",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "hazard",
-    "title": "hazard",
-    "creator": "Adrien Coquet",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "intel",
-    "title": "intel",
-    "creator": "gravisio",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "secured",
-    "title": "secured",
-    "creator": "pojok_icon",
-    "source": "The Noun Project",
-    "href": "https://thenounproject.com",
-    "license": "CC BY 3.0"
-  },
-  {
-    "id": "loading",
-    "title": "loading",
-    "creator": "MUHAMAD KHOTIBUL UMAM",
     "source": "The Noun Project",
     "href": "https://thenounproject.com",
     "license": "CC BY 3.0"
