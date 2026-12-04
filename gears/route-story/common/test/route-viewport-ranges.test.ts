@@ -1,6 +1,5 @@
 import { expect } from "chai";
 import { Cartomancer, ChronoLens, GearApparatus, ToolsStation, Translatron } from "@apparatus";
-import { BehaviorSubject } from "rxjs";
 import { GeoJson } from "@tinker-chest";
 import { SliderRange } from "@ui";
 import { getRouteGeometryData, draggingImage$, draggingPlacement$ } from "../src";
