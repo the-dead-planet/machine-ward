@@ -30,8 +30,8 @@ export const CameraPopup: FC<ToolPopupProps<Map> & RouteStoryLayerStylingPopupPr
         <Popup
             visible
             anchor={anchor as unknown as React.RefObject<HTMLElement | null>}
-            triggerAnchor="bottom-left"
-            popupAnchor="top-right"
+            triggerAnchor="top-left"
+            popupAnchor="bottom-right"
             color="primary"
             variant="fill-inverse"
             popupClassName={styles['camera-popup']}

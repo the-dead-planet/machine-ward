@@ -19,8 +19,8 @@
     padding-inline: var(--size-control-icon-padding-inline);
 }
 
-.button.fit-icon {
-    width: auto;
+.button.fit-content {
+    width: fit-content;
     height: auto;
     min-width: 0;
     padding: 0;

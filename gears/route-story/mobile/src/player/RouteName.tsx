@@ -45,6 +45,7 @@ export const RouteName: FC<ToolPanelProps<MobileMap> & MobileRouteStoryProps> = 
             <FileInput
                 style={styles.routeFile}
                 mutiple
+                size="xs"
                 fileIcon={geojson ? Icons.NounProject.ReplaceFile : Icons.NounProject.Upload}
                 fileName={routeName}
                 fileNameProps={{ variant: 'ghost' }}

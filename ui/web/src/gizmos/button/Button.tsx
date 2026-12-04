@@ -41,7 +41,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
     icon,
     iconRotateX = 0,
     iconRotateZ = 0,
-    fitIcon = false,
+    fitContent = false,
     iconSize: customIconSize,
     iconMotion,
     tooltip,
@@ -123,7 +123,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
                 corners === "hexagon" && effects.depth === "inset",
             [styles["has-icon"]]: !!icon,
             [styles["only-icon"]]: !!icon && !hasLabel,
-            [styles["fit-icon"]]: fitIcon && corners === "square" && !!icon && !hasLabel,
+            [styles["fit-content"]]: fitContent && corners === "square",
         }),
     };
     const shapeProps = caption

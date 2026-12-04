@@ -72,7 +72,7 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
     icon,
     iconRotateX = 0,
     iconRotateZ = 0,
-    fitIcon = false,
+    fitContent = false,
     iconSize: customIconSize,
     iconMotion,
     children,
@@ -121,16 +121,16 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
         (child) => child !== "",
     );
     const controlSize = theme.sizes.control[size];
-    const fitsIcon = fitIcon && corners === "square" && !!icon && labelChildren.length === 0;
+    const fitsContent = fitContent && corners === "square";
 
     const container: MutableViewStyle = {
-        height: fitsIcon ? undefined : controlSize.height,
-        minWidth: icon && !fitsIcon ? controlSize.height : undefined,
+        height: fitsContent ? undefined : controlSize.height,
+        minWidth: icon && !fitsContent ? controlSize.height : undefined,
         paddingHorizontal:
-            fitsIcon ? 0 : labelChildren.length === 0
+            fitsContent ? 0 : labelChildren.length === 0
                 ? controlSize.iconPaddingInline
                 : controlSize.paddingInline,
-        paddingVertical: fitsIcon ? 0 : controlSize.paddingBlock,
+        paddingVertical: fitsContent ? 0 : controlSize.paddingBlock,
         gap: controlSize.gap,
         backgroundColor: appearance.surface,
         borderColor: appearance.border.color,

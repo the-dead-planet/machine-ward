@@ -11,6 +11,7 @@ export { default as BikerSide01 } from './output/biker-side-01.svg';
 export { default as BrokenBox } from './output/broken-box.svg';
 export { default as Bug } from './output/bug.svg';
 export { default as CameraRecording } from './output/camera-recording.svg';
+export { default as CameraVideo } from './output/camera-video.svg';
 export { default as CameraVideoFront } from './output/camera-video-front.svg';
 export { default as CameraVideoSide } from './output/camera-video-side.svg';
 export { default as CarFront01 } from './output/car-front-01.svg';

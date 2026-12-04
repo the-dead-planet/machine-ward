@@ -32,6 +32,7 @@ export const buttonStoryArgs = {
     activeGlow: 'none',
     size: 'sm',
     corners: 'square',
+    fitContent: false,
     highlighted: false,
     disabled: false,
     tooltip: '',

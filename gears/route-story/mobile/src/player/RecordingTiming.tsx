@@ -62,8 +62,8 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
         { n: animatrix.namespace, t: animatrix.translationKey.EstimatedRecordingDuration },
         { n: animatrix.namespace, t: animatrix.translationKey.RecordingDurationEstimateHint },
     ]);
-    const routeSteps = durationSteps('routePlaybackDuration', routeDurationLabel, routePlaybackDuration);
-    const pauseSteps = durationSteps('displayImageDuration', imagePauseLabel, displayImageDuration);
+    const routeSteps = durationSteps('routePlaybackDuration', routePlaybackDuration);
+    const pauseSteps = durationSteps('displayImageDuration', displayImageDuration);
     const routeRepeat = useStepRepeat(routeSteps.options);
     const pauseRepeat = useStepRepeat(pauseSteps.options);
     const terms = [
@@ -74,76 +74,76 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
     ];
 
     return (
-                <View style={[styles.recordingTiming, { marginEnd: trackInset }]}>
-                    <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
-                        <View accessible accessibilityRole="image" accessibilityLabel={durationConfigurationLabel}>
-                            <Icon icon={Icons.NounProject.Duration} color="tertiary" size="sm" />
-                        </View>
-                    </Tooltip>
-                    <View style={styles.equation}>
-                        {terms.map(({ label, value, icon, operator, steps, repeat }) => (
-                            <Fragment key={label}>
-                                <View style={[styles.equationTerm, styles.equationItem]}>
-                                 <Tooltip color="tertiary" content={label === totalLabel ? estimateHint : label} placement="top">
-                                    <View
-                                        style={styles.equationTerm}
-                                        accessible
-                                        accessibilityLabel={`${label}: ${value}`}
-                                        accessibilityLiveRegion={label === totalLabel ? 'polite' : undefined}
-                                    >
-                                        {icon && <Icon icon={Icons.NounProject.ImageMarker} color="tertiary" width={13} height={13} />}
-                                        <Text
-                                            usage="label"
-                                            color="tertiary"
-                                            fontType={FontType.Numeric}
-                                            tabular
-                                            style={icon ? undefined : {
-                                                minWidth: recordingTimeColumns(value) * typographyUsageSpecifications.label.fontSize / 2,
-                                                textAlign: 'right',
-                                            }}
-                                        >
-                                            {value}
-                                        </Text>
-                                    </View>
-                                </Tooltip>
-                                {steps && repeat && (
-                                    <View>
-                                        {steps.map(({ direction, label: stepLabel, disabled }) => (
-                                            <Button
-                                                key={direction}
-                                                icon={Icons.NounProject.ChevronDownSingle}
-                                                iconRotateZ={direction > 0 ? 180 : 0}
-                                                fitIcon
-                                                iconSize={7}
-                                                size="xs"
-                                                color="tertiary"
-                                                variant="ghost"
-                                                accessibilityLabel={stepLabel}
-                                                tooltip={stepLabel}
-                                                tooltipPlacement={direction > 0 ? "top" : "bottom"}
-                                                showTooltipConnection
-                                                disabled={disabled}
-                                                onPressIn={() => repeat.start(direction)}
-                                                onPressOut={repeat.stop}
-                                                accessibilityActions={[{ name: 'activate' }]}
-                                                onAccessibilityAction={(event) => {
-                                                    if (!disabled && event.nativeEvent.actionName === 'activate') {
-                                                        repeat.changeBy(direction);
-                                                    }
-                                                }}
-                                            />
-                                        ))}
-                                    </View>
-                                )}
-                                </View>
-                                {operator && (
-                                    <Text usage="label" color="tertiary" fontType={FontType.Numeric}>
-                                        {operator}
-                                    </Text>
-                                )}
-                            </Fragment>
-                        ))}
-                    </View>
+        <View style={[styles.recordingTiming, { marginEnd: trackInset }]}>
+            <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
+                <View accessible accessibilityRole="image" accessibilityLabel={durationConfigurationLabel}>
+                    <Icon icon={Icons.NounProject.Duration} color="tertiary" size="sm" />
                 </View>
+            </Tooltip>
+            <View style={styles.equation}>
+                {terms.map(({ label, value, icon, operator, steps, repeat }) => (
+                    <Fragment key={label}>
+                        <View style={[styles.equationTerm, styles.equationItem]}>
+                            <Tooltip color="tertiary" content={label === totalLabel ? estimateHint : label} placement="top">
+                                <View
+                                    style={styles.equationTerm}
+                                    accessible
+                                    accessibilityLabel={`${label}: ${value}`}
+                                    accessibilityLiveRegion={label === totalLabel ? 'polite' : undefined}
+                                >
+                                    {icon && <Icon icon={Icons.NounProject.ImageMarker} color="tertiary" width={13} height={13} />}
+                                    <Text
+                                        usage="label"
+                                        color="tertiary"
+                                        fontType={FontType.Numeric}
+                                        tabular
+                                        style={icon ? undefined : {
+                                            minWidth: recordingTimeColumns(value) * typographyUsageSpecifications.label.fontSize / 2,
+                                            textAlign: 'right',
+                                        }}
+                                    >
+                                        {value}
+                                    </Text>
+                                </View>
+                            </Tooltip>
+                            {steps && repeat && (
+                                <View>
+                                    {steps.map(({ direction, label: stepLabel, disabled }) => (
+                                        <Button
+                                            key={direction}
+                                            icon={Icons.NounProject.ChevronDownSingle}
+                                            iconRotateZ={direction > 0 ? 180 : 0}
+                                            fitContent
+                                            iconSize={7}
+                                            size="xs"
+                                            color="tertiary"
+                                            variant="ghost"
+                                            accessibilityLabel={stepLabel}
+                                            tooltip={stepLabel}
+                                            tooltipPlacement={direction > 0 ? "top" : "bottom"}
+                                            showTooltipConnection
+                                            disabled={disabled}
+                                            onPressIn={() => repeat.start(direction)}
+                                            onPressOut={repeat.stop}
+                                            accessibilityActions={[{ name: 'activate' }]}
+                                            onAccessibilityAction={(event) => {
+                                                if (!disabled && event.nativeEvent.actionName === 'activate') {
+                                                    repeat.changeBy(direction);
+                                                }
+                                            }}
+                                        />
+                                    ))}
+                                </View>
+                            )}
+                        </View>
+                        {operator && (
+                            <Text usage="label" color="tertiary" fontType={FontType.Numeric}>
+                                {operator}
+                            </Text>
+                        )}
+                    </Fragment>
+                ))}
+            </View>
+        </View>
     );
 };

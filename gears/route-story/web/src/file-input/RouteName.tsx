@@ -26,6 +26,7 @@ export const RouteName: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> 
             <FileInput
                 className={styles["route-file"]}
                 mutiple
+                size="xs"
                 fileIcon={geojson ? Icons.NounProject.ReplaceFile : Icons.NounProject.Upload}
                 fileName={routeName}
                 fileNameProps={{ variant: 'ghost' }}

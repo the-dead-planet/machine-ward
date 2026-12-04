@@ -208,9 +208,13 @@
     grid-template-rows: 1fr;
 }
 
+.toolbar.bottom .slide-clip {
+    min-height: 0;
+    overflow: clip;
+}
+
 .toolbar.bottom .component {
     max-height: 30dvh;
-    min-height: 0;
     overflow: auto;
 }
 

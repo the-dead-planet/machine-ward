@@ -19,9 +19,9 @@ export interface ButtonProps extends AppearanceProps<SurfaceVariant> {
     iconRotateX?: number;
     iconRotateZ?: number;
     /**
-     * Sizes a square, icon-only button to its glyph without padding.
+     * Removes the standard size and padding around content on square buttons.
      */
-    fitIcon?: boolean;
+    fitContent?: boolean;
     iconSize?: number;
     iconMotion?: IconMotion;
     tooltip?: ReactNode;

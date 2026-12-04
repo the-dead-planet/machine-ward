@@ -38,8 +38,8 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
         { n: animatrix.namespace, t: animatrix.translationKey.EstimatedRecordingDuration },
         { n: animatrix.namespace, t: animatrix.translationKey.RecordingDurationEstimateHint },
     ]);
-    const routeSteps = durationSteps('routePlaybackDuration', routeDurationLabel, routePlaybackDuration);
-    const pauseSteps = durationSteps('displayImageDuration', imagePauseLabel, displayImageDuration);
+    const routeSteps = durationSteps('routePlaybackDuration', routePlaybackDuration);
+    const pauseSteps = durationSteps('displayImageDuration', displayImageDuration);
     const getRouteStepProps = useStepRepeatButton(routeSteps.options);
     const getPauseStepProps = useStepRepeatButton(pauseSteps.options);
     const terms = [
@@ -50,64 +50,64 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
     ];
 
     return (
-                <div className={styles['recording-timing']} style={{ marginInlineEnd: trackInset }}>
-                    <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
-                        <span className={styles['equation-term']} tabIndex={0} role="img" aria-label={durationConfigurationLabel}>
-                            <Icon src={Icons.NounProject.Duration} color="tertiary" size="sm" />
-                        </span>
-                    </Tooltip>
-                    <div className={styles['equation']} role="group" aria-label={timingLabel}>
-                        {terms.map(({ label, value, icon, operator, steps, getStepProps }) => (
-                            <Fragment key={label}>
-                                <span className={styles['equation-term']}>
-                                 <Tooltip color="tertiary" content={label === totalLabel ? estimateHint : label} placement="top">
-                                    <span className={styles['equation-term']} tabIndex={0}>
-                                        {icon && <Icon src={Icons.NounProject.ImageMarker} color="tertiary" width={13} height={13} />}
-                                        <Text
-                                            as="span"
-                                            usage="label"
-                                            color="tertiary"
-                                            fontType={FontType.Numeric}
-                                            tabular
-                                            align="right"
-                                            style={icon ? undefined : { minInlineSize: `${recordingTimeColumns(value)}ch` }}
-                                        >
-                                            {label === totalLabel ? <output aria-label={totalLabel}>{value}</output> : value}
-                                        </Text>
-                                    </span>
-                                </Tooltip>
-                                {steps && getStepProps && (
-                                    <span className={styles['duration-steps']}>
-                                        {steps.map(({ direction, label: stepLabel, disabled }) => (
-                                            <Button
-                                                key={direction}
-                                                {...getStepProps(direction)}
-                                                icon={Icons.NounProject.ChevronDownSingle}
-                                                fitIcon
-                                                iconSize={7}
-                                                iconRotateZ={direction > 0 ? 180 : 0}
-                                                type="button"
-                                                size="xs"
-                                                color="tertiary"
-                                                variant="ghost"
-                                                aria-label={stepLabel}
-                                                tooltip={stepLabel}
-                                                tooltipPlacement={direction > 0 ? "top" : "bottom"}
-                                                showTooltipConnection
-                                                disabled={disabled}
-                                            />
-                                        ))}
-                                    </span>
-                                )}
-                                </span>
-                                {operator && (
-                                    <Text as="span" usage="label" color="tertiary" fontType={FontType.Numeric}>
-                                        {operator}
+        <div className={styles['recording-timing']} style={{ marginInlineEnd: trackInset }}>
+            <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
+                <span className={styles['equation-term']} tabIndex={0} role="img" aria-label={durationConfigurationLabel}>
+                    <Icon src={Icons.NounProject.Duration} color="tertiary" size="sm" />
+                </span>
+            </Tooltip>
+            <div className={styles['equation']} role="group" aria-label={timingLabel}>
+                {terms.map(({ label, value, icon, operator, steps, getStepProps }) => (
+                    <Fragment key={label}>
+                        <span className={styles['equation-term']}>
+                            <Tooltip color="tertiary" content={label === totalLabel ? estimateHint : label} placement="top">
+                                <span className={styles['equation-term']} tabIndex={0}>
+                                    {icon && <Icon src={Icons.NounProject.ImageMarker} color="tertiary" width={13} height={13} />}
+                                    <Text
+                                        as="span"
+                                        usage="label"
+                                        color="tertiary"
+                                        fontType={FontType.Numeric}
+                                        tabular
+                                        align="right"
+                                        style={icon ? undefined : { minInlineSize: `${recordingTimeColumns(value)}ch` }}
+                                    >
+                                        {label === totalLabel ? <output aria-label={totalLabel}>{value}</output> : value}
                                     </Text>
-                                )}
-                            </Fragment>
-                        ))}
-                    </div>
-                </div>
+                                </span>
+                            </Tooltip>
+                            {steps && getStepProps && (
+                                <span className={styles['duration-steps']}>
+                                    {steps.map(({ direction, label: stepLabel, disabled }) => (
+                                        <Button
+                                            key={direction}
+                                            {...getStepProps(direction)}
+                                            icon={Icons.NounProject.ChevronDownSingle}
+                                            fitContent
+                                            iconSize={7}
+                                            iconRotateZ={direction > 0 ? 180 : 0}
+                                            type="button"
+                                            size="xs"
+                                            color="tertiary"
+                                            variant="ghost"
+                                            aria-label={stepLabel}
+                                            tooltip={stepLabel}
+                                            tooltipPlacement={direction > 0 ? "top" : "bottom"}
+                                            showTooltipConnection
+                                            disabled={disabled}
+                                        />
+                                    ))}
+                                </span>
+                            )}
+                        </span>
+                        {operator && (
+                            <Text as="span" usage="label" color="tertiary" fontType={FontType.Numeric}>
+                                {operator}
+                            </Text>
+                        )}
+                    </Fragment>
+                ))}
+            </div>
+        </div>
     );
 };

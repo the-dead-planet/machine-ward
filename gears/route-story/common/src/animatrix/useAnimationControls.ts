@@ -4,6 +4,7 @@ import { ChronoLens, MarkerImage, SurveillanceState, useMultipleTranslations, us
 import { useSubjectState } from "@tinker-chest";
 import { millisecondsToDurationParts } from "@ui";
 import { Animatrix } from "./animatrix";
+import { AnimatrixTranslationKey } from "./model";
 
 export const formatRecordingTime = (milliseconds: number, { alwaysShowMinutes = false } = {}): string => {
     const { minutes, seconds } = millisecondsToDurationParts(milliseconds);
@@ -53,15 +54,23 @@ export const useRecordingTiming = (
     return { animationControls, displayedImageCount, totalRecordingDuration };
 };
 
-const durationRanges = {
-    routePlaybackDuration: Animatrix.routePlaybackDurationRange,
-    displayImageDuration: Animatrix.displayImageDurationRange,
+const recordingDurationSettings = {
+    routePlaybackDuration: {
+        range: Animatrix.routePlaybackDurationRange,
+        increase: AnimatrixTranslationKey.IncreaseRoutePlaybackDuration,
+        decrease: AnimatrixTranslationKey.DecreaseRoutePlaybackDuration,
+    },
+    displayImageDuration: {
+        range: Animatrix.displayImageDurationRange,
+        increase: AnimatrixTranslationKey.IncreaseImagePauseDuration,
+        decrease: AnimatrixTranslationKey.DecreaseImagePauseDuration,
+    },
 };
 
 export const useRecordingDurationSteps = (animatrix: Animatrix) => {
     const translate = useTranslate();
-    return (field: keyof typeof durationRanges, duration: string, value: number) => {
-        const [min, max] = durationRanges[field];
+    return (field: keyof typeof recordingDurationSettings, value: number) => {
+        const { range: [min, max], increase, decrease } = recordingDurationSettings[field];
         const step = 1000;
         const directions: readonly (1 | -1)[] = [1, -1];
         const options = {
@@ -78,8 +87,7 @@ export const useRecordingDurationSteps = (animatrix: Animatrix) => {
             direction,
             label: translate({
                 n: animatrix.namespace,
-                t: direction > 0 ? animatrix.translationKey.IncreaseDuration : animatrix.translationKey.DecreaseDuration,
-                p: { duration },
+                t: direction > 0 ? increase : decrease,
             }),
             disabled: value + direction * step < min || value + direction * step > max,
         }));

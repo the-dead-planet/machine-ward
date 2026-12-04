@@ -168,12 +168,12 @@ describe("Route player alignment", () => {
         cy.get(summary).should('contain.text', '30s').and('contain.text', '× 3s');
         cy.contains(`${summary} [tabindex="0"]`, '30s').focus();
         cy.contains('[role="tooltip"]', /^Route playback duration$/).should('be.visible');
-        const routeIncrease = 'Route playback duration: increase by 1 second';
+        const routeIncrease = 'Increase route playback duration by 1s';
         cy.get(summary).find(`button[aria-label="${routeIncrease}"]`).focus().should('be.focused');
         cy.contains('[role="tooltip"]', routeIncrease).should('be.visible');
         cy.get(summary).find(`button[aria-label="${routeIncrease}"]`).click();
         cy.get(summary).should('contain.text', '31s');
-        cy.get(summary).find('button[aria-label="Image pause duration: decrease by 1 second"]').click();
+        cy.get(summary).find('button[aria-label="Decrease image pause duration by 1s"]').click();
         cy.get(summary).should('contain.text', '× 2s');
         cy.get(summary).find(totalOutput).invoke('text').should('match', /^0min \d+s$/);
         const pacing = 'button[aria-label^="Playback pacing:"]';
@@ -207,8 +207,8 @@ describe("Route player alignment", () => {
     });
 
     it("repeats duration steps while held and stops on release", () => {
-        const increase = 'button[aria-label="Route playback duration: increase by 1 second"]';
-        const pause = 'button[aria-label="Image pause duration: increase by 1 second"]';
+        const increase = 'button[aria-label="Increase route playback duration by 1s"]';
+        const pause = 'button[aria-label="Increase image pause duration by 1s"]';
         const summary = '[class*="component-header"] [role="group"][aria-label="Timing"]';
         cy.get(summary).should('contain.text', '30s').and('contain.text', '× 3s');
         cy.get(summary).find('output', { timeout: 20000 }).should('have.text', '0min 51s');
