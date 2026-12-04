@@ -2,22 +2,8 @@ import { expect } from "chai";
 import { Cartomancer, ChronoLens, GearApparatus, ToolsStation, Translatron } from "@apparatus";
 import { GeoJson } from "@tinker-chest";
 import { SliderRange } from "@ui";
-import { RouteStoryGear, getRouteGeometryData, RouteStoryFile, draggingImage$, draggingPlacement$ } from "../src";
-
-class TestRouteStoryGear extends RouteStoryGear<unknown, ChronoLens, RouteStoryFile, unknown> {
-    public fitBounds = () => {};
-    public fileToText = async () => "";
-    public readImage = async () => {};
-    public onCleanupStory = async () => {};
-    public topBarChipComponent = () => null;
-    public routeUploadComponent = () => null;
-    public layerStylingComponent = () => null;
-    public playerComponent = () => null;
-    public animatrixHeaderComponent = () => null;
-    public animatrixContentComponent = () => null;
-    public routeLayerComponent = () => null;
-    public imagesLayerComponent = () => null;
-}
+import { getRouteGeometryData, draggingImage$, draggingPlacement$ } from "../src";
+import { TestRouteStoryGear } from "./test-route-story-gear";
 
 it("cancels marker drags on disengage and teardown without moving the image", () => {
     const gear = new TestRouteStoryGear({

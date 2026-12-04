@@ -1,16 +1,18 @@
 import { ComponentType, ReactNode } from "react";
 import { Pressable, PressableProps, StyleSheet } from "react-native";
 import { SvgProps } from "react-native-svg";
-import { AppearanceProps, FillVariant, Icons, useTheme } from "@ui";
+import { AppearanceProps, FillVariant, Icons, Theme, useTheme } from "@ui";
 import { Icon } from "../../design-system/icons";
 import { Text } from "../../design-system/typography";
 import { useHudInteraction } from "../../hud/useHudInteraction";
+import { Tooltip } from "../../gizmos/tooltip";
 
 const styles = StyleSheet.create({
     control: {
         flexDirection: "row",
         alignItems: "center",
         borderRadius: 0,
+        paddingHorizontal: Number.parseInt(Theme.spacing.xs, 10),
     },
     label: {
         flex: 1,
@@ -24,10 +26,13 @@ interface Props
             Pick<AppearanceProps<FillVariant>, "color" | "variant" | "size">
         > {
     label: string;
+    hideLabel?: boolean;
+    tooltip?: ReactNode;
     icon?: ComponentType<SvgProps>;
     prepend?: ReactNode;
     trigger?: boolean;
     expanded?: boolean;
+    accessibilityLabel?: string;
     onPress: PressableProps["onPress"];
 }
 
@@ -41,10 +46,13 @@ export function DropdownControl({
     disabled,
     highlighted,
     label,
+    hideLabel,
+    tooltip,
     icon,
     prepend,
     trigger = false,
     expanded,
+    accessibilityLabel,
     onPress,
 }: Props) {
     const theme = useTheme();
@@ -69,7 +77,7 @@ export function DropdownControl({
             : appearance.glyphs;
     const controlSize = theme.sizes.control[size];
 
-    return (
+    const control = (
         <Pressable
             {...interaction}
             disabled={disabled}
@@ -80,6 +88,7 @@ export function DropdownControl({
                 onPress?.(event);
             }}
             accessibilityRole={trigger ? "combobox" : "menuitem"}
+            accessibilityLabel={accessibilityLabel}
             accessibilityState={{
                 disabled,
                 expanded,
@@ -90,7 +99,6 @@ export function DropdownControl({
                 styles.control,
                 {
                     height: controlSize.height,
-                    paddingHorizontal: controlSize.paddingInline,
                     paddingVertical: controlSize.paddingBlock,
                     gap: controlSize.gap,
                     backgroundColor: appearance.surface,
@@ -112,7 +120,7 @@ export function DropdownControl({
                     color={glyphs}
                 />
             ) : null}
-            <Text
+             {!hideLabel && <Text
                 numberOfLines={1}
                 fontWeight={appearance.fontWeight}
                 style={[
@@ -125,7 +133,7 @@ export function DropdownControl({
                 ]}
             >
                 {label}
-            </Text>
+             </Text>}
             {trigger ? (
                 <Icon
                     icon={Icons.NounProject.ChevronDownDoubleSquareFill}
@@ -137,4 +145,5 @@ export function DropdownControl({
             ) : null}
         </Pressable>
     );
+    return tooltip ? <Tooltip content={tooltip} color={color} placement="top">{control}</Tooltip> : control;
 }

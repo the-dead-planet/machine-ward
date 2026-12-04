@@ -54,8 +54,6 @@ export interface AnimationControlsType {
 export type PlaybackPacing = 'timeline' | 'distance';
 
 export enum AnimatrixTranslationKey {
-    AnimatrixControls = 'animatrix-controls',
-    General = 'general',
     FollowCurrentPoint = 'follow-current-point',
     AutoRotate = 'auto-rotate',
     CameraAngle = 'camera-angle',
@@ -63,12 +61,18 @@ export enum AnimatrixTranslationKey {
     Pitch = 'pitch',
     Zoom = 'zoom',
     ImagePauseDuration = 'image-pause-duration',
+    IncreaseRoutePlaybackDuration = 'increase-route-playback-duration',
+    DecreaseRoutePlaybackDuration = 'decrease-route-playback-duration',
+    IncreaseImagePauseDuration = 'increase-image-pause-duration',
+    DecreaseImagePauseDuration = 'decrease-image-pause-duration',
     RoutePlaybackDuration = 'route-playback-duration',
     PlaybackPacing = 'playback-pacing',
+    ChangePlaybackPacing = 'change-playback-pacing',
     TimelinePacing = 'timeline-pacing',
-    DistancePacing = 'distance-pacing',
+    Constant = 'constant',
     TotalRecordingDuration = 'total-recording-duration',
-    EaseDuration = 'ease-duration',
+    EstimatedRecordingDuration = 'estimated-recording-duration',
+    RecordingDurationEstimateHint = 'recording-duration-estimate-hint',
     PanToWholeRouteAtEnd = 'pan-to-whole-route-at-end',
     Search = 'search',
 }

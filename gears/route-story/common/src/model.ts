@@ -1,5 +1,5 @@
 import { BehaviorSubject, Observable } from "rxjs";
-import { ChronoLens, GaugeControlsType, MapLayout, MarkerImage, ToolIcon } from "@apparatus";
+import { ChronoLens, MarkerImage, ToolIcon } from "@apparatus";
 import { ParsingResultWithError } from "@tinker-chest";
 import { Icons, SliderRange } from "@ui";
 import { FileOperator } from "./file-operator";
@@ -118,21 +118,24 @@ export const currentPointIconNames = [
 export type CurrentPointIconName = typeof currentPointIconNames[number];
 
 export interface RouteStoryLayerStylingPopupProps<TMap> {
-    icon: ToolIcon<TMap>;
+    toolIcon: ToolIcon<TMap>;
 }
 
 export interface RouteStoryProps<TMap, TChronoLens extends ChronoLens, TFile extends RouteStoryFile, TImageData> {
     gearId: string;
     translationKey: typeof RouteStoryTranslationKey;
     animatrix: Animatrix;
+    playbackPresets: PlaybackPresets;
     data$: BehaviorSubject<ParsingResultWithError>;
     routeGeometryData$: BehaviorSubject<RouteGeometryData | null>;
     state$: BehaviorSubject<RouteStoryState>;
     routeTimes$: BehaviorSubject<RouteTimes | null>;
     images$: BehaviorSubject<MarkerImage<TImageData>[]>;
+    displayedImageCount$: Observable<number>;
     progressMs$: BehaviorSubject<number>;
     viewportRanges$: Observable<SliderRange[]>;
     fileOperator: FileOperator<TMap, TChronoLens, TFile, TImageData>;
+    renameRoute: (name: string) => void;
     resetStory: () => Promise<void>;
     playerOperator: PlayerOperator<TMap, TChronoLens, TFile, TImageData>;
     imageMarkerOperator: ImageMarkerOperator;
@@ -160,9 +163,9 @@ export enum RouteStoryTranslationKey {
     Description = 'description',
     PreviousImages = 'previous-images',
     NextImages = 'next-images',
-    FitBounds = 'fit-bounds',
     Player = 'player',
     NoName = 'no-name',
+    RenameRoute = 'rename-route',
     UploadFile = 'upload-file',
     ReplaceFile = 'replace-file',
     PurgeStory = 'purge-story',
@@ -187,10 +190,6 @@ export enum RouteStoryTranslationKey {
     Active = 'active',
     Inactive = 'inactive',
     Color = 'color',
-    Width = 'width',
-    OutlineColor = 'outline-color',
-    OutlineWidth = 'outline-width',
-    Variant = 'variant',
     Solid = 'solid',
     Dashed = 'dashed',
     Size = 'size',
@@ -224,14 +223,21 @@ export enum RouteStoryTranslationKey {
     HideImageLayer = 'hide-image-layer',
     HideImageMarkers = 'hide-image-markers',
     Markers = 'markers',
+    Timing = 'timing',
+    PlaybackDurationConfiguration = 'playback-duration-configuration',
+    RecordingCameraConfiguration = 'recording-camera-configuration',
+    Camera = 'camera',
     PurgeStoryText = 'purge-story-text',
+    PlaybackPreset = 'playback-preset',
+    CustomPreset = 'custom-preset',
+    PresetClassic = 'preset-classic',
+    PresetFixed = 'preset-fixed',
 }
 
-export type Preset = 'default' | 'racing-game';
+export type Preset = 'classic' | 'fixed';
 
-export interface PresetOption {
-    value: Preset;
-    label: string;
-    mapLayout: MapLayout;
-    gaugeControls: GaugeControlsType;
+export interface PlaybackPresets {
+    selected$: Observable<Preset | undefined>;
+    disabled$: Observable<boolean>;
+    apply: (preset: Preset) => void;
 }

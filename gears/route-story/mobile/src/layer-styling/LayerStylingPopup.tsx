@@ -1,5 +1,5 @@
 import { FC, useEffect, useRef, useState } from "react";
-import { BackHandler, HostInstance, ScrollView, StyleSheet, View } from "react-native";
+import { BackHandler, HostInstance, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { ToolPopupProps, useMultipleTranslations } from "@apparatus";
 import { useTheme } from "@ui";
 import { getDefaultRouteStoryState, imageMarkerSizeScale, restoreRouteStoryStyling, THUMBNAIL_IMAGE_SIZE, CurrentPointStyle, RouteStoryLayerStylingPopupProps, RouteStoryLineStyle, RouteStoryState } from "@the-dead-planet/machine-ward-gears-route-story-common";
@@ -15,7 +15,6 @@ import { DemoLine } from "./demo-line/DemoLine";
 
 const styles = StyleSheet.create({
     popup: {
-        width: '100%',
         maxWidth: 480,
         maxHeight: '100%',
     },
@@ -54,15 +53,16 @@ type Props = ToolPopupProps<MobileMap> &
     MobileRouteStoryProps;
 
 export const LayerStylingPopup: FC<Props> = ({
-    icon,
+    toolIcon,
     onClose,
     gearId,
     translationKey,
     state$,
 }) => {
+    const { width } = useWindowDimensions();
     const theme = useTheme();
-    const [active] = useSubjectState(icon.active$);
-    const [anchorRef] = useSubjectState(icon.anchorRef$);
+    const [active] = useSubjectState(toolIcon.active$);
+    const [anchorRef] = useSubjectState(toolIcon.anchorRef$);
     const [state, setState] = useSubjectState(state$);
     const [selectedStyle, setSelectedStyle] = useState("active");
     const tabstripRef = useRef<HostInstance>(null);
@@ -146,11 +146,11 @@ export const LayerStylingPopup: FC<Props> = ({
             modal={false}
             visible={active && !!anchorRef?.current}
             anchor={anchorRef as unknown as React.RefObject<HTMLElement | null>}
-            triggerAnchor="bottom-left"
+            triggerAnchor="bottom-right"
             popupAnchor="top-left"
             dismissOnClickAway={false}
             onClose={onClose}
-            popupStyle={styles.popup}
+            popupStyle={[styles.popup, { width: width - 96 }]}
             variant="fill-translucent"
         >
             <HudConnector

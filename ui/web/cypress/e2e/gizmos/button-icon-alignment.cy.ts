@@ -1,4 +1,23 @@
 describe("Button icon and caption alignment", () => {
+    it("fits a square text button to its label without padding", () => {
+        const storyId = 'gizmos-button--playground';
+        cy.visit(`/iframe.html?id=${storyId}&viewMode=story&args=icon:None`);
+        cy.get('.story button').should('have.text', 'Button');
+        cy.window().its('__STORYBOOK_PREVIEW__.channel').invoke('emit', 'updateStoryArgs', {
+            storyId,
+            updatedArgs: { fitContent: true },
+        });
+        cy.document().then((document) => document.fonts.ready);
+        cy.get('.story button').should(($button) => {
+            const button = $button[0];
+            const label = button.firstElementChild!.getBoundingClientRect();
+            const bounds = button.getBoundingClientRect();
+            expect(button.querySelector('svg')).to.be.null;
+            expect(bounds.width - label.width).to.be.lessThan(3);
+            expect(bounds.height - label.height).to.be.lessThan(3);
+        });
+    });
+
     for (const { text, lineCount } of [
         { text: "Fermare sorveglianza", lineCount: 2 },
         { text: "マーカー", lineCount: 1 },

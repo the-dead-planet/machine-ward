@@ -10,7 +10,7 @@ import { StoryControl, StoryControls } from "../../storybook";
 import { FileInputProps } from "./model";
 
 export const fileInputStoryArgs: Omit<
-    FileInputProps<unknown>,
+    Extract<FileInputProps<unknown>, { onPurge: () => void }>,
     "onUpload" | "onPurge"
 > = {
     color: DEFAULT_COLOR,

@@ -2,6 +2,12 @@ import { GearTranslationKey, TranslationTable } from "@apparatus";
 import { RouteStoryTranslationKey } from "../model";
 
 const jp: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['jp'] = {
+    "playback-preset": 'カメラプリセット',
+    "preset-fixed": '固定カメラ',
+    "recording-camera-configuration": '録画カメラの設定',
+    "custom-preset": 'カスタム',
+    "preset-classic": 'クラシック',
+    "rename-route": 'ルート名を変更',
     "images": '画像',
     "shape": '形状',
     "square": '正方形',
@@ -15,7 +21,6 @@ const jp: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['jp'] 
     "gear-name": 'ルートストーリー',
     "gear-short-name": 'ストーリー',
     "gear-description": 'GPSトレースと画像データから動画ストーリーを作成する',
-    "fit-bounds": 'ターゲットを捕捉',
     "player": 'ルートプレーヤー設定',
     "no-name": '指定解除',
     "upload-file": 'GPSトラックを含むファイルをアップロード',
@@ -43,10 +48,6 @@ const jp: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['jp'] 
     "active": '通過済み',
     "inactive": '未通過',
     "color": '色',
-    "width": '太さ',
-    "outline-color": '枠線の色',
-    "outline-width": '枠線の太さ',
-    "variant": 'バリアント',
     "solid": '実線',
     "dashed": '破線',
     "size": 'サイズ',
@@ -80,6 +81,9 @@ const jp: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['jp'] 
     "show-image-layer": '画像レイヤーを表示',
     "hide-image-layer": '画像レイヤーを非表示',
     "markers": 'マーカー',
+    "timing": '時間設定',
+    "playback-duration-configuration": '再生時間の設定',
+    "camera": 'カメラ',
 };
 
 export default jp;

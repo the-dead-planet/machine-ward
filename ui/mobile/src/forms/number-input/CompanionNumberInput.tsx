@@ -6,17 +6,18 @@ import { NumberInput } from "./NumberInput";
 const styles = StyleSheet.create({
     container: {
         flexShrink: 0,
+        maxWidth: "100%",
     },
 });
 
 export const CompanionNumberInput: FC<CompanionNumberInputProps> = ({
-    placement,
+    stretchWidth,
     ...props
 }) => (
     <View
         style={[
             styles.container,
-            { width: getCompanionNumberInputWidth(placement) },
+            { width: stretchWidth ? "100%" : getCompanionNumberInputWidth(props.size) },
         ]}
     >
         <NumberInput {...props} />

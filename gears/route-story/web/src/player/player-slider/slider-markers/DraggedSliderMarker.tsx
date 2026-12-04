@@ -33,7 +33,12 @@ export const DraggedSliderMarker: FC<Props> = ({ gearId, translationKey, data$, 
     }
 
     return (
-        <div aria-hidden="true" inert className={classNames(styles["image-marker-container"], styles["drag-marker"])} style={{ left: `${preview.position.toFixed(4)}%` }}>
+        <div
+            aria-hidden="true"
+            inert
+            className={classNames(styles["image-marker-container"], styles["drag-marker"])}
+            style={{ left: `${preview.position}%`, ["--marker-offset" as string]: `${preview.position}cqw` }}
+        >
             <SliderMarkerReadout preview={preview} />
             <Button icon={Icons.NounProject.Target} size="xs" color="tertiary" aria-label={label} tabIndex={-1} className={styles["pan-to-icon"]} />
             <span className={classNames(styles["image-marker"], styles["drag-marker"], styles["highlight"])} />

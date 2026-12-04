@@ -1,13 +1,14 @@
-import type * as maplibregl from "maplibre-gl";
 import { FC } from "react";
-import { ToolPanelProps, useMultipleTranslations } from "@apparatus";
+import { useMultipleTranslations } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { TextInput } from "@web-ui";
+import type { ColorVariant } from "@ui";
 import { WebRouteStoryProps } from "../model";
 import styles from './animation-controls.module.css';
 
-export const AnimationControlsSearch: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = ({
+export const AnimationControlsSearch: FC<Pick<WebRouteStoryProps, "animatrix"> & { color: ColorVariant }> = ({
     animatrix,
+    color,
 }) => {
     const [searchQuery, setSearchQuery] = useSubjectState(animatrix.searchQuery$);
 
@@ -19,6 +20,7 @@ export const AnimationControlsSearch: FC<ToolPanelProps<maplibregl.Map> & WebRou
 
     return (
         <TextInput
+            color={color}
             id="animation-controls-search"
             variant="fill-inverse"
             value={searchQuery}

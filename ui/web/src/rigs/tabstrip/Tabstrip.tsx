@@ -30,6 +30,7 @@ export const Tabstrip: FC<TabstripProps> = ({
     overflowAccessibilityLabel,
     actions,
     children,
+    headerEnd,
 }) => {
     const {
         containerRef,
@@ -40,7 +41,7 @@ export const Tabstrip: FC<TabstripProps> = ({
         outgoingContent,
     } = useTabstripLayout({ options, value, size, children });
 
-    const visibleOptions = visibleIndexes.map((index) => options[index]);
+    const visibleOptions = visibleIndexes.filter((index) => index < options.length).map((index) => options[index]);
     const visibleIndexSet = new Set(visibleIndexes);
     const overflowOptions = options.filter(
         (_, index) => !visibleIndexSet.has(index),
@@ -56,6 +57,7 @@ export const Tabstrip: FC<TabstripProps> = ({
 
     return (
         <div className={styles['root']} data-size={size}>
+            <div className={styles['header-row']}>
             <div
                 ref={containerRef}
                 className={classNames(styles['header'], {
@@ -150,6 +152,8 @@ export const Tabstrip: FC<TabstripProps> = ({
                         tabIndex={-1}
                     />
                 </div>
+            </div>
+                {headerEnd}
             </div>
             {children !== undefined && children !== null ? (
                 <div

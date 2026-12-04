@@ -2,6 +2,12 @@ import { GearTranslationKey, TranslationTable } from "@apparatus";
 import { RouteStoryTranslationKey } from "../model";
 
 const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] = {
+    "playback-preset": 'Предустановка камеры',
+    "preset-fixed": 'Неподвижная камера',
+    "recording-camera-configuration": 'Настройки камеры записи',
+    "custom-preset": 'Своя настройка',
+    "preset-classic": 'Классика',
+    "rename-route": 'Переименовать маршрут',
     "images": 'Изображения',
     "shape": 'Форма',
     "square": 'Квадрат',
@@ -15,7 +21,6 @@ const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] 
     "gear-name": 'История маршрута',
     "gear-short-name": 'История',
     "gear-description": 'Создайте видеоисторию из ваших GPS-треков и данных изображений',
-    "fit-bounds": 'Захватить цель',
     "player": 'Конфигурация плеера маршрута',
     "no-name": 'Обозначение аннулировано',
     "upload-file": 'Загрузить файл с GPS-треками',
@@ -43,10 +48,6 @@ const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] 
     "active": 'Активная',
     "inactive": 'Неактивная',
     "color": 'Цвет',
-    "width": 'Ширина',
-    "outline-color": 'Цвет обводки',
-    "outline-width": 'Ширина обводки',
-    "variant": 'Вариант',
     "solid": 'Сплошная',
     "dashed": 'Пунктирная',
     "size": 'Размер',
@@ -80,6 +81,9 @@ const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] 
     "show-image-layer": 'Показать слой изображений',
     "hide-image-layer": 'Скрыть слой изображений',
     "markers": 'Маркеры',
+    "timing": 'Время',
+    "playback-duration-configuration": 'Настройка длительности воспроизведения',
+    "camera": 'Камера',
 };
 
 export default ru;

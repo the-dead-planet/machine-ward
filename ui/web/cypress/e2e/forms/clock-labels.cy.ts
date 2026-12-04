@@ -51,7 +51,7 @@ describe("Form labels", () => {
         cy.get("@duration")
             .invoke("css", "width", "320px")
             .should(($owner) => {
-                const owner = $owner[0];
+                const owner: HTMLElement = $owner[0];
                 const row = owner.querySelector('[class*="control-row"]')!;
                 const dial = row.firstElementChild!.getBoundingClientRect();
                 const fields = row.lastElementChild!;
@@ -64,16 +64,17 @@ describe("Form labels", () => {
                 expect(rectangle.right).to.be.at.most(
                     owner.getBoundingClientRect().right,
                 );
-                for (const input of fields.querySelectorAll("input")) {
-                    expect(
-                        input
-                            .closest("[data-appearance-variant]")!
-                            .getBoundingClientRect().width,
-                    ).to.equal(80);
-                }
+                const [minutes, seconds] = Array.from(fields.querySelectorAll("input"), (input) =>
+                    input.closest("[data-appearance-variant]")!.getBoundingClientRect(),
+                );
+                expect(minutes.width).to.be.greaterThan(0);
+                expect(seconds.width).to.equal(minutes.width);
+                expect(minutes.left).to.be.closeTo(rectangle.left, 1);
+                expect(seconds.left).to.be.greaterThan(minutes.right);
+                expect(seconds.right).to.be.closeTo(rectangle.right, 1);
             });
         cy.get("@duration")
-            .invoke("css", "width", "240px")
+            .invoke("css", "width", "200px")
             .should(($owner) => {
                 const row = $owner[0].querySelector('[class*="control-row"]')!;
                 expect(
@@ -81,7 +82,7 @@ describe("Form labels", () => {
                 ).to.be.at.least(
                     row.firstElementChild!.getBoundingClientRect().bottom,
                 );
-                expect($owner[0].scrollWidth).to.be.at.most(240);
+                expect($owner[0].scrollWidth).to.be.at.most(200);
             });
     });
 

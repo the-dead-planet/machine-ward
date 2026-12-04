@@ -1,4 +1,5 @@
-import { ComponentProps, ElementType, FC, Fragment } from "react";
+import { ComponentProps, FC, Fragment, useRef } from "react";
+import { flushSync } from "react-dom";
 import classNames from "classnames";
 import {
     ButtonProps,
@@ -7,17 +8,18 @@ import {
     DEFAULT_SURFACE_VARIANT,
     FileInputProps,
     Icons,
+    useFileInputRename,
 } from "@ui";
 import { Button } from "../../gizmos/button";
 import { Dialog } from "../../rigs/dialog";
 import { P, Text } from "../../design-system/typography";
+import { TextInput } from "../text-input";
 import { useFileInput } from "./useFileInput";
 import styles from "./file-input.module.css";
 
-interface Props extends FileInputProps<File> {
+type Props = FileInputProps<File> & {
     accept: string;
-    fileNameComponent?: ElementType;
-}
+};
 
 export const FileInput: FC<
     Props & Omit<ComponentProps<"div">, keyof Props>
@@ -25,6 +27,8 @@ export const FileInput: FC<
     fileIcon = Icons.NounProject.Upload,
     fileName,
     fileNameProps,
+    renameLabel = "Rename",
+    onRename,
     fileUploadButtonProps,
     purgeButtonProps,
     purgeConfirmationDialogProps,
@@ -68,6 +72,9 @@ export const FileInput: FC<
         onError,
         onIsLoadingChange,
     });
+    const rename = useFileInputRename({ fileName, onRename });
+    const renameButtonRef = useRef<HTMLButtonElement>(null);
+    const isRenaming = !!onRename && rename.draft !== null;
     const buttonAppearance: Partial<ButtonProps> = {
         color,
         variant,
@@ -106,7 +113,34 @@ export const FileInput: FC<
                 disabled={disabled || fileUploadButtonProps?.disabled}
                 onClick={() => inputRef.current?.click()}
             />
-            <Text
+            {isRenaming ? (
+                <TextInput
+                    autoFocus
+                    aria-label={renameLabel}
+                    className={styles["rename-input"]}
+                    size={size}
+                    color={color}
+                    value={rename.draft ?? ""}
+                    onChange={rename.setDraft}
+                    onBlur={rename.cancel}
+                    onKeyDown={(event) => {
+                        if (event.nativeEvent.isComposing || (event.key !== "Enter" && event.key !== "Escape")) {
+                            return;
+                        }
+                        event.preventDefault();
+                        event.stopPropagation();
+                        const name = event.currentTarget.value;
+                        flushSync(() => {
+                            if (event.key === "Enter") {
+                                rename.save(name);
+                            } else {
+                                rename.cancel();
+                            }
+                        });
+                        renameButtonRef.current?.focus();
+                    }}
+                />
+            ) : <Text
                 usage="label"
                 color={color}
                 highlightColor={highlightColor}
@@ -119,11 +153,24 @@ export const FileInput: FC<
                 className={styles["file-name"]}
             >
                 {fileName || noNameLabel}
-            </Text>
+            </Text>}
+            {onRename && !isRenaming && (
+                <Button
+                    {...buttonAppearance}
+                    ref={renameButtonRef}
+                    icon={Icons.NounProject.Rename}
+                    corners="circle"
+                    aria-label={renameLabel}
+                    tooltip={renameLabel}
+                    tooltipPlacement={fileTooltipPlacement}
+                    showTooltipConnection
+                    onClick={rename.start}
+                />
+            )}
             {actionButtons?.map(({ id, element }) => (
                 <Fragment key={id}>{element}</Fragment>
             ))}
-            <Button
+            {onPurge && <Button
                 {...buttonAppearance}
                 icon={Icons.NounProject.Clear}
                 onClick={() => setShowPurgeDialog(true)}
@@ -133,8 +180,8 @@ export const FileInput: FC<
                 showTooltipConnection
                 {...purgeButtonProps}
                 disabled={disabled || !fileName || purgeButtonProps?.disabled}
-            />
-            {showPurgeDialog && !disabled ? (
+            />}
+            {onPurge && purgeLabel && cancelLabel && showPurgeDialog && !disabled ? (
                 <Dialog
                     color={color}
                     header={purgeLabel}

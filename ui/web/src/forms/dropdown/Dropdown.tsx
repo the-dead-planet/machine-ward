@@ -9,6 +9,7 @@ import {
     useTheme,
 } from "@ui";
 import { Icon } from "../../design-system/icons";
+import { Tooltip } from "../../gizmos/tooltip";
 import { HudSurface } from "../../hud/HudSurface";
 import { DropdownList } from "./DropdownList";
 import { useDropdown } from "./useDropdown";
@@ -31,6 +32,8 @@ export function Dropdown<T = string>({
     options,
     onChange,
     placeholder = "Select...",
+    iconOnly = false,
+    tooltip,
     disabled = false,
     highlighted = false,
     ariaLabel,
@@ -76,12 +79,7 @@ export function Dropdown<T = string>({
               }),
     } as CSSProperties;
 
-    return (
-        <div
-            {...props}
-            className={classNames(styles["dropdown-select"], className)}
-            style={style}
-        >
+    const trigger = (
             <HudSurface
                 as="button"
                 id={`${listId}-trigger`}
@@ -100,7 +98,7 @@ export function Dropdown<T = string>({
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
                 aria-controls={isOpen ? listId : undefined}
-                aria-label={ariaLabel}
+                aria-label={iconOnly ? [ariaLabel, selectedOption?.label ?? placeholder].filter(Boolean).join(': ') : ariaLabel}
                 aria-labelledby={labelledBy}
                 onClick={toggle}
                 onKeyDown={onTriggerKeyDown}
@@ -114,9 +112,9 @@ export function Dropdown<T = string>({
                         className={styles.icon}
                     />
                 ) : null}
-                <span className={styles.label}>
+                {!iconOnly && <span className={styles.label}>
                     {selectedOption?.label ?? placeholder}
-                </span>
+                </span>}
                 <Icon
                     src={Icons.NounProject.ChevronDownDoubleSquareFill}
                     width={iconSize}
@@ -126,6 +124,15 @@ export function Dropdown<T = string>({
                     })}
                 />
             </HudSurface>
+    );
+
+    return (
+        <div
+            {...props}
+            className={classNames(styles["dropdown-select"], className)}
+            style={style}
+        >
+            {tooltip ? <Tooltip content={isOpen ? undefined : tooltip} color={color} placement="top">{trigger}</Tooltip> : trigger}
             {isOpen ? (
                 <DropdownList
                     id={listId}
@@ -141,6 +148,7 @@ export function Dropdown<T = string>({
                     size={size}
                     value={value}
                     options={options}
+                    iconOnly={iconOnly}
                     onChange={onChange}
                 />
             ) : null}

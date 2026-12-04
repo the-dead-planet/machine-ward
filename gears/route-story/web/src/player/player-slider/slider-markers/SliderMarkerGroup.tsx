@@ -54,7 +54,7 @@ export const SliderMarkerGroup: FC<Props> = (props) => {
             className={classNames(styles["image-marker-container"], {
                 [styles["unselected"]]: selectedImageId !== null && !imageIds.includes(selectedImageId),
             })}
-            style={{ left: `${percent}%` }}
+            style={{ left: `${percent}%`, ["--marker-offset" as string]: `${percent}cqw` }}
         >
             <Tooltip color="tertiary" content={label} placement="top" size="xs">
                 <Button

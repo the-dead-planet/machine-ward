@@ -1,5 +1,5 @@
 import { FC, useState } from "react";
-import { TextInput as RNTextInput, View, StyleSheet } from "react-native";
+import { TextInput as RNTextInput, TextInputProps as NativeTextInputProps, View, StyleSheet } from "react-native";
 import {
     DEFAULT_COLOR,
     DEFAULT_FILL_VARIANT,
@@ -35,7 +35,9 @@ const styles = StyleSheet.create({
     },
 });
 
-export const TextInput: FC<TextInputProps> = ({
+type Props = TextInputProps & Pick<NativeTextInputProps, "accessibilityLabel" | "autoFocus" | "onBlur" | "onKeyPress" | "onSubmitEditing" | "returnKeyType">;
+
+export const TextInput: FC<Props> = ({
     color = DEFAULT_COLOR,
     glyphsShade,
     highlightColor = color,
@@ -49,6 +51,9 @@ export const TextInput: FC<TextInputProps> = ({
     disabled = false,
     highlighted = false,
     autoSelect = false,
+    accessibilityLabel = label,
+    onBlur,
+    ...nativeProps
 }) => {
     const theme = useTheme();
     const [focused, setFocused] = useState(false);
@@ -100,6 +105,7 @@ export const TextInput: FC<TextInputProps> = ({
                 ]}
             >
                 <RNTextInput
+                    {...nativeProps}
                     style={[
                         styles.input,
                         {
@@ -113,10 +119,13 @@ export const TextInput: FC<TextInputProps> = ({
                     placeholderTextColor={placeholderTextColor}
                     onChangeText={onChange}
                     onFocus={() => setFocused(true)}
-                    onBlur={() => setFocused(false)}
+                    onBlur={(event) => {
+                        setFocused(false);
+                        onBlur?.(event);
+                    }}
                     editable={!disabled}
                     selectTextOnFocus={autoSelect}
-                    accessibilityLabel={label}
+                    accessibilityLabel={accessibilityLabel}
                     accessibilityState={{ disabled }}
                 />
             </View>

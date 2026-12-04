@@ -17,5 +17,5 @@ export interface NumberInputProps extends AppearanceProps<FillVariant> {
 }
 
 export interface CompanionNumberInputProps extends NumberInputProps {
-    placement?: NumberInputPlacement;
+    stretchWidth?: boolean;
 }

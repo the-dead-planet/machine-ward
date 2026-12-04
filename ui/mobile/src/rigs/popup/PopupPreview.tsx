@@ -25,6 +25,9 @@ export const PopupPreview = ({
             } as unknown as RefObject<HTMLElement | null>,
             visible: true,
             onClose: () => setActive(null),
+            actions: {
+                primary: { label: 'Close', onPress: () => setActive(null) },
+            },
         });
     };
     return (

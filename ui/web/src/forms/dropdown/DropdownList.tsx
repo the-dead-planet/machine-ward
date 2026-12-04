@@ -30,13 +30,14 @@ export function DropdownList<T = string>({
     iconSize,
     value,
     options,
+    iconOnly,
     onChange,
     size = DEFAULT_SIZE,
     highlightColor,
 }: Props &
     Pick<
         DropdownProps<T>,
-        "value" | "options" | "color" | "highlightColor" | "size" | "onChange"
+        "value" | "options" | "color" | "highlightColor" | "size" | "onChange" | "iconOnly"
     >) {
     const { select, onKeyDown, setActiveIndex } = useDropdownList({
         value,
@@ -76,6 +77,7 @@ export function DropdownList<T = string>({
                     role="option"
                     tabIndex={-1}
                     aria-selected={option.value === value}
+                    aria-label={iconOnly && typeof option.label === "string" ? option.label : undefined}
                     className={styles.option}
                     onMouseMove={() => setActiveIndex(index)}
                     onClick={() => {
@@ -91,7 +93,7 @@ export function DropdownList<T = string>({
                             className={styles["icon"]}
                         />
                     ) : null}
-                    <span>{option.label}</span>
+                    {!iconOnly && <span>{option.label}</span>}
                 </HudSurface>
             ))}
         </MenuList>,

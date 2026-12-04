@@ -12,10 +12,9 @@ import { cacheReducedImage, prependFilePrefix, MobileMarkerImageData, resetTempS
 import { pairwise } from 'rxjs';
 import { DocumentPickerResponse } from '@react-native-documents/picker';
 import { RouteName } from './player/RouteName';
-import { AnimationControlsSearch } from './animation-controls/AnimationControlsSearch';
-import { AnimationControls } from './animation-controls/AnimationControls';
 import { RecChip } from './top-bar/RecChip';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
+import { CameraPopup } from './animation-controls/CameraPopup';
 
 const SAMPLE_ROUTE = {
    name: 'Lisboa walk.kml',
@@ -46,12 +45,11 @@ const toDocumentPickerResponse = (uri: string, name: string, type: string): Docu
 export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChronoLens, DocumentPickerResponse, MobileMarkerImageData> {
    public playerComponent = Player;
    public routeUploadComponent = RouteName;
-   public animatrixHeaderComponent = AnimationControlsSearch;
-   public animatrixContentComponent = AnimationControls;
    public routeLayerComponent = RouteLayer;
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
+   public cameraComponent = CameraPopup;
    private imageProcessingGeneration = 0;
 
    public constructor(apparatus: GearApparatus<MobileMap, MobileChronoLens>) {

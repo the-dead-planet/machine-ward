@@ -1,7 +1,7 @@
 describe("Tabstrip layout", () => {
     it("keeps the selected tab and content height correct through resizing and tab changes", () => {
         cy.visit("/iframe.html?id=rigs-tabstrip--playground&viewMode=story");
-        cy.get('[role="tablist"]').parent().as("tabstrip");
+        cy.get('[role="tablist"]').closest('[data-size]').as("tabstrip");
         cy.get("@tabstrip").invoke("css", {
             width: "900px",
             maxWidth: "none",

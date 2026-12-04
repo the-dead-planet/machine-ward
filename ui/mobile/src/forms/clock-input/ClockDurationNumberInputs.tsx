@@ -36,7 +36,7 @@ export const ClockDurationNumberInputs: FC<ClockDurationNumberInputsProps> = ({
         <View style={[styles.container, vertical && styles.vertical]}>
             <View style={vertical && styles.input}>
                 <CompanionNumberInput
-                    placement={numberInputPlacement}
+                    stretchWidth={vertical}
                     {...appearanceProps}
                     value={minutes}
                     onChange={onMinutesChange}
@@ -50,7 +50,7 @@ export const ClockDurationNumberInputs: FC<ClockDurationNumberInputsProps> = ({
             </View>
             <View style={vertical && styles.input}>
                 <CompanionNumberInput
-                    placement={numberInputPlacement}
+                    stretchWidth={vertical}
                     {...appearanceProps}
                     value={seconds}
                     onChange={onSecondsChange}

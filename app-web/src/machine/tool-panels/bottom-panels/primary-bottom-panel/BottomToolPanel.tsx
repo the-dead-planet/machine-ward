@@ -51,14 +51,16 @@ export const BottomToolPanel: FC<Props> = ({
                     />
                 )}
                 {visibleToolPanel ? (
-                    <div className={styles['component']}>
-                        {visibleToolPanel.headerComponent ? (
-                            <div className={styles['component-header']}>
-                                <visibleToolPanel.headerComponent map={map} placement={visibleToolPanel.placement} />
+                    <div className={styles['slide-clip']} inert={!toolPanel}>
+                        <div className={styles['component']}>
+                            {visibleToolPanel.headerComponent ? (
+                                <div className={styles['component-header']}>
+                                    <visibleToolPanel.headerComponent map={map} placement={visibleToolPanel.placement} />
+                                </div>
+                            ) : null}
+                            <div className={styles['component-content']}>
+                                <visibleToolPanel.contentComponent map={map} placement={visibleToolPanel.placement} />
                             </div>
-                        ) : null}
-                        <div className={styles['component-content']}>
-                            <visibleToolPanel.contentComponent map={map} placement={visibleToolPanel.placement} />
                         </div>
                     </div>
                 ) : null}

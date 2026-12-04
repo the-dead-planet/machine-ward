@@ -14,6 +14,7 @@ export interface TabstripAction {
 
 export interface TabstripProps extends AppearanceProps<FillVariant> {
     children?: ReactNode;
+    headerEnd?: ReactNode;
     options: readonly TabstripOption[];
     value: string;
     onChange: (value: string) => void;

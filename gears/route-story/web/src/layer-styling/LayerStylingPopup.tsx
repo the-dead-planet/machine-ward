@@ -24,15 +24,15 @@ type Props = ToolPopupProps<maplibregl.Map> &
     WebRouteStoryProps;
 
 export const LayerStylingPopup: FC<Props> = ({
-    icon,
+    toolIcon,
     onClose,
     gearId,
     translationKey,
     state$,
 }) => {
     const theme = useTheme();
-    const [active] = useSubjectState(icon.active$);
-    const [anchorRef] = useSubjectState(icon.anchorRef$);
+    const [active] = useSubjectState(toolIcon.active$);
+    const [anchorRef] = useSubjectState(toolIcon.anchorRef$);
     const [state, setState] = useSubjectState(state$);
     const [selectedStyle, setSelectedStyle] = useState("active");
     const tabstripRef = useRef<HTMLDivElement>(null);
@@ -107,7 +107,7 @@ export const LayerStylingPopup: FC<Props> = ({
         <Popup
             visible
             anchor={anchorRef as unknown as React.RefObject<HTMLElement | null>}
-            triggerAnchor="bottom-left"
+            triggerAnchor="bottom-right"
             popupAnchor="top-left"
             dismissOnClickAway={false}
             onClose={onClose}

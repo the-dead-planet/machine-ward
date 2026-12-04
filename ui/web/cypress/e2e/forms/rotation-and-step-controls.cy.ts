@@ -182,16 +182,7 @@ describe("Rotation and step controls", () => {
                         storyId,
                         updatedArgs: { showNumberInput: true },
                     });
-                cy.get<HTMLInputElement>('.story input[aria-label="Value (#)"]')
-                    .should("have.length", 1)
-                    .each(($input) => {
-                        const field = $input[0].closest(
-                            "[data-appearance-variant]",
-                        )!;
-                        expect(field.getBoundingClientRect().width).to.equal(
-                            80,
-                        );
-                    });
+                cy.get('.story input[aria-label="Value (#)"]').should("have.length", 1);
             }
             for (const variant of ["outline", "inset"]) {
                 cy.window()
@@ -221,4 +212,26 @@ describe("Rotation and step controls", () => {
             });
         });
     }
+});
+
+it("widens the companion number field when the control size increases", () => {
+    const storyId = "forms-slider--playground";
+    cy.visit(`/iframe.html?id=${storyId}&viewMode=story&args=size:sm`);
+    cy.get('.story [data-size="sm"]').should("exist");
+    cy.window().its("__STORYBOOK_PREVIEW__.channel").invoke("emit", "updateStoryArgs", {
+        storyId,
+        updatedArgs: { showNumberInput: true, ariaLabel: "Value" },
+    });
+    const field = '.story input[aria-label="Value (#)"]';
+    cy.get(field).closest('[data-appearance-variant]').then(($small) => {
+        const smallWidth = $small[0].getBoundingClientRect().width;
+        expect(smallWidth).to.be.greaterThan(0);
+        cy.window().its("__STORYBOOK_PREVIEW__.channel").invoke("emit", "updateStoryArgs", {
+            storyId,
+            updatedArgs: { size: "lg" },
+        });
+        cy.get(field).closest('[data-appearance-variant]').should(($large) => {
+            expect($large[0].getBoundingClientRect().width).to.be.greaterThan(smallWidth);
+        });
+    });
 });

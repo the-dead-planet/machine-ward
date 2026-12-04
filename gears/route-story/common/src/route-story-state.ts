@@ -29,7 +29,9 @@ export const cleanUpRouteStoryState = (value: unknown): RouteStoryState => {
 
     return {
         viewportRangePlayerVisibility: typeof stored.viewportRangePlayerVisibility === 'boolean' ? stored.viewportRangePlayerVisibility : defaultRouteStoryState.viewportRangePlayerVisibility,
-        markerPlayerVisibility: typeof stored.markerPlayerVisibility === 'boolean' ? stored.markerPlayerVisibility : defaultRouteStoryState.markerPlayerVisibility,
+        // Keep timeline markers visible while the player has no toggle to bring them back.
+        // markerPlayerVisibility: typeof stored.markerPlayerVisibility === 'boolean' ? stored.markerPlayerVisibility : defaultRouteStoryState.markerPlayerVisibility,
+        markerPlayerVisibility: true,
         markerLayerVisibility: typeof stored.markerLayerVisibility === 'boolean' ? stored.markerLayerVisibility : defaultRouteStoryState.markerLayerVisibility,
         imageMarkerStyle: {
             shape: imageMarkerStyle.shape === 'square' || imageMarkerStyle.shape === 'hexagon' ? imageMarkerStyle.shape : 'circle',
