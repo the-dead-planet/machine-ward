@@ -17,10 +17,10 @@
         "@the-dead-planet/machine-ward-ui-common": "*"
     },
     "devDependencies": {
-        "@babel/core": "^8.1.2",
+        "@babel/core": "^8.1.4",
         "@bam.tech/react-native-image-resizer": "^3.0.11",
         "@lodev09/react-native-exify": "^1.0.3",
-        "@maplibre/maplibre-react-native": "11.5.1",
+        "@maplibre/maplibre-react-native": "11.5.2",
         "@react-native-documents/picker": "^12.1.0",
         "@react-native/babel-preset": "0.88.1",
         "@react-native/jest-preset": "^0.88.1",
@@ -35,7 +35,7 @@
     "peerDependencies": {
         "@bam.tech/react-native-image-resizer": "^3.0.11",
         "@lodev09/react-native-exify": "^1.0.3",
-        "@maplibre/maplibre-react-native": "11.5.1",
+        "@maplibre/maplibre-react-native": "11.5.2",
         "@react-native-documents/picker": "^12.1.0",
         "react": "19.3.1",
         "react-native": "0.88.1",
