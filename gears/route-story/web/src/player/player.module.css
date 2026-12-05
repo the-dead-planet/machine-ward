@@ -6,7 +6,6 @@
     align-items: stretch;
     margin-top: 14px;
     box-sizing: border-box;
-    touch-action: none;
 }
 
 .player.lg {

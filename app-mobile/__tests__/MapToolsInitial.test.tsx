@@ -64,6 +64,13 @@ test('waits for the native map to be ready before adding compass and zoom tools'
         'cartomancer-zoom-in',
     ]);
 
+    const mountedIcons = mockToolsStation.toolIcons$.value;
+    await act(() => {
+        map.map$.next(null);
+        map.map$.next({ ...mapRef });
+    });
+    expect(mockToolsStation.toolIcons$.value).toBe(mountedIcons);
+
     await unmount();
     expect(mockToolsStation.toolIcons$.value.size).toBe(0);
     mockToolsStation.cleanUp();

@@ -1,8 +1,3 @@
-html,
-body {
-    overflow: hidden;
-}
-
 :root {
     --app-top-bar-height: 50px;
 }

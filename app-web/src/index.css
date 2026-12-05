@@ -12,7 +12,6 @@ body {
   margin: 0;
   background-color: var(--appearance-default-surface, var(--startup-background, black));
   color: var(--appearance-default-glyphs, var(--startup-color, white));
-  touch-action: manipulation;
 }
 
 button,
@@ -36,7 +35,8 @@ a {
   height: 100svh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* Clip the layout without trapping the browser's pull-to-refresh gesture. */
+  overflow: clip;
 }
 
 @keyframes blink {
