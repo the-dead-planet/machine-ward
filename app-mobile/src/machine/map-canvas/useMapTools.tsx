@@ -6,11 +6,12 @@ import { CartoConfigPanel } from "../controls/CartoConfigPanel";
 
 export const useMapTools = (map: MobileMap, isReady: boolean) => {
     const { cartomancer, toolsStation } = useMobileMachineWard();
-    const [mapRef] = useSubjectState(map.map$);
     const [gaugeControls] = useSubjectState(cartomancer.gaugeControls$);
     const clickedZoom = useRef<number>(null);
 
     useEffect(() => {
+        // MapLibre recreates its handle on render; subscribing here would render the map again.
+        const mapRef = map.map$.value;
         if (!mapRef || !isReady) {
             return;
         }
@@ -26,9 +27,10 @@ export const useMapTools = (map: MobileMap, isReady: boolean) => {
         return () => {
             removeCompassToolIcon();
         };
-    }, [map, mapRef, gaugeControls.showCompass, isReady]);
+    }, [map, gaugeControls.showCompass, isReady]);
 
     useEffect(() => {
+        const mapRef = map.map$.value;
         if (!mapRef || !isReady) {
             return;
         }
@@ -45,7 +47,7 @@ export const useMapTools = (map: MobileMap, isReady: boolean) => {
         return () => {
             removeZoomToolIcons();
         };
-    }, [map, mapRef, gaugeControls.showZoomButtons, isReady]);
+    }, [map, gaugeControls.showZoomButtons, isReady]);
 
     useEffect(() => {
         const removeMapLayoutToolPanel = addMapLayoutToolPanel(CartoConfigPanel, toolsStation, cartomancer);
