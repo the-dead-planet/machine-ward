@@ -20,7 +20,7 @@
     },
     "devDependencies": {
         "@babel/core": "^8.1.4",
-        "@maplibre/maplibre-gl-style-spec": "^26.9.0",
+        "@maplibre/maplibre-gl-style-spec": "^26.11.0",
         "@maplibre/maplibre-react-native": "11.5.2",
         "@react-native/babel-preset": "0.88.1",
         "@react-native/jest-preset": "^0.88.1",

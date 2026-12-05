@@ -15,7 +15,7 @@
         "@the-dead-planet/machine-ward-ui-common": "*"
     },
     "devDependencies": {
-        "@maplibre/maplibre-gl-style-spec": "^26.9.0",
+        "@maplibre/maplibre-gl-style-spec": "^26.11.0",
         "maplibre-gl": "6.20.0",
         "react": "19.3.1",
         "react-dom": "19.3.1"
