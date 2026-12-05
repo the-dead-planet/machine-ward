@@ -194,7 +194,6 @@
 
 .toolbar.bottom {
     grid-area: bottom-toolbar;
-    max-height: 30dvh;
 }
 
 .toolbar.bottom .content {
@@ -214,7 +213,8 @@
 }
 
 .toolbar.bottom .component {
-    max-height: 30dvh;
+    /* Let the full player fit on phones without taking over very short viewports. */
+    max-height: clamp(30svh, 16rem, 40svh);
     overflow: auto;
 }
 
@@ -245,6 +245,13 @@
     overflow: auto;
     flex: 1;
     min-height: 0;
+}
+
+.toolbar.left .component,
+.toolbar.right .component,
+.toolbar.bottom .component,
+.toolbar.bottom-secondary .component {
+    overscroll-behavior-y: contain;
 }
 
 /* On isLessThanSm left and right toolbars are displayed combined in a secondary bottom toolbar */

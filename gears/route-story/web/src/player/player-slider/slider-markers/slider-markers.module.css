@@ -30,6 +30,7 @@
     transform: translateX(calc(-1 * var(--marker-border-width)));
     cursor: grab;
     pointer-events: auto;
+    touch-action: pan-y;
 }
 
 .image-marker:hover,
