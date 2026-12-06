@@ -10,13 +10,3 @@
     position: relative;
     padding: 4px 0 9px 0;
 }
-
-.with-timing {
-    min-width: 0;
-    margin-top: 0;
-}
-
-.with-timing .slider-container {
-    /* The marker buttons extend farther above the slider than the marker tips extend below it. */
-    margin-block-start: 6px;
-}

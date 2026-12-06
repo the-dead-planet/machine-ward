@@ -8,6 +8,7 @@
 }
 
 .route-file {
+    flex: 1;
     min-width: 0;
     max-width: 100%;
 }
@@ -21,27 +22,15 @@
     white-space: nowrap;
 }
 
-.recording-timing {
-    margin-inline-start: auto;
-    min-width: 0;
-}
-
-.recording-timing-narrow {
-    position: relative;
-    inset-block-start: -4px;
-}
-
+.recording-timing,
 .equation {
-    min-width: 0;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    align-self: stretch;
 }
 
-.duration-steps {
-    display: flex;
-    flex-direction: column;
-}
-
-.equation > .equation-term {
-    column-gap: 2px;
+.total {
+    display: block;
+    width: 13ch;
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

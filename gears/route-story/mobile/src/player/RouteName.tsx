@@ -2,11 +2,10 @@ import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { parsers, ToolPanelProps, useMultipleTranslations } from "@apparatus";
 import { MobileMap } from "@mobile-apparatus";
-import { FileInput } from "@mobile-ui";
+import { Button, FileInput } from "@mobile-ui";
 import { useSubjectState } from "@tinker-chest";
-import { Icons, useTheme } from "@ui";
+import { Icons } from "@ui";
 import { MobileRouteStoryProps } from "../model";
-import { RecordingTiming } from "./RecordingTiming";
 
 const styles = StyleSheet.create({
     routeHeader: {
@@ -20,24 +19,24 @@ const styles = StyleSheet.create({
         paddingHorizontal: 7,
     },
     routeFile: {
-        flexShrink: 1,
+        flex: 1,
         minWidth: 0,
         maxWidth: "100%",
     },
 });
 
 export const RouteName: FC<ToolPanelProps<MobileMap> & MobileRouteStoryProps> = ({
-    gearId, translationKey, map, data$, fileOperator, renameRoute, resetStory, animatrix, displayedImageCount$,
+    gearId, translationKey, map, data$, fileOperator, renameRoute, resetStory, fitBoundsHandler, animatrix,
 }) => {
-    const [{ routeName, geojson }] = useSubjectState(data$);
-    const [{ isLessThanMd }] = useSubjectState(useTheme().media$);
-    const [fileLabel, noNameLabel, renameLabel, purgeLabel, cancelLabel, purgeStoryText] = useMultipleTranslations([
+    const [{ routeName, geojson, boundingBox }] = useSubjectState(data$);
+    const [fileLabel, noNameLabel, renameLabel, purgeLabel, cancelLabel, purgeStoryText, fitRouteLabel] = useMultipleTranslations([
         { n: gearId, t: geojson ? translationKey.ReplaceFile : translationKey.UploadFile },
         { n: gearId, t: translationKey.NoName },
         { n: gearId, t: translationKey.RenameRoute },
         { n: gearId, t: translationKey.PurgeStory },
         { n: gearId, t: translationKey.Cancel },
         { n: gearId, t: translationKey.PurgeStoryText },
+        { n: animatrix.namespace, t: animatrix.translationKey.FitWholeRoute },
     ]);
     const acceptedFileTypes = [...[...parsers.values()].flatMap((parser) => parser.fileTypes), "image/png", "image/jpeg", "image/jpg"];
 
@@ -47,12 +46,31 @@ export const RouteName: FC<ToolPanelProps<MobileMap> & MobileRouteStoryProps> = 
                 style={styles.routeFile}
                 mutiple
                 size="xs"
+                uploadPlacement="end"
+                alignActionsEnd
+                actionButtons={[{
+                    id: 'fit-route',
+                    element: (
+                        <Button
+                            icon={Icons.NounProject.Target}
+                            size="xs"
+                            color="neutral"
+                            variant="ghost"
+                            corners="circle"
+                            accessibilityLabel={fitRouteLabel}
+                            tooltip={fitRouteLabel}
+                            tooltipPlacement="top"
+                            disabled={!boundingBox}
+                            onPress={() => fitBoundsHandler(map, boundingBox)}
+                        />
+                    ),
+                }]}
                 fileIcon={geojson ? Icons.NounProject.ReplaceFile : Icons.NounProject.Upload}
                 fileName={routeName}
                 fileNameProps={{ variant: 'ghost' }}
                 renameLabel={renameLabel}
                 onRename={geojson ? renameRoute : undefined}
-                fileUploadButtonProps={{ variant: 'fill', corners: 'circle' }}
+                fileUploadButtonProps={{ corners: 'circle' }}
                 fileLabel={fileLabel}
                 fileTooltipPlacement="top"
                 noNameLabel={noNameLabel}
@@ -63,12 +81,11 @@ export const RouteName: FC<ToolPanelProps<MobileMap> & MobileRouteStoryProps> = 
                 cancelLabel={cancelLabel}
                 purgeText={purgeStoryText}
                 onPurge={resetStory}
-                color="primary"
+                color="neutral"
                 variant="ghost"
                 type={acceptedFileTypes}
                 onUpload={(files) => fileOperator.uploadFile(files, map)}
             />
-            {geojson && !isLessThanMd && <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$ }} />}
         </View>
     );
 };

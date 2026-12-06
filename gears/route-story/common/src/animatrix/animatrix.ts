@@ -27,12 +27,12 @@ export class Animatrix {
         panToWholeRouteAtEnd: true,
     };
 
-    public static displayImageDurationRange: [number, number] = [0, 10000];
+    public static displayImageDurationRange: [number, number] = [1000, 10000];
     public static zoomRange: [number, number] = [0, 20];
     public static cameraTiltRange: [number, number] = [0, 85];
     public static cameraAngleRange: [number, number] = [CLOCK_INPUT_RANGE[0], CLOCK_INPUT_RANGE[1]];
     public static cameraRollRange: [number, number] = [CLOCK_INPUT_RANGE[0], CLOCK_INPUT_RANGE[1]];
-    public static routePlaybackDurationRange: [number, number] = [1000, Number.POSITIVE_INFINITY];
+    public static routePlaybackDurationRange: [number, number] = [3000, Number.POSITIVE_INFINITY];
     public static easeDurationRange: [number, number] = [0, 1000];
     public static playbackPacingOptions: { value: PlaybackPacing; translationKey: AnimatrixTranslationKey }[] = [
         { value: 'timeline', translationKey: AnimatrixTranslationKey.TimelinePacing },
@@ -70,6 +70,12 @@ export class Animatrix {
 
     public cleanUpAnimationControls = (state: unknown): Partial<AnimationControlsType> => {
         const { cameraAngle, playbackPacing, ...controls } = state as AnimationControlsType;
+        if (controls.displayImageDuration < Animatrix.displayImageDurationRange[0]) {
+            controls.displayImageDuration = Animatrix.displayImageDurationRange[0];
+        }
+        if (controls.routePlaybackDuration < Animatrix.routePlaybackDurationRange[0]) {
+            controls.routePlaybackDuration = Animatrix.routePlaybackDurationRange[0];
+        }
         return {
             cameraAngle: typeof cameraAngle === 'number' ? cameraAngle : Animatrix.defaultControls.cameraAngle,
             playbackPacing: playbackPacing === 'timeline' ? 'timeline' : 'distance',

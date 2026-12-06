@@ -3,13 +3,13 @@ import { StyleSheet, View } from "react-native";
 import { OverlayComponentProps, useMultipleTranslations } from "@apparatus";
 import { Icons, useTheme } from "@ui";
 import { useSubjectState } from "@tinker-chest";
-import { Divider, Dropdown, Icon } from "@mobile-ui";
+import { Divider, Dropdown, Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { RecordingButtons } from "./RecordingButtons";
 import { PlayButton } from "./player-slider/PlayButton";
 import { SliderWithMarkers } from "./player-slider/SliderWithMarkers";
-// import { MarkerButton } from "./player-slider/MarkerButton";
-import { playerPacingLayout, usePlaybackPacing, usePlaybackPacingOptions } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { MarkerButton } from "./player-slider/MarkerButton";
+import { usePlaybackPacing, usePlaybackPacingOptions, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../model";
 import { RecordingTiming } from "./RecordingTiming";
 
@@ -37,9 +37,6 @@ const styles = StyleSheet.create({
     sliderDesktop: {
         marginTop: -15,
     },
-    sliderBelowTiming: {
-        marginTop: 0,
-    },
     buttons: {
         flexDirection: "row",
         alignItems: "flex-start",
@@ -55,6 +52,51 @@ const styles = StyleSheet.create({
     },
     buttonGroupEnd: {
         justifyContent: "flex-end",
+    },
+    footer: {
+        minHeight: 32,
+    },
+    footerLabel: {
+        height: 31,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+    },
+    footerControls: {
+        flexDirection: "row",
+        justifyContent: "flex-end",
+        alignItems: "center",
+        gap: 6,
+        paddingHorizontal: 8,
+    },
+    footerControlsStacked: {
+        flexDirection: "column",
+        alignItems: "stretch",
+        gap: 0,
+        paddingHorizontal: 0,
+    },
+    timingRow: {
+        minHeight: 31,
+        flexDirection: "row",
+        alignSelf: "flex-end",
+        marginEnd: 8,
+    },
+    footerPacing: {
+        flex: 1,
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems: "center",
+    },
+    footerPacingStacked: {
+        flex: 0,
+        paddingHorizontal: 8,
+    },
+    pacingControls: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        marginStart: "auto",
+        height: 31,
     },
 });
 
@@ -76,9 +118,8 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
     fitBoundsHandler,
 }) => {
     const theme = useTheme();
-    const [media] = useSubjectState(theme.media$);
+    const [{ isLessThanMd }] = useSubjectState(theme.media$);
     const [{ geojson }] = useSubjectState(data$);
-    const showTimingAboveSlider = media.isLessThanMd && !!geojson;
 
     const recordingButtons = (
         <RecordingButtons
@@ -105,70 +146,134 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
             playerOperator={playerOperator}
             animatrix={animatrix}
             fitBoundsHandler={fitBoundsHandler}
-            style={!media.isLessThanMd ? styles.sliderDesktop : showTimingAboveSlider ? styles.sliderBelowTiming : undefined}
+            style={!isLessThanMd ? styles.sliderDesktop : undefined}
         />
     );
-    // Keep the default player focused on essentials; saved-state restoration keeps markers visible while this toggle is hidden.
-    // const markerButton = <MarkerButton gearId={gearId} translationKey={translationKey} state$={state$} />;
-    const { chronoLens } = useMobileMachineWard();
+    const markerButton = <MarkerButton gearId={gearId} translationKey={translationKey} state$={state$} />;
+    const { cartomancer, chronoLens } = useMobileMachineWard();
     const { playbackPacing, disabled: pacingDisabled, setPlaybackPacing } = usePlaybackPacing(animatrix, chronoLens);
-    const [pacingLabel, pacingTooltip] = useMultipleTranslations([
+    const [pacingLabel, pacingTooltip, pacingLockedTooltip, playbackLabel, increaseSpeed, decreaseSpeed] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacing },
         { n: animatrix.namespace, t: animatrix.translationKey.ChangePlaybackPacing },
+        { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacingLocked },
+        { n: animatrix.namespace, t: animatrix.translationKey.Playback },
+        { n: animatrix.namespace, t: animatrix.translationKey.IncreasePlaybackSpeed },
+        { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
     ]);
     const pacingOptions = usePlaybackPacingOptions(animatrix);
-    const pacingDropdown = (
-        <View style={{ width: playerPacingLayout.width }}>
-        <Dropdown
-            accessibilityLabel={pacingLabel}
-            tooltip={pacingTooltip}
-            color="tertiary"
-            size="xs"
-            iconOnly
-            disabled={pacingDisabled}
-            fitOptions
-            value={playbackPacing}
-            options={pacingOptions.map((option) => ({
-                ...option,
-                prepend: <Icon icon={option.value === 'distance' ? Icons.NounProject.ChartLineConstant : Icons.NounProject.ChartLineVariable} size="xs" color="tertiary" />,
-            }))}
-            onChange={setPlaybackPacing}
+    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
+    const stackFooter = !!geojson && isLessThanMd;
+    const timing = (
+        <RecordingTiming
+            {...{ gearId, translationKey, animatrix, displayedImageCount$ }}
+            speedHint={speed?.hint}
         />
+    );
+    const pacingDropdown = (
+        <View
+            pointerEvents={pacingDisabled ? "box-only" : undefined}
+            accessible={pacingDisabled}
+            accessibilityLabel={pacingDisabled ? `${pacingLabel}. ${pacingLockedTooltip}` : undefined}
+            accessibilityState={pacingDisabled ? { disabled: true } : undefined}
+        >
+            <Dropdown
+                accessibilityLabel={pacingLabel}
+                tooltip={pacingDisabled ? undefined : pacingTooltip}
+                color="tertiary"
+                size="xs"
+                disabled={pacingDisabled}
+                fitOptions
+                fitTriggerToOptions
+                value={playbackPacing}
+                options={pacingOptions.map((option) => ({
+                    ...option,
+                    prepend: <Icon icon={option.value === 'distance' ? Icons.NounProject.ChartLineConstant : Icons.NounProject.ChartLineVariable} size="xs" color="tertiary" />,
+                }))}
+                onChange={setPlaybackPacing}
+            />
         </View>
     );
 
-    if (media.isLessThanMd) {
-        const { md, xs } = theme.sizes.control;
-        return (
-            <View style={styles.player}>
-                <View style={styles.buttons}>
-                    <View style={styles.buttonGroup}>
-                        {recordingButtons}
-                    </View>
-                    {playButton}
-                    <View style={[styles.buttonGroup, styles.buttonGroupEnd, { marginTop: (md.height - xs.height) / 2 }]}>
-                        {/* {markerButton} */}
-                        {pacingDropdown}
-                    </View>
-                </View>
-                {showTimingAboveSlider && <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$ }} />}
-                <View style={styles.slider}>
-                    {sliderWithMarkers}
-                </View>
-            </View>
-        );
-    }
-
     return (
-        <View style={[styles.player, styles.lg]}>
-            {recordingButtons}
-            <Divider color="neutral" orientation="vertical" mh="xs" mb="xl" />
-            <View style={[styles.slider, { columnGap: playerPacingLayout.gap }]}>
-                {playButton}
-                {sliderWithMarkers}
-                {/* {markerButton} */}
-                {pacingDropdown}
+        <>
+            {isLessThanMd ? (
+                <View style={styles.player}>
+                    <View style={styles.buttons}>
+                        <View style={styles.buttonGroup}>{recordingButtons}</View>
+                        {playButton}
+                        <View style={[styles.buttonGroup, styles.buttonGroupEnd]}>{markerButton}</View>
+                    </View>
+                    <View style={styles.slider}>
+                        {sliderWithMarkers}
+                    </View>
+                </View>
+            ) : (
+                <View style={[styles.player, styles.lg]}>
+                    {recordingButtons}
+                    <Divider color="neutral" orientation="vertical" mh="xs" mb="xl" />
+                    <View style={styles.slider}>
+                        {playButton}
+                        {sliderWithMarkers}
+                        {markerButton}
+                    </View>
+                </View>
+            )}
+            <View style={[styles.footer, { backgroundColor: theme.resolveAppearance().surface }]}>
+                <Divider color="tertiary" />
+                <View style={[styles.footerControls, stackFooter && styles.footerControlsStacked]}>
+                    <View style={[styles.footerPacing, stackFooter && styles.footerPacingStacked]}>
+                        <View style={styles.footerLabel}>
+                            <Icon icon={Icons.NounProject.PlaybackVideo} size="sm" color="tertiary" />
+                            <Text usage="label" color="tertiary">{playbackLabel.toLocaleUpperCase()}</Text>
+                            <Divider color="tertiary" orientation="vertical" />
+                        </View>
+                        <View style={styles.pacingControls}>
+                            {pacingDisabled ? (
+                                <Tooltip color="tertiary" content={pacingLockedTooltip} placement="top">{pacingDropdown}</Tooltip>
+                            ) : pacingDropdown}
+                            {geojson && (
+                                <>
+                                    <Divider color="tertiary" orientation="vertical" mr="xs" />
+                                    <Tooltip color="tertiary" content={speed?.hint} placement="top">
+                                        <View accessible={!!speed} accessibilityRole="image" accessibilityLabel={speed?.hint}>
+                                            <Icon icon={Icons.NounProject.Speed} size="sm" color="tertiary" />
+                                        </View>
+                                    </Tooltip>
+                                    {speed ? (
+                                        <NumberInput
+                                            value={speed.value}
+                                            displayValue={speed.displayValue}
+                                            min={speed.min}
+                                            max={speed.max}
+                                            onChange={speed.onChange}
+                                            ariaLabel={speed.hint}
+                                            stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
+                                            unit={speed.unit}
+                                            size="xs"
+                                            color="tertiary"
+                                            variant="ghost"
+                                            textAlign="right"
+                                            autoSelect
+                                            commitOnBlur
+                                            fitContent
+                                        />
+                                    ) : <Text usage="label" color="tertiary">–</Text>}
+                                </>
+                            )}
+                        </View>
+                    </View>
+                    {geojson && (
+                        <>
+                            <Divider
+                                color="tertiary"
+                                orientation={stackFooter ? "horizontal" : "vertical"}
+                                mr={stackFooter ? undefined : "xs"}
+                            />
+                            {stackFooter ? <View style={styles.timingRow}>{timing}</View> : timing}
+                        </>
+                    )}
+                </View>
             </View>
-        </View>
+        </>
     );
 };

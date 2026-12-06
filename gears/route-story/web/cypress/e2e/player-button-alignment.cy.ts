@@ -22,20 +22,27 @@ describe("Route player alignment", () => {
         cy.get(replace).should("not.exist");
         cy.get(markers).should("not.exist");
         cy.get(purge).should("be.disabled");
+        cy.get('button[aria-label="Fit whole route"]').should("be.disabled");
     });
 
-    it("shows the route file controls above playback in the bottom panel", () => {
+    it("keeps rename beside the route name and the other actions at the right edge", () => {
         cy.get('button[aria-label="Replace file with GPS tracks"]').should("be.visible").should(($upload) => {
+            const header = $upload[0].closest('[class*="route-header"]')!;
             const panel = $upload[0].closest('[class*="component-header"]')?.parentElement;
             const play = panel?.querySelector('button[aria-label="Play"]');
             expect(play, "Play in the same panel").to.exist;
             expect($upload[0].getBoundingClientRect().bottom).to.be.at.most(play!.getBoundingClientRect().top);
-            const uploadIcon = $upload[0].querySelector('[data-appearance-glyph]')!;
-            const recordIcon = panel!.querySelector('button[aria-label="Start surveilling"] [data-appearance-glyph]')!;
-            const uploadBounds = uploadIcon.getBoundingClientRect();
-            const recordBounds = recordIcon.getBoundingClientRect();
-            expect(uploadBounds.left + uploadBounds.width / 2).to.be.closeTo(recordBounds.left + recordBounds.width / 2, 1);
+            const name = panel!.querySelector('[class*="file-name"][title]')!;
+            const rename = panel!.querySelector('button[aria-label="Rename route"]')!;
+            const fitRoute = panel!.querySelector('button[aria-label="Fit whole route"]')!;
+            const purge = panel!.querySelector('button[aria-label="Purge story"]')!;
+            expect(rename.getBoundingClientRect().left - name.getBoundingClientRect().right).to.be.within(0, 6);
+            expect(fitRoute.getBoundingClientRect().left).to.be.greaterThan(rename.getBoundingClientRect().right + 10);
+            expect(fitRoute.getBoundingClientRect().right).to.be.at.most(purge.getBoundingClientRect().left);
+            expect(purge.getBoundingClientRect().right).to.be.at.most($upload[0].getBoundingClientRect().left);
+            expect(header.getBoundingClientRect().right - $upload[0].getBoundingClientRect().right).to.be.closeTo(15, 1);
         });
+        cy.get('button[aria-label="Fit whole route"]').should("be.enabled").click();
     });
 
     it("renames the route on Enter without resetting the slider and discards canceled edits", () => {
@@ -60,6 +67,28 @@ describe("Route player alignment", () => {
         cy.contains('Evening walk').should('be.visible');
     });
 
+    it("shrinks both map-tool clusters below 480px and keeps their stagger proportional", () => {
+        for (const width of [599, 480, 479]) {
+            cy.viewport(width, 800);
+            const compact = width < 480;
+            for (const { label, size, offset } of [
+                { label: 'Open layer aesthetic options', size: compact ? 'md' : 'lg', offset: compact ? -5.6 : -7 },
+                { label: 'Zoom in', size: compact ? 'sm' : 'md', offset: compact ? 4.5 : 6 },
+            ]) {
+                cy.get(`button[aria-label="${label}"]`).should(($tool) => {
+                    expect($tool.attr('data-size')).to.equal(size);
+                    const cluster = $tool[0].closest('[class*="machine-module---icons---"]')!;
+                    const window = $tool[0].ownerDocument.defaultView!;
+                    const offsets = Array.from(cluster.querySelectorAll('button'), (button) => {
+                        const transform = window.getComputedStyle(button).transform;
+                        return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
+                    });
+                    expect(offsets.some((value) => Math.abs(value - offset) < 0.1), `${label} stagger`).to.be.true;
+                });
+            }
+        }
+    });
+
     it("anchors the layer styling popup to the bottom-right of its map tool", () => {
         const styling = 'button[aria-label="Open layer aesthetic options"]';
         const stylingDialog = '[role="dialog"][aria-label="Open layer aesthetic options"]';
@@ -75,56 +104,125 @@ describe("Route player alignment", () => {
         });
     });
 
-    it("updates the recording estimate from the bottom panel and keeps pacing icon-only", () => {
+    it("updates the estimate and shows playback pacing labels and speed hints", () => {
         const summary = '[role="group"][aria-label="Timing"]';
         const totalOutput = 'output[aria-label="Estimated recording duration"]';
-        cy.get('button[aria-label="Hide image markers"]').should('not.exist');
-        cy.get(summary).invoke('text').should('match', /30s.*×\s*3s/s);
-        cy.contains(`${summary} [tabindex="0"]`, '30s').focus();
-        cy.contains('[role="tooltip"]', /^Route playback duration$/).should('be.visible');
-        const routeIncrease = 'Increase route playback duration by 1s';
-        cy.get(summary).find(`button[aria-label="${routeIncrease}"]`).focus().should('be.focused');
-        cy.contains('[role="tooltip"]', routeIncrease).should('be.visible');
-        cy.get(summary).find(`button[aria-label="${routeIncrease}"]`).click();
-        cy.get(summary).should('contain.text', '31s');
-        cy.get(summary).find('button[aria-label="Decrease image pause duration by 1s"]').click();
-        cy.get(summary).invoke('text').should('match', /×\s*2s/);
-        cy.get(summary).find(totalOutput).invoke('text').should('match', /^0min \d+s$/);
+        cy.get('button[aria-label="Hide image markers"]').click();
+        cy.get('span[role="button"][aria-label*="Image"]').should('not.exist');
+        cy.get('button[aria-label="Show image markers"]').click();
+        cy.get('span[role="button"][aria-label*="Image"]').should('exist');
+        cy.get(summary).find(totalOutput).should('have.text', '0min 51s');
+        const routeDuration = 'input[type="number"][aria-label="Route playback duration"]';
+        const imagePause = 'input[type="number"][aria-label="Image pause duration"]';
+        cy.get(`${routeDuration}, ${imagePause}`).each(($input) => {
+            cy.wrap($input).should('have.css', 'text-align', 'right');
+        });
+        cy.get(routeDuration).should('have.value', '30').click().type('42');
+        cy.get(routeDuration).should('have.value', '42');
+        cy.get(imagePause).should('have.value', '3').click().type('2');
+        cy.get(imagePause).should('have.value', '2');
+        cy.get(summary).invoke('text').should('match', /×.*~\s*0min/s);
+        cy.get(summary).find(totalOutput).should('have.text', '0min 56s');
+        cy.get('input[aria-label^="Estimated map speed"]').invoke('val').then((value) => {
+            expect(Number(value)).to.be.greaterThan(0);
+        });
+        cy.get('[class*="speed-icon"][tabindex="0"]').focus();
+        cy.contains('[role="tooltip"]', /Estimated map speed.*px\/s/).should('be.visible');
+        cy.contains(`${summary} [tabindex="0"]`, '×').focus();
+        cy.contains('[role="tooltip"]', /^Image pause duration$/).should('be.visible');
+        cy.get('button[aria-label="Route playback duration (+)"]').focus();
+        cy.contains('[role="tooltip"]', 'Increase route playback duration by 1s').should('be.visible');
+        cy.get('button[aria-label="Image pause duration (−)"]').focus();
+        cy.contains('[role="tooltip"]', 'Decrease image pause duration by 1s').should('be.visible');
+        cy.get('button[aria-label^="Estimated map speed"][aria-label$=" (+)"]').focus();
+        cy.contains('[role="tooltip"]', 'Increase playback speed').should('be.visible');
+        cy.get(summary).find(totalOutput).closest('[tabindex="0"]').focus();
+        cy.contains('[role="tooltip"]', /Estimated map speed.*px\/s/).should('be.visible');
         const pacing = 'button[aria-label^="Playback pacing:"]';
         cy.get(`[class*="component-header"] ${pacing}`).should('not.exist');
         cy.get(pacing).should(($constant) => {
             expect($constant.attr('aria-label')).to.equal('Playback pacing: Constant');
-            expect($constant.text().trim()).to.equal('');
+            expect($constant.text().trim()).to.equal('Constant');
         }).then(($constant) => {
             const width = $constant[0].getBoundingClientRect().width;
             cy.wrap($constant).focus();
             cy.contains('[role="tooltip"]', 'Change playback pacing').should('be.visible');
             cy.wrap($constant).click();
-            cy.get('[role="option"][aria-label="Timeline"]').should(($option) => {
-                expect($option.text().trim()).to.equal('');
-            }).click();
+            cy.contains('[role="option"]', 'Constant').should('be.visible');
+            cy.contains('[role="option"]', 'Timeline').click();
             cy.get(pacing).should(($timeline) => {
                 expect($timeline.attr('aria-label')).to.equal('Playback pacing: Timeline');
-                expect($timeline.text().trim()).to.equal('');
+                expect($timeline.text().trim()).to.equal('Timeline');
                 expect($timeline[0].getBoundingClientRect().width).to.equal(width);
             });
         });
+        cy.get(summary).find(totalOutput).closest('[tabindex="0"]').focus();
+        cy.contains('[role="tooltip"]', /× recorded speed/).should('be.visible');
+        const timelineSpeed = 'input[aria-label$="× recorded speed."]';
+        cy.get(timelineSpeed).click().type('2.4');
+        cy.get(routeDuration).should('have.value', '42');
+        cy.get(timelineSpeed).type('{enter}').should('have.value', '2');
+        cy.get(routeDuration).should('not.have.value', '42');
+        cy.get('button[aria-label$="× recorded speed. (+)"]').click();
+        cy.get(timelineSpeed).should('have.value', '3');
+        cy.get('button[aria-label$="× recorded speed. (−)"]').click();
+        cy.get(timelineSpeed).should('have.value', '2');
+        cy.get(timelineSpeed).then(($speed) => {
+            const singleDigitWidth = $speed[0].getBoundingClientRect().width;
+            cy.wrap($speed).click().type('20000').should(($draft) => {
+                expect($draft).to.have.value('20000');
+                expect($draft[0].getBoundingClientRect().width).to.be.greaterThan(singleDigitWidth + 20);
+                expect($draft[0].scrollWidth).to.be.at.most($draft[0].clientWidth);
+            });
+            cy.wrap($speed).type('{enter}');
+        });
+        cy.get(timelineSpeed).then(($speed) => {
+            const multiplierFor36Seconds = Number($speed.attr('max')) * 3 / 3.6;
+            cy.wrap($speed).click().type(`${multiplierFor36Seconds.toFixed(3)}{enter}`);
+        });
+        cy.get(routeDuration).should('have.value', '4');
+        const decreaseDuration = 'button[aria-label="Route playback duration (−)"]';
+        cy.get(decreaseDuration).should('be.enabled').click();
+        cy.get(routeDuration).should('have.value', '3');
+        cy.get(decreaseDuration).should('be.disabled');
+        cy.get('button[aria-label$="× recorded speed. (+)"]').should('be.disabled');
     });
 
-    it("locks pacing while the route is playing and unlocks it after pause", () => {
+    it("explains why pacing is locked during playback and unlocks it after pause", () => {
         const pacing = 'button[aria-label^="Playback pacing:"]';
         cy.get(pacing).should('be.enabled');
         cy.get('button[aria-label="Play"]').click();
         cy.get(pacing).should('be.disabled');
+        cy.get(pacing).closest('[tabindex="0"]').focus();
+        cy.contains('[role="tooltip"]', 'Stop playback or recording to change playback pacing.').should('be.visible');
         cy.get('button[aria-label="Pause"]').click();
         cy.get(pacing).should('be.enabled');
     });
 
+    it("keeps the total's slot fixed when the minute count gains a digit", () => {
+        const total = 'output[aria-label="Estimated recording duration"]';
+        cy.get('input[aria-label="Image pause duration"]').click().type('0');
+        cy.get('input[aria-label="Route playback duration"]').click().type('592');
+        cy.get(total).should('have.text', '9min 59s');
+        cy.document().then((document) => document.fonts.ready);
+        cy.get(total).closest('[tabindex="0"]').then(($slot) => {
+            const before = $slot[0].getBoundingClientRect();
+            cy.get('button[aria-label="Route playback duration (+)"]').click();
+            cy.get(total).should('have.text', '10min 00s');
+            cy.get(total).closest('[tabindex="0"]').should(($updatedSlot) => {
+                const after = $updatedSlot[0].getBoundingClientRect();
+                expect(after.width).to.be.closeTo(before.width, 1);
+                expect(after.right).to.be.closeTo(before.right, 1);
+            });
+        });
+    });
+
     it("repeats duration steps while held and stops on release", () => {
-        const increase = 'button[aria-label="Increase route playback duration by 1s"]';
-        const pause = 'button[aria-label="Increase image pause duration by 1s"]';
+        const increase = 'button[aria-label="Route playback duration (+)"]';
+        const pause = 'button[aria-label="Image pause duration (+)"]';
+        const routeDuration = 'input[aria-label="Route playback duration"]';
         const summary = '[role="group"][aria-label="Timing"]';
-        cy.get(summary).invoke('text').should('match', /30s.*×\s*3s/s);
+        cy.get(routeDuration).should('have.value', '30');
         cy.get(summary).find('output', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.document().then((document) => document.fonts.ready);
         const positions: number[] = [];
@@ -133,9 +231,9 @@ describe("Route player alignment", () => {
         });
         cy.clock(0, ['setTimeout', 'clearTimeout']);
         cy.get(increase).trigger('pointerdown', { eventConstructor: 'PointerEvent', button: 0 });
-        cy.get(summary).should('contain.text', '31s');
+        cy.get(routeDuration).should('have.value', '31');
         cy.tick(500);
-        cy.get(summary).should('contain.text', '33s');
+        cy.get(routeDuration).should('have.value', '33');
         cy.get(`${increase}, ${pause}`).should(($buttons) => {
             expect($buttons).to.have.length(2);
             $buttons.each((index, button) => {
@@ -144,7 +242,7 @@ describe("Route player alignment", () => {
         });
         cy.get(increase).trigger('pointerup', { eventConstructor: 'PointerEvent', button: 0 });
         cy.tick(1000);
-        cy.get(summary).should('contain.text', '33s');
+        cy.get(routeDuration).should('have.value', '33');
     });
 
     it("keeps the last marker readout inside the player without horizontal scrolling", () => {
@@ -189,38 +287,84 @@ describe("Route player alignment", () => {
             });
     });
 
-    it("keeps the pacing dropdown in the player next to the transport controls", () => {
-        for (const width of [600, 1100]) {
+    it("keeps the playback footer legible on narrow and wide layouts", () => {
+        cy.document().then((document) => document.fonts.ready);
+        for (const width of [320, 767, 768, 1100]) {
             cy.viewport(width, 800);
             cy.get('button[aria-label^="Playback pacing:"]').should(($pacing) => {
-                const player = $pacing[0].closest('[class*="player-module---player---"]')!;
-                const play = player.querySelector('button[aria-label="Play"]')!;
+                const controls = $pacing[0].closest('[class*="footer-controls"]')!;
+                const footer = controls.parentElement!;
+                const slider = footer.parentElement!.querySelector('input[aria-label="Slider"]')!;
                 const pacingBounds = $pacing[0].getBoundingClientRect();
-                expect(play.getBoundingClientRect().right).to.be.at.most(pacingBounds.left);
-                expect(pacingBounds.right).to.be.at.most(player.getBoundingClientRect().right);
-                const track = player.querySelector('input[aria-label="Slider"]')!.parentElement!
-                    .querySelector(':scope > [aria-hidden="true"]')!;
-                const total = player.ownerDocument.querySelector('output[aria-label="Estimated recording duration"]')!;
-                expect(total.getBoundingClientRect().right).to.be.closeTo(track.getBoundingClientRect().right, 1);
-                const header = player.ownerDocument.querySelector('[class*="component-header"]')!;
-                expect(header.contains(total)).to.equal(width === 1100);
-                if (width === 600) {
-                    const timing = total.closest('[role="group"]')!.parentElement!;
-                    const markerTop = player.querySelector('button[aria-label="Pan to image"]')!;
-                    const marker = player.querySelector('[role="button"][aria-label*="Image"]')!;
-                    const captions = timing.nextElementSibling!.nextElementSibling!;
-                    const timingBounds = timing.getBoundingClientRect();
-                    expect(timingBounds.top).to.be.at.least(play.getBoundingClientRect().bottom);
-                    const gapAbove = markerTop.getBoundingClientRect().top - timingBounds.bottom;
-                    const gapBelow = captions.getBoundingClientRect().top - marker.getBoundingClientRect().bottom;
-                    expect(gapAbove).to.be.greaterThan(0);
-                    expect(gapAbove).to.be.closeTo(gapBelow + 4, 1);
+                const footerBounds = footer.getBoundingClientRect();
+                const total = controls.querySelector('output[aria-label="Estimated recording duration"]')!;
+                const speed = controls.querySelector('input[aria-label^="Estimated map speed"]')!;
+                const stacked = width < 768;
+                if (width === 320) {
+                    expect(footerBounds.height).to.be.oneOf([64, 95]);
+                } else {
+                    expect(footerBounds.height).to.equal(stacked ? 64 : 32);
                 }
+                const title = footer.querySelector('[class*="footer-label"]')!;
+                expect(title.textContent?.trim()).to.equal('PLAYBACK');
+                const titleIcon = title.querySelector(':scope > span[aria-hidden="true"]')!;
+                expect(titleIcon.getBoundingClientRect().right).to.be.below(titleIcon.nextElementSibling!.getBoundingClientRect().left);
+                expect(footerBounds.top).to.be.at.least(slider.getBoundingClientRect().bottom);
+                expect(pacingBounds.left).to.be.at.least(footerBounds.left);
+                if (stacked) {
+                    const rowDivider = controls.querySelector(':scope > hr[aria-orientation="horizontal"]')!;
+                    const rowDividerBounds = rowDivider.getBoundingClientRect();
+                    const pacingRow = $pacing[0].closest('[class*="footer-pacing"]')!.getBoundingClientRect();
+                    expect(rowDividerBounds.top).to.equal(pacingRow.bottom);
+                    expect(rowDividerBounds.left).to.equal(footerBounds.left);
+                    expect(rowDividerBounds.right).to.equal(footerBounds.right);
+                    expect(rowDividerBounds.height).to.equal(1);
+                    expect(rowDividerBounds.bottom).to.be.below(total.getBoundingClientRect().top);
+                    if (footerBounds.height === 95) {
+                        expect(title.getBoundingClientRect().bottom).to.be.below(pacingBounds.top);
+                    } else {
+                        expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
+                    }
+                } else {
+                    expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
+                    expect(pacingBounds.right).to.be.below(total.getBoundingClientRect().left);
+                }
+                const pacingControls = $pacing[0].closest('[class*="pacing-controls"]')!;
+                const icon = pacingControls.querySelector(':scope > [class*="speed-icon"]')!;
+                const iconBounds = icon.getBoundingClientRect();
+                const speedDivider = pacingControls.querySelector(':scope > hr')!;
+                const speedDividerBounds = speedDivider.getBoundingClientRect();
+                const pacingRowBounds = pacingControls.getBoundingClientRect();
+                expect(speedDividerBounds.left).to.be.greaterThan(pacingBounds.right);
+                expect(speedDividerBounds.right).to.be.below(iconBounds.left);
+                expect(speedDividerBounds.top).to.equal(pacingRowBounds.top);
+                expect(speedDividerBounds.bottom).to.equal(pacingRowBounds.bottom);
+                expect(speedDividerBounds.height).to.equal(31);
+                expect(iconBounds.right).to.be.below(speed.getBoundingClientRect().left);
+                expect(speed.getBoundingClientRect().top).to.be.at.least(pacingBounds.top);
+                expect(speed.getBoundingClientRect().bottom).to.be.at.most(pacingBounds.bottom);
+                expect(total.getBoundingClientRect().right).to.be.closeTo(footerBounds.right - 8, 1);
+                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(stacked ? 4 : 5);
+                const timingDivider = controls.querySelector('[role="group"] hr')!;
+                expect(getComputedStyle(speedDivider).marginRight).to.equal(getComputedStyle(timingDivider).marginRight);
+                expect(getComputedStyle(speedDivider).marginLeft).to.equal('0px');
+                if (!stacked) {
+                    const pacingDivider = controls.querySelector(':scope > hr')!;
+                    const dividerStyle = getComputedStyle(pacingDivider);
+                    expect(dividerStyle.marginRight).to.equal(getComputedStyle(timingDivider).marginRight);
+                    expect(dividerStyle.marginLeft).to.equal('0px');
+                }
+                const timingBounds = total.closest('[role="group"]')!.getBoundingClientRect();
+                controls.querySelectorAll('[role="group"] hr').forEach((divider) => {
+                    const bounds = divider.getBoundingClientRect();
+                    expect(bounds.top).to.be.closeTo(timingBounds.top, 1);
+                    expect(bounds.bottom).to.be.closeTo(timingBounds.bottom, 1);
+                });
             });
         }
     });
 
-    it("aligns pacing, Play/Pause, and recording controls without overlap on narrow screens", () => {
+    it("aligns marker, Play/Pause, and recording controls without overlap on narrow screens", () => {
         cy.get('button[aria-label="Application menu"]').click();
         cy.get('[role="menu"] [role^="menuitem"]').first().click();
         cy.get('input[aria-labelledby="individuator-debug-mode-label"]').check({ force: true });
@@ -234,8 +378,8 @@ describe("Route player alignment", () => {
                 const play = button.getBoundingClientRect();
                 const row = button.parentElement!.getBoundingClientRect();
                 expect(Math.abs(play.left + play.width / 2 - row.left - row.width / 2)).to.be.lessThan(1);
-                const pacing = button.parentElement!.querySelector('button[aria-label^="Playback pacing:"]')!.getBoundingClientRect();
-                expect(pacing.top + pacing.height / 2).to.be.closeTo(play.top + play.height / 2, 1);
+                const marker = button.parentElement!.querySelector('button[aria-label$="image markers"] [data-appearance-glyph]')!.getBoundingClientRect();
+                expect(marker.left).to.be.at.least(play.right);
                 const recordingIcons = button.previousElementSibling!.querySelectorAll("[data-appearance-glyph]");
                 expect(recordingIcons.length).to.equal(3);
                 for (const icon of recordingIcons) {

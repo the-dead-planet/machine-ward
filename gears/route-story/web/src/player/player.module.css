@@ -49,3 +49,66 @@
 .slider-desktop {
     margin-top: 0;
 }
+
+.footer {
+    min-height: 32px;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--appearance-default-surface);
+}
+
+.footer-label {
+    height: 31px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.footer-controls {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 8px;
+}
+
+.pacing-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+    height: 31px;
+}
+
+.locked-pacing button:disabled {
+    pointer-events: none;
+}
+
+.speed-icon {
+    display: flex;
+}
+
+.footer-pacing {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.footer-stacked .footer-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-inline: 0;
+}
+
+.footer-stacked .footer-pacing {
+    flex: none;
+    padding-inline: 8px;
+}
+
+.footer-stacked .footer-controls > :last-child {
+    min-height: 31px;
+    align-self: flex-end;
+    margin-inline-end: 8px;
+}
