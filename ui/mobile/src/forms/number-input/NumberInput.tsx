@@ -1,12 +1,14 @@
 import { FC, useState } from "react";
-import { View, TextInput, StyleSheet } from "react-native";
+import { View, TextInput, StyleSheet, useWindowDimensions } from "react-native";
 import {
     DEFAULT_COLOR,
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
     FontType,
+    getNextNumberStep,
     Icons,
     NumberInputProps,
+    useNumberInputDraft,
     Theme,
     ThemeAppearanceState,
     useStepRepeat,
@@ -66,18 +68,25 @@ export const NumberInput: FC<NumberInputProps> = ({
     variant = DEFAULT_FILL_VARIANT,
     label,
     value,
+    displayValue = value,
+    fitContent = false,
     onChange,
     disabled = false,
     highlighted = false,
     ariaLabel,
     unit,
+    textAlign,
     min,
     max,
     step,
+    clampToBounds = false,
     autoSelect = false,
+    commitOnBlur = false,
     showStepControls = true,
+    stepTooltips,
 }) => {
     const theme = useTheme();
+    const { fontScale } = useWindowDimensions();
     const [focused, setFocused] = useState(false);
     const state: ThemeAppearanceState = disabled
         ? "disabled"
@@ -95,8 +104,8 @@ export const NumberInput: FC<NumberInputProps> = ({
         highlightGlyphsShade,
     );
     const controlSize = theme.sizes.control[size];
-    const incrementDisabled = disabled || (max !== undefined && value >= max);
-    const decrementDisabled = disabled || (min !== undefined && value <= min);
+    const incrementDisabled = disabled || getNextNumberStep(value, step ?? 1, min, max, clampToBounds) === undefined;
+    const decrementDisabled = disabled || getNextNumberStep(value, -(step ?? 1), min, max, clampToBounds) === undefined;
     const stepRepeat = useStepRepeat({
         value,
         onChange,
@@ -104,17 +113,18 @@ export const NumberInput: FC<NumberInputProps> = ({
         min,
         max,
         disabled,
+        clampToBounds,
     });
 
-    const handleChange = (text: string) => {
-        const parsed = Number(text);
-        if (!isNaN(parsed)) {
-            onChange(parsed);
-        }
-    };
+    const { draft, change, commit } = useNumberInputDraft(onChange, commitOnBlur);
+    const inputValue = draft ?? String(displayValue);
+    const paddingHorizontal = variant === "ghost" ? 2 : styles.input.paddingHorizontal;
 
     const handleFocus = () => setFocused(true);
-    const handleBlur = () => setFocused(false);
+    const handleBlur = () => {
+        setFocused(false);
+        commit();
+    };
 
     return (
         <View style={styles.container}>
@@ -151,15 +161,22 @@ export const NumberInput: FC<NumberInputProps> = ({
                         {
                             color: appearance.glyphs,
                             fontSize: controlSize.fontSize,
+                            textAlign,
                             height: "100%",
                             paddingVertical: 0,
+                            paddingHorizontal,
+                        },
+                        fitContent && {
+                            flex: 0,
+                            width: Math.ceil(Math.max(1, inputValue.length) * controlSize.fontSize * fontScale / 2) + paddingHorizontal * 2 + 2,
                         },
                     ]}
-                    value={String(value)}
-                    onChangeText={handleChange}
+                    value={inputValue}
+                    onChangeText={change}
                     onFocus={handleFocus}
                     onBlur={handleBlur}
                     keyboardType="decimal-pad"
+                    returnKeyType={commitOnBlur ? "done" : undefined}
                     selectTextOnFocus={autoSelect}
                     accessibilityLabel={
                         ariaLabel ||
@@ -185,7 +202,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                     <View
                         style={[
                             styles.steppers,
-                            { borderLeftColor: appearance.border.color },
+                            { borderLeftColor: appearance.border.color, borderLeftWidth: appearance.border.width },
                         ]}
                     >
                         <Button
@@ -196,10 +213,14 @@ export const NumberInput: FC<NumberInputProps> = ({
                             highlightGlyphsShade={highlightGlyphsShade}
                             glyphsShade={glyphsShade}
                             size={size}
+                            variant={variant === "ghost" ? variant : undefined}
                             disabled={incrementDisabled}
                             highlighted={highlighted}
-                            onPressIn={() => stepRepeat.start(1)}
-                            onPressOut={stepRepeat.stop}
+                            onPress={stepTooltips?.increase ? () => stepRepeat.changeBy(1) : undefined}
+                            onPressIn={stepTooltips?.increase ? undefined : () => stepRepeat.start(1)}
+                            onPressOut={stepTooltips?.increase ? undefined : stepRepeat.stop}
+                            tooltip={stepTooltips?.increase}
+                            tooltipPlacement="top"
                             accessibilityLabel={
                                 ariaLabel ? `${ariaLabel} (+)` : "+"
                             }
@@ -212,17 +233,21 @@ export const NumberInput: FC<NumberInputProps> = ({
                             highlightGlyphsShade={highlightGlyphsShade}
                             glyphsShade={glyphsShade}
                             size={size}
+                            variant={variant === "ghost" ? variant : undefined}
                             disabled={decrementDisabled}
                             highlighted={highlighted}
-                            onPressIn={() => stepRepeat.start(-1)}
-                            onPressOut={stepRepeat.stop}
+                            onPress={stepTooltips?.decrease ? () => stepRepeat.changeBy(-1) : undefined}
+                            onPressIn={stepTooltips?.decrease ? undefined : () => stepRepeat.start(-1)}
+                            onPressOut={stepTooltips?.decrease ? undefined : stepRepeat.stop}
+                            tooltip={stepTooltips?.decrease}
+                            tooltipPlacement="bottom"
                             accessibilityLabel={
                                 ariaLabel ? `${ariaLabel} (−)` : "−"
                             }
                             style={[
                                 styles.stepper,
                                 {
-                                    borderTopWidth: 1,
+                                    borderTopWidth: appearance.border.width,
                                     borderTopColor: appearance.border.color,
                                 },
                             ]}

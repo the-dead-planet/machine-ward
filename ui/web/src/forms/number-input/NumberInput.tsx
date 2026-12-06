@@ -1,5 +1,4 @@
 import {
-    ChangeEvent,
     ComponentProps,
     CSSProperties,
     FC,
@@ -11,14 +10,19 @@ import {
     DEFAULT_COLOR,
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
+    getNextNumberStep,
     Icons,
     NumberInputProps,
+    useNumberInputDraft,
     useTheme,
 } from "@ui";
 import { Icon } from "../../design-system/icons";
 import { Label } from "../../design-system/typography";
 import { useStepRepeatButton } from "../step-controls/useStepRepeatButton";
+import { Tooltip } from "../../gizmos/tooltip";
 import styles from "./number-input.module.css";
+
+const stepDirections: readonly (1 | -1)[] = [1, -1];
 
 export const NumberInput: FC<
     Omit<ComponentProps<"input">, "onChange" | "value" | "type" | "size"> &
@@ -33,18 +37,27 @@ export const NumberInput: FC<
     variant = DEFAULT_FILL_VARIANT,
     label,
     value,
+    displayValue,
+    fitContent = false,
     onChange,
     min,
     max,
     step,
+    clampToBounds = false,
     disabled = false,
     highlighted = false,
     autoSelect = false,
+    commitOnBlur = false,
     ariaLabel,
     unit,
+    textAlign,
     showStepControls = true,
+    stepTooltips,
     className,
     onClick,
+    onBlur,
+    onKeyDown,
+    style,
     ...props
 }) => {
     const generatedId = useId();
@@ -57,16 +70,13 @@ export const NumberInput: FC<
         min,
         max,
         disabled,
+        clampToBounds,
     });
-    const incrementDisabled = disabled || (max !== undefined && value >= max);
-    const decrementDisabled = disabled || (min !== undefined && value <= min);
+    const incrementDisabled = disabled || getNextNumberStep(value, step ?? 1, min, max, clampToBounds) === undefined;
+    const decrementDisabled = disabled || getNextNumberStep(value, -(step ?? 1), min, max, clampToBounds) === undefined;
 
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const parsed = Number(event.target.value);
-        if (!isNaN(parsed)) {
-            onChange(parsed);
-        }
-    };
+    const { draft, change, commit } = useNumberInputDraft(onChange, commitOnBlur);
+    const inputValue = draft ?? displayValue ?? value;
 
     const handleClick = (event: MouseEvent<HTMLInputElement>) => {
         if (autoSelect) {
@@ -122,48 +132,66 @@ export const NumberInput: FC<
                         {...props}
                         id={inputId}
                         type="number"
-                        value={value}
-                        onChange={handleChange}
+                        value={inputValue}
+                        onChange={(event) => change(event.currentTarget.value)}
                         onClick={handleClick}
+                        onBlur={(event) => {
+                            commit();
+                            onBlur?.(event);
+                        }}
+                        onKeyDown={(event) => {
+                            onKeyDown?.(event);
+                            if (event.defaultPrevented || event.nativeEvent.isComposing) {
+                                return;
+                            }
+                            if (commitOnBlur && event.key === 'Enter') {
+                                event.preventDefault();
+                                event.currentTarget.blur();
+                            } else if (displayValue !== undefined && draft === null && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+                                event.preventDefault();
+                                const next = getNextNumberStep(value, (event.key === 'ArrowUp' ? 1 : -1) * (step ?? 1), min, max, clampToBounds);
+                                if (next !== undefined) {
+                                    onChange(next);
+                                }
+                            }
+                        }}
                         min={min}
                         max={max}
-                        step={step}
+                        step={step ?? (commitOnBlur ? "any" : undefined)}
                         disabled={disabled}
                         aria-label={
                             ariaLabel ||
                             (typeof label === "string" ? label : undefined)
                         }
-                        className={classNames(styles.input, className)}
+                        className={classNames(styles.input, fitContent && styles['fit-content'], textAlign && styles[`align-${textAlign}`], className)}
+                        style={fitContent ? { '--number-input-characters': Math.max(1, String(inputValue).length), ...style } as CSSProperties : style}
                     />
                     {unit ? <span className={styles.unit}>{unit}</span> : null}
                 </div>
                 {showStepControls ? (
                     <div className={styles.steppers}>
-                        <button
-                            {...getStepButtonProps(1)}
-                            type="button"
-                            className={styles.stepper}
-                            disabled={incrementDisabled}
-                            aria-label={ariaLabel ? `${ariaLabel} (+)` : "+"}
-                        >
-                            <Icon
-                                src={Icons.NounProject.ChevronDownSingle}
-                                size={size}
-                                className={styles.rotate}
-                            />
-                        </button>
-                        <button
-                            {...getStepButtonProps(-1)}
-                            type="button"
-                            className={styles.stepper}
-                            disabled={decrementDisabled}
-                            aria-label={ariaLabel ? `${ariaLabel} (−)` : "−"}
-                        >
-                            <Icon
-                                src={Icons.NounProject.ChevronDownSingle}
-                                size={size}
-                            />
-                        </button>
+                        {stepDirections.map((direction) => {
+                            const increase = direction === 1;
+                            const symbol = increase ? '+' : '−';
+                            const tooltip = increase ? stepTooltips?.increase : stepTooltips?.decrease;
+                            const button = (
+                                <button
+                                    key={direction}
+                                    {...getStepButtonProps(direction)}
+                                    type="button"
+                                    className={styles.stepper}
+                                    disabled={increase ? incrementDisabled : decrementDisabled}
+                                    aria-label={ariaLabel ? `${ariaLabel} (${symbol})` : symbol}
+                                >
+                                    <Icon src={Icons.NounProject.ChevronDownSingle} size={size} className={increase ? styles.rotate : undefined} />
+                                </button>
+                            );
+                            return tooltip ? (
+                                <Tooltip key={direction} color={color} content={tooltip} placement={increase ? "top" : "bottom"}>
+                                    {button}
+                                </Tooltip>
+                            ) : button;
+                        })}
                     </div>
                 ) : null}
             </div>

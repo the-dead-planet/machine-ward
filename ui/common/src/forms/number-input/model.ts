@@ -3,17 +3,23 @@ import { AppearanceProps, FillVariant } from "../../design-system/model";
 
 export type NumberInputPlacement = "start" | "end" | "above" | "below";
 
-export interface NumberInputProps extends AppearanceProps<FillVariant> {
+export interface NumberInputProps extends AppearanceProps<FillVariant | "ghost"> {
     label?: ReactNode;
     value: number;
+    displayValue?: number;
+    fitContent?: boolean;
     onChange: (value: number) => void;
     min?: number;
     max?: number;
     step?: number;
+    clampToBounds?: boolean;
     autoSelect?: boolean;
+    commitOnBlur?: boolean;
     ariaLabel?: string;
     unit?: string;
+    textAlign?: "left" | "right";
     showStepControls?: boolean;
+    stepTooltips?: { increase?: string; decrease?: string };
 }
 
 export interface CompanionNumberInputProps extends NumberInputProps {

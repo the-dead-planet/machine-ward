@@ -25,6 +25,8 @@ export const FileInput: FC<
     Props & Omit<ComponentProps<"div">, keyof Props>
 > = ({
     fileIcon = Icons.NounProject.Upload,
+    uploadPlacement = "start",
+    alignActionsEnd = false,
     fileName,
     fileNameProps,
     renameLabel = "Rename",
@@ -85,6 +87,19 @@ export const FileInput: FC<
         highlighted,
         disabled,
     };
+    const uploadButton = (
+        <Button
+            aria-label={fileLabel}
+            {...buttonAppearance}
+            icon={fileIcon}
+            tooltip={fileLabel}
+            tooltipPlacement={fileTooltipPlacement}
+            showTooltipConnection
+            {...fileUploadButtonProps}
+            disabled={disabled || fileUploadButtonProps?.disabled}
+            onClick={() => inputRef.current?.click()}
+        />
+    );
 
     return (
         <div
@@ -102,17 +117,7 @@ export const FileInput: FC<
                 ref={inputRef}
                 className={styles["file-input"]}
             />
-            <Button
-                aria-label={fileLabel}
-                {...buttonAppearance}
-                icon={fileIcon}
-                tooltip={fileLabel}
-                tooltipPlacement={fileTooltipPlacement}
-                showTooltipConnection
-                {...fileUploadButtonProps}
-                disabled={disabled || fileUploadButtonProps?.disabled}
-                onClick={() => inputRef.current?.click()}
-            />
+            {uploadPlacement === "start" && uploadButton}
             {isRenaming ? (
                 <TextInput
                     autoFocus
@@ -167,6 +172,7 @@ export const FileInput: FC<
                     onClick={rename.start}
                 />
             )}
+            {alignActionsEnd && <span className={styles['actions-spacer']} aria-hidden="true" />}
             {actionButtons?.map(({ id, element }) => (
                 <Fragment key={id}>{element}</Fragment>
             ))}
@@ -181,6 +187,7 @@ export const FileInput: FC<
                 {...purgeButtonProps}
                 disabled={disabled || !fileName || purgeButtonProps?.disabled}
             />}
+            {uploadPlacement === "end" && uploadButton}
             {onPurge && purgeLabel && cancelLabel && showPurgeDialog && !disabled ? (
                 <Dialog
                     color={color}

@@ -15,6 +15,14 @@ const styles = StyleSheet.create({
     backdrop: {
         flex: 1,
     },
+    fitTrigger: {
+        alignSelf: "flex-start",
+    },
+    triggerSizing: {
+        height: 0,
+        opacity: 0,
+        overflow: "hidden",
+    },
 });
 
 interface MobileOption<T> {
@@ -41,6 +49,7 @@ export function Dropdown<T>({
     disabled = false,
     highlighted = false,
     fitOptions = false,
+    fitTriggerToOptions = false,
     accessibilityLabel,
 }: Omit<DropdownProps<T>, "options"> & {
     options: MobileOption<T>[];
@@ -68,7 +77,25 @@ export function Dropdown<T>({
     };
 
     return (
-        <View>
+        <View style={fitTriggerToOptions ? styles.fitTrigger : undefined}>
+            {fitTriggerToOptions && (
+                <View style={styles.triggerSizing} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                    {options.map((option) => (
+                        <DropdownControl
+                            {...controlProps}
+                            key={String(option.value)}
+                            trigger
+                            fitContent
+                            disabled={disabled}
+                            label={option.label}
+                            hideLabel={iconOnly}
+                            icon={option.icon}
+                            prepend={option.selectedPrepend ?? option.prepend}
+                            onPress={undefined}
+                        />
+                    ))}
+                </View>
+            )}
             <View
                 ref={triggerRef}
                 collapsable={false}
@@ -83,6 +110,7 @@ export function Dropdown<T>({
                     highlighted={highlighted || isOpen}
                     label={selectedOption?.label ?? placeholder}
                     hideLabel={iconOnly}
+                    fitContent={fitTriggerToOptions}
                     tooltip={tooltip}
                     icon={selectedOption?.icon}
                     prepend={

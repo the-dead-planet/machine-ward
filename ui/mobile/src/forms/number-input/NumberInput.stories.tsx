@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import {
     appearanceColorOptions,
-    fillVariantOptions,
+    numberInputVariantOptions,
     numberInputStoryArgs,
     numberInputStoryControls,
     NumberInputProps,
@@ -42,7 +42,7 @@ const story: MobileStoryDefinition<NumberInputProps> = {
         <VariantGallery
             size={args.size}
             colors={appearanceColorOptions}
-            variants={fillVariantOptions}
+            variants={numberInputVariantOptions}
             render={({ color, variant, size }) => (
                 <StoryNumberInput
                     key={`${String(args.value)}-${color}-${variant}-${size}`}

@@ -34,6 +34,12 @@ const styles = StyleSheet.create({
         minWidth: 0,
         overflow: "hidden",
     },
+    compactName: {
+        flexGrow: 0,
+    },
+    actionsSpacer: {
+        flex: 1,
+    },
     renameInput: {
         width: 160,
         minWidth: 0,
@@ -55,6 +61,8 @@ export const FileInput: FC<Props & ViewProps> = ({
     highlighted,
     disabled: disabledProp,
     fileIcon = Icons.NounProject.Upload,
+    uploadPlacement = "start",
+    alignActionsEnd = false,
     fileName,
     fileNameProps,
     renameLabel = "Rename",
@@ -108,6 +116,18 @@ export const FileInput: FC<Props & ViewProps> = ({
         highlighted,
         disabled,
     };
+    const uploadButton = (
+        <Button
+            {...buttonAppearance}
+            icon={fileIcon as ComponentType<SvgProps>}
+            accessibilityLabel={fileLabel}
+            tooltip={fileLabel}
+            tooltipPlacement={fileTooltipPlacement}
+            {...fileUploadButtonProps}
+            disabled={disabled || fileUploadButtonProps?.disabled}
+            onPress={handleUpload}
+        />
+    );
 
     return (
         <>
@@ -119,16 +139,7 @@ export const FileInput: FC<Props & ViewProps> = ({
                 ]}
                 {...props}
             >
-                <Button
-                    {...buttonAppearance}
-                    icon={fileIcon as ComponentType<SvgProps>}
-                    accessibilityLabel={fileLabel}
-                    tooltip={fileLabel}
-                    tooltipPlacement={fileTooltipPlacement}
-                    {...fileUploadButtonProps}
-                    disabled={disabled || fileUploadButtonProps?.disabled}
-                    onPress={handleUpload}
-                />
+                {uploadPlacement === "start" && uploadButton}
                 {isRenaming ? (
                     <View style={styles.renameInput}>
                         <TextInput
@@ -158,7 +169,7 @@ export const FileInput: FC<Props & ViewProps> = ({
                     disabled={disabled || fileNameProps?.disabled}
                     numberOfLines={1}
                     ellipsizeMode="middle"
-                    style={styles.fileName}
+                    style={[styles.fileName, alignActionsEnd && styles.compactName]}
                 >
                     {fileName || noNameLabel}
                 </Label>}
@@ -174,6 +185,7 @@ export const FileInput: FC<Props & ViewProps> = ({
                         onPress={rename.start}
                     />
                 )}
+                {alignActionsEnd && <View style={styles.actionsSpacer} />}
                 {actionButtons?.map(({ id, element }) => (
                     <Fragment key={id}>{element}</Fragment>
                 ))}
@@ -189,6 +201,7 @@ export const FileInput: FC<Props & ViewProps> = ({
                         disabled || !fileName || purgeButtonProps?.disabled
                     }
                 />}
+                {uploadPlacement === "end" && uploadButton}
             </View>
             {onPurge && purgeLabel && cancelLabel && showPurgeDialog && !disabled ? (
                 <Dialog

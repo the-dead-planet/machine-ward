@@ -22,3 +22,7 @@
     width: 20ch;
     min-width: 0;
 }
+
+.actions-spacer {
+    flex: 1;
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { addDecimalStep } from "../number-input";
+import { getNextNumberStep } from "../number-input/math";
 import {
     DEFAULT_COLOR,
     DEFAULT_SURFACE_VARIANT,
@@ -70,6 +70,7 @@ export interface StepRepeatOptions {
     min?: number;
     max?: number;
     disabled?: boolean;
+    clampToBounds?: boolean;
 }
 
 export const useStepRepeat = ({
@@ -79,12 +80,13 @@ export const useStepRepeat = ({
     min,
     max,
     disabled = false,
+    clampToBounds = false,
 }: StepRepeatOptions) => {
     const valueRef = useRef(value);
     const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-    const optionsRef = useRef({ onChange, step, min, max, disabled });
+    const optionsRef = useRef({ onChange, step, min, max, disabled, clampToBounds });
     valueRef.current = value;
-    optionsRef.current = { onChange, step, min, max, disabled };
+    optionsRef.current = { onChange, step, min, max, disabled, clampToBounds };
     const canChange = onChange !== undefined;
 
     const stop = () => {
@@ -93,17 +95,14 @@ export const useStepRepeat = ({
     };
 
     const changeBy = (direction: -1 | 1) => {
-        const { onChange, step, min, max, disabled } = optionsRef.current;
+        const { onChange, step, min, max, disabled, clampToBounds } = optionsRef.current;
         if (disabled || !onChange) {
             stop();
             return false;
         }
 
-        const nextValue = addDecimalStep(valueRef.current, direction * step);
-        if (
-            (min !== undefined && nextValue < min) ||
-            (max !== undefined && nextValue > max)
-        ) {
+        const nextValue = getNextNumberStep(valueRef.current, direction * step, min, max, clampToBounds);
+        if (nextValue === undefined) {
             stop();
             return false;
         }
