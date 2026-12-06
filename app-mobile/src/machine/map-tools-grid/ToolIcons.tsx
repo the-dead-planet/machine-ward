@@ -1,10 +1,11 @@
 import { FC } from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
-import { useToolIcons, LAYOUT_DEFAULTS } from "@apparatus";
+import { getSideToolIconLayout, LAYOUT_DEFAULTS, useToolIcons } from "@apparatus";
+import { useSubjectState } from "@tinker-chest";
 import { ToolIconRight } from "./tool-icons/ToolIconRight";
 import { ToolIconLeft } from "./tool-icons/ToolIconLeft";
 import { MobileMap } from "@mobile-apparatus";
-import { useTheme } from "@ui";
+import { hexagonGeometry, useTheme } from "@ui";
 import { resolveElevationStyle } from "@mobile-ui";
 
 const styles = StyleSheet.create({
@@ -32,29 +33,6 @@ const styles = StyleSheet.create({
     cell: {
         width: '50%',
     },
-    cellNotStaggeredLeftWithSpacer: {
-        transform: [
-            { translateY: -23 },
-        ],
-    },
-    cellStaggeredLeftWithSpacer: {
-        transform: [
-            { translateX: -10 },
-            { translateY: 18 - 18 },
-        ],
-    },
-    cellStaggeredLeft: {
-        transform: [
-            { translateX: -11 },
-            { translateY: 18 },
-        ],
-    },
-    cellStaggeredRight: {
-        transform: [
-            { translateX: 5 },
-            { translateY: -18 },
-        ],
-    },
 });
 
 interface Props {
@@ -67,8 +45,19 @@ export const ToolIcons: FC<Props> = ({
     placement,
 }) => {
     const theme = useTheme();
+    const [{ windowWidth }] = useSubjectState(theme.media$);
     const { len, hasSpacer, toolIconsByPlacement } = useToolIcons(placement);
     const Component = placement === 'left' ? ToolIconLeft : ToolIconRight;
+    const { size, height, regularHeight, scale } = getSideToolIconLayout(placement, windowWidth);
+    const width = LAYOUT_DEFAULTS.icons[placement] - 2 * (regularHeight - height) * hexagonGeometry['flat-top'].aspectRatio;
+    const staggeredCell: ViewStyle = placement === 'right'
+        ? { transform: [{ translateX: 5 * scale }, { translateY: -height / 2 - 2 }] }
+        : hasSpacer
+            ? { transform: [{ translateX: -10 * scale }] }
+            : { transform: [{ translateX: -11 * scale }, { translateY: height / 2 - 2 }] };
+    const leftCellWithSpacer: ViewStyle | undefined = placement === 'left' && hasSpacer
+        ? { transform: [{ translateY: -height / 2 - 3 }] }
+        : undefined;
     const iconShadow: ViewStyle = resolveElevationStyle(theme, 'floating');
     const icons = placement === 'right'
         ? [...toolIconsByPlacement[placement]].reverse()
@@ -83,9 +72,8 @@ export const ToolIcons: FC<Props> = ({
             pointerEvents="box-none"
             style={[
                 styles.icons,
-                styles[placement], {
-                    width: placement === 'left' ? LAYOUT_DEFAULTS.icons.left : LAYOUT_DEFAULTS.icons.right,
-                }
+                styles[placement],
+                { width },
             ]}
         >
             {hasSpacer ? (
@@ -93,7 +81,7 @@ export const ToolIcons: FC<Props> = ({
                     pointerEvents="none"
                     style={{
                         width: "50%",
-                        height: placement === 'left' ? 40 : 32,
+                        height,
                     }}
                 />
             ) : null}
@@ -110,15 +98,10 @@ export const ToolIcons: FC<Props> = ({
                             key={toolIcon.id}
                             style={[
                                 styles.cell,
-                                !isStaggered
-                                    ? (placement === 'left' && hasSpacer ? styles.cellNotStaggeredLeftWithSpacer : null)
-                                    : placement === 'right'
-                                        ? styles.cellStaggeredRight
-                                        : hasSpacer ? styles.cellStaggeredLeftWithSpacer
-                                            : styles.cellStaggeredLeft,
+                                isStaggered ? staggeredCell : leftCellWithSpacer,
                             ]}
                         >
-                            <Component map={map} style={iconShadow} {...toolIcon} />
+                            <Component map={map} size={size} style={iconShadow} {...toolIcon} />
                         </View>
                     );
                 })}

@@ -40,6 +40,7 @@ test('forwards motion independently of the glyph', async () => {
         <ToolIconRight
             id="map-loading"
             map={{} as MobileMap}
+            size="sm"
             icon="some-other-icon"
             iconMotion="spin"
             placement="right"

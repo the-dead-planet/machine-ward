@@ -59,19 +59,19 @@
 }
 
 .icons.left .icon-button:nth-child(even) {
-    transform: translate(-7px, calc(50% + 3px));
+    transform: translate(calc(-7px * var(--tool-icon-scale)), calc(50% + 3px));
 }
 
 .icons.left.has-spacer .icon-button:nth-child(even) {
-    transform: translate(-7px, 0);
+    transform: translateX(calc(-7px * var(--tool-icon-scale)));
 }
 
 .icons.left.has-spacer .icon-button:nth-child(odd) {
-    transform: translateY(-23px);
+    transform: translateY(calc(-50% - 3px));
 }
 
 .icons.right .icon-button:nth-child(odd) {
-    transform: translate(6px, calc(-50% - 2px));
+    transform: translate(calc(6px * var(--tool-icon-scale)), calc(-50% - 2px));
 }
 
 .toolbar {
