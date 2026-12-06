@@ -2,7 +2,7 @@
     border: none;
     margin: 0;
     flex-shrink: 0;
-    background-color: var(--appearance-default-border);
+    background-color: var(--divider-color);
 }
 
 .horizontal {
