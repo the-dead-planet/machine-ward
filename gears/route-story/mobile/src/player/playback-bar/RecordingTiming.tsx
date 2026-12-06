@@ -4,7 +4,7 @@ import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
 import { FontType, Icons, typographyUsageSpecifications } from "@ui";
 import { getRecordingDurationInput, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { MobileRouteStoryProps } from "../model";
+import { MobileRouteStoryProps } from "../../model";
 
 const styles = StyleSheet.create({
     row: {

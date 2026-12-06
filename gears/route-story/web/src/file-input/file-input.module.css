@@ -12,25 +12,3 @@
     min-width: 0;
     max-width: 100%;
 }
-
-.recording-timing,
-.equation,
-.equation-term {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
-}
-
-.recording-timing,
-.equation {
-    align-self: stretch;
-}
-
-.total {
-    display: block;
-    width: 13ch;
-    text-align: right;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}

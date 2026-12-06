@@ -289,7 +289,7 @@ describe("Route player alignment", () => {
 
     it("keeps the playback footer legible on narrow and wide layouts", () => {
         cy.document().then((document) => document.fonts.ready);
-        for (const width of [320, 767, 768, 1100]) {
+        for (const width of [320, 599, 600, 1100]) {
             cy.viewport(width, 800);
             cy.get('button[aria-label^="Playback pacing:"]').should(($pacing) => {
                 const controls = $pacing[0].closest('[class*="footer-controls"]')!;
@@ -299,7 +299,7 @@ describe("Route player alignment", () => {
                 const footerBounds = footer.getBoundingClientRect();
                 const total = controls.querySelector('output[aria-label="Estimated recording duration"]')!;
                 const speed = controls.querySelector('input[aria-label^="Estimated map speed"]')!;
-                const stacked = width < 768;
+                const stacked = width < 600;
                 if (width === 320) {
                     expect(footerBounds.height).to.be.oneOf([64, 95]);
                 } else {

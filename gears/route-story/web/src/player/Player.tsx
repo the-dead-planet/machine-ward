@@ -1,18 +1,16 @@
 import type * as maplibregl from "maplibre-gl";
 import { FC } from "react";
 import classNames from "classnames";
-import { ToolPanelProps, useMultipleTranslations } from "@apparatus";
-import { Divider, Dropdown, Icon, NumberInput, Text, Tooltip } from "@web-ui";
-import { RecordingButtons } from "./RecordingButtons";
-import { Icons, useTheme } from "@ui";
+import { ToolPanelProps } from "@apparatus";
+import { Divider } from "@web-ui";
+import { useTheme } from "@ui";
 import { useSubjectState } from "@tinker-chest";
+import { WebRouteStoryProps } from "../model";
+import { PlaybackBar } from "./playback-bar/PlaybackBar";
+import { RecordingButtons } from "./RecordingButtons";
+import { MarkerButton } from "./player-slider/MarkerButton";
 import { PlayButton } from "./player-slider/PlayButton";
 import { SliderWithMarkers } from "./player-slider/SliderWithMarkers";
-import { MarkerButton } from "./player-slider/MarkerButton";
-import { usePlaybackPacing, usePlaybackPacingOptions, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { useWebMachineWard } from "@web-apparatus";
-import { WebRouteStoryProps } from "../model";
-import { RecordingTiming } from "../file-input/RecordingTiming";
 import styles from './player.module.css';
 
 export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = ({
@@ -32,8 +30,8 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
     animatrix,
     displayedImageCount$,
 }) => {
-    const [{ isLessThanMd }] = useSubjectState(useTheme().media$);
     const [{ geojson }] = useSubjectState(data$);
+    const [{ isLessThanMd, isLessThanSm }] = useSubjectState(useTheme().media$);
 
     const recordingButtons = (
         <RecordingButtons
@@ -63,35 +61,6 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
         />
     );
     const markerButton = <MarkerButton gearId={gearId} translationKey={translationKey} state$={state$} />;
-    const { cartomancer, chronoLens } = useWebMachineWard();
-    const { playbackPacing, disabled: pacingDisabled, setPlaybackPacing } = usePlaybackPacing(animatrix, chronoLens);
-    const [pacingLabel, pacingTooltip, pacingLockedTooltip, playbackLabel, increaseSpeed, decreaseSpeed] = useMultipleTranslations([
-        { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacing },
-        { n: animatrix.namespace, t: animatrix.translationKey.ChangePlaybackPacing },
-        { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacingLocked },
-        { n: animatrix.namespace, t: animatrix.translationKey.Playback },
-        { n: animatrix.namespace, t: animatrix.translationKey.IncreasePlaybackSpeed },
-        { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
-    ]);
-    const pacingOptions = usePlaybackPacingOptions(animatrix);
-    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
-    const stackFooter = !!geojson && isLessThanMd;
-    const pacingDropdown = (
-        <Dropdown
-            fitTriggerToOptions
-            ariaLabel={`${pacingLabel}: ${pacingOptions.find(({ value }) => value === playbackPacing)?.label ?? ''}`}
-            tooltip={pacingDisabled ? undefined : pacingTooltip}
-            color="tertiary"
-            size="xs"
-            disabled={pacingDisabled}
-            value={playbackPacing}
-            options={pacingOptions.map((option) => ({
-                ...option,
-                icon: option.value === 'distance' ? Icons.NounProject.ChartLineConstant : Icons.NounProject.ChartLineVariable,
-            }))}
-            onChange={setPlaybackPacing}
-        />
-    );
 
     return (
         <>
@@ -117,72 +86,9 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
                     </div>
                 </div>
             )}
-            <div className={classNames(styles.footer, stackFooter && styles['footer-stacked'])}>
-                <Divider color="tertiary" aria-hidden="true" />
-                <div className={styles['footer-controls']}>
-                    <div className={styles['footer-pacing']}>
-                        <div className={styles['footer-label']}>
-                            <Icon src={Icons.NounProject.PlaybackVideo} size="sm" color="tertiary" />
-                            <Text as="span" usage="label" color="tertiary">{playbackLabel.toLocaleUpperCase()}</Text>
-                            <Divider color="tertiary" orientation="vertical" aria-hidden="true" />
-                        </div>
-                        <div className={styles['pacing-controls']}>
-                            {pacingDisabled ? (
-                                <Tooltip color="tertiary" content={pacingLockedTooltip} placement="top">
-                                    <div
-                                        className={styles['locked-pacing']}
-                                        tabIndex={0}
-                                        role="group"
-                                        aria-label={`${pacingLabel}. ${pacingLockedTooltip}`}
-                                    >
-                                        {pacingDropdown}
-                                    </div>
-                                </Tooltip>
-                            ) : pacingDropdown}
-                            {geojson && (
-                                <>
-                                    <Divider color="tertiary" orientation="vertical" mr="xs" aria-hidden="true" />
-                                    <Tooltip color="tertiary" content={speed?.hint} placement="top">
-                                        <span className={styles['speed-icon']} tabIndex={speed ? 0 : undefined}>
-                                            <Icon src={Icons.NounProject.Speed} size="sm" color="tertiary" />
-                                        </span>
-                                    </Tooltip>
-                                    {speed ? (
-                                        <NumberInput
-                                            value={speed.value}
-                                            displayValue={speed.displayValue}
-                                            min={speed.min}
-                                            max={speed.max}
-                                            onChange={speed.onChange}
-                                            ariaLabel={speed.hint}
-                                            stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
-                                            unit={speed.unit}
-                                            size="xs"
-                                            color="tertiary"
-                                            variant="ghost"
-                                            textAlign="right"
-                                            autoSelect
-                                            commitOnBlur
-                                            fitContent
-                                        />
-                                    ) : <Text usage="label" color="tertiary">–</Text>}
-                                </>
-                            )}
-                        </div>
-                    </div>
-                    {geojson && (
-                        <>
-                            <Divider
-                                color="tertiary"
-                                orientation={stackFooter ? "horizontal" : "vertical"}
-                                mr={stackFooter ? undefined : "xs"}
-                                aria-hidden="true"
-                            />
-                            <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$ }} speedHint={speed?.hint} />
-                        </>
-                    )}
-                </div>
-            </div>
+            {geojson
+                ? <PlaybackBar {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$ }} compact={isLessThanSm} />
+                : null}
         </>
     );
 };

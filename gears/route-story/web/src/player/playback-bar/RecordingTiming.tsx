@@ -3,8 +3,8 @@ import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@web-ui";
 import { FontType, Icons } from "@ui";
 import { getRecordingDurationInput, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { WebRouteStoryProps } from "../model";
-import styles from './file-input.module.css';
+import { WebRouteStoryProps } from "../../model";
+import styles from './recording-timing.module.css';
 
 export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$"> & { speedHint?: string }> = ({
     gearId, translationKey, animatrix, displayedImageCount$, speedHint,
