@@ -4,7 +4,9 @@ import { LayoutOrientation } from "../../chassis/model";
 export interface DividerProps {
     /** Direction of the separator. Defaults to horizontal. */
     orientation?: LayoutOrientation;
-    /** Palette used by the shared default-border appearance. Defaults to neutral. */
+    /**
+     * Palette used for the separator. Defaults to neutral.
+     */
     color?: ColorVariant;
     /** Margin on all sides. Overridden by axis and individual side margins. */
     m?: SpacingVariant;

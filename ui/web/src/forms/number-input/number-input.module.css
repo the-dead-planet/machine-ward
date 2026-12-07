@@ -66,6 +66,21 @@
 
 .input[type="number"] {
     -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.input.fit-content {
+    flex: none;
+    box-sizing: content-box;
+    inline-size: calc(var(--number-input-characters) * 1ch);
+}
+
+.align-left {
+    text-align: left;
+}
+
+.align-right {
+    text-align: right;
 }
 
 .unit {
@@ -83,6 +98,14 @@
     flex-direction: column;
     flex-shrink: 0;
     border-left: 1px solid var(--appearance-default-border);
+}
+
+.container[data-appearance-variant="ghost"] .steppers {
+    border-left-width: 0;
+}
+
+.container[data-appearance-variant="ghost"] .input {
+    padding-inline: 2px;
 }
 
 .stepper {

@@ -295,10 +295,9 @@ test("extracted markers retain group accessibility, selection, and both pan acti
     draggingImage$.next(null);
     selectedImageId$.next(2);
     jest.mocked(toggleImageMarkerGroup).mockClear();
-    const easeTo = jest.fn();
     const fitBoundsHandler = jest.fn();
     const animatrix = new Animatrix();
-    const map = { camera$: new BehaviorSubject({ easeTo }) } as unknown as MobileMap;
+    const map = {} as MobileMap;
     const data$ = new BehaviorSubject<ParsingResultWithError>({
         geojson: { type: "FeatureCollection", features: [] },
         boundingBox: [0, 1, 2, 3],
@@ -316,6 +315,7 @@ test("extracted markers retain group accessibility, selection, and both pan acti
                 map={map}
                 data$={data$}
                 routeGeometryData$={new BehaviorSubject<RouteGeometryData | null>({ totalDistanceMeters: 1000 } as RouteGeometryData)}
+                fitBoundsHandler={fitBoundsHandler}
                 drag={{ beginDrag: jest.fn(), grantDrag: jest.fn(), moveDrag: jest.fn(), endDrag: jest.fn() }}
             />
             <SliderMarkerPanToWholeRoute
@@ -338,7 +338,7 @@ test("extracted markers retain group accessibility, selection, and both pan acti
         await act(() => marker.props.onAccessibilityTap());
         expect(toggleImageMarkerGroup).toHaveBeenCalledWith([1, 2]);
         await act(() => screen.getByLabelText("Pan to image").props.onPress());
-        expect(easeTo).toHaveBeenCalledWith({ center: [2, 3], duration: 300 });
+        expect(fitBoundsHandler).toHaveBeenCalledWith(map, [2, 3, 2, 3]);
         await act(() => screen.getByLabelText(animatrix.translationKey.PanToWholeRouteAtEnd).props.onPress());
         expect(fitBoundsHandler).toHaveBeenCalledWith(map, [0, 1, 2, 3]);
         await act(() => selectedImageId$.next(null));

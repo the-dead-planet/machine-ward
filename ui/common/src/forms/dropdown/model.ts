@@ -13,6 +13,7 @@ interface DropdownBaseProps<T> extends AppearanceProps<FillVariant> {
     onChange?: (value: T) => void;
     placeholder?: string;
     tooltip?: ReactNode;
+    fitTriggerToOptions?: boolean;
 }
 
 export type DropdownProps<T> = DropdownBaseProps<T> & (

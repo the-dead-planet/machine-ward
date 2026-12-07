@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { Modal, StyleSheet, View } from "react-native";
+import { Modal, StyleSheet, View, type ViewInstance } from "react-native";
 import {
     DEFAULT_COLOR,
     DEFAULT_FILL_VARIANT,
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     connector: { position: "absolute" },
 });
 
-export const TooltipContent: FC<TooltipProps> = (props) => {
+export const TooltipContent: FC<TooltipProps<ViewInstance>> = (props) => {
     const {
         content,
         color = DEFAULT_COLOR,

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
     appearanceColorOptions,
-    fillVariantOptions,
+    numberInputVariantOptions,
     numberInputStoryArgs,
     numberInputStoryControls,
     NumberInputProps,
@@ -76,7 +76,7 @@ export const Gallery: Story = {
         <VariantGallery
             size={args.size}
             colors={appearanceColorOptions}
-            variants={fillVariantOptions}
+            variants={numberInputVariantOptions}
             render={({ color, variant, size }) => (
                 <GalleryNumberInput
                     {...args}

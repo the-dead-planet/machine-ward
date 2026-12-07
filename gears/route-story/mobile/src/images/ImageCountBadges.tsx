@@ -7,7 +7,7 @@ import { getImageCountBadges, IMAGE_COUNT_BADGE_PIXEL_RATIO, IMAGE_COUNT_BADGE_S
 const styles = StyleSheet.create({
     rasterizer: {
         position: 'absolute',
-        left: -IMAGE_COUNT_BADGE_SIZE,
+        opacity: 0,
         width: IMAGE_COUNT_BADGE_SIZE,
         height: IMAGE_COUNT_BADGE_SIZE,
     },

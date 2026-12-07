@@ -11,7 +11,7 @@ import { Panel } from "../../hud/panel";
 import { useTooltip } from "./useTooltip";
 import styles from "./tooltip.module.css";
 
-export const TooltipContent: FC<TooltipProps> = (props) => {
+export const TooltipContent: FC<TooltipProps<Element>> = (props) => {
     const {
         content,
         color = DEFAULT_COLOR,

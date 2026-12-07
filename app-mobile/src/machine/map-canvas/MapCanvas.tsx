@@ -106,6 +106,7 @@ export const MapCanvas: FC<Props> = ({
                         onDidFinishRenderingMapFully={onMapRendered}
                         onDidFinishLoadingStyle={onStyleLoaded}
                         logo={false}
+                        compass={false}
                         scaleBar={false}
                         onDidFailLoadingMap={onMapFailed}
                         onRegionWillChange={() => {

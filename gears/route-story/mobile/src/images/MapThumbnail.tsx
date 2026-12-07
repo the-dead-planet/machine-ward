@@ -10,7 +10,7 @@ import { determineSize, extractFilePathFromData } from "./image-parser";
 const styles = StyleSheet.create({
     rasterizer: {
         position: "absolute",
-        left: -OUTLINED_MAP_THUMBNAIL_SIZE,
+        opacity: 0,
         width: OUTLINED_MAP_THUMBNAIL_SIZE,
         height: OUTLINED_MAP_THUMBNAIL_SIZE,
     },

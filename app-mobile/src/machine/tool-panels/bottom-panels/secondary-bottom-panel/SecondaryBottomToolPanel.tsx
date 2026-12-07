@@ -2,7 +2,7 @@ import { FC, useState } from "react";
 import { Animated, ScrollView, StyleSheet, View } from "react-native";
 import { useSecondaryBottomToolPanel } from "@apparatus";
 import { useMobileMachineWard } from "@mobile-apparatus";
-import { useTheme, withColorOpacity } from "@ui";
+import { useTheme } from "@ui";
 import { ToolPanelHeader } from "../../panel-header/ToolPanelHeader";
 import { BottomSecondaryToolPanelResizeHandle } from "./SecondaryBottomToolPanelResizeHandle";
 import { MobileMap } from "@mobile-apparatus";
@@ -58,10 +58,7 @@ export const SecondaryBottomToolPanel: FC<Props> = ({
             <Animated.View
                 style={{
                     height: animatedHeight,
-                    backgroundColor: withColorOpacity(
-                        theme.resolveAppearance().surface,
-                        0.87,
-                    ),
+                    backgroundColor: theme.resolveAppearance().surface,
                     borderTopWidth: 1,
                     borderTopColor: theme.color("primary"),
                     ...resolveElevationStyle(theme, "raised", "up"),

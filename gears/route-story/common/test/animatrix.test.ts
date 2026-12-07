@@ -42,14 +42,14 @@ describe("Route story gear", () => {
             });
             it("should throw if displayImageDuration incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ displayImageDuration: 4500 })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ displayImageDuration: 2000000 } as unknown as AnimationControlsType)).to.throw("Image pause duration should be within range [0, 10000]");
-                expect(() => Animatrix.validateAnimationControls({ displayImageDuration: -1000 } as unknown as AnimationControlsType)).to.throw("Image pause duration should be within range [0, 10000]");
+                expect(() => Animatrix.validateAnimationControls({ displayImageDuration: 2000000 } as unknown as AnimationControlsType)).to.throw("Image pause duration should be within range [1000, 10000]");
+                expect(() => Animatrix.validateAnimationControls({ displayImageDuration: 0 })).to.throw("Image pause duration should be within range [1000, 10000]");
                 expect(() => Animatrix.validateAnimationControls({ displayImageDuration: "" } as unknown as AnimationControlsType)).to.throw("Image pause duration should be of type number");
             });
             it("should throw if routePlaybackDuration incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ routePlaybackDuration: 15000 })).to.not.throw();
                 expect(() => Animatrix.validateAnimationControls({ routePlaybackDuration: 2000000 })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ routePlaybackDuration: 0 })).to.throw("Route animation duration should be within range [1000, Infinity]");
+                expect(() => Animatrix.validateAnimationControls({ routePlaybackDuration: 1000 })).to.throw("Route animation duration should be within range [3000, Infinity]");
                 expect(() => Animatrix.validateAnimationControls({ routePlaybackDuration: "" } as unknown as AnimationControlsType)).to.throw("Route animation duration should be of type number");
             });
             it("should throw if easeDuration incorrect", () => {
@@ -64,6 +64,18 @@ describe("Route story gear", () => {
 
             expect(animatrix.cleanUpAnimationControls({}).playbackPacing).to.equal('distance');
             expect(animatrix.cleanUpAnimationControls({ playbackPacing: 'timeline' }).playbackPacing).to.equal('timeline');
+        });
+        it("raises saved durations below the new minimums", () => {
+            const animatrix = new Animatrix();
+            expect(animatrix.cleanUpAnimationControls({ displayImageDuration: 0, routePlaybackDuration: 1000 }))
+                .to.include({ displayImageDuration: 1000, routePlaybackDuration: 3000 });
+            expect(animatrix.cleanUpAnimationControls({ displayImageDuration: 1500, routePlaybackDuration: 3456 }))
+                .to.include({ displayImageDuration: 1500, routePlaybackDuration: 3456 });
+        });
+        it("bounds restored durations and replaces invalid values with defaults", () => {
+            const animatrix = new Animatrix();
+            expect(animatrix.cleanUpAnimationControls({ displayImageDuration: 20_000, routePlaybackDuration: '3000' }))
+                .to.include({ displayImageDuration: 10_000, routePlaybackDuration: Animatrix.defaultControls.routePlaybackDuration });
         });
     });
 });

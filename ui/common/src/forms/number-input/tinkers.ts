@@ -12,6 +12,8 @@ import {
 import { StoryControls } from "../../storybook";
 import { NumberInputProps } from "./model";
 
+export const numberInputVariantOptions: NonNullable<NumberInputProps["variant"]>[] = [...fillVariantOptions, "ghost"];
+
 export const getCompanionNumberInputWidth = (
     size: SizeVariant = DEFAULT_SIZE,
 ): number => themeSizes.control[size].fontSize * 5.5;
@@ -91,9 +93,18 @@ export const numberInputStoryControls: StoryControls<NumberInputProps> = {
     },
     variant: {
         control: "select",
-        options: fillVariantOptions,
+        options: numberInputVariantOptions,
     },
     autoSelect: {
+        control: "boolean",
+    },
+    commitOnBlur: {
+        control: "boolean",
+    },
+    fitContent: {
+        control: "boolean",
+    },
+    clampToBounds: {
         control: "boolean",
     },
     ariaLabel: {
@@ -104,6 +115,13 @@ export const numberInputStoryControls: StoryControls<NumberInputProps> = {
     },
     showStepControls: {
         control: "boolean",
+    },
+    stepTooltips: {
+        control: "object",
+    },
+    textAlign: {
+        control: "select",
+        options: [undefined, "left", "right"],
     },
     highlighted: {
         control: "boolean",

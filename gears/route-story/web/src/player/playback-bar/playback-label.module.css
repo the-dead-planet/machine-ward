@@ -1,0 +1,6 @@
+.footer-label {
+    height: 31px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}

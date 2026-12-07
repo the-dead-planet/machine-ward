@@ -2,6 +2,7 @@ import { Image } from 'react-native';
 import RNFS from 'react-native-fs';
 import ImageResizer from '@bam.tech/react-native-image-resizer';
 import { DocumentPickerResponse } from '@react-native-documents/picker';
+import { BehaviorSubject } from 'rxjs';
 import type { MarkerImage } from '@apparatus';
 import { MobileRouteStoryGear } from '../src/route-story-gear';
 import { cacheReducedImage, MobileMarkerImageData, prependFilePrefix, removeCachedImageFiles } from '../src/images/image-parser';
@@ -31,12 +32,63 @@ jest.mock('@the-dead-planet/machine-ward-gears-route-story-common', () => {
         FULL_SIZE_IMAGE_SIZE: 1024,
         MAP_THUMBNAIL_SIZE: 128,
         RouteStoryGear: class {
+            protected apparatus: unknown;
+            public constructor(apparatus: unknown) {
+                this.apparatus = apparatus;
+            }
+            public animatrix = { controls$: new BehaviorSubject({ cameraZoom: 15 }) };
+            public data$ = new BehaviorSubject<{ boundingBox?: [number, number, number, number] }>({});
+            public fitBoundsHandler(map: unknown, bounds?: [number, number, number, number]) {
+                if (bounds) {
+                    this.fitBounds(map, [bounds[0], bounds[1]], [bounds[2], bounds[3]]);
+                }
+            }
+            public fitBounds(_map: unknown, _sw: [number, number], _ne: [number, number]) {}
             public images$ = new BehaviorSubject<MarkerImage<MobileMarkerImageData>[]>([]);
             public fileOperator = {
                 pushInitialImage: (name: string) => this.images$.next([{ id: 0, name, progress: 0 }]),
             };
         },
     };
+});
+
+const makeCameraFixture = () => {
+    const camera = { fitBounds: jest.fn(), easeTo: jest.fn() };
+    const map = { camera$: new BehaviorSubject(camera) };
+    const styleLoaded$ = new BehaviorSubject(false);
+    const measuredToolbarHeights$ = new BehaviorSubject({ notices: 0, bottomPanel: 0 });
+    class TestGear extends MobileRouteStoryGear {
+        public startInitialFit() {
+            return this.fitInitialRoute();
+        }
+    }
+    const gear = new TestGear({
+        cartomancer: { map, isStyleLoaded$: styleLoaded$, zoom$: new BehaviorSubject(13) },
+        toolsStation: { measuredToolbarHeights$, activeBottomPanelToolId$: new BehaviorSubject('player') },
+    } as unknown as ConstructorParameters<typeof TestGear>[0]);
+    return { gear, camera, map, styleLoaded$, measuredToolbarHeights$ };
+};
+
+test('startup fits the current route once the map style and player layout are ready', () => {
+    const { gear, camera, styleLoaded$, measuredToolbarHeights$ } = makeCameraFixture();
+    gear.data$.next({ boundingBox: [1, 2, 3, 4] });
+    const initialFit = gear.startInitialFit();
+    styleLoaded$.next(true);
+    expect(camera.fitBounds).not.toHaveBeenCalled();
+
+    gear.data$.next({ boundingBox: [5, 6, 7, 8] });
+    measuredToolbarHeights$.next({ notices: 10, bottomPanel: 100 });
+    expect(camera.fitBounds).toHaveBeenCalledWith([5, 6, 7, 8], {
+        padding: { top: 30, bottom: 120, left: 20, right: 20 },
+    });
+    expect(initialFit.closed).toBe(true);
+});
+
+test('a point fit sends an explicit zoom instead of a zero-area bounds fit', () => {
+    const { gear, camera, map } = makeCameraFixture();
+    gear.fitBounds(map as unknown as Parameters<typeof gear.fitBounds>[0], [2, 3], [2, 3]);
+    expect(camera.easeTo).toHaveBeenCalledWith(expect.objectContaining({ center: [2, 3], zoom: 15 }));
+    expect(camera.fitBounds).not.toHaveBeenCalled();
 });
 jest.mock('@the-dead-planet/machine-ward-gears-route-story-common/src/file-parser', () => ({
     getResizeDimensions: () => ({ targetWidth: 128, targetHeight: 128 }),

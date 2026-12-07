@@ -7,7 +7,7 @@ import {
     useState,
 } from "react";
 import {
-    View,
+    type ViewInstance,
     useWindowDimensions,
     GestureResponderEvent,
     LayoutChangeEvent,
@@ -129,8 +129,9 @@ const hasCurrent = (ref: unknown): ref is { current: unknown } =>
 export const useTooltip = ({
     children,
     placement = "auto",
+    anchorRef,
     showConnection = false,
-}: TooltipProps) => {
+}: TooltipProps<ViewInstance>) => {
     const { width: windowWidth, height: windowHeight } = useWindowDimensions();
     const [visible, setVisible] = useState(false);
     const [position, setPosition] = useState({ top: -9999, left: -9999 });
@@ -181,32 +182,17 @@ export const useTooltip = ({
         dismissTimerRef.current = setTimeout(dismiss, AUTO_DISMISS_DELAY);
     };
 
-    const triggerRef = useRef<View>(null);
-    const triggerRefCallback = (node: View | null) => {
-        (triggerRef as { current: View | null }).current = node;
-    };
+    const triggerRef = useRef<ViewInstance>(null);
 
     useEffect(() => {
         if (!visible) {
             return;
         }
-        (
-            triggerRef as unknown as {
-                current?: {
-                    measureInWindow?: (
-                        callback: (
-                            x: number,
-                            y: number,
-                            width: number,
-                            height: number,
-                        ) => void,
-                    ) => void;
-                };
-            }
-        ).current?.measureInWindow?.((x, y, width, height) => {
+        const anchor = anchorRef?.current ?? triggerRef.current;
+        anchor?.measureInWindow?.((x, y, width, height) => {
             setTriggerLayout({ x, y, width, height });
         });
-    }, [visible, windowWidth, windowHeight]);
+    }, [visible, windowWidth, windowHeight, anchorRef]);
 
     useEffect(() => {
         if (
@@ -268,8 +254,8 @@ export const useTooltip = ({
     const childProps = child.props;
 
     const trigger = cloneElement(child, {
-        ref: (node: View | null) => {
-            triggerRefCallback(node);
+        ref: (node: ViewInstance | null) => {
+            triggerRef.current = node;
             const originalRef = childProps.ref;
             if (typeof originalRef === "function") {
                 originalRef(node);

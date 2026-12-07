@@ -93,7 +93,13 @@ export const LineStyleGroup: FC<Props> = ({
                 <View style={styles['line-grid']}>
                     <View style={styles['line-control']}>
                         <Label disabled={!style.showRouteLine}>{lineStyleLabel}</Label>
-                        <Dropdown disabled={!style.showRouteLine} size="xs" value={style.lineStyle} options={variantOptions} onChange={(lineStyle) => onChange({ lineStyle })} />
+                        <Dropdown
+                            disabled={!style.showRouteLine}
+                            size="xs"
+                            value={style.lineStyle}
+                            options={variantOptions}
+                            onChange={(lineStyle) => onChange({ lineStyle })}
+                        />
                     </View>
                     <View style={styles['line-control']}>
                         <Label disabled={!style.showRouteLine}>{lineLabel}</Label>

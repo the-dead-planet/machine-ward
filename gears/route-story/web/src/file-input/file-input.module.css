@@ -8,40 +8,7 @@
 }
 
 .route-file {
+    flex: 1;
     min-width: 0;
     max-width: 100%;
-}
-
-.recording-timing,
-.equation,
-.equation-term {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
-}
-
-.recording-timing {
-    margin-inline-start: auto;
-    min-width: 0;
-}
-
-.recording-timing-narrow {
-    position: relative;
-    inset-block-start: -4px;
-}
-
-.equation {
-    min-width: 0;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-}
-
-.duration-steps {
-    display: flex;
-    flex-direction: column;
-}
-
-.equation > .equation-term {
-    column-gap: 2px;
 }

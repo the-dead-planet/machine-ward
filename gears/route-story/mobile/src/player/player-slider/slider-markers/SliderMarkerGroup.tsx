@@ -40,10 +40,11 @@ interface Props {
     map: MobileMap;
     data$: BehaviorSubject<ParsingResultWithError>;
     routeGeometryData$: BehaviorSubject<RouteGeometryData | null>;
+    fitBoundsHandler: (map: MobileMap, boundingBox?: GeoJSON.BBox) => void;
     drag: SliderMarkerGestureHandlers;
 }
 
-export const SliderMarkerGroup: FC<Props> = ({ image, imageIds, percent, touchWidth, gearId, translationKey, map, data$, routeGeometryData$, drag, imageMarkerOperator }) => {
+export const SliderMarkerGroup: FC<Props> = ({ image, imageIds, percent, touchWidth, gearId, translationKey, map, data$, routeGeometryData$, fitBoundsHandler, drag, imageMarkerOperator }) => {
     const [selectedImageId] = useSubjectState(imageMarkerOperator.selectedImageId$);
     const [draggingImage] = useSubjectState(draggingImage$);
     const [label] = useMultipleTranslations([{ n: gearId, t: translationKey.PanToImage }]);
@@ -56,10 +57,7 @@ export const SliderMarkerGroup: FC<Props> = ({ image, imageIds, percent, touchWi
         const geometry = routeGeometryData$.value;
         const coordinate = geojson && geometry ? getRouteLngLatAtDistanceFraction(geojson, geometry, image.distanceFraction!) : undefined;
         if (coordinate) {
-            map.camera$.value?.easeTo({
-                center: [coordinate.lng, coordinate.lat],
-                duration: 300,
-            });
+            fitBoundsHandler(map, [coordinate.lng, coordinate.lat, coordinate.lng, coordinate.lat]);
         }
     };
 

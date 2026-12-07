@@ -1,7 +1,13 @@
 import { StoryControl, StoryControls } from "../../storybook/model";
+import { ColorShade } from "../../design-system/model";
 import { appearanceColorOptions, DEFAULT_COLOR } from "../../design-system/tinkers";
 import { Theme } from "../../design-system/theme/theme";
 import { DividerProps } from "./model";
+
+export const dividerShades: Record<"light" | "dark", ColorShade> = {
+    light: 300,
+    dark: 700,
+};
 
 export const dividerStoryArgs: DividerProps = {
     orientation: "horizontal",

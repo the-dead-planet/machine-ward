@@ -1,4 +1,4 @@
-import { Children, ComponentType, FC, Ref } from "react";
+import { Children, ComponentType, FC, Ref, RefObject } from "react";
 import {
     Pressable,
     PressableProps,
@@ -50,6 +50,7 @@ const styles = StyleSheet.create({
 
 export interface MobileButtonProps {
     forwardRef?: Ref<ViewInstance>;
+    tooltipAnchorRef?: RefObject<ViewInstance | null>;
     icon?: ComponentType<SvgProps>;
     title?: string;
 }
@@ -80,6 +81,7 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
     disabled,
     tooltip,
     tooltipPlacement,
+    tooltipAnchorRef,
     showTooltipConnection,
     onPress,
     onLongPress,
@@ -310,6 +312,7 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
     return hasTooltip ? (
         <Tooltip
             placement={tooltipPlacement}
+            anchorRef={tooltipAnchorRef}
             content={tooltip}
             color={highlightColor || color}
             variant={

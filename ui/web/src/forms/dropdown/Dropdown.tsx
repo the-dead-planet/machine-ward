@@ -5,6 +5,7 @@ import {
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
     DropdownProps,
+    DropdownOption,
     Icons,
     useTheme,
 } from "@ui";
@@ -33,6 +34,7 @@ export function Dropdown<T = string>({
     onChange,
     placeholder = "Select...",
     iconOnly = false,
+    fitTriggerToOptions = false,
     tooltip,
     disabled = false,
     highlighted = false,
@@ -79,6 +81,22 @@ export function Dropdown<T = string>({
               }),
     } as CSSProperties;
 
+    const renderTriggerContent = (option: DropdownOption<T> | undefined, arrowOpen = false) => (
+        <>
+            {option?.selectedPrepend ?? option?.prepend}
+            {option?.icon && (
+                <Icon src={option.icon} width={iconSize} height={iconSize} className={styles.icon} />
+            )}
+            {!iconOnly && <span className={styles.label}>{option?.label ?? placeholder}</span>}
+            <Icon
+                src={Icons.NounProject.ChevronDownDoubleSquareFill}
+                width={iconSize}
+                height={iconSize}
+                className={classNames(styles.icon, styles.arrow, { [styles['arrow-open']]: arrowOpen })}
+            />
+        </>
+    );
+
     const trigger = (
             <HudSurface
                 as="button"
@@ -103,35 +121,33 @@ export function Dropdown<T = string>({
                 onClick={toggle}
                 onKeyDown={onTriggerKeyDown}
             >
-                {selectedOption?.selectedPrepend ?? selectedOption?.prepend}
-                {selectedOption?.icon ? (
-                    <Icon
-                        src={selectedOption.icon}
-                        width={iconSize}
-                        height={iconSize}
-                        className={styles.icon}
-                    />
-                ) : null}
-                {!iconOnly && <span className={styles.label}>
-                    {selectedOption?.label ?? placeholder}
-                </span>}
-                <Icon
-                    src={Icons.NounProject.ChevronDownDoubleSquareFill}
-                    width={iconSize}
-                    height={iconSize}
-                    className={classNames(styles.icon, styles.arrow, {
-                        [styles["arrow-open"]]: isOpen,
-                    })}
-                />
+                {renderTriggerContent(selectedOption, isOpen)}
             </HudSurface>
     );
 
     return (
         <div
             {...props}
-            className={classNames(styles["dropdown-select"], className)}
+            className={classNames(styles["dropdown-select"], fitTriggerToOptions && styles['fit-trigger'], className)}
             style={style}
         >
+            {fitTriggerToOptions && (
+                <div className={styles['trigger-sizing']} aria-hidden="true" inert>
+                    {options.map((option) => (
+                        <HudSurface
+                            as="div"
+                            key={String(option.value)}
+                            className={styles.trigger}
+                            size={size}
+                            variant={variant}
+                            color={color}
+                            rectangle
+                        >
+                            {renderTriggerContent(option)}
+                        </HudSurface>
+                    ))}
+                </div>
+            )}
             {tooltip ? <Tooltip content={isOpen ? undefined : tooltip} color={color} placement="top">{trigger}</Tooltip> : trigger}
             {isOpen ? (
                 <DropdownList

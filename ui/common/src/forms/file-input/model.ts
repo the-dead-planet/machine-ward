@@ -7,6 +7,8 @@ import type { DialogProps } from "../../rigs/dialog/model";
 
 interface FileInputBaseProps<TFile, TIcon> extends AppearanceProps {
     fileIcon?: TIcon;
+    uploadPlacement?: "start" | "end";
+    alignActionsEnd?: boolean;
     fileUploadButtonProps?: Omit<ButtonProps, "children">;
     purgeButtonProps?: Omit<ButtonProps, "children">;
     purgeConfirmationDialogProps?: Partial<

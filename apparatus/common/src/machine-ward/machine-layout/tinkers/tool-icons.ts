@@ -1,6 +1,6 @@
 import { ComponentType, RefObject } from "react";
 import { ToolPanelProps, ToolsStation, TopToolsProps } from "../../tools-station";
-import { Icons } from "@ui";
+import { Icons, SizeVariant, Theme, themeSizes } from "@ui";
 import { Cartomancer, GaugeControlsType } from "../../cartomancer";
 import { CompassOptions, ZoomOptions } from "../model";
 
@@ -13,6 +13,16 @@ const currentZoomIconId = 'cartomancer-current-zoom';
 const zoomOutIconId = 'cartomancer-zoom-out';
 const mapLayoutControlsId = 'map-layout-controls';
 export const mapLoadStatusToolIconId = 'map-load-status';
+
+export const getSideToolIconLayout = (placement: 'left' | 'right', windowWidth: number) => {
+    const compact = windowWidth < Theme.breakpointThresholds.xs;
+    const regularSize = placement === 'left' ? 'lg' : 'md';
+    const size: SizeVariant = compact ? (placement === 'left' ? 'md' : 'sm') : regularSize;
+    const regularHeight = themeSizes.control[regularSize].height;
+    const height = themeSizes.control[size].height;
+
+    return { size, height, regularHeight, scale: height / regularHeight };
+};
 
 export const addAttributionTool = <TMap>(
     toolsStation: ToolsStation<TMap>,

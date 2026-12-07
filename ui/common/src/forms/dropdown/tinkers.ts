@@ -30,6 +30,9 @@ export const dropdownStoryControls: StoryControls<DropdownProps<string>> = {
     },
     highlighted: buttonStoryControls.highlighted,
     disabled: buttonStoryControls.disabled,
+    fitTriggerToOptions: {
+        control: "boolean",
+    },
     value: {
         control: "text",
     },

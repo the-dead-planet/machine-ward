@@ -15,11 +15,6 @@ export const useCameraControls = (animatrix: Animatrix) => {
     return { animationControls, setAnimationControls, followCurrentPointLabel, autoRotateLabel, pitchLabel, cameraAngleLabel, cameraRollLabel, zoomLabel };
 };
 
-export const playerPacingLayout = {
-    width: 48,
-    gap: 18,
-};
-
 export const usePlaybackPacingOptions = (animatrix: Animatrix) => {
     const translate = useTranslate();
     return Animatrix.playbackPacingOptions.map(({ value, translationKey }) => ({

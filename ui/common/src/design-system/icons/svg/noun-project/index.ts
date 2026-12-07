@@ -64,6 +64,7 @@ export { default as North } from './output/north.svg';
 export { default as Paint } from './output/paint.svg';
 export { default as PauseRecording } from './output/pause-recording.svg';
 export { default as PinCinema } from './output/pin-cinema.svg';
+export { default as PlaybackVideo } from './output/playback-video.svg';
 export { default as PlayerConfiguration } from './output/player-configuration.svg';
 export { default as PlusOutlined } from './output/plus-outlined.svg';
 export { default as Plus } from './output/plus.svg';

@@ -1,7 +1,7 @@
 import { ComponentType, FC } from "react";
 import { ObservedToolIcon, useTranslation } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { useTheme } from "@ui";
+import { SizeVariant, useTheme } from "@ui";
 import { Button } from "@mobile-ui";
 import { T, MobileMap } from "@mobile-apparatus";
 import { SvgProps } from "react-native-svg";
@@ -9,11 +9,13 @@ import { type StyleProp, type ViewStyle } from "react-native";
 
 interface Props {
     map: MobileMap;
+    size: SizeVariant;
     style?: StyleProp<ViewStyle>;
 }
 
 export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
     map,
+    size,
     icon,
     iconMotion,
     anchorRef$,
@@ -48,7 +50,7 @@ export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
             tooltip={<T {...effectiveTooltip} />}
             tooltipPlacement="left"
             showTooltipConnection
-            size="md"
+            size={size}
             variant="fill-inverse"
             glyphsShade={500}
             highlightGlyphsShade={theme.isDark ? 300 : 700}

@@ -5,6 +5,21 @@
     box-sizing: border-box;
 }
 
+.fit-trigger {
+    width: max-content;
+    max-width: 100%;
+}
+
+.trigger-sizing {
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.trigger-sizing .trigger {
+    width: max-content;
+}
+
 .trigger,
 .option {
     display: flex;

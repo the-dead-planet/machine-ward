@@ -1,6 +1,6 @@
-import { ComponentProps, FC } from "react";
+import { ComponentProps, CSSProperties, FC } from "react";
 import classNames from "classnames";
-import { DEFAULT_COLOR, DEFAULT_VARIANT, DividerProps, resolveTypographySpacing } from "@ui";
+import { DEFAULT_COLOR, DEFAULT_VARIANT, DividerProps, dividerShades, resolveTypographySpacing } from "@ui";
 import styles from "./divider.module.css";
 
 export const Divider: FC<DividerProps & ComponentProps<"hr">> = ({
@@ -14,6 +14,7 @@ export const Divider: FC<DividerProps & ComponentProps<"hr">> = ({
     mb,
     ml,
     className,
+    style,
     ...props
 }) => {
     const spacing = resolveTypographySpacing({ m, mv, mh, mt, mr, mb, ml });
@@ -23,6 +24,10 @@ export const Divider: FC<DividerProps & ComponentProps<"hr">> = ({
             aria-orientation={orientation}
             data-appearance-variant={DEFAULT_VARIANT}
             data-appearance-color={color}
+            style={{
+                "--divider-color": `light-dark(var(--appearance-color-${dividerShades.light}), var(--appearance-color-${dividerShades.dark}))`,
+                ...style,
+            } as CSSProperties}
             className={classNames(
                 styles["divider"],
                 styles[orientation],

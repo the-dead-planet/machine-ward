@@ -31,6 +31,7 @@ interface Props
     icon?: ComponentType<SvgProps>;
     prepend?: ReactNode;
     trigger?: boolean;
+    fitContent?: boolean;
     expanded?: boolean;
     accessibilityLabel?: string;
     onPress: PressableProps["onPress"];
@@ -51,6 +52,7 @@ export function DropdownControl({
     icon,
     prepend,
     trigger = false,
+    fitContent = false,
     expanded,
     accessibilityLabel,
     onPress,
@@ -124,7 +126,7 @@ export function DropdownControl({
                 numberOfLines={1}
                 fontWeight={appearance.fontWeight}
                 style={[
-                    styles.label,
+                    !fitContent && styles.label,
                     {
                         color: glyphs,
                         fontSize: controlSize.fontSize,

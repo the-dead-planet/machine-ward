@@ -2,6 +2,7 @@ import { FC } from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
 import {
     DividerProps,
+    dividerShades,
     DEFAULT_COLOR,
     resolveTypographySpacing,
     SpacingVariant,
@@ -48,8 +49,7 @@ export const Divider: FC<DividerProps & { style?: ViewStyle }> = ({
                 styles.divider,
                 styles[orientation],
                 {
-                    backgroundColor: theme.resolveAppearance(undefined, color)
-                        .border.color,
+                    backgroundColor: theme.color(color, dividerShades[theme.mode]),
                     marginTop: spacing(margins.marginTop),
                     marginRight: spacing(margins.marginRight),
                     marginBottom: spacing(margins.marginBottom),

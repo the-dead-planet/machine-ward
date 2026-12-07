@@ -9,7 +9,7 @@ import { GeoJson, getExifError, getExifLngLat, getExifTimeEpoch, ParsingResultWi
 import { MarkerImage, GearApparatus, parsers } from '@apparatus';
 import bbox from "@turf/bbox";
 import { cacheReducedImage, prependFilePrefix, MobileMarkerImageData, resetTempSubfolder, removeCachedImageFiles } from './images/image-parser';
-import { pairwise } from 'rxjs';
+import { combineLatest, EMPTY, filter, map, pairwise, Subscription, switchMap, take } from 'rxjs';
 import { DocumentPickerResponse } from '@react-native-documents/picker';
 import { RouteName } from './player/RouteName';
 import { RecChip } from './top-bar/RecChip';
@@ -103,8 +103,55 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
       // resetTempSubfolder();
    };
 
-   public fitBounds = async (map: MobileMap, sw: [number, number], ne: [number, number]) => {
-      map.camera$.value?.fitBounds([...sw, ...ne], { padding: { bottom: 20, left: 20, right: 20, top: 20 } });
+   protected override fitInitialRoute(): Subscription {
+      const { cartomancer, toolsStation } = this.apparatus;
+      return cartomancer.isStyleLoaded$.pipe(
+         switchMap((styleLoaded) => {
+            const currentMap = cartomancer.map;
+            if (!styleLoaded || !currentMap) {
+               return EMPTY;
+            }
+            return combineLatest([
+               currentMap.camera$,
+               toolsStation.measuredToolbarHeights$,
+               toolsStation.activeBottomPanelToolId$,
+            ]).pipe(
+               filter(([camera, heights, activePanel]) =>
+                  !!camera && currentMap === cartomancer.map && (!activePanel || heights.bottomPanel > 0)
+               ),
+               map(() => currentMap),
+            );
+         }),
+         take(1),
+      ).subscribe((currentMap) => {
+         this.fitBoundsHandler(currentMap, this.data$.value.boundingBox);
+      });
+   }
+
+   public fitBounds = (map: MobileMap, sw: [number, number], ne: [number, number]) => {
+      const { cartomancer, toolsStation } = this.apparatus;
+      const camera = map.camera$.value;
+      if (!camera) {
+         return;
+      }
+      const offset = 20;
+      const { notices, bottomPanel } = toolsStation.measuredToolbarHeights$.value;
+      const padding = {
+         top: notices + offset,
+         bottom: bottomPanel + offset,
+         left: offset,
+         right: offset,
+      };
+      if (sw[0] === ne[0] && sw[1] === ne[1]) {
+         camera.easeTo({
+            center: sw,
+            zoom: Math.max(cartomancer.zoom$.value, this.animatrix.controls$.value.cameraZoom),
+            duration: 300,
+            padding,
+         });
+         return;
+      }
+      camera.fitBounds([...sw, ...ne], { padding });
    }
 
    public fileToText = async (file: DocumentPickerResponse) => RNFS.readFile(file.uri, 'utf8');

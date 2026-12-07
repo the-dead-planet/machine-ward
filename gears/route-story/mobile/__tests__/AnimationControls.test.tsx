@@ -2,7 +2,8 @@ import { act, renderHook } from "@testing-library/react-native";
 import { BehaviorSubject } from "rxjs";
 import { CameraRef } from "@maplibre/maplibre-react-native";
 import { MarkerImage } from "@apparatus";
-import { Animatrix, getDisplayedImageCount$, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { ParsingResultWithError } from "@tinker-chest";
+import { Animatrix, getDisplayedImageCount$, getRecordingDurationInput, RouteTimes, usePlaybackSpeed, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { useMobileAnimationControls } from "../src/animation-controls/useMobileAnimationControls";
 import { MobileMarkerImageData } from "../src/images/image-parser";
 
@@ -34,6 +35,87 @@ jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
 }));
 
 const mockIsPlaying = new BehaviorSubject(false);
+
+test("uses the playback camera zoom only while following the current point", async () => {
+    const animatrix = new Animatrix();
+    animatrix.controls$.next({
+        ...animatrix.controls$.value,
+        playbackPacing: 'distance',
+        routePlaybackDuration: 4_000,
+        followCurrentPoint: true,
+        cameraZoom: 1,
+    });
+    const startTime = '2026-01-01T00:00:00Z';
+    const endTime = '2026-01-01T00:00:06Z';
+    const data$ = new BehaviorSubject<ParsingResultWithError>({
+        geojson: {
+            type: 'FeatureCollection',
+            features: [startTime, endTime].map((time, id) => ({
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [id * 90, 0] },
+                properties: { id, time },
+            })),
+        },
+    });
+    const routeTimes$ = new BehaviorSubject<RouteTimes | null>({
+        startTime,
+        endTime,
+        startTimeEpoch: Date.parse(startTime),
+        endTimeEpoch: Date.parse(endTime),
+        duration: 6_000,
+    });
+    const zoom$ = new BehaviorSubject(0);
+    const { result } = await renderHook(() => usePlaybackSpeed(animatrix, data$, routeTimes$, zoom$));
+    expect(result.current?.value).toBe(64);
+    expect(zoom$.observed).toBe(false);
+
+    await act(() => zoom$.next(2));
+    expect(result.current?.value).toBe(64);
+
+    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, followCurrentPoint: false }));
+    expect(result.current?.value).toBe(128);
+    expect(zoom$.observed).toBe(true);
+
+    await act(() => result.current?.onChange(64));
+    expect(animatrix.controls$.value.routePlaybackDuration).toBe(8_000);
+    expect(result.current?.value).toBe(64);
+
+    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, playbackPacing: 'timeline' }));
+    expect(result.current?.value).toBe(0.75);
+    expect(zoom$.observed).toBe(false);
+    expect(result.current?.displayValue).toBe(0.8);
+    await act(() => result.current?.onChange(1.6));
+    expect(animatrix.controls$.value.routePlaybackDuration).toBe(3_750);
+    expect(result.current?.value).toBe(1.6);
+    expect(result.current?.displayValue).toBe(1.6);
+    await act(() => result.current?.onChange(0));
+    expect(animatrix.controls$.value.routePlaybackDuration).toBe(3_750);
+    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, playbackPacing: 'distance' }));
+    expect(result.current?.value).toBeCloseTo(512 / 3.75);
+    expect(result.current?.displayValue).toBe(137);
+    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, playbackPacing: 'timeline' }));
+    await act(() => result.current?.onChange(42));
+    expect(animatrix.controls$.value.routePlaybackDuration).toBe(3_000);
+    expect(result.current?.value).toBe(result.current?.max);
+});
+
+test("converts duration input seconds to milliseconds within the playback bounds", () => {
+    const animatrix = new Animatrix();
+    const route = getRecordingDurationInput(animatrix, "routePlaybackDuration", 30_000);
+    const pause = getRecordingDurationInput(animatrix, "displayImageDuration", 3_000);
+    expect(route.value).toBe(30);
+    route.onChange(0);
+    expect(animatrix.controls$.value.routePlaybackDuration).toBe(3000);
+    pause.onChange(0);
+    expect(animatrix.controls$.value.displayImageDuration).toBe(1000);
+    pause.onChange(12);
+    expect(animatrix.controls$.value.displayImageDuration).toBe(10_000);
+    route.onChange(3.456);
+    route.onChange(Infinity);
+    expect(animatrix.controls$.value.routePlaybackDuration).toBe(3456);
+    expect(getRecordingDurationInput(animatrix, "routePlaybackDuration", animatrix.controls$.value.routePlaybackDuration)).toMatchObject({ value: 3.456, displayValue: 3 });
+    expect(getRecordingDurationInput(animatrix, "displayImageDuration", 3456)).toMatchObject({ value: 3.456, displayValue: 3 });
+});
 
 test("counts the latest assigned photos only while Timing is mounted", async () => {
     const animatrix = new Animatrix();

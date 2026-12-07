@@ -7,3 +7,12 @@ export const addDecimalStep = (value: number, step: number): number => {
     const precision = 10 ** Math.max(decimalPlaces(value), decimalPlaces(step));
     return (Math.round(value * precision) + Math.round(step * precision)) / precision;
 };
+
+export const getNextNumberStep = (value: number, step: number, min?: number, max?: number, clampToBounds = false): number | undefined => {
+    const steppedValue = addDecimalStep(value, step);
+    const next = clampToBounds ? Math.max(min ?? -Infinity, Math.min(max ?? Infinity, steppedValue)) : steppedValue;
+    if (!Number.isFinite(next) || next === value || (min !== undefined && next < min) || (max !== undefined && next > max)) {
+        return undefined;
+    }
+    return next;
+};

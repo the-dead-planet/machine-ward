@@ -27,12 +27,12 @@ export class Animatrix {
         panToWholeRouteAtEnd: true,
     };
 
-    public static displayImageDurationRange: [number, number] = [0, 10000];
+    public static displayImageDurationRange: [number, number] = [1000, 10000];
     public static zoomRange: [number, number] = [0, 20];
     public static cameraTiltRange: [number, number] = [0, 85];
     public static cameraAngleRange: [number, number] = [CLOCK_INPUT_RANGE[0], CLOCK_INPUT_RANGE[1]];
     public static cameraRollRange: [number, number] = [CLOCK_INPUT_RANGE[0], CLOCK_INPUT_RANGE[1]];
-    public static routePlaybackDurationRange: [number, number] = [1000, Number.POSITIVE_INFINITY];
+    public static routePlaybackDurationRange: [number, number] = [3000, Number.POSITIVE_INFINITY];
     public static easeDurationRange: [number, number] = [0, 1000];
     public static playbackPacingOptions: { value: PlaybackPacing; translationKey: AnimatrixTranslationKey }[] = [
         { value: 'timeline', translationKey: AnimatrixTranslationKey.TimelinePacing },
@@ -69,11 +69,16 @@ export class Animatrix {
     public displayImageId$ = new BehaviorSubject<number | null>(null);
 
     public cleanUpAnimationControls = (state: unknown): Partial<AnimationControlsType> => {
-        const { cameraAngle, playbackPacing, ...controls } = state as AnimationControlsType;
+        const { cameraAngle, playbackPacing, displayImageDuration, routePlaybackDuration, ...controls } =
+            (state ?? {}) as Partial<AnimationControlsType>;
+        const restoreDuration = (value: unknown, [min, max]: [number, number], fallback: number) =>
+            typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
         return {
             cameraAngle: typeof cameraAngle === 'number' ? cameraAngle : Animatrix.defaultControls.cameraAngle,
             playbackPacing: playbackPacing === 'timeline' ? 'timeline' : 'distance',
-            ...controls
+            ...controls,
+            displayImageDuration: restoreDuration(displayImageDuration, Animatrix.displayImageDurationRange, Animatrix.defaultControls.displayImageDuration),
+            routePlaybackDuration: restoreDuration(routePlaybackDuration, Animatrix.routePlaybackDurationRange, Animatrix.defaultControls.routePlaybackDuration),
         };
     };
 

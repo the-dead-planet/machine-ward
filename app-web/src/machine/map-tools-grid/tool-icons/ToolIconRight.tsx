@@ -2,17 +2,19 @@ import type * as maplibregl from "maplibre-gl";
 import { FC } from "react";
 import { ObservedToolIcon, useTranslation } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { useTheme } from "@ui";
+import { SizeVariant, useTheme } from "@ui";
 import { Button, Transition } from "@web-ui";
 import { T } from "@web-apparatus";
 
 interface Props {
     map: maplibregl.Map;
+    size: SizeVariant;
     className?: string;
 }
 
 export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
     map,
+    size,
     icon,
     iconMotion,
     anchorRef$,
@@ -48,7 +50,7 @@ export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
                 tooltip={<T {...effectiveTooltip} />}
                 tooltipPlacement="left"
                 showTooltipConnection
-                size="md"
+                size={size}
                 variant="fill-inverse"
                 glyphsShade={500}
                 highlightGlyphsShade={theme.isDark ? 300 : 700}
