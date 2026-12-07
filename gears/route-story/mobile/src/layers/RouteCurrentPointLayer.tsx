@@ -12,7 +12,7 @@ const RASTER_SIZE = 128;
 const styles = StyleSheet.create({
     rasterizer: {
         height: RASTER_SIZE,
-        left: -RASTER_SIZE,
+        opacity: 0,
         position: 'absolute',
         width: RASTER_SIZE,
     },

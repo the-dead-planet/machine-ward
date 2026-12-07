@@ -36,6 +36,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "data$" | "routeTimes$
                     onChange={speed.onChange}
                     ariaLabel={speed.hint}
                     stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
+                    stepTooltipPlacement="right"
                     unit={speed.unit}
                     size="xs"
                     color="tertiary"

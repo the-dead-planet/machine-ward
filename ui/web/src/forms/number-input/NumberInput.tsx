@@ -53,6 +53,7 @@ export const NumberInput: FC<
     textAlign,
     showStepControls = true,
     stepTooltips,
+    stepTooltipPlacement,
     className,
     onClick,
     onBlur,
@@ -187,7 +188,7 @@ export const NumberInput: FC<
                                 </button>
                             );
                             return tooltip ? (
-                                <Tooltip key={direction} color={color} content={tooltip} placement={increase ? "top" : "bottom"}>
+                                <Tooltip key={direction} color={color} content={tooltip} placement={stepTooltipPlacement ?? (increase ? "top" : "bottom")}>
                                     {button}
                                 </Tooltip>
                             ) : button;

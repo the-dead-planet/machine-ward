@@ -1,5 +1,5 @@
 import { ComponentType, FC } from "react";
-import { BehaviorSubject, combineLatest, defer, distinctUntilChanged, map, Observable, of, shareReplay, Subscription, switchMap } from "rxjs";
+import { BehaviorSubject, combineLatest, defer, distinctUntilChanged, map, Observable, of, shareReplay, Subscription, switchMap, timer } from "rxjs";
 import {
     ToolPanelProps,
     MarkerImage,
@@ -207,11 +207,6 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
                 stateSubscriptions.add(subscription);
             });
         this.engageRouteStory?.();
-        setTimeout(() => {
-            if (this.apparatus.cartomancer.map) {
-                this.fitBoundsHandler(this.apparatus.cartomancer.map, this.data$.value.boundingBox);
-            }
-        }, 1000);
         this.dataSubscription = this.subscribeToDataUpdates();
 
         this.addPopupTool(
@@ -254,7 +249,17 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
             this.imagesOverlayId,
             this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, OverlayComponentProps<TMap>>(this.imagesLayerComponent, this.getProps())
         );
+        stateSubscriptions.add(this.fitInitialRoute());
     };
+
+    protected fitInitialRoute(): Subscription {
+        return timer(1000).subscribe(() => {
+            const { map } = this.apparatus.cartomancer;
+            if (map) {
+                this.fitBoundsHandler(map, this.data$.value.boundingBox);
+            }
+        });
+    }
 
     private addPopupTool(
         id: string,

@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { AppearanceProps, FillVariant } from "../../design-system/model";
+import { TooltipPlacement } from "../../gizmos/tooltip/model";
 
 export type NumberInputPlacement = "start" | "end" | "above" | "below";
 
@@ -20,6 +21,7 @@ export interface NumberInputProps extends AppearanceProps<FillVariant | "ghost">
     textAlign?: "left" | "right";
     showStepControls?: boolean;
     stepTooltips?: { increase?: string; decrease?: string };
+    stepTooltipPlacement?: TooltipPlacement;
 }
 
 export interface CompanionNumberInputProps extends NumberInputProps {

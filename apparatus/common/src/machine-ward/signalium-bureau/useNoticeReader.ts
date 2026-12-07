@@ -14,7 +14,9 @@ const noticeTypes = Object.keys(noticeStatuses) as SignaliumNotice["type"][];
 
 export const getNoticeCountKey = (type: SignaliumNotice["type"], count: number, language: Language): Translation => {
     const { one, few, many } = noticeStatuses[type];
-    const plural = new Intl.PluralRules(Translatron.languages[language].locale).select(count);
+    const plural = typeof Intl.PluralRules === 'function'
+        ? new Intl.PluralRules(Translatron.languages[language].locale).select(count)
+        : count === 1 ? 'one' : 'other';
     if (plural === "one") {
         return one;
     }

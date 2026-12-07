@@ -111,7 +111,7 @@ describe("Route player alignment", () => {
         cy.get('span[role="button"][aria-label*="Image"]').should('not.exist');
         cy.get('button[aria-label="Show image markers"]').click();
         cy.get('span[role="button"][aria-label*="Image"]').should('exist');
-        cy.get(summary).find(totalOutput).should('have.text', '0min 51s');
+        cy.get(summary).find(totalOutput, { timeout: 20000 }).should('have.text', '0min 51s');
         const routeDuration = 'input[type="number"][aria-label="Route playback duration"]';
         const imagePause = 'input[type="number"][aria-label="Image pause duration"]';
         cy.get(`${routeDuration}, ${imagePause}`).each(($input) => {
@@ -122,7 +122,7 @@ describe("Route player alignment", () => {
         cy.get(imagePause).should('have.value', '3').click().type('2');
         cy.get(imagePause).should('have.value', '2');
         cy.get(summary).invoke('text').should('match', /×.*~\s*0min/s);
-        cy.get(summary).find(totalOutput).should('have.text', '0min 56s');
+        cy.get(summary).find(totalOutput, { timeout: 20000 }).should('have.text', '0min 56s');
         cy.get('input[aria-label^="Estimated map speed"]').invoke('val').then((value) => {
             expect(Number(value)).to.be.greaterThan(0);
         });

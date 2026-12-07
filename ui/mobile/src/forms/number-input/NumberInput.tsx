@@ -84,6 +84,7 @@ export const NumberInput: FC<NumberInputProps> = ({
     commitOnBlur = false,
     showStepControls = true,
     stepTooltips,
+    stepTooltipPlacement,
 }) => {
     const theme = useTheme();
     const { fontScale } = useWindowDimensions();
@@ -220,7 +221,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                             onPressIn={stepTooltips?.increase ? undefined : () => stepRepeat.start(1)}
                             onPressOut={stepTooltips?.increase ? undefined : stepRepeat.stop}
                             tooltip={stepTooltips?.increase}
-                            tooltipPlacement="top"
+                            tooltipPlacement={stepTooltipPlacement ?? "top"}
                             accessibilityLabel={
                                 ariaLabel ? `${ariaLabel} (+)` : "+"
                             }
@@ -240,7 +241,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                             onPressIn={stepTooltips?.decrease ? undefined : () => stepRepeat.start(-1)}
                             onPressOut={stepTooltips?.decrease ? undefined : stepRepeat.stop}
                             tooltip={stepTooltips?.decrease}
-                            tooltipPlacement="bottom"
+                            tooltipPlacement={stepTooltipPlacement ?? "bottom"}
                             accessibilityLabel={
                                 ariaLabel ? `${ariaLabel} (−)` : "−"
                             }
