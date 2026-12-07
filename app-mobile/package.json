@@ -48,16 +48,16 @@
         "serve-static": "^2.2.1"
     },
     "devDependencies": {
-        "@babel/core": "^8.1.4",
-        "@babel/preset-env": "^8.1.4",
-        "@babel/runtime": "^8.1.4",
-        "@react-native-community/cli": "^21.0.0",
+        "@babel/core": "^8.1.5",
+        "@babel/preset-env": "^8.1.5",
+        "@babel/runtime": "^8.1.5",
+        "@react-native-community/cli": "^21.1.1",
         "@react-native/babel-preset": "0.88.1",
         "@react-native/eslint-config": "0.88.1",
         "@react-native/jest-preset": "^0.88.1",
         "@react-native/metro-config": "0.88.1",
         "@react-native/typescript-config": "0.88.1",
-        "@testing-library/react-native": "^14.1.0",
+        "@testing-library/react-native": "^14.1.1",
         "@types/jest": "^30.0.0",
         "@types/serve-static": "^2",
         "babel-jest": "^30.5.2",
@@ -66,11 +66,11 @@
         "eslint-plugin-testing-library": "^7.16.3",
         "jest": "^30.5.2",
         "jest-environment-jsdom": "^30.5.2",
-        "prettier": "^3.10.1",
+        "prettier": "^3.10.2",
         "react": "19.3.1",
         "react-native-svg-transformer": "^1.5.3",
         "react-test-renderer": "19.3.1",
-        "test-renderer": "^1.3.1"
+        "test-renderer": "^1.3.2"
     },
     "peerDependencies": {
         "react": "19.3.1",
