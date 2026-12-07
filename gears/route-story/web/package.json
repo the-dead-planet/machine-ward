@@ -7,7 +7,7 @@
         "build": "tsc -b",
         "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings -1",
         "test": "mocha",
-        "typecheck:cypress": "tsc --noEmit -p cypress/tsconfig.json",
+        "typecheck:cypress": "yarn run -T tsc --noEmit -p cypress/tsconfig.json",
         "test:e2e": "yarn typecheck:cypress && cypress run"
     },
     "dependencies": {

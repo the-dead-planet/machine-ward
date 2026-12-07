@@ -20,7 +20,7 @@
         "preview": "rspack preview dist --port 3000",
         "build": "tsc --noEmit && rspack --mode production --config rspack.config.production.ts",
         "typecheck": "tsc --noEmit",
-        "typecheck:cypress": "tsc --noEmit -p cypress/tsconfig.json",
+        "typecheck:cypress": "yarn run -T tsc --noEmit -p cypress/tsconfig.json",
         "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings -1",
         "clean": "npx shx rm -rf node_modules/",
         "test:e2e": "yarn typecheck:cypress && cypress run",

@@ -8,7 +8,7 @@
         "storybook": "storybook dev -p 6006",
         "build-storybook": "storybook build",
         "preview": "rsbuild preview --dist-path storybook-static --port 6006 --strict-port",
-        "typecheck:cypress": "tsc --noEmit -p cypress/tsconfig.json",
+        "typecheck:cypress": "yarn run -T tsc --noEmit -p cypress/tsconfig.json",
         "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings -1",
         "test": "mocha",
         "test:e2e": "yarn typecheck:cypress && cypress run"
