@@ -58,7 +58,7 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 fitContent
                 ariaLabel={routeDurationLabel}
                 stepTooltips={{ increase: increaseRoute, decrease: decreaseRoute }}
-                stepTooltipPlacement="right"
+                stepTooltipPlacement="top"
             />
             <Divider color="tertiary" orientation="vertical" mr="xs" />
             <Tooltip color="tertiary" content={imagePauseLabel} placement="top">
@@ -80,7 +80,7 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 fitContent
                 ariaLabel={imagePauseLabel}
                 stepTooltips={{ increase: increasePause, decrease: decreasePause }}
-                stepTooltipPlacement="right"
+                stepTooltipPlacement="top"
             />
             <Divider color="tertiary" orientation="vertical" mr="xs" />
             <Tooltip color="tertiary" content={speedHint ? `${estimateHint} ${speedHint}` : estimateHint} placement="top">

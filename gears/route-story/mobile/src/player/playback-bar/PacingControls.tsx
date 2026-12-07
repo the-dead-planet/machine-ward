@@ -1,4 +1,5 @@
 import { FC } from "react";
+import type { PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { StyleSheet, View } from "react-native";
 import { MobileRouteStoryProps } from "../../model";
 import { PacingTypeControl } from "./PacingTypeControl";
@@ -14,15 +15,14 @@ const styles = StyleSheet.create({
     },
 });
 
-export const PacingControls: FC<Pick<MobileRouteStoryProps, "data$" | "routeTimes$" | "animatrix">> = ({
-    data$,
-    routeTimes$,
+export const PacingControls: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
+    speed,
     animatrix,
 }) => {
     return (
         <View style={styles.pacingControls}>
             <PacingTypeControl animatrix={animatrix} />
-            <SpeedControl animatrix={animatrix} data$={data$} routeTimes$={routeTimes$} />
+            <SpeedControl animatrix={animatrix} speed={speed} />
         </View>
     );
 };

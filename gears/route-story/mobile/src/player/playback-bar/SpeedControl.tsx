@@ -3,21 +3,17 @@ import { View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { Icons } from "@ui";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
-import { useMobileMachineWard } from "@mobile-apparatus";
-import { usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
-export const SpeedControl: FC<Pick<MobileRouteStoryProps, "data$" | "routeTimes$" | "animatrix">> = ({
-    data$,
-    routeTimes$,
+export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
+    speed,
     animatrix,
 }) => {
-    const { cartomancer } = useMobileMachineWard();
     const [increaseSpeed, decreaseSpeed] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.IncreasePlaybackSpeed },
         { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
     ]);
-    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
 
     return (
         <>
@@ -36,7 +32,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "data$" | "routeTimes$
                     onChange={speed.onChange}
                     ariaLabel={speed.hint}
                     stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
-                    stepTooltipPlacement="right"
+                    stepTooltipPlacement="top"
                     unit={speed.unit}
                     size="xs"
                     color="tertiary"

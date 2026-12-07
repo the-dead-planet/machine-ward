@@ -235,6 +235,8 @@
 }
 
 .toolbar.bottom-secondary .content {
+    background-color: var(--appearance-default-surface);
+    backdrop-filter: none;
     display: flex;
     flex-direction: column;
     height: 100%;

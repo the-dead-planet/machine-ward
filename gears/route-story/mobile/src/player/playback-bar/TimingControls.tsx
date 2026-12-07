@@ -1,9 +1,6 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSubjectState } from "@tinker-chest";
 import { Divider } from "@mobile-ui";
-import { useMobileMachineWard } from "@mobile-apparatus";
-import { usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 import { RecordingTiming } from "./RecordingTiming";
 
@@ -16,24 +13,18 @@ const styles = StyleSheet.create({
     },
 });
 
-export const TimingControls: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "data$" | "routeTimes$" | "animatrix" | "displayedImageCount$"> & { compact: boolean }> = ({
+export const TimingControls: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$"> & { compact: boolean; speedHint?: string }> = ({
     gearId,
     translationKey,
-    data$,
-    routeTimes$,
+    speedHint,
     animatrix,
     displayedImageCount$,
     compact,
 }) => {
-    const [{ geojson }] = useSubjectState(data$);
-    const { cartomancer } = useMobileMachineWard();
-    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
-    const stackFooter = !!geojson && compact;
-
     const timing = (
         <RecordingTiming
             {...{ gearId, translationKey, animatrix, displayedImageCount$ }}
-            speedHint={speed?.hint}
+            speedHint={speedHint}
         />
     );
 
@@ -41,10 +32,10 @@ export const TimingControls: FC<Pick<MobileRouteStoryProps, "gearId" | "translat
         <>
             <Divider
                 color="tertiary"
-                orientation={stackFooter ? "horizontal" : "vertical"}
-                mr={stackFooter ? undefined : "xs"}
+                orientation={compact ? "horizontal" : "vertical"}
+                mr={compact ? undefined : "xs"}
             />
-            {stackFooter ? <View style={styles.timingRow}>{timing}</View> : timing}
+            {compact ? <View style={styles.timingRow}>{timing}</View> : timing}
         </>
     );
 };

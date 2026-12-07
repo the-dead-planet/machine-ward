@@ -4,6 +4,7 @@ import {
     FC,
     MouseEvent,
     useId,
+    useRef,
 } from "react";
 import classNames from "classnames";
 import {
@@ -63,6 +64,7 @@ export const NumberInput: FC<
 }) => {
     const generatedId = useId();
     const inputId = id || generatedId;
+    const steppersRef = useRef<HTMLDivElement>(null);
     const theme = useTheme();
     const getStepButtonProps = useStepRepeatButton({
         value,
@@ -170,7 +172,7 @@ export const NumberInput: FC<
                     {unit ? <span className={styles.unit}>{unit}</span> : null}
                 </div>
                 {showStepControls ? (
-                    <div className={styles.steppers}>
+                    <div className={styles.steppers} ref={steppersRef}>
                         {stepDirections.map((direction) => {
                             const increase = direction === 1;
                             const symbol = increase ? '+' : '−';
@@ -188,7 +190,13 @@ export const NumberInput: FC<
                                 </button>
                             );
                             return tooltip ? (
-                                <Tooltip key={direction} color={color} content={tooltip} placement={stepTooltipPlacement ?? (increase ? "top" : "bottom")}>
+                                <Tooltip
+                                    key={direction}
+                                    color={color}
+                                    content={tooltip}
+                                    placement={stepTooltipPlacement ?? (increase ? "top" : "bottom")}
+                                    anchorRef={stepTooltipPlacement === "top" ? steppersRef : undefined}
+                                >
                                     {button}
                                 </Tooltip>
                             ) : button;

@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import { describe, it } from "mocha";
-import { getNoticeCountKey, getNoticeTickerDuration, SignaliumBureau, Translatron } from "../../src";
+import { getNoticeCountKey, getNoticeMessage, getNoticeTickerDuration, SignaliumBureau, Translatron } from "../../src";
 import { pl } from "../../src/machine-ward/translations";
 
 describe("Signalium Bureau hints", () => {
@@ -34,6 +34,15 @@ describe("Signalium Bureau notice counts", () => {
             .to.deep.equal(["1 informacja wywiadowcza", "2 informacje wywiadowcze", "5 informacji wywiadowczych"]);
         expect([1, 2, 5].map((count) => countLabel("secured", count)))
             .to.deep.equal(["1 potwierdzenie", "2 potwierdzenia", "5 potwierdzeń"]);
+    });
+});
+
+describe("Notice messages", () => {
+    it("shows error details once while preserving distinct context", () => {
+        const error = new Error("No tiles");
+        expect(getNoticeMessage({ id: "map", type: "glitch", text: error.message, error })).to.equal("No tiles");
+        expect(getNoticeMessage({ id: "map", type: "glitch", text: "No tiles (MapLibre)", error })).to.equal("No tiles (MapLibre)");
+        expect(getNoticeMessage({ id: "map", type: "glitch", text: "Map failed.", error })).to.equal("Map failed. No tiles");
     });
 });
 

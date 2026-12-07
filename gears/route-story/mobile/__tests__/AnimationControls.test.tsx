@@ -67,12 +67,14 @@ test("uses the playback camera zoom only while following the current point", asy
     const zoom$ = new BehaviorSubject(0);
     const { result } = await renderHook(() => usePlaybackSpeed(animatrix, data$, routeTimes$, zoom$));
     expect(result.current?.value).toBe(64);
+    expect(zoom$.observed).toBe(false);
 
     await act(() => zoom$.next(2));
     expect(result.current?.value).toBe(64);
 
     await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, followCurrentPoint: false }));
     expect(result.current?.value).toBe(128);
+    expect(zoom$.observed).toBe(true);
 
     await act(() => result.current?.onChange(64));
     expect(animatrix.controls$.value.routePlaybackDuration).toBe(8_000);
@@ -80,11 +82,12 @@ test("uses the playback camera zoom only while following the current point", asy
 
     await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, playbackPacing: 'timeline' }));
     expect(result.current?.value).toBe(0.75);
-    expect(result.current?.displayValue).toBe(1);
+    expect(zoom$.observed).toBe(false);
+    expect(result.current?.displayValue).toBe(0.8);
     await act(() => result.current?.onChange(1.6));
     expect(animatrix.controls$.value.routePlaybackDuration).toBe(3_750);
     expect(result.current?.value).toBe(1.6);
-    expect(result.current?.displayValue).toBe(2);
+    expect(result.current?.displayValue).toBe(1.6);
     await act(() => result.current?.onChange(0));
     expect(animatrix.controls$.value.routePlaybackDuration).toBe(3_750);
     await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, playbackPacing: 'distance' }));

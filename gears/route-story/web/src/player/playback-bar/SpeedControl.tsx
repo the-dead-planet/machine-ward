@@ -2,22 +2,18 @@ import { FC } from "react";
 import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@web-ui";
 import { Icons } from "@ui";
-import { usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { useWebMachineWard } from "@web-apparatus";
+import type { PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import styles from './speed-control.module.css';
 
-export const SpeedControl: FC<Pick<WebRouteStoryProps, "data$" | "routeTimes$" | "animatrix">> = ({
-    data$,
-    routeTimes$,
+export const SpeedControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
+    speed,
     animatrix,
 }) => {
-    const { cartomancer } = useWebMachineWard();
     const [increaseSpeed, decreaseSpeed] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.IncreasePlaybackSpeed },
         { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
     ]);
-    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
 
     return (
         <>
@@ -36,7 +32,7 @@ export const SpeedControl: FC<Pick<WebRouteStoryProps, "data$" | "routeTimes$" |
                     onChange={speed.onChange}
                     ariaLabel={speed.hint}
                     stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
-                    stepTooltipPlacement="right"
+                    stepTooltipPlacement="top"
                     unit={speed.unit}
                     size="xs"
                     color="tertiary"

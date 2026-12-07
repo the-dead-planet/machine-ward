@@ -1,7 +1,8 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "@ui";
-import { useSubjectState } from "@tinker-chest";
+import { useMobileMachineWard } from "@mobile-apparatus";
+import { usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { Divider } from "@mobile-ui";
 import { MobileRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
@@ -47,22 +48,21 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
     compact,
 }) => {
     const theme = useTheme();
-    const [{ geojson }] = useSubjectState(data$);
-    const stackFooter = !!geojson && compact;
+    const { cartomancer } = useMobileMachineWard();
+    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
 
     return (
         <View style={[styles.footer, { backgroundColor: theme.resolveAppearance().surface }]}>
             <Divider color="tertiary" />
-            <View style={[styles.footerControls, stackFooter && styles.footerControlsStacked]}>
-                <View style={[styles.footerPacing, stackFooter && styles.footerPacingStacked]}>
+            <View style={[styles.footerControls, compact && styles.footerControlsStacked]}>
+                <View style={[styles.footerPacing, compact && styles.footerPacingStacked]}>
                     <PlaybackLabel animatrix={animatrix} />
-                    <PacingControls animatrix={animatrix} data$={data$} routeTimes$={routeTimes$} />
+                    <PacingControls animatrix={animatrix} speed={speed} />
                 </View>
                 <TimingControls
                     gearId={gearId}
                     translationKey={translationKey}
-                    data$={data$}
-                    routeTimes$={routeTimes$}
+                    speedHint={speed?.hint}
                     animatrix={animatrix}
                     displayedImageCount$={displayedImageCount$}
                     compact={compact}

@@ -1,7 +1,8 @@
 import { FC } from "react";
 import classNames from "classnames";
 import { Divider } from "@web-ui";
-import { useSubjectState } from "@tinker-chest";
+import { useWebMachineWard } from "@web-apparatus";
+import { usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
 import { PlaybackLabel } from "./PlaybackLabel";
@@ -17,22 +18,21 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
     displayedImageCount$,
     compact,
 }) => {
-    const [{ geojson }] = useSubjectState(data$);
-    const stackFooter = !!geojson && compact;
+    const { cartomancer } = useWebMachineWard();
+    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
 
     return (
-        <div className={classNames(styles.footer, stackFooter && styles['footer-stacked'])}>
+        <div className={classNames(styles.footer, compact && styles['footer-stacked'])}>
             <Divider color="tertiary" aria-hidden="true" />
             <div className={styles['footer-controls']}>
                 <div className={styles['footer-pacing']}>
                     <PlaybackLabel animatrix={animatrix} />
-                    <PacingControls animatrix={animatrix} data$={data$} routeTimes$={routeTimes$} />
+                    <PacingControls animatrix={animatrix} speed={speed} />
                 </div>
                 <TimingControls
                     gearId={gearId}
                     translationKey={translationKey}
-                    data$={data$}
-                    routeTimes$={routeTimes$}
+                    speedHint={speed?.hint}
                     animatrix={animatrix}
                     displayedImageCount$={displayedImageCount$}
                     compact={compact}

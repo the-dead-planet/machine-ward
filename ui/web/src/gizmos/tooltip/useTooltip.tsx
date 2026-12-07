@@ -149,8 +149,9 @@ const getConnectionLineGeom = (
 export const useTooltip = ({
     children,
     placement = "auto",
+    anchorRef,
     showConnection = false,
-}: TooltipProps) => {
+}: TooltipProps<Element>) => {
     const tooltipId = useId();
     const childRef = useRef<Element>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
@@ -191,10 +192,11 @@ export const useTooltip = ({
         }
 
         const recalculatePosition = () => {
-            if (!childRef.current) {
+            const anchor = anchorRef?.current ?? childRef.current;
+            if (!anchor) {
                 return;
             }
-            const triggerRect = childRef.current.getBoundingClientRect();
+            const triggerRect = anchor.getBoundingClientRect();
             const tooltipRect = tooltipRef.current?.getBoundingClientRect();
             const viewport = getViewportSize();
             const effective =
@@ -254,7 +256,7 @@ export const useTooltip = ({
             visualViewport?.removeEventListener("scroll", recalculatePosition);
             visualViewport?.removeEventListener("resize", recalculatePosition);
         };
-    }, [visible, placement, showConnection]);
+    }, [visible, placement, anchorRef, showConnection]);
 
     useEffect(() => clearLongPress, []);
 

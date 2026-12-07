@@ -1,5 +1,5 @@
-import { FC, useState } from "react";
-import { View, TextInput, StyleSheet, useWindowDimensions } from "react-native";
+import { FC, useRef, useState } from "react";
+import { View, Text as NativeText, TextInput, StyleSheet, useWindowDimensions, type ViewInstance } from "react-native";
 import {
     DEFAULT_COLOR,
     DEFAULT_FILL_VARIANT,
@@ -15,7 +15,7 @@ import {
     useTheme,
 } from "@ui";
 import { Button } from "../../gizmos/button";
-import { Label, Text } from "../../design-system/typography";
+import { Label } from "../../design-system/typography";
 import { resolveMobileFont } from "../../design-system/typography/fontFamily";
 
 const styles = StyleSheet.create({
@@ -35,14 +35,16 @@ const styles = StyleSheet.create({
         boxSizing: "border-box",
         borderWidth: 0,
         borderRadius: 0,
-        fontFamily: resolveMobileFont(FontType.Numeric).fontFamily,
-        fontVariant: ["tabular-nums"],
     },
     unit: {
         alignSelf: "center",
         marginHorizontal: 4,
+    },
+    digits: {
         fontFamily: resolveMobileFont(FontType.Numeric).fontFamily,
         fontVariant: ["tabular-nums"],
+        includeFontPadding: false,
+        textAlignVertical: "center",
     },
     steppers: {
         flexShrink: 0,
@@ -87,6 +89,8 @@ export const NumberInput: FC<NumberInputProps> = ({
     stepTooltipPlacement,
 }) => {
     const theme = useTheme();
+    const steppersRef = useRef<ViewInstance>(null);
+    const tooltipAnchorRef = stepTooltipPlacement === "top" ? steppersRef : undefined;
     const { fontScale } = useWindowDimensions();
     const [focused, setFocused] = useState(false);
     const state: ThemeAppearanceState = disabled
@@ -159,6 +163,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                 <TextInput
                     style={[
                         styles.input,
+                        styles.digits,
                         {
                             color: appearance.glyphs,
                             fontSize: controlSize.fontSize,
@@ -186,10 +191,10 @@ export const NumberInput: FC<NumberInputProps> = ({
                     editable={!disabled}
                 />
                 {unit ? (
-                    <Text
-                        fontType={FontType.Numeric}
+                    <NativeText
                         style={[
                             styles.unit,
+                            styles.digits,
                             {
                                 color: appearance.glyphs,
                                 fontSize: controlSize.fontSize,
@@ -197,10 +202,12 @@ export const NumberInput: FC<NumberInputProps> = ({
                         ]}
                     >
                         {unit}
-                    </Text>
+                    </NativeText>
                 ) : null}
                 {showStepControls ? (
                     <View
+                        ref={steppersRef}
+                        collapsable={tooltipAnchorRef ? false : undefined}
                         style={[
                             styles.steppers,
                             { borderLeftColor: appearance.border.color, borderLeftWidth: appearance.border.width },
@@ -222,6 +229,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                             onPressOut={stepTooltips?.increase ? undefined : stepRepeat.stop}
                             tooltip={stepTooltips?.increase}
                             tooltipPlacement={stepTooltipPlacement ?? "top"}
+                            tooltipAnchorRef={tooltipAnchorRef}
                             accessibilityLabel={
                                 ariaLabel ? `${ariaLabel} (+)` : "+"
                             }
@@ -242,6 +250,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                             onPressOut={stepTooltips?.decrease ? undefined : stepRepeat.stop}
                             tooltip={stepTooltips?.decrease}
                             tooltipPlacement={stepTooltipPlacement ?? "bottom"}
+                            tooltipAnchorRef={tooltipAnchorRef}
                             accessibilityLabel={
                                 ariaLabel ? `${ariaLabel} (−)` : "−"
                             }

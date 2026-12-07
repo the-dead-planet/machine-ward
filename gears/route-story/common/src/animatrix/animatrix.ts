@@ -69,17 +69,16 @@ export class Animatrix {
     public displayImageId$ = new BehaviorSubject<number | null>(null);
 
     public cleanUpAnimationControls = (state: unknown): Partial<AnimationControlsType> => {
-        const { cameraAngle, playbackPacing, ...controls } = state as AnimationControlsType;
-        if (controls.displayImageDuration < Animatrix.displayImageDurationRange[0]) {
-            controls.displayImageDuration = Animatrix.displayImageDurationRange[0];
-        }
-        if (controls.routePlaybackDuration < Animatrix.routePlaybackDurationRange[0]) {
-            controls.routePlaybackDuration = Animatrix.routePlaybackDurationRange[0];
-        }
+        const { cameraAngle, playbackPacing, displayImageDuration, routePlaybackDuration, ...controls } =
+            (state ?? {}) as Partial<AnimationControlsType>;
+        const restoreDuration = (value: unknown, [min, max]: [number, number], fallback: number) =>
+            typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
         return {
             cameraAngle: typeof cameraAngle === 'number' ? cameraAngle : Animatrix.defaultControls.cameraAngle,
             playbackPacing: playbackPacing === 'timeline' ? 'timeline' : 'distance',
-            ...controls
+            ...controls,
+            displayImageDuration: restoreDuration(displayImageDuration, Animatrix.displayImageDurationRange, Animatrix.defaultControls.displayImageDuration),
+            routePlaybackDuration: restoreDuration(routePlaybackDuration, Animatrix.routePlaybackDurationRange, Animatrix.defaultControls.routePlaybackDuration),
         };
     };
 

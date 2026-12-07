@@ -72,5 +72,10 @@ describe("Route story gear", () => {
             expect(animatrix.cleanUpAnimationControls({ displayImageDuration: 1500, routePlaybackDuration: 3456 }))
                 .to.include({ displayImageDuration: 1500, routePlaybackDuration: 3456 });
         });
+        it("bounds restored durations and replaces invalid values with defaults", () => {
+            const animatrix = new Animatrix();
+            expect(animatrix.cleanUpAnimationControls({ displayImageDuration: 20_000, routePlaybackDuration: '3000' }))
+                .to.include({ displayImageDuration: 10_000, routePlaybackDuration: Animatrix.defaultControls.routePlaybackDuration });
+        });
     });
 });

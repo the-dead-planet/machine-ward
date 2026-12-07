@@ -131,7 +131,16 @@ describe("Route player alignment", () => {
         cy.contains(`${summary} [tabindex="0"]`, '×').focus();
         cy.contains('[role="tooltip"]', /^Image pause duration$/).should('be.visible');
         cy.get('button[aria-label="Route playback duration (+)"]').focus();
-        cy.contains('[role="tooltip"]', 'Increase route playback duration by 1s').should('be.visible');
+        cy.contains('[role="tooltip"]', 'Increase route playback duration by 1s').should('be.visible').should(($tooltip) => {
+            const buttonTop = Cypress.$('button[aria-label="Route playback duration (+)"]')[0].getBoundingClientRect().top;
+            expect(buttonTop - $tooltip[0].getBoundingClientRect().bottom).to.be.within(1, 16);
+        }).then(($increase) => {
+            const bottom = $increase[0].getBoundingClientRect().bottom;
+            cy.get('button[aria-label="Route playback duration (−)"]').focus();
+            cy.contains('[role="tooltip"]', 'Decrease route playback duration by 1s').should(($decrease) => {
+                expect($decrease[0].getBoundingClientRect().bottom).to.be.closeTo(bottom, 1);
+            });
+        });
         cy.get('button[aria-label="Image pause duration (−)"]').focus();
         cy.contains('[role="tooltip"]', 'Decrease image pause duration by 1s').should('be.visible');
         cy.get('button[aria-label^="Estimated map speed"][aria-label$=" (+)"]').focus();
@@ -161,17 +170,17 @@ describe("Route player alignment", () => {
         const timelineSpeed = 'input[aria-label$="× recorded speed."]';
         cy.get(timelineSpeed).click().type('2.4');
         cy.get(routeDuration).should('have.value', '42');
-        cy.get(timelineSpeed).type('{enter}').should('have.value', '2');
+        cy.get(timelineSpeed).type('{enter}').should('have.value', '2.4');
         cy.get(routeDuration).should('not.have.value', '42');
         cy.get('button[aria-label$="× recorded speed. (+)"]').click();
-        cy.get(timelineSpeed).should('have.value', '3');
+        cy.get(timelineSpeed).should('have.value', '3.4');
         cy.get('button[aria-label$="× recorded speed. (−)"]').click();
-        cy.get(timelineSpeed).should('have.value', '2');
+        cy.get(timelineSpeed).should('have.value', '2.4');
         cy.get(timelineSpeed).then(($speed) => {
-            const singleDigitWidth = $speed[0].getBoundingClientRect().width;
+            const initialWidth = $speed[0].getBoundingClientRect().width;
             cy.wrap($speed).click().type('20000').should(($draft) => {
                 expect($draft).to.have.value('20000');
-                expect($draft[0].getBoundingClientRect().width).to.be.greaterThan(singleDigitWidth + 20);
+                expect($draft[0].getBoundingClientRect().width).to.be.greaterThan(initialWidth);
                 expect($draft[0].scrollWidth).to.be.at.most($draft[0].clientWidth);
             });
             cy.wrap($speed).type('{enter}');
@@ -496,6 +505,7 @@ describe("Route player alignment", () => {
     });
 
     it("keeps markers behind the slider while their exposed thumbs remain interactive", () => {
+        cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.get('span[role="button"][aria-label*="Image"]', { timeout: 20000 })
             .first()
             .should(($marker) => {
