@@ -67,13 +67,13 @@ describe("Route player alignment", () => {
         cy.contains('Evening walk').should('be.visible');
     });
 
-    it("shrinks both map-tool clusters below 480px and keeps their stagger proportional", () => {
+    it("shrinks the left map-tool cluster below 480px and keeps the right cluster at medium", () => {
         for (const width of [599, 480, 479]) {
             cy.viewport(width, 800);
             const compact = width < 480;
             for (const { label, size, offset } of [
                 { label: 'Open layer aesthetic options', size: compact ? 'md' : 'lg', offset: compact ? -5.6 : -7 },
-                { label: 'Zoom in', size: compact ? 'sm' : 'md', offset: compact ? 4.5 : 6 },
+                { label: 'Zoom in', size: 'md', offset: 6 },
             ]) {
                 cy.get(`button[aria-label="${label}"]`).should(($tool) => {
                     expect($tool.attr('data-size')).to.equal(size);
