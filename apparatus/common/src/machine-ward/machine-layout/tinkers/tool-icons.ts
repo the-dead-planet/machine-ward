@@ -17,7 +17,7 @@ export const mapLoadStatusToolIconId = 'map-load-status';
 export const getSideToolIconLayout = (placement: 'left' | 'right', windowWidth: number) => {
     const compact = windowWidth < Theme.breakpointThresholds.xs;
     const regularSize = placement === 'left' ? 'lg' : 'md';
-    const size: SizeVariant = compact ? (placement === 'left' ? 'md' : 'sm') : regularSize;
+    const size: SizeVariant = compact ? 'md' : regularSize;
     const regularHeight = themeSizes.control[regularSize].height;
     const height = themeSizes.control[size].height;
 

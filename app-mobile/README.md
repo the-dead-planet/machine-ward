@@ -98,7 +98,7 @@ Gradle builds and installs the app and test APKs automatically on connected devi
 | `INSTALL_FAILED_INSUFFICIENT_STORAGE` | Free space inside the emulator. Alternatively stop it and choose **Wipe Data**, which deletes all its apps and data. |
 | Could not load test results | Inspect the named XML file for the underlying installation/device error. |
 
-See [testing conventions](../.opencode/rules/testing.mdc) and [native gear integration](../gears/README.md#native-android-integration).
+See [testing conventions](../docs/agents/rules/testing.mdc) and [native gear integration](../gears/README.md#native-android-integration).
 
 ### CI
 

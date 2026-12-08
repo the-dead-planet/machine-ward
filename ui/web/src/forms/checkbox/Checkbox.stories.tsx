@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import { useArgs } from "storybook/preview-api";
 import {
@@ -9,9 +8,10 @@ import {
     fillVariantOptions,
 } from "@ui";
 import { VariantGallery } from "../../storybook/VariantGallery";
+import preview from "../../../.storybook/preview";
 import { Checkbox } from "./Checkbox";
 
-const meta = {
+const meta = preview.meta({
     title: "Forms/Checkbox",
     component: Checkbox,
     decorators: [
@@ -35,14 +35,11 @@ const meta = {
         ...checkboxStoryControls,
         onChange: { control: false },
     },
-} satisfies Meta<typeof Checkbox>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
     name: "Playground with Live code editor",
-};
+});
 
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { Checkbox } },
@@ -52,7 +49,7 @@ export default Checkbox;`,
     modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
 });
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
     argTypes: {
         color: { table: { disable: true } },
         variant: { table: { disable: true } },
@@ -84,4 +81,4 @@ export const Gallery: Story = {
             ))}
         </>
     ),
-};
+});

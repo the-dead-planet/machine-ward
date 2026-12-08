@@ -63,8 +63,9 @@ jobs:
       - name: Route-story browser tests
         uses: ./.github/actions/cypress-e2e
         with:
-          start: yarn dev
-          command: yarn workspace @the-dead-planet/machine-ward-gears-route-story-web test:e2e --browser chrome
+          working-directory: gears/route-story/web
+          build: yarn workspace @the-dead-planet/machine-ward-app-web exec rspack --mode development --config rspack.config.development.ts
+          start: yarn preview:web
           artifact-name: cypress-route-story
 
   test-e2e-ui:

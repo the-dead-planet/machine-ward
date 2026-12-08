@@ -197,7 +197,7 @@ export const baseConfig = (_env: Env, argv: Argv): Configuration => ({
     ignoreWarnings: [
         {
             module: /maplibre-gl/,
-            message: /Critical dependency/,
+            message: /Critical dependency|Dynamic module path/,
         },
     ],
     output: {

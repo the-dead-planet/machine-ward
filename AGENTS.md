@@ -30,7 +30,7 @@ The workspace root is `/`; `package.json` and Yarn commands live there.
 
 ## Architecture
 
-Yarn workspace monorepo. See `.opencode/rules/architecture.mdc` for package responsibilities and import direction.
+Yarn workspace monorepo. See [the architecture rules](docs/agents/rules/architecture.mdc) for package responsibilities and import direction.
 
 ### Gears (features)
 Each feature is a pluggable Gear with `common/`, `web/`, and/or `mobile/` packages. Gears implement `Gear` from `@the-dead-planet/machine-ward-apparatus-common`.
@@ -48,11 +48,15 @@ The authoritative UI design and implementation guidance lives in Storybook MDX u
 
 Keep documentation concise and scannable: one authoritative home per rule, links instead of repetition, and tables for specifications.
 
+- For UI components, styles, or stories, follow the [UI conventions](docs/agents/rules/ui-conventions.mdc).
+- For state ownership or derived state, follow the [state management rules](docs/agents/rules/state-management.mdc).
+- Before changing Noun Project icons, follow the [icon generation rules](docs/agents/rules/noun-project-icons.mdc).
+
 ## Workflow and verification
 
 - Read relevant code and guidance; reuse context instead of rereading unchanged files or revisiting settled decisions. Ask only about genuine behavioral ambiguity.
 - Batch cohesive changes and review the final diff once. Adjacent cleanup is worthwhile only when it materially improves consistency.
-- For test additions, reviews, and reductions, follow [.opencode/rules/testing.mdc](.opencode/rules/testing.mdc); preserve meaningful regression coverage rather than targeting a test count.
+- For test additions, reviews, and reductions, follow [the testing rules](docs/agents/rules/testing.mdc); preserve meaningful regression coverage rather than targeting a test count.
 - Verify proportionally to the change:
 
 | Change | Checks |
@@ -63,7 +67,7 @@ Keep documentation concise and scannable: one authoritative home per rule, links
 
 - Run checks after the focused edits; repeat only failed checks or checks affected by subsequent changes. Log verbose output outside the repo and inspect it on failure.
 - Use subagents only for high-risk or explicitly requested reviews. Report discoveries, blockers, and major phase changes; stop when the task and checks are complete.
-- Follow the VS Code formatting guidance in [.opencode/rules/code-style.mdc](.opencode/rules/code-style.mdc); avoid reformatting untouched lines.
+- Follow the VS Code formatting guidance in [the code style rules](docs/agents/rules/code-style.mdc); avoid reformatting untouched lines.
 
 ## Other
 
@@ -73,3 +77,11 @@ Keep documentation concise and scannable: one authoritative home per rule, links
 - Native mobile dependencies used by another workspace must be runtime dependencies of `app-mobile` for autolinking, and peer plus dev dependencies of each workspace that imports them.
 - Do not run long Android builds in the agent session. Ask the user to run `yarn build:mobile` and provide the first error block if it fails.
 - See `docs/CONTRIBUTING.md` and `docs/ARCHITECTURES.md` for details.
+
+## Web UI Storybook
+
+Storybook lives only in `ui/web`. Use its skills in [.agents/skills/storybook](.agents/skills/storybook) for web UI stories and shared changes that affect those stories, not for mobile-only or app-only work. Read the component source when Storybook docs are incomplete.
+
+- From the repo root, run Storybook CLI commands with `yarn workspace @the-dead-planet/machine-ward-ui-web exec storybook <command>`, including commands printed by the skills. Do not initialize Storybook in other workspaces.
+- Use `component-docs` to look up existing web components and `write-stories` when adding or updating their stories. This repo's Playground, Gallery, and `useArgs()` conventions take precedence over generic guidance.
+- For browser verification, use `yarn test:e2e:ui:web --browser chrome` against `yarn dev:ui:web` on port 6006. Use `ui-review` when asked to show web stories. Do not add a Vitest story runner for the skills.

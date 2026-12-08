@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Preview } from 'storybook-react-rsbuild';
+import docs from '@storybook/addon-docs';
+import { definePreview } from 'storybook-react-rsbuild';
 import {
     Orientation,
     Theme,
@@ -78,41 +79,14 @@ const ThemeDecorator = ({ children }: { children: ReactNode }) => {
     );
 };
 
-const preview: Preview = {
+export default definePreview({
+    addons: [docs()],
     tags: ['autodocs'],
     parameters: {
         docs: {
             theme: {
                 ...storybookTheme,
                 colorSecondary: storybookTheme.barSelectedColor,
-            },
-        },
-        options: {
-            storySort: {
-                method: 'alphabetical',
-                includeNames: true,
-                order: [
-                    'Design System',
-                    [
-                        'Overview',
-                        'Typography',
-                        'Colors',
-                        'Icons',
-                        'Theming',
-                        'Appearance',
-                        'Sizing',
-                        'Motion',
-                    ],
-                    'Chassis',
-                    'Motion',
-                    'Hud',
-                    'Gizmos',
-                    'Rigs',
-                    'Forms',
-                    'Assemblies',
-                    'Application',
-                    '*',
-                ],
             },
         },
     },
@@ -123,6 +97,4 @@ const preview: Preview = {
             </ThemeDecorator>
         ),
     ],
-};
-
-export default preview;
+});

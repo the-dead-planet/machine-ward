@@ -1,9 +1,9 @@
 ---
+name: audit-dependabot
 description: Audit a Dependabot PR, fix confirmed regressions, and flag relevant upstream changes.
-agent: build
 ---
 
-Audit this Dependabot update: $ARGUMENTS
+Audit the Dependabot update named in the user's request.
 
 1. Use the supplied PR number or URL, or find the PR for the current branch. Confirm the checkout before editing. Preserve existing work; do not commit, push, or merge.
 2. Read the PR diff and failed CI logs. Check manifest and lockfile changes across workspaces, including transitive churn, duplicate versions, peer dependencies, patches and overrides, and runtime, browser, or native toolchain requirements. Compare with the base branch when a failure may predate the update.

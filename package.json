@@ -62,7 +62,7 @@
         "lint": "npx eslint . --no-warn-ignored"
     },
     "dependencies": {
-        "@maplibre/maplibre-gl-style-spec": "^26.11.0",
+        "@maplibre/maplibre-gl-style-spec": "^27.1.0",
         "@turf/along": "^7.4.0",
         "@turf/bbox": "^7.4.0",
         "@turf/bearing": "^7.4.0",

@@ -117,7 +117,7 @@ The application should not require an account creation but it can offer it as a 
 
 #### Testing
 
-Follow [test ownership and value rules](../.opencode/rules/testing.mdc) when adding or reducing coverage.
+Follow [test ownership and value rules](.agents/rules/testing.mdc) when adding or reducing coverage.
 
 ##### Testing environments:
 
@@ -145,7 +145,7 @@ Run commands from the workspace root. With the application on port 3000 and Stor
 | Route-story browser tests | `yarn test:e2e:route-story:web --browser chrome` | Dev app on port 3000, including debug recording controls |
 | UI browser tests | `yarn test:e2e:ui:web --browser chrome` and `--browser firefox` | `http://localhost:6006` |
 
-Start `yarn dev:web` and `yarn dev:ui:web` in separate terminals for `yarn check:web`. CI uses the dev app for the route-story suite so debug recording controls are available; its separate application and UI jobs use production builds served by `yarn preview:web` and `yarn preview:ui:web` after `yarn build:web` and `yarn build:ui:web`.
+Start `yarn dev:web` and `yarn dev:ui:web` in separate terminals for `yarn check:web`. In CI, the route-story job builds the app in development mode to keep the debug recording controls, then serves that bundle with `yarn preview:web`. The separate application and UI jobs serve production builds with `yarn preview:web` and `yarn preview:ui:web` after `yarn build:web` and `yarn build:ui:web`.
 
 Each Cypress runner typechecks its own suite before execution. Keep Cypress globals isolated in each workspace's `cypress/tsconfig.json`; do not add them to application or UI source TypeScript configs. CI runs every discovered spec, so use `yarn check:web` rather than a focused `--spec` run for the complete pre-PR check.
 
@@ -168,8 +168,8 @@ Own light & dark themes are created and applied to the wrappers for native compo
 
 #### Use of AI
 
-Use with caution. Use it as a tool or as an advanced search or autocomplete and don't depend on it too much. 
+Use AI as an aid for search, autocomplete, and similar tasks, not as a substitute for your own judgment.
 
-There is no plan to jump the hype train. If there is ever a need to include an AI component and if it would be beneficial as an option to a certain feature, it can be added. In general it's an AI-last application.
+If you use an AI coding assistant, see [AGENTS.md](/AGENTS.md) for project guidance and [.agents/skills/](/.agents/skills/) for reusable workflows. The repository also includes an [OpenCode](https://opencode.ai) configuration in [opencode.json](/opencode.json).
 
-...but there is an [AGENTS.md](/AGENTS.md) and [OpenCode](https://opencode.ai) is configured in [opencode.json](/opencode.json)... and some skills in the [skills folder](/.opencode/skills).
+The same standards apply whether or not you use AI: make deliberate architectural choices, consider how changes will scale, work in small steps, and keep each pull request focused (must be comprehensible by humans). Submit only changes you understand and can explain to a reviewer.

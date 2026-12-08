@@ -1,28 +1,31 @@
-import * as React from "react";
-import { useEffect, useState } from "react";
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { useArgs } from "storybook/preview-api";
 import {
     appearanceColorOptions,
     fillVariantOptions,
     textAreaStoryArgs,
     textAreaStoryControls,
-    TextAreaProps,
 } from "@ui";
 import { VariantGallery } from "../../storybook/VariantGallery";
+import preview from "../../../.storybook/preview";
 import { TextArea } from "./TextArea";
 
-const GalleryTextArea = (props: TextAreaProps) => {
-    const [value, setValue] = useState(props.value);
-
-    useEffect(() => setValue(props.value), [props.value]);
-
-    return <TextArea {...props} value={value} onChange={setValue} />;
-};
-
-const meta = {
+const meta = preview.meta({
     title: "Forms/TextArea",
     component: TextArea,
+    decorators: [
+        (Story, context) => {
+            const [, updateArgs] = useArgs();
+            return (
+                <Story
+                    args={{
+                        ...context.args,
+                        onChange: (value: string) => updateArgs({ value }),
+                    }}
+                />
+            );
+        },
+    ],
     args: {
         ...textAreaStoryArgs,
         onChange: () => {},
@@ -31,42 +34,21 @@ const meta = {
         ...textAreaStoryControls,
         onChange: { control: false },
     },
-} satisfies Meta<typeof TextArea>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
     name: "Playground with Live code editor",
-    render: (args) => {
-        const [value, setValue] = useState(args.value);
-
-        useEffect(() => setValue(args.value), [args.value]);
-
-        return (
-            <div style={{ width: 320 }}>
-                <TextArea {...args} value={value} onChange={setValue} />
-            </div>
-        );
-    },
-};
+});
 
 makeLiveEditStory(Playground, {
-    availableImports: { react: React, "@web-ui": { TextArea } },
-    code: `import { useEffect, useState } from 'react';
-import { TextArea } from '@web-ui';
+    availableImports: { "@web-ui": { TextArea } },
+    code: `import { TextArea } from '@web-ui';
 
-export default function EditableTextArea(props) {
-    const [value, setValue] = useState(props.value);
-
-    useEffect(() => setValue(props.value), [props.value]);
-
-    return <TextArea {...props} value={value} onChange={setValue} />;
-}`,
+export default TextArea;`,
     modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
 });
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
     argTypes: {
         color: { table: { disable: true } },
         variant: { table: { disable: true } },
@@ -77,14 +59,13 @@ export const Gallery: Story = {
             colors={appearanceColorOptions}
             variants={fillVariantOptions}
             render={({ color, variant, size }) => (
-                <GalleryTextArea
+                <TextArea
                     {...args}
                     color={color}
-                    highlightColor={args.highlightColor}
                     variant={variant}
                     size={size}
                 />
             )}
         />
     ),
-};
+});

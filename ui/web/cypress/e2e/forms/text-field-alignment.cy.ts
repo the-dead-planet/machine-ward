@@ -104,3 +104,25 @@ describe("Text field alignment", () => {
         );
     });
 });
+
+describe("Text field story Controls", () => {
+    for (const [component, field] of [["textinput", "input"], ["textarea", "textarea"]]) {
+        it(`keeps ${component} Controls and Gallery edits in sync`, () => {
+            const selector = `.story ${field}`;
+
+            for (const view of ["playground", "gallery"]) {
+                const storyId = `forms-${component}--${view}`;
+                cy.visit(`/iframe.html?id=${storyId}&viewMode=story`);
+                cy.get(selector).first().should("be.visible");
+                cy.window().its("__STORYBOOK_PREVIEW__.channel").invoke("emit", "updateStoryArgs", {
+                    storyId,
+                    updatedArgs: {
+                        value: "From Controls",
+                    },
+                });
+                cy.get(selector).first().should("have.value", "From Controls").type("{end}!");
+                cy.get(selector).last().should("have.value", "From Controls!");
+            }
+        });
+    }
+});
