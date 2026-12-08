@@ -145,7 +145,7 @@ Run commands from the workspace root. With the application on port 3000 and Stor
 | Route-story browser tests | `yarn test:e2e:route-story:web --browser chrome` | Dev app on port 3000, including debug recording controls |
 | UI browser tests | `yarn test:e2e:ui:web --browser chrome` and `--browser firefox` | `http://localhost:6006` |
 
-Start `yarn dev:web` and `yarn dev:ui:web` in separate terminals for `yarn check:web`. CI uses the dev app for the route-story suite so debug recording controls are available; its separate application and UI jobs use production builds served by `yarn preview:web` and `yarn preview:ui:web` after `yarn build:web` and `yarn build:ui:web`.
+Start `yarn dev:web` and `yarn dev:ui:web` in separate terminals for `yarn check:web`. In CI, the route-story job builds the app in development mode to keep the debug recording controls, then serves that bundle with `yarn preview:web`. The separate application and UI jobs serve production builds with `yarn preview:web` and `yarn preview:ui:web` after `yarn build:web` and `yarn build:ui:web`.
 
 Each Cypress runner typechecks its own suite before execution. Keep Cypress globals isolated in each workspace's `cypress/tsconfig.json`; do not add them to application or UI source TypeScript configs. CI runs every discovered spec, so use `yarn check:web` rather than a focused `--spec` run for the complete pre-PR check.
 
