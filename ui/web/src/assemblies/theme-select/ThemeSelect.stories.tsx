@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
 import { makeLiveEditStory } from 'storybook-addon-code-editor';
+import { useArgs } from 'storybook/preview-api';
 import {
     appearanceColorOptions,
     fillVariantOptions,
-    ThemeName,
+    type ThemeName,
     themeModeOptions,
     themeSelectStoryArgs,
     themeSelectStoryControls,
@@ -15,6 +15,19 @@ import { VariantGallery } from '../../storybook/VariantGallery';
 const meta = {
     title: 'Assemblies/Theme Select',
     component: ThemeSelect,
+    decorators: [
+        (Story, context) => {
+            const [, updateArgs] = useArgs();
+            return (
+                <Story
+                    args={{
+                        ...context.args,
+                        onChange: (value: ThemeName) => updateArgs({ value }),
+                    }}
+                />
+            );
+        },
+    ],
     args: {
         ...themeSelectStoryArgs,
         onChange: () => undefined,
@@ -30,29 +43,35 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
     name: 'Playground with Live code editor',
-    render: (args) => {
-        const [value, setValue] = useState(args.value);
-        return <ThemeSelect {...args} value={value} onChange={setValue} />;
-    },
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: {
-        '@web-ui': { ThemeSelect },
-        '@ui': { ThemeName },
-    },
-    code: `import { useState } from 'react';
+const themeSelectExample = `import { useState } from 'react';
 import { ThemeName } from '@ui';
 import { ThemeSelect } from '@web-ui';
 
 export default () => {
     const [value, setValue] = useState(ThemeName.Default);
     return <ThemeSelect mode="dark" value={value} onChange={setValue} />;
-};`,
+};`;
+
+makeLiveEditStory(Playground, {
+    availableImports: {
+        '@web-ui': { ThemeSelect },
+    },
+    code: `import { ThemeSelect } from '@web-ui';
+
+export default ThemeSelect;`,
     modifyEditor: (monaco) => monaco.editor.setTheme('vs-dark'),
 });
 
 export const Gallery: Story = {
+    parameters: {
+        docs: {
+            source: {
+                code: themeSelectExample,
+            },
+        },
+    },
     argTypes: {
         mode: {
             table: {

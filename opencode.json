@@ -2,8 +2,25 @@
     "$schema": "https://opencode.ai/config.json",
     "model": "opencode/deepseek-v4-flash",
     "instructions": [
-        ".opencode/rules/*.mdc"
+        "docs/agents/rules/*.mdc"
     ],
+    "commands": {
+        "create-component": {
+            "description": "Create a UI component using the shared cross-platform design system.",
+            "agent": "build",
+            "template": "Load and follow the add-ui-component skill to create this component: $ARGUMENTS"
+        },
+        "audit-dependabot": {
+            "description": "Audit a Dependabot PR, fix confirmed regressions, and flag relevant upstream changes.",
+            "agent": "build",
+            "template": "Load and follow the audit-dependabot skill to audit this update: $ARGUMENTS"
+        },
+        "clear-mobile": {
+            "description": "Free storage on a confirmed Android emulator.",
+            "agent": "build",
+            "template": "Load and follow the clear-mobile skill. Get confirmation before changing any emulator data. $ARGUMENTS"
+        }
+    },
     "share": "disabled",
     "watcher": {
         "ignore": [

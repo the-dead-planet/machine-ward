@@ -7256,6 +7256,7 @@ __metadata:
     "@the-dead-planet/machine-ward-tinker-chest": "npm:*"
     "@the-dead-planet/machine-ward-ui-common": "npm:*"
     "@types/react-dom": "npm:19.3.0"
+    "@typescript/typescript6": "npm:^6.0.2"
     classnames: "npm:^2.5.1"
     css-loader: "npm:^7.1.5"
     cypress: "npm:^16.4.0"
@@ -7264,8 +7265,9 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-svg: "npm:^19.2.9"
     storybook: "npm:^11.0.2"
-    storybook-addon-code-editor: "npm:^6.2.0"
+    storybook-addon-code-editor: "npm:^7.0.0"
     storybook-react-rsbuild: "npm:^4.0.0"
+    typescript: "npm:^7.0.2"
   peerDependencies:
     maplibre-gl: 6.20.0
     react: 19.3.1
@@ -8159,6 +8161,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@typescript/old@npm:typescript@^6":
+  version: 6.0.3
+  resolution: "typescript@npm:6.0.3"
+  bin:
+    tsc: bin/tsc
+    tsserver: bin/tsserver
+  checksum: 10/0ef2357a4cffd916b52b683a021cdab0f81eea4e9aa35f2d254581c9a5106da02224e3392e1b0ed42b7a48f80c966e5f52b8e1a27941fa0523c1705a9c2e0330
+  languageName: node
+  linkType: hard
+
 "@typescript/typescript-aix-ppc64@npm:7.0.2":
   version: 7.0.2
   resolution: "@typescript/typescript-aix-ppc64@npm:7.0.2"
@@ -8296,6 +8308,17 @@ __metadata:
   version: 7.0.2
   resolution: "@typescript/typescript-win32-x64@npm:7.0.2"
   conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@typescript/typescript6@npm:^6.0.2":
+  version: 6.0.2
+  resolution: "@typescript/typescript6@npm:6.0.2"
+  dependencies:
+    "@typescript/old": "npm:typescript@^6"
+  bin:
+    tsc6: bin/tsc6
+  checksum: 10/e214aa9b2783ac924498ebbb42a4419e1d8681acc10d26daa145e938d6da0ecde46ad36690fc4e9083a4b47cf73cdc83f2c2054f32e07f10920768956c2b00a1
   languageName: node
   linkType: hard
 
@@ -17250,20 +17273,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"storybook-addon-code-editor@npm:^6.2.0":
-  version: 6.2.0
-  resolution: "storybook-addon-code-editor@npm:6.2.0"
+"storybook-addon-code-editor@npm:^7.0.0":
+  version: 7.0.0
+  resolution: "storybook-addon-code-editor@npm:7.0.0"
   dependencies:
     "@babel/standalone": "npm:^7.27.0"
     monaco-editor: "npm:0.52.2"
   peerDependencies:
     "@types/react": 17.x.x || 18.x.x || 19.x.x
     react: 17.x.x || 18.x.x || 19.x.x
-    storybook: 10.x.x
+    storybook: ^11.0.0-0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/e0f01225204ee4963a6009af874262938d207c01a71003c98100b743d922c1c59777c12f99432eeb682dee3297a1ac054672bbfd4381057cd7e99346b2a4ac00
+  checksum: 10/e80480f4d7114e56f1f1704e74008e869861d2f5953fd71da7cf9f39333fe7b941c53ace42c199b2fc35001f1bfc7bd9cfb5b1f4ad81017bef4683d0e8216d35
   languageName: node
   linkType: hard
 

@@ -117,7 +117,7 @@ The application should not require an account creation but it can offer it as a 
 
 #### Testing
 
-Follow [test ownership and value rules](../.opencode/rules/testing.mdc) when adding or reducing coverage.
+Follow [test ownership and value rules](.agents/rules/testing.mdc) when adding or reducing coverage.
 
 ##### Testing environments:
 
@@ -168,8 +168,8 @@ Own light & dark themes are created and applied to the wrappers for native compo
 
 #### Use of AI
 
-Use with caution. Use it as a tool or as an advanced search or autocomplete and don't depend on it too much. 
+Use AI as an aid for search, autocomplete, and similar tasks, not as a substitute for your own judgment.
 
-There is no plan to jump the hype train. If there is ever a need to include an AI component and if it would be beneficial as an option to a certain feature, it can be added. In general it's an AI-last application.
+If you use an AI coding assistant, see [AGENTS.md](/AGENTS.md) for project guidance and [.agents/skills/](/.agents/skills/) for reusable workflows. The repository also includes an [OpenCode](https://opencode.ai) configuration in [opencode.json](/opencode.json).
 
-...but there is an [AGENTS.md](/AGENTS.md) and [OpenCode](https://opencode.ai) is configured in [opencode.json](/opencode.json)... and some skills in the [skills folder](/.opencode/skills).
+The same standards apply whether or not you use AI: make deliberate architectural choices, consider how changes will scale, work in small steps, and keep each pull request focused (must be comprehensible by humans). Submit only changes you understand and can explain to a reviewer.
