@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import {
     appearanceColorOptions,
     surfaceVariantOptions,
@@ -26,17 +26,7 @@ export const Playground: Story = {
     name: "Playground with Live code editor",
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: {
-        "@web-ui": {
-            Caption,
-        },
-    },
-    code: `import { Caption } from '@web-ui';
-
-export default Caption;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
-});
+livePlayground(Playground, { Caption }, meta);
 
 export const Gallery: Story = {
     argTypes: {

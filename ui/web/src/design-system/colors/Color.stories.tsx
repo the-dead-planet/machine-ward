@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
+import { makeLiveEditStory } from 'storybook-addon-code-editor';
 import { Color } from './Color';
 import { DEFAULT_VARIANT, Icons, Theme, useTheme } from '@ui';
 import type { CornerVariant, SurfaceVariant, ThemeColor } from '@ui';
@@ -7,6 +8,8 @@ import { Fragment, useEffect, useState } from 'react';
 import { ColorBox } from '../../gizmos/color-box';
 import { Button } from '../../gizmos/button';
 import styles from './color-stories.module.css';
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Color.example.tsx?raw';
 
 const copyPalette = (color: ThemeColor): void => {
     const rgbByShade = Object.fromEntries(
@@ -21,6 +24,15 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {
+    name: 'Playground with Live code editor',
+};
+
+makeLiveEditStory(Playground, {
+    availableImports: { '@ui': { Theme }, '@web-ui': { Color } },
+    code: exampleSource(example),
+});
 
 const VariantStates = ({ variant }: { variant: SurfaceVariant }) => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>

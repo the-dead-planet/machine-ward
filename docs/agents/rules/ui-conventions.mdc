@@ -22,6 +22,7 @@ Split components by meaningful visual purpose, interaction, styling, or state. P
 Name files after their components. Tiny private helpers may stay with their only parent; component-local constants and helpers stay local.
 
 Keep platform stories current. Public reusable components need `Playground with Live code editor` and `Gallery`; infer `argTypes` except non-inferable controls/mappings.
+Use `livePlayground` for a single component and show editable prop assignments that follow Controls by default. Write composed live examples as checked `.example.tsx` files and load them with `?raw` rather than embedding source strings in stories.
 
 Use shared gallery primitives for color/variant/size coverage, showing one selected size rather than looping over sizes. Add sections only for other dimensions, such as shape or orientation.
 

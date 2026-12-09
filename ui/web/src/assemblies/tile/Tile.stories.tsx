@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Tile.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import { useArgs } from "storybook/preview-api";
@@ -119,21 +121,7 @@ export const Playground: Story = {
 
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { Tile, Button } },
-    code: `import { Tile, Button } from '@web-ui';
-
-export default function Example({ color, highlightColor, variant, highlighted, disabled, interactive, activeGlow, elevation, onAction, onReset, ...args }) {
-    return (
-        <Tile
-            {...args}
-            panelProps={{ color, highlightColor, variant, highlighted, disabled, interactive, activeGlow, elevation }}
-            append={<Button size={args.size} color={color} disabled={disabled} onClick={onAction}>Info</Button>}
-            actions={(size, variants) => [
-                <Button key="reset" size={size} color={color} variant={variants.inactive} disabled={disabled} onClick={onReset}>Reset</Button>,
-                <Button key="highlight" size={size} color={color} variant={variants.active} disabled={disabled} onClick={onAction}>Highlight</Button>,
-            ]}
-        />
-    );
-}`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Octagon.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -21,11 +23,7 @@ type Story = StoryObj<typeof Octagon>;
 export const Playground: Story = { name: "Playground with Live code editor" };
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { Octagon } },
-    code: `import { Octagon } from '@web-ui';
-
-export default function Example(args) {
-    return <Octagon {...args} tabIndex={args.interactive ? 0 : undefined} />;
-}`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

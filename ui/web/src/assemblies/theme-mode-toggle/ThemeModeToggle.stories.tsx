@@ -1,7 +1,8 @@
-import type { Meta, StoryObj } from 'storybook-react-rsbuild';
+import preview from '../../../.storybook/preview';
+import { livePlayground } from '../../storybook/livePlayground';
 import { ThemeModeToggle } from './ThemeModeToggle';
 
-const meta = {
+const meta = preview.meta({
     title: 'Assemblies/Theme Mode Toggle',
     component: ThemeModeToggle,
     args: {
@@ -12,14 +13,12 @@ const meta = {
     argTypes: {
         onToggle: { control: false },
     },
-} satisfies Meta<typeof ThemeModeToggle>;
+});
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-};
+export const Playground = meta.story({});
 
-export const Gallery: Story = {
-    render: (args) => <ThemeModeToggle {...args} />,
-};
+livePlayground(Playground, { ThemeModeToggle }, meta.input);
+
+export const Gallery = meta.story({});

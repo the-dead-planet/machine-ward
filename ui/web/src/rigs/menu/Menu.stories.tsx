@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Menu.example.tsx?raw';
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
 import { makeLiveEditStory } from 'storybook-addon-code-editor';
 import {
@@ -24,17 +26,7 @@ export const Playground: Story = {
 };
 makeLiveEditStory(Playground, {
     availableImports: { '@web-ui': { Menu, MenuItem } },
-    code: `import { Menu, MenuItem } from '@web-ui';
-
-export default function Example(args) {
-    return <Menu {...args}>
-        <MenuItem key="open" type="button" closeOnPress>Open route</MenuItem>
-        <MenuItem key="selected" type="button" selected>Selected route</MenuItem>
-        <MenuItem key="disabled" type="button" disabled>Unavailable</MenuItem>
-        <MenuItem key="internal" type="link" href="#route">Route link</MenuItem>
-        <MenuItem key="external" type="link" href="/legal" target="_blank" rel="noreferrer">Legal in a new tab</MenuItem>
-    </Menu>;
-}`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

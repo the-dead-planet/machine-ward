@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Hexagon.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -22,15 +24,10 @@ type Story = StoryObj<typeof Hexagon>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => (
-        <Hexagon {...args} tabIndex={args.interactive ? 0 : undefined} />
-    ),
 };
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { Hexagon } },
-    code: `import { Hexagon } from '@web-ui';
-
-export default (props) => <Hexagon {...props} tabIndex={props.interactive ? 0 : undefined}>{props.children ?? 'H'}</Hexagon>;`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './HexagonalPanel.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -28,11 +30,7 @@ export const Playground: Story = {
 };
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { HexagonalPanel } },
-    code: `import { HexagonalPanel } from '@web-ui';
-
-export default function Example(args) {
-    return <HexagonalPanel {...args} tabIndex={args.interactive ? 0 : undefined} />;
-}`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

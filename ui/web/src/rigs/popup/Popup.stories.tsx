@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Popup.example.tsx?raw';
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
 import { useState } from 'react';
 import { makeLiveEditStory } from 'storybook-addon-code-editor';
@@ -28,23 +30,7 @@ makeLiveEditStory(Playground, {
     availableImports: {
         '@web-ui': { Popup, Button },
     },
-    code: `import { useRef, useState } from 'react';
-import { Popup, Button } from '@web-ui';
-
-export default function Example(args) {
-    const anchor = useRef(null);
-    const [visible, setVisible] = useState(false);
-    return <>
-        <Button ref={anchor} onClick={() => setVisible(!visible)}>Toggle popup</Button>
-        <Popup
-            {...args}
-            anchor={anchor}
-            visible={visible}
-            onClose={() => setVisible(false)}
-            actions={{ primary: { label: 'Close', onPress: () => setVisible(false) } }}
-        />
-    </>;
-}`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

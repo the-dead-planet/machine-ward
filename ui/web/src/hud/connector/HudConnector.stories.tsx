@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './HudConnector.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -27,19 +29,7 @@ makeLiveEditStory(Playground, {
     availableImports: {
         "@web-ui": { HudConnector, Panel },
     },
-    code: `import { useRef } from 'react';
-import { HudConnector, Panel } from '@web-ui';
-
-export default () => {
-    const fromRef = useRef(null);
-    const toRef = useRef(null);
-    return (
-        <HudConnector fromRef={fromRef} toRef={toRef}>
-            <Panel ref={fromRef}>From</Panel>
-            <Panel ref={toRef}>To</Panel>
-        </HudConnector>
-    );
-};`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

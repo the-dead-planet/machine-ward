@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
-import { makeLiveEditStory } from 'storybook-addon-code-editor';
+import { livePlayground } from '../../storybook/livePlayground';
 import { appearanceColorOptions, buttonCorners, buttonStoryArgs, buttonStoryControls, Icons } from '@ui';
 import { Button } from './Button';
 import styles from './button-stories.module.css';
@@ -63,13 +63,7 @@ export const HexagonCaption: Story = {
     render: (args) => <Button {...args} />,
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: { '@web-ui': { Button } },
-    code: `import { Button } from '@web-ui';
-
-export default Button;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme('vs-dark'),
-});
+livePlayground(Playground, { Button }, meta);
 
 export const Gallery: Story = {
     argTypes: {

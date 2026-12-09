@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './StepControls.example.tsx?raw';
 import * as React from "react";
 import { ComponentProps, useEffect, useState } from "react";
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
@@ -42,23 +44,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => <StoryStepControls {...args} />,
 };
 
 makeLiveEditStory(Playground, {
     availableImports: { react: React, "@web-ui": { StepControls, Span } },
-    code: `import { useEffect, useState } from 'react';
-import { StepControls, Span } from '@web-ui';
-
-export default function EditableSteps(props) {
-    const [value, setValue] = useState(props.value);
-    useEffect(() => setValue(props.value), [props.value]);
-    return (
-        <StepControls {...props} value={value} onChange={setValue}>
-            <Span tabular>{value}</Span>
-        </StepControls>
-    );
-}`,
+    code: exampleSource(example),
     modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
 });
 

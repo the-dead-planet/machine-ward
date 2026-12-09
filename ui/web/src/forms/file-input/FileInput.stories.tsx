@@ -1,6 +1,6 @@
 import { ComponentProps, useState } from "react";
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import {
     appearanceColorOptions,
     buttonCorners,
@@ -114,25 +114,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => (
-        <InteractiveFileInput
-            key={args.fileName}
-            {...args}
-            onPurge={meta.args.onPurge}
-            purgeLabel={args.purgeLabel ?? fileInputStoryArgs.purgeLabel}
-            purgeText={args.purgeText ?? fileInputStoryArgs.purgeText}
-            cancelLabel={args.cancelLabel ?? fileInputStoryArgs.cancelLabel}
-        />
-    ),
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { FileInput } },
-    code: `import { FileInput } from '@web-ui';
-
-export default FileInput;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
-});
+livePlayground(Playground, { FileInput }, meta);
 
 export const Gallery: Story = {
     argTypes: {

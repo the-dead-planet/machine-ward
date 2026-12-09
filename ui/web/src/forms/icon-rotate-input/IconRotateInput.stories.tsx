@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './IconRotateInput.example.tsx?raw';
 import * as React from "react";
 import { ComponentProps, useEffect, useState } from "react";
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
@@ -46,19 +48,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => <StoryRotateInput {...args} />,
 };
 
 makeLiveEditStory(Playground, {
     availableImports: { react: React, "@web-ui": { IconRotateInput } },
-    code: `import { useEffect, useState } from 'react';
-import { IconRotateInput } from '@web-ui';
-
-export default function EditableRotation(props) {
-    const [value, setValue] = useState(props.value);
-    useEffect(() => setValue(props.value), [props.value]);
-    return <IconRotateInput {...props} value={value} onChange={setValue} />;
-}`,
+    code: exampleSource(example),
     modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
 });
 

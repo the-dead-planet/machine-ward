@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './NotchedPanel.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -21,17 +23,10 @@ type Story = StoryObj<typeof NotchedPanel>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => (
-        <NotchedPanel {...args} tabIndex={args.interactive ? 0 : undefined}>
-            <div className={styles.sample}>{args.children}</div>
-        </NotchedPanel>
-    ),
 };
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { NotchedPanel } },
-    code: `import { NotchedPanel } from '@web-ui';
-
-export default (props) => <NotchedPanel {...props} tabIndex={props.interactive ? 0 : undefined} header={props.header ?? 'Navigation'}>{props.children ?? 'Preview'}</NotchedPanel>;`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

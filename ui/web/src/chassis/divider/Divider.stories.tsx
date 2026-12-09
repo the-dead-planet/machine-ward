@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Divider.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -21,11 +23,6 @@ type Story = StoryObj<typeof Divider>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => (
-        <div className={styles.preview}>
-            <Divider {...args} />
-        </div>
-    ),
 };
 
 makeLiveEditStory(Playground, {
@@ -34,9 +31,7 @@ makeLiveEditStory(Playground, {
             Divider,
         },
     },
-    code: `import { Divider } from '@web-ui';
-
-export default () => <Divider />;`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

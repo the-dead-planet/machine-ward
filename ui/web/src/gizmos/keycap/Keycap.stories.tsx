@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { useArgs } from "storybook/preview-api";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import {
     appearanceColorOptions,
     keycapStoryArgs,
@@ -23,12 +23,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
     name: "Playground with Live code editor",
 };
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { Keycap } },
-    code: `import { Keycap } from '@web-ui';
-
-export default Keycap;`,
-});
+livePlayground(Playground, { Keycap }, meta);
 
 export const Gallery: Story = {
     argTypes: {
