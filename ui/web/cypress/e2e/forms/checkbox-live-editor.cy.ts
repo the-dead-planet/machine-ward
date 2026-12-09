@@ -7,7 +7,7 @@ describe('Checkbox live editor', () => {
 
         story().find('.story input[type="checkbox"]').should('not.be.checked');
         cy.contains('[role="tab"]', 'Controls').click();
-        cy.get('#control-checked').click();
+        cy.get('label[for="control-checked"]').click();
         story().find('.story input[type="checkbox"]').should('be.checked');
 
         cy.contains('[role="tab"]', 'Live code editor').click();
