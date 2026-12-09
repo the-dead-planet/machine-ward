@@ -210,8 +210,13 @@ describe("Route player alignment", () => {
 
     it("keeps the total's slot fixed when the minute count gains a digit", () => {
         const total = 'output[aria-label="Estimated recording duration"]';
-        cy.get('input[aria-label="Image pause duration"]').click().type('0');
-        cy.get('input[aria-label="Route playback duration"]').click().type('592');
+        const pause = 'input[aria-label="Image pause duration"]';
+        const route = 'input[aria-label="Route playback duration"]';
+        cy.get(total, { timeout: 20000 }).should('have.text', '0min 51s');
+        cy.get(pause).click().type('{selectall}1').blur();
+        cy.get(pause).should('have.value', '1');
+        cy.get(route).click().type('{selectall}592').blur();
+        cy.get(route).should('have.value', '592');
         cy.get(total).should('have.text', '9min 59s');
         cy.document().then((document) => document.fonts.ready);
         cy.get(total).closest('[tabindex="0"]').then(($slot) => {
