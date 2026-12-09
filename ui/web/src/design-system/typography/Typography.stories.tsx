@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
-import { makeLiveEditStory } from 'storybook-addon-code-editor';
+import { livePlayground } from '../../storybook/livePlayground';
 import { appearanceColorOptions, FontType, typographyStoryArgs, typographyStoryControls, typographyUsages } from '@ui';
 import { H1, H2, H3, H4, H5, H6, P, Span, Text } from './';
 import styles from './typography-gallery.module.css';
@@ -27,25 +27,7 @@ export const Playground: Story = {
     name: 'Playground with Live code editor',
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: {
-        '@web-ui': {
-            Text,
-            H1,
-            H2,
-            H3,
-            H4,
-            H5,
-            H6,
-            P,
-            Span,
-        },
-    },
-    code: `import { Text } from '@web-ui';
-
-export default Text;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme('vs-dark'),
-});
+livePlayground(Playground, { Text, H1, H2, H3, H4, H5, H6, P, Span }, meta);
 
 export const Gallery: Story = {
     argTypes: {

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import {
     appearanceColorOptions,
     chipStoryArgs,
@@ -35,12 +35,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
     name: "Playground with Live code editor",
 };
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { Chip } },
-    code: `import { Chip } from '@web-ui';
-
-export default Chip;`,
-});
+livePlayground(Playground, { Chip }, meta);
 
 export const Gallery: Story = {
     argTypes: {

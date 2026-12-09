@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Tooltip.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -30,9 +32,7 @@ export const Playground: Story = {
 };
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { Tooltip, Button } },
-    code: `import { Tooltip, Button } from '@web-ui';
-
-export default (props) => <Tooltip {...props}><Button>Hover, focus or long press</Button></Tooltip>;`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Tabstrip.example.tsx?raw';
 import { useState } from 'react';
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
 import { makeLiveEditStory } from 'storybook-addon-code-editor';
@@ -24,13 +26,7 @@ export const Playground: Story = {
 };
 makeLiveEditStory(Playground, {
     availableImports: { '@web-ui': { Tabstrip } },
-    code: `import { useState } from 'react';
-import { Tabstrip } from '@web-ui';
-
-export default function Example(args) {
-    const [value, setValue] = useState(args.value);
-    return <Tabstrip {...args} value={value} onChange={setValue} />;
-}`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

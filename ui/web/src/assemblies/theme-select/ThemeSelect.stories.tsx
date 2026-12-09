@@ -1,5 +1,7 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import themeSelectExample from './ThemeSelect.example.tsx?raw';
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
-import { makeLiveEditStory } from 'storybook-addon-code-editor';
+import { livePlayground } from '../../storybook/livePlayground';
 import { useArgs } from 'storybook/preview-api';
 import {
     appearanceColorOptions,
@@ -45,30 +47,13 @@ export const Playground: Story = {
     name: 'Playground with Live code editor',
 };
 
-const themeSelectExample = `import { useState } from 'react';
-import { ThemeName } from '@ui';
-import { ThemeSelect } from '@web-ui';
-
-export default () => {
-    const [value, setValue] = useState(ThemeName.Default);
-    return <ThemeSelect mode="dark" value={value} onChange={setValue} />;
-};`;
-
-makeLiveEditStory(Playground, {
-    availableImports: {
-        '@web-ui': { ThemeSelect },
-    },
-    code: `import { ThemeSelect } from '@web-ui';
-
-export default ThemeSelect;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme('vs-dark'),
-});
+livePlayground(Playground, { ThemeSelect }, meta);
 
 export const Gallery: Story = {
     parameters: {
         docs: {
             source: {
-                code: themeSelectExample,
+                code: exampleSource(themeSelectExample),
             },
         },
     },

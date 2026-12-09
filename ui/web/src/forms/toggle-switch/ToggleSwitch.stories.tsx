@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
-import { makeLiveEditStory } from 'storybook-addon-code-editor';
+import { livePlayground } from '../../storybook/livePlayground';
 import { useArgs } from 'storybook/preview-api';
 import {
     appearanceColorOptions,
@@ -44,13 +44,7 @@ export const Playground: Story = {
     name: 'Playground with Live code editor',
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: { '@web-ui': { ToggleSwitch } },
-    code: `import { ToggleSwitch } from '@web-ui';
-
-export default ToggleSwitch;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme('vs-dark'),
-});
+livePlayground(Playground, { ToggleSwitch }, meta);
 
 export const Gallery: Story = {
     argTypes: {

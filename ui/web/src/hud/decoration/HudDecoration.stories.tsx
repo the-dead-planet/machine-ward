@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './HudDecoration.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -21,19 +23,10 @@ type Story = StoryObj<typeof HudDecoration>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => (
-        <div className={styles["ornament-sample"]}>
-            <HudDecoration {...args}>
-                <div className={styles.sample}>{args.children}</div>
-            </HudDecoration>
-        </div>
-    ),
 };
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { HudDecoration } },
-    code: `import { HudDecoration } from '@web-ui';
-
-export default () => <HudDecoration>Preview</HudDecoration>;`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

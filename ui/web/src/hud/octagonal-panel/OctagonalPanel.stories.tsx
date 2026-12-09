@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import {
     appearanceColorOptions,
     surfaceVariantOptions,
@@ -20,12 +20,7 @@ export default meta;
 type Story = StoryObj<typeof OctagonalPanel>;
 
 export const Playground: Story = { name: "Playground with Live code editor" };
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { OctagonalPanel } },
-    code: `import { OctagonalPanel } from '@web-ui';
-
-export default OctagonalPanel;`,
-});
+livePlayground(Playground, { OctagonalPanel }, meta);
 
 export const Gallery: Story = {
     argTypes: {

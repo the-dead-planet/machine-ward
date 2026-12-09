@@ -1,73 +1,22 @@
-import type { Meta } from 'storybook-react-rsbuild';
-import { CSSProperties, useState } from 'react';
-import { Transition } from './Transition';
-import { Button } from '../../gizmos/button';
+import { makeLiveEditStory } from 'storybook-addon-code-editor';
+import preview from '../../../.storybook/preview';
 import { Text } from '../../design-system/typography';
+import { Button } from '../../gizmos/button';
+import { exampleSource } from '../../storybook/exampleSource';
+import { Transition } from './Transition';
+import SlideExample from './Transition.example';
+import example from './Transition.example.tsx?raw';
 
-const meta = {
+const meta = preview.meta({
     title: 'Motion/Transition',
     component: Transition,
-} satisfies Meta<typeof Transition>;
+});
 
 export default meta;
 
-const DemoBox = ({ label, className, style }: { label: string; className?: string; style?: CSSProperties }) => (
-    <div className={className} style={{
-        width: 200,
-        height: 200,
-        backgroundColor: 'var(--color-secondary)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: 8,
-        ...style
-    }}>
-        <Text style={{ fontWeight: 700 }}>
-            {label}
-        </Text>
-    </div>
-);
+export const Slide = meta.story({ render: SlideExample });
 
-const directions = ['to-top', 'to-right', 'to-bottom', 'to-left'] as const;
-
-export const Slide = {
-    render: () => {
-        const [render, setRender] = useState(true);
-        const [direction, setDirection] = useState<typeof directions[number]>('to-top');
-        const [fade, setFade] = useState(false);
-
-        return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 24, padding: 24 }}>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {directions.map((d) => (
-                        <Button
-                            key={d}
-                            variant={direction === d ? 'fill' : 'ghost'}
-                            color="primary"
-                            size="xs"
-                            onClick={() => setDirection(d)}
-                        >
-                            {d}
-                        </Button>
-                    ))}
-                    <Button
-                        variant={fade ? 'fill' : 'ghost'}
-                        color="tertiary"
-                        size="xs"
-                        onClick={() => setFade((v) => !v)}
-                    >
-                        {fade ? 'fade: on' : 'fade: off'}
-                    </Button>
-                </div>
-
-                <Button onClick={() => setRender((v) => !v)}>
-                    {render ? 'Hide' : 'Show'}
-                </Button>
-
-                <Transition render={render} slide={direction} fade={fade} durationMs={400}>
-                    <DemoBox label={`${direction}${fade ? ' + fade' : ''}`} />
-                </Transition>
-            </div>
-        );
-    },
-};
+makeLiveEditStory(Slide, {
+    availableImports: { '@web-ui': { Button, Text, Transition } },
+    code: exampleSource(example),
+});

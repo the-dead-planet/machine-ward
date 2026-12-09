@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Dialog.example.tsx?raw';
 import type { Meta, StoryObj } from 'storybook-react-rsbuild';
 import { useState } from 'react';
 import { makeLiveEditStory } from 'storybook-addon-code-editor';
@@ -26,16 +28,7 @@ export const Playground: Story = {
 };
 makeLiveEditStory(Playground, {
     availableImports: { '@web-ui': { Dialog, Button } },
-    code: `import { useState } from 'react';
-import { Dialog, Button } from '@web-ui';
-
-export default function Example(args) {
-    const [open, setOpen] = useState(false);
-    return <>
-        <Button onClick={() => setOpen(true)}>Open dialog</Button>
-        {open && <Dialog {...args} onClose={() => setOpen(false)} />}
-    </>;
-}`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

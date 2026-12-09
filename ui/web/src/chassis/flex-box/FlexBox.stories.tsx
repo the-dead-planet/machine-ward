@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './FlexBox.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -21,13 +23,6 @@ type Story = StoryObj<typeof FlexBox>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => (
-        <FlexBox {...args} className={styles.preview}>
-            <Text p="xs">[1]</Text>
-            <Text p="sm">[Two]</Text>
-            <Text p="xs">[3]</Text>
-        </FlexBox>
-    ),
 };
 
 makeLiveEditStory(Playground, {
@@ -37,15 +32,7 @@ makeLiveEditStory(Playground, {
             Text,
         },
     },
-    code: `import { FlexBox, Text } from '@web-ui';
-
-export default () => (
-    <FlexBox gap="sm">
-        <Text>[1]</Text>
-        <Text>[Two]</Text>
-        <Text>[3]</Text>
-    </FlexBox>
-);`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

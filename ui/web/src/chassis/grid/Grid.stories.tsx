@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Grid.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import { gridGalleryCases, gridStoryArgs, gridStoryControls } from "@ui";
@@ -19,15 +21,6 @@ const labels = ["[1]", "[Two]", "[3]", "[Four]", "[5]", "[Six]", "[7]"];
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => (
-        <Grid {...args} className={styles.preview}>
-            {labels.map((label, index) => (
-                <Text key={label} p={index % 2 ? "sm" : "xs"}>
-                    {label}
-                </Text>
-            ))}
-        </Grid>
-    ),
 };
 
 makeLiveEditStory(Playground, {
@@ -37,15 +30,7 @@ makeLiveEditStory(Playground, {
             Text,
         },
     },
-    code: `import { Grid, Text } from '@web-ui';
-
-export default () => (
-    <Grid cols="equal-2" gap="sm">
-        <Text>[1]</Text>
-        <Text>[Two]</Text>
-        <Text>[3]</Text>
-    </Grid>
-);`,
+    code: exampleSource(example),
 });
 
 export const Gallery: Story = {

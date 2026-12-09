@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './Dropdown.example.tsx?raw';
 import { ComponentProps, useEffect, useRef, useState } from "react";
 import * as React from "react";
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
@@ -60,13 +62,7 @@ export const Playground: Story = {
 
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { Dropdown }, react: React },
-    code: `import { useState } from 'react';
-import { Dropdown } from '@web-ui';
-
-export default function Example(args) {
-    const [value, setValue] = useState(args.value);
-    return <Dropdown {...args} ariaLabel="Select material" value={value} onChange={setValue} />;
-}`,
+    code: exampleSource(example),
     modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
 });
 

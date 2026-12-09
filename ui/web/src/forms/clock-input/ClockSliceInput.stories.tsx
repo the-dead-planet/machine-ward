@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import { useArgs } from "storybook/preview-api";
 import {
     appearanceColorOptions,
@@ -38,13 +38,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
     name: "Playground with Live code editor",
 };
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { ClockSliceInput } },
-    code: `import { ClockSliceInput } from '@web-ui';
-
-export default ClockSliceInput;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
-});
+livePlayground(Playground, { ClockSliceInput }, meta);
 
 export const Gallery: Story = {
     argTypes: {

@@ -1,3 +1,5 @@
+import { exampleSource } from '../../storybook/exampleSource';
+import example from './ColorBox.example.tsx?raw';
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
@@ -30,10 +32,7 @@ export const Playground: Story = {
 };
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { ColorBox }, "@ui": { Theme } },
-    code: `import { Theme } from '@ui';
-import { ColorBox } from '@web-ui';
-
-export default () => <ColorBox color={Theme.palette.copper} size="sm" showPaletteOnHover />;`,
+    code: exampleSource(example),
     modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
 });
 

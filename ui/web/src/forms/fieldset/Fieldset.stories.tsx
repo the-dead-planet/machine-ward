@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import {
     appearanceColorOptions,
     fieldsetStoryArgs,
@@ -28,12 +28,7 @@ export const Playground: Story = {
     name: "Playground with Live code editor",
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { Fieldset } },
-    code: `import { Fieldset } from '@web-ui';
-
-export default Fieldset;`,
-});
+livePlayground(Playground, { Fieldset }, meta);
 
 export const Gallery: Story = {
     argTypes: {

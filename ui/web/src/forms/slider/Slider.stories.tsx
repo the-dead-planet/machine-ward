@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import { useArgs } from "storybook/preview-api";
 import { ComponentProps, useState } from "react";
 import {
@@ -51,16 +51,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => <StorySlider {...args} />,
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { Slider: StorySlider } },
-    code: `import { Slider } from '@web-ui';
-
-export default Slider;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
-});
+livePlayground(Playground, { Slider: StorySlider }, meta);
 
 export const Gallery: Story = {
     argTypes: {

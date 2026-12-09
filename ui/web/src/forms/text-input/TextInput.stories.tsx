@@ -1,4 +1,4 @@
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import { useArgs } from "storybook/preview-api";
 import {
     appearanceColorOptions,
@@ -40,13 +40,7 @@ export const Playground = meta.story({
     name: "Playground with Live code editor",
 });
 
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { TextInput } },
-    code: `import { TextInput } from '@web-ui';
-
-export default TextInput;`,
-    modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
-});
+livePlayground(Playground, { TextInput }, meta.input);
 
 export const Gallery = meta.story({
     argTypes: {

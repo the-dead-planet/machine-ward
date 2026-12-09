@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import { useArgs } from "storybook/preview-api";
 import {
     DEFAULT_COLOR,
@@ -43,12 +43,7 @@ export const Playground: Story = {
     name: "Playground with Live code editor",
 };
 
-makeLiveEditStory(Playground, {
-    availableImports: { "@web-ui": { ColorRamp } },
-    code: `import { ColorRamp } from '@web-ui';
-
-export default ColorRamp;`,
-});
+livePlayground(Playground, { ColorRamp }, meta);
 
 export const Gallery: Story = {
     render: (args) => (

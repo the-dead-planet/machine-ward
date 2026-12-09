@@ -8,8 +8,10 @@ import {
     fillVariantOptions,
 } from "@ui";
 import { VariantGallery } from "../../storybook/VariantGallery";
+import { exampleSource } from "../../storybook/exampleSource";
 import preview from "../../../.storybook/preview";
 import { Checkbox } from "./Checkbox";
+import example from "./Checkbox.example.tsx?raw";
 
 const meta = preview.meta({
     title: "Forms/Checkbox",
@@ -43,9 +45,7 @@ export const Playground = meta.story({
 
 makeLiveEditStory(Playground, {
     availableImports: { "@web-ui": { Checkbox } },
-    code: `import { Checkbox } from '@web-ui';
-
-export default Checkbox;`,
+    code: exampleSource(example),
     modifyEditor: (monaco) => monaco.editor.setTheme("vs-dark"),
 });
 

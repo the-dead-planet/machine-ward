@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { makeLiveEditStory } from "storybook-addon-code-editor";
+import { livePlayground } from "../../storybook/livePlayground";
 import {
     appearanceColorOptions,
     fillVariantOptions,
@@ -30,14 +30,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
     name: "Playground with Live code editor",
-    render: (args) => <ResizeHandleDemo {...args} />,
 };
-makeLiveEditStory(Playground, {
-    availableImports: { "./ResizeHandleDemo": { ResizeHandleDemo } },
-    code: `import { ResizeHandleDemo } from './ResizeHandleDemo';
-
-export default ResizeHandleDemo;`,
-});
+livePlayground(Playground, { ResizeHandleDemo }, meta, "./ResizeHandleDemo");
 
 export const Gallery: Story = {
     argTypes: {
