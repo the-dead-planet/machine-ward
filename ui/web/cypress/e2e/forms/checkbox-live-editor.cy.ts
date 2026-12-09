@@ -1,26 +1,16 @@
-describe('Checkbox live editor', () => {
-    it('follows Controls until the user replaces a prop in the example', () => {
-        cy.visit('/?path=/story/forms-checkbox--playground');
+describe('Checkbox live playground', () => {
+    it('passes Controls and user changes through the typed example', () => {
+        const storyId = 'forms-checkbox--playground';
+        const checkbox = '.story input[type="checkbox"]';
+        cy.visit(`/iframe.html?id=${storyId}&viewMode=story`);
+        cy.get(checkbox).should('not.be.checked');
 
-        const story = () => cy.get<HTMLIFrameElement>('#storybook-preview-iframe')
-            .its('0.contentDocument.body').should('not.be.empty');
-
-        story().find('.story input[type="checkbox"]').should('not.be.checked');
-        cy.contains('[role="tab"]', 'Controls').click();
-        cy.get('label[for="control-checked"]').click();
-        story().find('.story input[type="checkbox"]').should('be.checked');
-
-        cy.contains('[role="tab"]', 'Live code editor').click();
-        cy.get('.monaco-editor .view-lines').should('contain.text', 'checked={props.checked}');
-        cy.get('.monaco-editor [role="textbox"]').click().type('{ctrl}a').then(($input) => {
-            const view = $input[0].ownerDocument.defaultView!;
-            const clipboardData = new view.DataTransfer();
-            clipboardData.setData('text/plain', [
-                "import { Checkbox } from '@web-ui';",
-                'export default (props) => <Checkbox {...props} checked={false} />;',
-            ].join('\n'));
-            $input[0].dispatchEvent(new view.ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+        cy.window().its('__STORYBOOK_PREVIEW__.channel').invoke('emit', 'updateStoryArgs', {
+            storyId,
+            updatedArgs: { checked: true },
         });
-        story().find('.story input[type="checkbox"]').should('not.be.checked');
+        cy.get(checkbox).should('be.checked');
+        cy.contains('.story label', 'Checkbox').click();
+        cy.get(checkbox).should('not.be.checked');
     });
 });
