@@ -4,11 +4,14 @@ import { useBottomToolPanel } from "@apparatus";
 import { useReservedToolbarSize } from "@mobile-apparatus";
 import { BottomToolPanelHeader } from "./BottomToolPanelHeader";
 import { MobileMap } from "@mobile-apparatus";
-import { useTheme, withColorOpacity } from "@ui";
+import { RESIZE_HANDLE_TOUCH_SIZE, useTheme, withColorOpacity } from "@ui";
 import { useAnimatedSize } from "../../useAnimatedSize";
 import { resolveElevationStyle } from "@mobile-ui";
 
 const styles = StyleSheet.create({
+    resizeHandleClearance: {
+        paddingBottom: RESIZE_HANDLE_TOUCH_SIZE / 2,
+    },
     componentHeader: {
         flexDirection: 'row',
         paddingHorizontal: 8,
@@ -20,6 +23,7 @@ interface Props {
     activeId: string | null;
     onActiveIdChange: (activeId: string | null) => void;
     joinHeaderButtons?: boolean;
+    hasSecondaryBottomPanel?: boolean;
 }
 
 export const BottomToolPanel: FC<Props> = ({
@@ -27,6 +31,7 @@ export const BottomToolPanel: FC<Props> = ({
     activeId,
     onActiveIdChange,
     joinHeaderButtons,
+    hasSecondaryBottomPanel,
 }) => {
     const theme = useTheme();
     const onToolbarLayout = useReservedToolbarSize('bottomPanel');
@@ -39,7 +44,7 @@ export const BottomToolPanel: FC<Props> = ({
 
     return (
         <View onLayout={onToolbarLayout}>
-            {show ? <View>
+            {show ? <View style={toolPanel && hasSecondaryBottomPanel ? styles.resizeHandleClearance : undefined}>
                 <View
                     pointerEvents="none"
                     style={[

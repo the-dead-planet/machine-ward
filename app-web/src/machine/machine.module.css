@@ -207,6 +207,11 @@
     grid-template-rows: 1fr;
 }
 
+.toolbar.bottom:has(+ .secondary-bottom-toolbar) .content.expanded {
+    /* The secondary resize handle's 24px hit area is centered on the shared edge. */
+    padding-bottom: 12px;
+}
+
 .toolbar.bottom .slide-clip {
     min-height: 0;
     overflow: clip;

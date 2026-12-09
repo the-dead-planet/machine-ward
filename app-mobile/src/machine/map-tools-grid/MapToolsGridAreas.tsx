@@ -2,7 +2,7 @@ import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { useToolPanelSizeClamp } from "@apparatus";
 import { useMobileMachineWard } from "@mobile-apparatus";
-import { useSubjectState } from "@tinker-chest";
+import { useObservableState, useSubjectState } from "@tinker-chest";
 import { SideToolPanel } from "../tool-panels/side-panels/SideToolPanel";
 import { ToolIcons } from "../map-tools-grid/ToolIcons";
 import { TopToolsGridArea } from "../map-tools-grid/TopToolsGridArea";
@@ -39,6 +39,9 @@ export const MapToolsGridAreas: FC<Props> = ({
     const [activeBottomPanelToolId, setActiveBottomPanelToolId] = useSubjectState(toolsStation.activeBottomPanelToolId$);
     const [activeBottomSecondaryPanelToolId, setActiveBottomSecondaryPanelToolId] = useSubjectState(toolsStation.activeBottomSecondaryPanelToolId$);
     const { groupSidePanelsInBottomSecondaryToolbar } = useToolPanelSizeClamp();
+    const toolPanels = useObservableState(toolsStation.toolPanelsByPlacement$, []);
+    const hasSecondaryBottomPanel = groupSidePanelsInBottomSecondaryToolbar &&
+        toolPanels.some(({ placement }) => placement === "left" || placement === "right");
 
     return (
         <>
@@ -78,6 +81,7 @@ export const MapToolsGridAreas: FC<Props> = ({
                 activeId={activeBottomPanelToolId}
                 onActiveIdChange={setActiveBottomPanelToolId}
                 joinHeaderButtons={groupSidePanelsInBottomSecondaryToolbar}
+                hasSecondaryBottomPanel={hasSecondaryBottomPanel}
             />
             {groupSidePanelsInBottomSecondaryToolbar
                 ? (
