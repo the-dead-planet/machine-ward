@@ -4,7 +4,7 @@ import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { Icons } from "@ui";
 import { Cartomancer, glitchmitter, useMapLoadStatusTool } from "@apparatus";
-import { useSubjectState } from "@tinker-chest";
+import { useObservableState, useSubjectState } from "@tinker-chest";
 import { useMapTools } from "./useMapTools";
 import { useWebMachineWard } from "@web-apparatus";
 import styles from './map-canvas.module.css';
@@ -21,7 +21,7 @@ interface Props {
 export const MapCanvas: FC<Props> = ({ map, children }) => {
     const { cartomancer, chronoLens, signaliumBureau } = useWebMachineWard();
     const [blinkingState] = useSubjectState(cartomancer.blinkingState$);
-    const [gaugeControls] = useSubjectState(cartomancer.gaugeControls$);
+    const projection = useObservableState(cartomancer.projection$, undefined);
     const [containerRef, setContainerRef] = useState<HTMLElement | null>(null);
     const [cssLoaded, setCssLoaded] = useState(false);
     const [isInitialised, setIsInitialised] = useSubjectState(cartomancer.isInitialised$);
@@ -110,24 +110,25 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
     }, [map, cartomancer]);
 
     useEffect(() => {
-        if (!isStyleLoaded) {
+        if (!isStyleLoaded || !projection) {
             return;
         }
-        map.setProjection({ type: gaugeControls.globeProjection ? 'globe' : 'mercator' });
-        map.resize();
-
-        const projectionHandler = () => {
+        const applyProjection = () => {
+            map.setProjection({ type: projection });
+            map.resize();
+        };
+        applyProjection();
+        const onStyleLoad = () => {
             if (map.isStyleLoaded()) {
-                map.setProjection({ type: gaugeControls.globeProjection ? 'globe' : 'mercator' });
-                map.resize()
+                applyProjection();
             }
         };
-        map.on('style.load', projectionHandler);
+        map.on('style.load', onStyleLoad);
 
         return () => {
-            map.off('style.load', projectionHandler);
+            map.off('style.load', onStyleLoad);
         };
-    }, [isStyleLoaded, gaugeControls.globeProjection]);
+    }, [map, isStyleLoaded, projection]);
 
     useEffect(() => {
         const nextStyle = Cartomancer.styles[selectedStyle.id];

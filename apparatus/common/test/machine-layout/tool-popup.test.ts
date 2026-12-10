@@ -3,26 +3,24 @@ import { describe, it } from 'mocha';
 import { ToolsStation } from '../../src/machine-ward/tools-station/tools-station';
 
 describe('Tool popup visibility', () => {
-    it('orders toolbar tuning contributions and ignores cleanup from a replaced gear', () => {
+    it('orders toolbar tuning contributions and replaces or removes them by id', () => {
         const station = new ToolsStation<unknown>();
         const seen: string[][] = [];
         const subscription = station.toolbarTuningContributions$.subscribe((entries) => seen.push(entries.map(({ title }) => title.t)));
         const gear = {
-            id: 'gear:camera',
             side: 'right' as const,
             title: { n: 'gear', t: 'old camera' },
             contentComponent: () => null,
         };
 
         try {
-            const removeOld = station.registerToolbarTuning(gear);
-            const removeBuiltIn = station.registerToolbarTuning({ ...gear, id: 'app:gauges', title: { n: 'app', t: 'gauges' }, order: 0 });
-            const removeNew = station.registerToolbarTuning(gear);
-            removeOld();
-            expect(seen.at(-1)).to.deep.equal(['gauges', 'old camera']);
-            removeNew();
+            station.addToolbarTuningContribution('gear:camera', gear);
+            station.addToolbarTuningContribution('app:gauges', { ...gear, title: { n: 'app', t: 'gauges' }, order: 0 });
+            station.addToolbarTuningContribution('gear:camera', { ...gear, title: { n: 'gear', t: 'new camera' } });
+            expect(seen.at(-1)).to.deep.equal(['gauges', 'new camera']);
+            station.removeToolbarTuningContribution('gear:camera');
             expect(seen.at(-1)).to.deep.equal(['gauges']);
-            removeBuiltIn();
+            station.removeToolbarTuningContribution('app:gauges');
             expect(seen.at(-1)).to.deep.equal([]);
         } finally {
             subscription.unsubscribe();

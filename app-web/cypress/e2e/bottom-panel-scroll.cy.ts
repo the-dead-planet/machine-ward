@@ -1,8 +1,7 @@
 describe("Bottom tool panel scrolling", () => {
-    it("keeps playback inputs clickable above the resize handle on narrow screens", () => {
+    it("keeps playback inputs clickable on narrow screens without a secondary panel", () => {
         cy.viewport(390, 844);
         cy.visit("/", { onBeforeLoad: (window) => window.localStorage.clear() });
-        cy.get('[role="separator"][aria-orientation="horizontal"]').should("be.visible");
         cy.get('input[aria-label="Image pause duration"]', { timeout: 20000 })
             .should(($input) => {
                 const input = $input[0];
@@ -11,6 +10,7 @@ describe("Bottom tool panel scrolling", () => {
             })
             .click("bottom")
             .should("be.focused");
+        cy.get('[role="separator"][aria-orientation="horizontal"]').should("not.exist");
     });
 
     it("clips the slide without shrinking the scroll area and still scrolls on short screens", () => {

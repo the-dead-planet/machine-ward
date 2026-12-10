@@ -1,6 +1,17 @@
 import { LngLat } from "@tinker-chest";
 import { ExifData } from "../../parsers";
 
+export interface CompassOptions {
+    center: [number, number];
+    bearing: number;
+    pitch: number;
+}
+
+export interface ZoomOptions {
+    center: [number, number];
+    zoom: number;
+}
+
 export interface GaugeControlsType {
     globeProjection: boolean;
     showZoomButtons: boolean;
