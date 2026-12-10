@@ -76,6 +76,18 @@ export interface ToolPopupProps<TMap> {
     onClose: () => void;
 }
 
+export interface ToolbarTuningPopupProps<TMap> extends ToolPopupProps<TMap> {
+    anchor: ToolIconAnchorRef;
+}
+
+export interface ToolbarTuningContribution<TMap> {
+    id: string;
+    side: ToolIconPlacement;
+    title: TranslationId;
+    contentComponent: ComponentType<ToolbarTuningPopupProps<TMap>>;
+    order?: number;
+}
+
 export interface TopToolsProps<TMap> {
     map: TMap;
 }

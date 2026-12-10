@@ -16,6 +16,7 @@ import {
     ToolIconAnchorRef,
     ToolPopup,
     ToolPopupProps,
+    ToolbarTuningContribution,
 } from "./model";
 import { type TranslationId } from "../translatron";
 import type { IconMotion } from "@ui";
@@ -38,6 +39,24 @@ export class ToolsStation<TMap> {
             return id !== null && popup ? { id, popup } : null;
         }),
     );
+
+    private readonly toolbarTuningContributions = new BehaviorSubject<readonly ToolbarTuningContribution<TMap>[]>([]);
+    public readonly toolbarTuningContributions$ = this.toolbarTuningContributions.asObservable();
+
+    /**
+     * Add or replace a namespaced contribution. Its component renders an anchored popup.
+     * Lower orders appear first. Remove the contribution when its gear disengages.
+     */
+    public addToolbarTuningContribution = (id: string, contribution: Omit<ToolbarTuningContribution<TMap>, 'id'>) => {
+        this.toolbarTuningContributions.next([
+            ...this.toolbarTuningContributions.value.filter((entry) => entry.id !== id),
+            { ...contribution, id },
+        ].sort((first, second) => (first.order ?? 1) - (second.order ?? 1)));
+    };
+
+    public removeToolbarTuningContribution = (id: string) => {
+        this.toolbarTuningContributions.next(this.toolbarTuningContributions.value.filter((entry) => entry.id !== id));
+    };
 
     /**
      * Tools to display in panels.

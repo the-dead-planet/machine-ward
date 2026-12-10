@@ -7,6 +7,7 @@ export * from './useSideToolPanel';
 export * from './useSideToolPanelResizeHandle';
 export * from './useBottomToolPanel';
 export * from './useBottomToolPanelHeader';
+export * from './useToolbarTuning';
 export * from './useSecondaryBottomToolPanel';
 export * from './useBottomSecondaryToolPanelResizeHandle';
 export * from './useMapSection';
