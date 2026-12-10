@@ -1,4 +1,4 @@
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
 import { DEFAULT_FILL_VARIANT, PopupProps } from '@ui';
@@ -13,6 +13,8 @@ interface Props
     extends PopupProps, Omit<ComponentProps<'div'>, keyof PopupProps> {
     overlayClassName?: string;
     popupClassName?: string;
+    /** Focus the panel itself, or a child matching a selector, when it opens. */
+    initialFocus?: true | string;
 }
 
 export const Popup: FC<Props> = ({
@@ -27,6 +29,7 @@ export const Popup: FC<Props> = ({
     onClose,
     overlayClassName,
     popupClassName,
+    initialFocus,
     className,
     style,
     children,
@@ -47,6 +50,15 @@ export const Popup: FC<Props> = ({
         dismissOnClickAway,
         onClose,
     });
+    useEffect(() => {
+        if (visible && initialFocus) {
+            const panel = containerRef.current;
+            const target = typeof initialFocus === 'string'
+                ? panel?.querySelector<HTMLElement>(initialFocus) ?? panel
+                : panel;
+            target?.focus({ preventScroll: true });
+        }
+    }, [visible, initialFocus, containerRef]);
 
     if (!visible) {
         return null;
@@ -60,6 +72,7 @@ export const Popup: FC<Props> = ({
             >
                 <Panel
                     {...props}
+                    tabIndex={props.tabIndex ?? (initialFocus ? -1 : undefined)}
                     forwardRef={containerRef}
                     variant={variant}
                     className={classNames(

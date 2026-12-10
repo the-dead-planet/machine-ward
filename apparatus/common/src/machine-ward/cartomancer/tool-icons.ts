@@ -2,7 +2,14 @@ import { ComponentType, createElement, RefObject } from "react";
 import { ToolbarTuningPopupProps, ToolIcon, ToolPopupProps, ToolsStation, TopToolsProps } from "../tools-station";
 import { Icons } from "@ui";
 import type { Cartomancer } from "./cartomancer";
-import { CompassOptions, GaugeControlsType, ZoomOptions } from "./model";
+import { CartomancerTranslationKey, CompassOptions, GaugeControlsType, ZoomOptions } from "./model";
+
+export const gaugeControlOptions: readonly [keyof GaugeControlsType, CartomancerTranslationKey][] = [
+    ["globeProjection", CartomancerTranslationKey.GlobeView],
+    ["showZoomButtons", CartomancerTranslationKey.ShowZoomButtons],
+    ["showCompass", CartomancerTranslationKey.ShowCompassButton],
+    ["showGreenScreen", CartomancerTranslationKey.ShowGreenScreen],
+];
 
 const attributionToolIconId = 'cartomancer-attribution';
 const compassToolIconId = 'cartomancer-compass';

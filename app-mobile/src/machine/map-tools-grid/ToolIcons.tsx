@@ -144,6 +144,7 @@ export const ToolIcons: FC<Props> = ({
                     tooltip={translate({ n: cartomancer.namespace, t: cartomancer.translationKey.Tuning })}
                     tooltipPlacement={placement === 'left' ? 'right' : 'left'}
                     onPress={tuning.toggle}
+                    hitSlop={8}
                     style={[styles.tuning, {
                         width: geometry.width,
                         height: geometry.height,

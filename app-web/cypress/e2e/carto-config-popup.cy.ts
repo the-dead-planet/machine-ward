@@ -1,3 +1,5 @@
+import { hasTestTools, visitWithTestTools } from '../support/test-tools';
+
 describe("Carto config popup", () => {
     it("starts with style selection and keeps layout controls reachable on short screens", () => {
         cy.viewport(390, 280);
@@ -7,7 +9,7 @@ describe("Carto config popup", () => {
 
         cy.get(trigger, { timeout: 20000 }).click();
         cy.get('button[aria-label="Settings for tools on the left"]').should("not.exist");
-        cy.get(dialog).find('[role="tab"][aria-selected="true"]').should("have.text", "Style");
+        cy.get(dialog).should("be.focused").find('[role="tab"][aria-selected="true"]').should("have.text", "Style");
         cy.get(dialog).find('button[aria-labelledby="map-style-label"]').should("be.visible");
 
         cy.contains(`${dialog} [role="tab"]`, /^Carto layout$/).click();
@@ -25,6 +27,22 @@ describe("Carto config popup", () => {
         cy.get(dialog).should("not.exist");
         cy.get(trigger).should("be.focused").click();
         cy.get(dialog).find('[role="tab"][aria-selected="true"]').should("have.text", "Style");
+    });
+
+    (hasTestTools ? it : it.skip)("moves keyboard focus from the tuning chooser into Gauge controls and back", () => {
+        visitWithTestTools((toolsStation) => {
+            toolsStation.addToolbarTuningContribution('test:additional-tuning', {
+                side: 'right',
+                title: { n: 'cartomancer', t: 'carto-config' },
+                contentComponent: () => null,
+            });
+        });
+        const trigger = 'button[aria-label="Settings for tools on the right"]';
+        cy.get(trigger, { timeout: 20000 }).click();
+        cy.focused().should('have.text', 'Gauge controls').click();
+        cy.get('[role="dialog"][aria-label="Gauge controls"]').find('input[type="checkbox"]').first().should('be.focused');
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        cy.get(trigger).should('be.focused');
     });
 
     it("changes zoom visibility from the right-side gauge popup", () => {

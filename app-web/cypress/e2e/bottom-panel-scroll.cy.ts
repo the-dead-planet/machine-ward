@@ -1,7 +1,20 @@
+import { hasTestTools, visitWithTestTools } from '../support/test-tools';
+
 describe("Bottom tool panel scrolling", () => {
-    it("keeps playback inputs clickable on narrow screens without a secondary panel", () => {
+    (hasTestTools ? it : it.skip)("keeps playback inputs clickable above a secondary resize handle", () => {
         cy.viewport(390, 844);
-        cy.visit("/", { onBeforeLoad: (window) => window.localStorage.clear() });
+        visitWithTestTools((toolsStation) => {
+            const id = 'test:side-panel';
+            toolsStation.addToolPanel(id, {
+                title: { n: 'cartomancer', t: 'carto-config' },
+                icon: '',
+                placement: 'left',
+                contentComponent: () => 'Secondary panel fixture',
+            });
+            toolsStation.activeBottomSecondaryPanelToolId$.next(id);
+        });
+        cy.contains('Secondary panel fixture').should('be.visible');
+        cy.get('[role="separator"][aria-orientation="horizontal"]').should("be.visible");
         cy.get('input[aria-label="Image pause duration"]', { timeout: 20000 })
             .should(($input) => {
                 const input = $input[0];
@@ -10,7 +23,6 @@ describe("Bottom tool panel scrolling", () => {
             })
             .click("bottom")
             .should("be.focused");
-        cy.get('[role="separator"][aria-orientation="horizontal"]').should("not.exist");
     });
 
     it("clips the slide without shrinking the scroll area and still scrolls on short screens", () => {

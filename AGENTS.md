@@ -66,6 +66,7 @@ Keep documentation concise and scannable: one authoritative home per rule, links
 | Documentation or agent instructions | Relevant parsing/compilation and `git diff --check` |
 
 - Run checks after the focused edits; repeat only failed checks or checks affected by subsequent changes. Log verbose output outside the repo and inspect it on failure.
+- Before calling a web PR ready, run every affected browser suite without a `--spec` filter. Shared app layout changes affect both the app and gear suites; see [CI build modes](docs/CONTRIBUTING.md#web-checks-and-ci-parity) when reproducing failures.
 - Use subagents only for high-risk or explicitly requested reviews. Report discoveries, blockers, and major phase changes; stop when the task and checks are complete.
 - Follow the VS Code formatting guidance in [the code style rules](docs/agents/rules/code-style.mdc); avoid reformatting untouched lines.
 

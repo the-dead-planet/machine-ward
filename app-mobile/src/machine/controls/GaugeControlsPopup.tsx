@@ -1,6 +1,6 @@
 import { FC, RefObject } from "react";
 import { StyleSheet, View } from "react-native";
-import { CartomancerTranslationKey, GaugeControlsType, ToolbarTuningPopupProps, useTranslate } from "@apparatus";
+import { gaugeControlOptions, ToolbarTuningPopupProps, useTranslate } from "@apparatus";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { Checkbox, Popup } from "@mobile-ui";
@@ -11,13 +11,6 @@ const styles = StyleSheet.create({
         padding: 12,
     },
 });
-
-const options: readonly [keyof GaugeControlsType, CartomancerTranslationKey][] = [
-    ["globeProjection", CartomancerTranslationKey.GlobeView],
-    ["showZoomButtons", CartomancerTranslationKey.ShowZoomButtons],
-    ["showCompass", CartomancerTranslationKey.ShowCompassButton],
-    ["showGreenScreen", CartomancerTranslationKey.ShowGreenScreen],
-];
 
 export const GaugeControlsPopup: FC<ToolbarTuningPopupProps<MobileMap>> = ({ anchor, onClose }) => {
     const { cartomancer } = useMobileMachineWard();
@@ -35,7 +28,7 @@ export const GaugeControlsPopup: FC<ToolbarTuningPopupProps<MobileMap>> = ({ anc
             onClose={onClose}
         >
             <View style={styles.controls} onAccessibilityEscape={onClose}>
-                {options.map(([key, label]) => (
+                {gaugeControlOptions.map(([key, label]) => (
                     <Checkbox
                         key={key}
                         color="primary"

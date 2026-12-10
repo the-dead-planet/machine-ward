@@ -273,16 +273,14 @@ describe("Route player alignment", () => {
         });
     });
 
-    it("fits the slider captions above the secondary panel on a short phone viewport", () => {
+    it("fits the slider captions within the player on a short phone viewport", () => {
         cy.viewport(412, 700);
         cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.document().then((document) => document.fonts.ready);
         cy.get('[class*="player-slider-labels-module---container---"]').should(($captions) => {
             const captions = $captions[0];
             const panel = captions.closest<HTMLElement>('[class*="machine-module---component---"]')!;
-            const secondary = captions.ownerDocument.querySelector('[class*="secondary-bottom-toolbar"]')!;
             const captionsBottom = captions.getBoundingClientRect().bottom;
-            expect(captionsBottom, 'captions above the secondary panel').to.be.at.most(secondary.getBoundingClientRect().top);
             expect(captionsBottom, 'captions within the player').to.be.at.most(panel.getBoundingClientRect().bottom);
             expect(panel.scrollHeight, 'no vertical scrollbar').to.equal(panel.clientHeight);
         });

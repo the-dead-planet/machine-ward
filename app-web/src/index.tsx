@@ -38,6 +38,9 @@ async function initializeApp() {
             );
 
         const machineWard = new WebMachineWard(gears);
+        if (window.location.hostname === 'localhost' && 'Cypress' in window) {
+            window.dispatchEvent(new CustomEvent('machine-ward:test-tools', { detail: machineWard.toolsStation }));
+        }
         setGearStartupState(rejected.length > 0 ? 'failed' : 'downloaded');
         root.render(machineWard.render());
 

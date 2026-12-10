@@ -30,37 +30,11 @@ select {
     width: 100%;
 }
 
-.checkbox {
-    display: grid;
-    grid-template-columns: max-content auto;
-    align-items: center;
-    column-gap: 5px;
-    cursor: pointer;
-}
-
-.checkbox * {
-    cursor: pointer;
-}
-
-.top-margin {
-    margin-top: 15px;
-}
-
-.presets,
-.export-import,
 .map-style-selection {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-column-gap: 10px;
     align-items: end;
-}
-
-.export-import {
-    grid-column-gap: 5px;
-}
-
-.import-input {
-    display: none;
 }
 
 .section > * {

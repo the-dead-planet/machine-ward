@@ -1,17 +1,10 @@
 import type { Map } from "maplibre-gl";
 import { FC, RefObject } from "react";
-import { CartomancerTranslationKey, GaugeControlsType, ToolbarTuningPopupProps, useTranslate } from "@apparatus";
+import { CartomancerTranslationKey, gaugeControlOptions, ToolbarTuningPopupProps, useTranslate } from "@apparatus";
 import { useWebMachineWard } from "@web-apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { Checkbox, Popup } from "@web-ui";
 import styles from "./controls.module.css";
-
-const options: readonly [keyof GaugeControlsType, CartomancerTranslationKey][] = [
-    ["globeProjection", CartomancerTranslationKey.GlobeView],
-    ["showZoomButtons", CartomancerTranslationKey.ShowZoomButtons],
-    ["showCompass", CartomancerTranslationKey.ShowCompassButton],
-    ["showGreenScreen", CartomancerTranslationKey.ShowGreenScreen],
-];
 
 export const GaugeControlsPopup: FC<ToolbarTuningPopupProps<Map>> = ({ anchor, onClose }) => {
     const { cartomancer } = useWebMachineWard();
@@ -27,11 +20,12 @@ export const GaugeControlsPopup: FC<ToolbarTuningPopupProps<Map>> = ({ anchor, o
             variant="fill-inverse"
             color="primary"
             role="dialog"
+            initialFocus='input[type="checkbox"]'
             aria-label={translate({ n: cartomancer.namespace, t: CartomancerTranslationKey.GaugeControls })}
             onClose={onClose}
         >
             <div className={styles["gauge-controls"]}>
-                {options.map(([key, label]) => (
+                {gaugeControlOptions.map(([key, label]) => (
                     <Checkbox
                         key={key}
                         color="primary"

@@ -174,6 +174,7 @@ export const CartoConfigPopup: FC<ToolPopupProps<maplibregl.Map> & { toolIcon: T
             popupClassName={styles.popup}
             role="dialog"
             aria-label={title}
+            initialFocus
             onClose={onClose}
         >
             <Tabstrip

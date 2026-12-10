@@ -25,6 +25,7 @@ export const ToolbarTuningPopup: FC<ToolbarTuningPopupProps<Map> & { side: ToolI
             popupAnchor={side === "left" ? "top-left" : "bottom-right"}
             color={side === "right" ? "primary" : "neutral"}
             role="dialog"
+            initialFocus="button:not(:disabled)"
             aria-label={translate({ n: cartomancer.namespace, t: cartomancer.translationKey.Tuning })}
             onClose={props.onClose}
         >
