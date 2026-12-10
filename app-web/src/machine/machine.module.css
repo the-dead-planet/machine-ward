@@ -26,6 +26,7 @@
 
 .icons {
     box-sizing: border-box;
+    position: relative;
     pointer-events: none;
     z-index: 2;
 }
@@ -41,7 +42,7 @@
     margin: 6px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    row-gap: 6px;
+    row-gap: var(--tool-icon-gap);
     align-content: start;
 }
 
@@ -50,7 +51,7 @@
     padding: 4px 4px 8px 4px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    row-gap: 4px;
+    row-gap: var(--tool-icon-gap);
     align-content: end;
 }
 
@@ -205,6 +206,45 @@
 
 .toolbar.bottom .content.expanded {
     grid-template-rows: 1fr;
+}
+
+.icons .tuning {
+    position: absolute;
+    z-index: 1;
+    width: var(--tuning-width);
+    height: var(--tuning-height);
+}
+
+.icons.left .tuning {
+    left: calc(50% - 7px * var(--tool-icon-scale) + var(--tuning-offset));
+    top: var(--tuning-inset);
+    transform: translate(-50%, -50%) skewX(-30deg);
+}
+
+.icons.left:not(.has-spacer, .tuning-only) .tuning {
+    left: 75%;
+}
+
+.icons.right .tuning {
+    left: calc(50% + var(--tuning-offset));
+    bottom: calc(8px + var(--tuning-inset));
+    transform: translate(-50%, 50%) skewX(30deg);
+}
+
+.icons.tuning-only {
+    min-width: 44px;
+}
+
+.icons.tuning-only .tuning {
+    left: 50%;
+}
+
+.tuning-choices {
+    display: grid;
+    gap: 4px;
+    max-width: calc(100dvw - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
 }
 
 .toolbar.bottom:has(+ .secondary-bottom-toolbar) .content.expanded {
