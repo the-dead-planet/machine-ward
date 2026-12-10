@@ -3,7 +3,13 @@ import { StyleSheet } from "react-native";
 import { BottomToolPanel } from "../src/machine/tool-panels/bottom-panels/primary-bottom-panel/BottomToolPanel";
 
 jest.mock("@apparatus", () => ({
-    useBottomToolPanel: () => ({ show: true }),
+    useBottomToolPanel: (activeId: string | null) => ({
+        show: true,
+        toolPanel: activeId === "player" ? {
+            placement: "bottom",
+            contentComponent: () => null,
+        } : undefined,
+    }),
     PANEL_HEADER_CURVE_SIZES: jest.requireActual(
         "../../apparatus/common/src/machine-ward/machine-layout/tinkers/tool-panel-size",
     ).PANEL_HEADER_CURVE_SIZES,
@@ -14,12 +20,32 @@ jest.mock("@mobile-apparatus", () => ({
 }));
 
 jest.mock("@ui", () => ({
+    RESIZE_HANDLE_TOUCH_SIZE: jest.requireActual(
+        "../../ui/common/src/gizmos/resize-handle/tinkers",
+    ).RESIZE_HANDLE_TOUCH_SIZE,
     useTheme: () => ({
         resolveAppearance: () => ({ surface: "#ffffff" }),
         color: () => "#000000",
     }),
     withColorOpacity: (color: string) => color,
 }));
+
+test.each([
+    { activeId: "player", hasSecondaryBottomPanel: true, expected: 12 },
+    { activeId: "player", hasSecondaryBottomPanel: false, expected: 0 },
+    { activeId: null, hasSecondaryBottomPanel: true, expected: 0 },
+])("reserves $expected dp of clearance under the bottom panel", async ({ activeId, hasSecondaryBottomPanel, expected }) => {
+    const screen = await render(
+        <BottomToolPanel
+            activeId={activeId}
+            onActiveIdChange={jest.fn()}
+            hasSecondaryBottomPanel={hasSecondaryBottomPanel}
+        />,
+    );
+    expect(StyleSheet.flatten(screen.getByText("Panel buttons").parent?.props.style)?.paddingBottom ?? 0)
+        .toBe(expected);
+    await screen.unmount();
+});
 
 jest.mock("@mobile-ui", () => ({
     resolveElevationStyle: () => ({ filter: [{ brightness: 1 }] }),

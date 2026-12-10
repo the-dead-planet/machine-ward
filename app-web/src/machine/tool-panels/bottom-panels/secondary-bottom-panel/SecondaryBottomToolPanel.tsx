@@ -29,6 +29,10 @@ export const SecondaryBottomToolPanel: FC<Props> = ({
         handleToolSelect,
     } = useSecondaryBottomToolPanel(activeId, onActiveIdChange);
 
+    if (!showHeader) {
+        return null;
+    }
+
     return (
         <div
             ref={(instance) => {
@@ -46,17 +50,15 @@ export const SecondaryBottomToolPanel: FC<Props> = ({
                 )}
                 style={{ height: effectiveHeight }}
             >
-                <div className={classNames(styles['content'], { [styles['with-header']]: showHeader })}>
-                    {showHeader && (
-                        <ToolPanelHeader
-                            placement="bottom"
-                            activeId={activeId}
-                            onActiveIdChange={handleToolSelect}
-                            headerControls={toolPanel?.headerComponent ? (
-                                <toolPanel.headerComponent map={map} placement={toolPanel.placement} />
-                            ) : undefined}
-                        />
-                    )}
+                <div className={classNames(styles['content'], styles['with-header'])}>
+                    <ToolPanelHeader
+                        placement="bottom"
+                        activeId={activeId}
+                        onActiveIdChange={handleToolSelect}
+                        headerControls={toolPanel?.headerComponent ? (
+                            <toolPanel.headerComponent map={map} placement={toolPanel.placement} />
+                        ) : undefined}
+                    />
                     {toolPanel ? (
                         <div className={styles['component']} data-appearance-color="secondary">
                             <div className={styles['component-content']}>

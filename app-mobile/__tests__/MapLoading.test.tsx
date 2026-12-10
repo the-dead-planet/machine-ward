@@ -6,26 +6,22 @@ import { ToolsStation } from '@the-dead-planet/machine-ward-apparatus-common/src
 import type { MobileMap } from '@mobile-apparatus';
 import type { CameraRef, MapRef } from '@maplibre/maplibre-react-native';
 import { MapCanvas } from '../src/machine/map-canvas/MapCanvas';
-import { Cartomancer } from '@apparatus';
+import { Cartomancer, StorageKeeper, Translatron } from '@apparatus';
+import { Cartomancer as SharedCartomancer } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/cartomancer/cartomancer';
 
 const mapLoadingToolIconId = 'map-load-status';
-const mockCartomancer = {
-    selectedStyle$: new BehaviorSubject({ id: 'background' }),
-    isInitialised$: new BehaviorSubject(false),
-    isStyleLoaded$: new BehaviorSubject(false),
-    bounds$: new BehaviorSubject(null),
-};
+const mockCartomancer = new SharedCartomancer<MobileMap>();
 const mockSignaliumBureau = {
     addNotice: jest.fn(),
     removeNotice: jest.fn(),
 };
-const mockToolsStation = new ToolsStation();
+const mockToolsStation = new ToolsStation<MobileMap>();
 
 jest.mock('@apparatus', () => ({
     ...jest.requireActual('@apparatus'),
     Cartomancer: {
         cartomancerFailedNoticeId: 'cartomancer-failed',
-        styles: { background: { style: {} }, second: { style: {} } },
+        styles: { background: { style: {} }, osm: { style: {} } },
     },
 }));
 
@@ -89,7 +85,9 @@ const map: MobileMap = {
 
 const getLoadingToolIcon = () => mockToolsStation.toolIcons$.value.get(mapLoadingToolIconId);
 
-beforeEach(() => {
+beforeEach(async () => {
+    const storage = new StorageKeeper({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
+    await mockCartomancer.initialize(storage, new Translatron(), mockToolsStation);
     mockToolsStation.toolIcons$.next(new Map());
     map.map$.next({} as MapRef);
     mockCartomancer.selectedStyle$.next({ id: 'background' });
@@ -97,6 +95,8 @@ beforeEach(() => {
     mockCartomancer.isStyleLoaded$.next(false);
     jest.clearAllMocks();
 });
+
+afterEach(() => mockCartomancer.cleanUp());
 
 test.each([
     ['didFinishLoadingStyle', 'didFinishRenderingMapFully'],
@@ -172,7 +172,7 @@ test('keeps map tools mounted while a new style loads', async () => {
     expect(getLoadingToolIcon()?.visibility$.value).toBe('hidden');
     expect(mockCartomancer.isInitialised$.value).toBe(true);
 
-    await act(() => mockCartomancer.selectedStyle$.next({ id: 'second' }));
+    await act(() => mockCartomancer.selectedStyle$.next({ id: 'osm' }));
     expect(getLoadingToolIcon()?.visibility$.value).toBe('shown');
     expect(getLoadingToolIcon()?.icon$.value).toBe('loading');
     expect(mockCartomancer.isInitialised$.value).toBe(true);

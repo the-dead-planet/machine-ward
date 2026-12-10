@@ -10,17 +10,6 @@ export interface PanelState {
     storedSize: number;
 }
 
-export interface CompassOptions {
-    center: [number, number];
-    bearing: number;
-    pitch: number;
-}
-
-export interface ZoomOptions {
-    center: [number, number];
-    zoom: number;
-}
-
 export interface DragState {
     startX: number;
     currentX: number;

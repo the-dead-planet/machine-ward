@@ -1,8 +1,8 @@
-import { ComponentRef, FC, ReactNode, useCallback, useEffect, useRef } from "react";
+import { ComponentRef, FC, ReactNode, useCallback, useEffect } from "react";
 import { BehaviorSubject } from "rxjs";
 import { GestureResponderEvent, StyleSheet, View } from "react-native";
 import { Camera, Map as MaplibreMap, LogManager, StyleSpecification } from "@maplibre/maplibre-react-native";
-import { Cartomancer, updateCompassIcon, updateCurrentZoomIcon } from "@apparatus";
+import { Cartomancer } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { useMapTools } from "./useMapTools";
@@ -45,11 +45,10 @@ export const MapCanvas: FC<Props> = ({
     map,
     children,
 }) => {
-    const { cartomancer, signaliumBureau, toolsStation } = useMobileMachineWard();
+    const { cartomancer, signaliumBureau } = useMobileMachineWard();
     const [dragPan] = useSubjectState(map.dragPan$);
     const [onPressHandlers] = useSubjectState(map.onPressHandlers$);
     const [onLongPressHandlers] = useSubjectState(map.onLongPressHandlers$);
-    const clickedZoom = useRef<number>(null);
     const panResponder = useMapPanResponder(map);
     const setMapRef = useCallback((ref: ComponentRef<typeof MaplibreMap> | null) => {
         map.map$.next(ref);
@@ -119,8 +118,8 @@ export const MapCanvas: FC<Props> = ({
                             const pitch = event.nativeEvent.pitch;
                             cartomancer.zoom$.next(parseFloat(event.nativeEvent.zoom.toFixed(1)));
                             cartomancer.bearing$.next(bearing);
-                            updateCompassIcon(toolsStation, { bearing, pitch });
-                            updateCurrentZoomIcon(toolsStation, clickedZoom, map.map$.value?.getZoom);
+                            cartomancer.updateCompass(bearing, pitch);
+                            cartomancer.updateZoom(event.nativeEvent.zoom);
                             map.cameraMoving$.next(false);
                         }}
                         onPress={(event) => {

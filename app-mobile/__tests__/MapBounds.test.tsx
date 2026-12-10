@@ -13,6 +13,9 @@ const mockCartomancer = {
     isInitialised$: new BehaviorSubject(false),
     isStyleLoaded$: new BehaviorSubject(false),
     selectedStyle$: new BehaviorSubject({ id: "background" }),
+    mountNavigationTools: jest.fn(),
+    updateCompass: jest.fn(),
+    updateZoom: jest.fn(),
 };
 let mockMapProps: ComponentProps<typeof MaplibreMap>;
 const mockToolsStation = new ToolsStation();
@@ -29,8 +32,6 @@ jest.mock("@mobile-apparatus", () => ({
 jest.mock("@apparatus", () => ({
     ...jest.requireActual("@apparatus"),
     Cartomancer: { styles: { background: { style: {} } } },
-    updateCompassIcon: jest.fn(),
-    updateCurrentZoomIcon: jest.fn(),
     useMapLoadStatusTool: jest.fn(),
     useTranslate: () => () => '',
 }));

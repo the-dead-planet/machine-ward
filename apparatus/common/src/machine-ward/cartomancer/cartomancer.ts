@@ -1,5 +1,5 @@
 import { ComponentType } from "react";
-import { BehaviorSubject, map as rxjsMap, Observable, Subscription } from "rxjs";
+import { BehaviorSubject, distinctUntilChanged, map as rxjsMap, Observable, Subscription } from "rxjs";
 import {
     backgroundMapStyle,
     customRoadsMapStyle,
@@ -11,11 +11,12 @@ import {
     osmMapStyle,
 } from "./map-styles";
 import { StorageKeeper } from "../storage-keeper";
-import { CartomancerTranslationKey, GaugeControlsType, MapLayout, OverlayComponentProps } from "./model";
-import { ToolsStation } from "../tools-station";
+import { CartomancerTranslationKey, CompassOptions, GaugeControlsType, MapLayout, OverlayComponentProps, ZoomOptions } from "./model";
+import { ToolIconTooltip, ToolsStation } from "../tools-station";
+import { addCompassToolIcon, addZoomToolIcons, currentZoomIconId, mapLoadStatusToolIconId, updateCompassIcon } from "./tool-icons";
 import { TranslationTable, Translatron } from "../translatron";
 import * as Translations from "./translations";
-import { ColorVariant, ThemeMode } from "@ui";
+import { ColorVariant, Icons, ThemeMode } from "@ui";
 
 interface SelectedStyle {
     id: keyof typeof Cartomancer.styles;
@@ -82,7 +83,13 @@ export class Cartomancer<TMap> {
 
     private gaugeControlsStorageId = 'cartomancer:gauge-controls';
     private gaugeControlsStorageSubscription: Subscription | null = null;
+    private removeNavigationTools?: () => void;
+    private removeMapLoadStatusTool?: () => void;
+    private toolsStation?: ToolsStation<TMap>;
+    private clickedZoom = { current: null as number | null };
+    private zoomEndTimeout?: ReturnType<typeof setTimeout>;
     public gaugeControls$: BehaviorSubject<GaugeControlsType>;
+    public readonly projection$: Observable<'globe' | 'mercator'>;
 
     private mapLayoutStorageId = 'cartomancer:map-layout';
     private mapLayoutStorageSubscription: Subscription | null = null;
@@ -94,16 +101,21 @@ export class Cartomancer<TMap> {
         this.selectedStyle$ = new BehaviorSubject<SelectedStyle>({ id: this.defaultStyleId });
         this.selectedStyleThemeMode$ = this.selectedStyle$.pipe(rxjsMap(({ id }) => Cartomancer.styles[id].mode));
         this.gaugeControls$ = new BehaviorSubject(Cartomancer.defaultGaugeControls);
+        this.projection$ = this.gaugeControls$.pipe(
+            rxjsMap(({ globeProjection }) => globeProjection ? 'globe' : 'mercator'),
+            distinctUntilChanged(),
+        );
         this.mapLayout$ = new BehaviorSubject(Cartomancer.defaultMapLayout);
     }
 
     public initialize = (
         storageKeeper: StorageKeeper,
         translatron: Translatron,
-        _toolsStation: ToolsStation<TMap>,
+        toolsStation: ToolsStation<TMap>,
         signal?: AbortSignal,
     ) => {
         translatron.register(this.namespace, this.translations);
+        this.toolsStation = toolsStation;
 
         return Promise.all([
             storageKeeper.synchronizeSubjectWithStorage(this.selectedStyle$, this.selectedStyleStorageId, this.cleanUpSelectedStyle, signal)
@@ -116,10 +128,91 @@ export class Cartomancer<TMap> {
     };
 
     public cleanUp = () => {
+        this.removeNavigationTools?.();
+        this.removeMapLoadStatusTool?.();
+        this.toolsStation = undefined;
         this.bounds$.next(null);
         this.selectedStyleStorageSubscription?.unsubscribe();
         this.gaugeControlsStorageSubscription?.unsubscribe();
         this.mapLayoutStorageSubscription?.unsubscribe();
+    };
+
+    public mountNavigationTools = (
+        getViewState: () => Promise<CompassOptions & ZoomOptions>,
+        easeTo: (options: CompassOptions | ZoomOptions) => void,
+        initialZoom: number | null = null,
+    ) => {
+        const toolsStation = this.toolsStation;
+        if (!toolsStation) {
+            return;
+        }
+        this.removeNavigationTools?.();
+        const clickedZoom = { current: initialZoom };
+        this.clickedZoom = clickedZoom;
+        let removeCompass: (() => void) | undefined;
+        let removeZoom: (() => void) | undefined;
+        const compass = this.gaugeControls$.pipe(rxjsMap(({ showCompass }) => showCompass), distinctUntilChanged())
+            .subscribe(() => {
+                removeCompass?.();
+                removeCompass = addCompassToolIcon(this.gaugeControls$.value, toolsStation, this, getViewState, easeTo);
+            });
+        const zoom = this.gaugeControls$.pipe(rxjsMap(({ showZoomButtons }) => showZoomButtons), distinctUntilChanged())
+            .subscribe(() => {
+                removeZoom?.();
+                removeZoom = addZoomToolIcons(this.gaugeControls$.value, toolsStation, this, clickedZoom, getViewState, easeTo);
+            });
+        const remove = () => {
+            if (this.removeNavigationTools !== remove) {
+                return;
+            }
+            this.removeNavigationTools = undefined;
+            clearTimeout(this.zoomEndTimeout);
+            compass.unsubscribe();
+            zoom.unsubscribe();
+            removeCompass?.();
+            removeZoom?.();
+        };
+        this.removeNavigationTools = remove;
+        return remove;
+    };
+
+    public updateCompass = (bearing: number, pitch: number) => {
+        if (this.toolsStation) {
+            updateCompassIcon(this.toolsStation, { bearing, pitch });
+        }
+    };
+
+    public updateZoom = (zoom: number) => {
+        if (!this.removeNavigationTools) {
+            return;
+        }
+        this.toolsStation?.toolIcons$.value.get(currentZoomIconId)?.value$.next(zoom.toFixed(1));
+        clearTimeout(this.zoomEndTimeout);
+        this.zoomEndTimeout = setTimeout(() => { this.clickedZoom.current = zoom; }, 200);
+    };
+
+    public mountMapLoadStatusTool = (tooltip: ToolIconTooltip, onClick: () => void) => {
+        const toolsStation = this.toolsStation;
+        if (!toolsStation) {
+            return;
+        }
+        this.removeMapLoadStatusTool?.();
+        toolsStation.addToolIcon(mapLoadStatusToolIconId, { placement: 'right', order: 5, visibility: 'hidden', tooltip, onClick });
+        const remove = () => {
+            if (this.removeMapLoadStatusTool === remove) {
+                toolsStation.removeToolIcon(mapLoadStatusToolIconId);
+                this.removeMapLoadStatusTool = undefined;
+            }
+        };
+        this.removeMapLoadStatusTool = remove;
+        return remove;
+    };
+
+    public updateMapLoadStatus = (status: 'loading' | 'ready' | 'failed') => {
+        const tool = this.toolsStation?.toolIcons$.value.get(mapLoadStatusToolIconId);
+        tool?.icon$.next((status === 'failed' ? Icons.NounProject.Glitch : Icons.NounProject.Loading) as unknown as string);
+        tool?.iconMotion$.next(status === 'loading' ? 'spin' : undefined);
+        tool?.visibility$.next(status === 'ready' ? 'hidden' : 'shown');
     };
 
     public bearing$ = new BehaviorSubject(0);

@@ -1,12 +1,15 @@
 import { FC } from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
-import { getSideToolIconLayout, LAYOUT_DEFAULTS, useToolIcons } from "@apparatus";
+import { getSideToolIconLayout, getToolbarTuningGeometry, LAYOUT_DEFAULTS, useToolbarTuning, useToolIcons, useTranslate } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { ToolIconRight } from "./tool-icons/ToolIconRight";
 import { ToolIconLeft } from "./tool-icons/ToolIconLeft";
-import { MobileMap } from "@mobile-apparatus";
+import { ToolbarTuningPopup } from "./tool-icons/ToolbarTuningPopup";
+import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { hexagonGeometry, useTheme } from "@ui";
-import { resolveElevationStyle } from "@mobile-ui";
+import { Button, resolveElevationStyle } from "@mobile-ui";
+
+const toolIconGap = 4;
 
 const styles = StyleSheet.create({
     icons: {
@@ -20,11 +23,11 @@ const styles = StyleSheet.create({
     left: {
         paddingTop: 4,
         paddingLeft: 4,
-        rowGap: 4,
+        rowGap: toolIconGap,
         alignContent: 'flex-start',
     },
     right: {
-        rowGap: 4,
+        rowGap: toolIconGap,
         alignContent: 'flex-end',
         alignItems: 'flex-end',
         paddingBottom: 4,
@@ -32,6 +35,10 @@ const styles = StyleSheet.create({
     },
     cell: {
         width: '50%',
+    },
+    tuning: {
+        position: 'absolute',
+        zIndex: 1,
     },
 });
 
@@ -45,6 +52,13 @@ export const ToolIcons: FC<Props> = ({
     placement,
 }) => {
     const theme = useTheme();
+    const { toolsStation, cartomancer } = useMobileMachineWard();
+    const translate = useTranslate();
+    const tuningTitle = {
+        n: cartomancer.namespace,
+        t: placement === 'left' ? cartomancer.translationKey.LeftTuning : cartomancer.translationKey.RightTuning,
+    };
+    const tuning = useToolbarTuning(toolsStation, placement, tuningTitle, ToolbarTuningPopup);
     const [{ windowWidth }] = useSubjectState(theme.media$);
     const { len, hasSpacer, toolIconsByPlacement } = useToolIcons(placement);
     const Component = placement === 'left' ? ToolIconLeft : ToolIconRight;
@@ -62,8 +76,20 @@ export const ToolIcons: FC<Props> = ({
     const icons = placement === 'right'
         ? [...toolIconsByPlacement[placement]].reverse()
         : toolIconsByPlacement[placement];
+    const color = placement === 'right' ? 'primary' : 'neutral';
+    const geometry = getToolbarTuningGeometry(
+        height,
+        toolIconGap,
+        height / 2 + toolIconGap - (placement === 'left' ? 3 : 2),
+        (width - 4) / 2 - (placement === 'left' ? 10 : 5) * scale,
+        theme.resolveAppearance('fill-inverse', color).border.width,
+    );
+    const tuningCenter = len === 0 ? width / 2
+        : placement === 'right' ? (width - 4) / 2 + geometry.offset
+        : hasSpacer ? 4 + (width - 4) / 2 - 10 * scale + geometry.offset
+        : width * 0.75;
 
-    if (len === 0) {
+    if (len === 0 && !tuning.available) {
         return null;
     }
 
@@ -105,6 +131,31 @@ export const ToolIcons: FC<Props> = ({
                         </View>
                     );
                 })}
+            {map && tuning.available && (
+                <Button
+                    forwardRef={(element) => { tuning.anchor.current = element; }}
+                    fitContent
+                    color={color}
+                    highlightColor={placement === 'right' ? 'primary' : 'secondary'}
+                    variant="fill-inverse"
+                    highlighted={tuning.active}
+                    accessibilityLabel={translate(tuningTitle)}
+                    accessibilityState={{ expanded: tuning.active }}
+                    tooltip={translate({ n: cartomancer.namespace, t: cartomancer.translationKey.Tuning })}
+                    tooltipPlacement={placement === 'left' ? 'right' : 'left'}
+                    onPress={tuning.toggle}
+                    hitSlop={8}
+                    style={[styles.tuning, {
+                        width: geometry.width,
+                        height: geometry.height,
+                        left: tuningCenter - geometry.width / 2,
+                        ...(placement === 'left'
+                            ? { top: 4 + geometry.inset - geometry.height / 2 }
+                            : { bottom: 4 + geometry.inset - geometry.height / 2 }),
+                        transform: [{ skewX: placement === 'left' ? '-30deg' : '30deg' }],
+                    }]}
+                />
+            )}
         </View>
     );
 };

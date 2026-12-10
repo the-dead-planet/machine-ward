@@ -135,7 +135,7 @@ Follow [test ownership and value rules](.agents/rules/testing.mdc) when adding o
 
 ##### Web checks and CI parity
 
-Run commands from the workspace root. With the application on port 3000 and Storybook on port 6006, `yarn check:web` runs the same source/type checks, unit tests, application Chrome tests, and UI Chrome/Firefox tests as the web workflow. `yarn test:web` runs unit tests only.
+Run commands from the workspace root. With the application on port 3000 and Storybook on port 6006, `yarn check:web` runs the source/type checks, unit tests, application and Route Story Chrome tests, and UI Chrome/Firefox tests. `yarn test:web` runs unit tests only.
 
 | Check | Local and CI command | Target |
 |-------|----------------------|--------|
@@ -145,9 +145,13 @@ Run commands from the workspace root. With the application on port 3000 and Stor
 | Route-story browser tests | `yarn test:e2e:route-story:web --browser chrome` | Dev app on port 3000, including debug recording controls |
 | UI browser tests | `yarn test:e2e:ui:web --browser chrome` and `--browser firefox` | `http://localhost:6006` |
 
-Start `yarn dev:web` and `yarn dev:ui:web` in separate terminals for `yarn check:web`. In CI, the route-story job builds the app in development mode to keep the debug recording controls, then serves that bundle with `yarn preview:web`. The separate application and UI jobs serve production builds with `yarn preview:web` and `yarn preview:ui:web` after `yarn build:web` and `yarn build:ui:web`.
+Start `yarn dev:web` and `yarn dev:ui:web` in separate terminals for `yarn check:web`. To reproduce a CI failure, stop the relevant dev server and serve the same bundle as that job:
 
-Each Cypress runner typechecks its own suite before execution. Keep Cypress globals isolated in each workspace's `cypress/tsconfig.json`; do not add them to application or UI source TypeScript configs. CI runs every discovered spec, so use `yarn check:web` rather than a focused `--spec` run for the complete pre-PR check.
+- Application: `yarn build:web`, then `yarn preview:web`.
+- Route Story: `yarn workspace @the-dead-planet/machine-ward-app-web exec rspack --mode development --config rspack.config.development.ts`, then `yarn preview:web`. The development build includes debug recording controls.
+- UI: `yarn build:ui:web`, then `yarn preview:ui:web`.
+
+Each Cypress runner typechecks its own suite before execution. Keep Cypress globals isolated in each workspace's `cypress/tsconfig.json`; do not add them to application or UI source TypeScript configs. CI runs every discovered spec. Use a focused `--spec` for debugging, not as the final pre-PR check: app layout changes can also break gear specs.
 
 Storybook tests that inspect theme paints must wait for a non-empty resolved appearance variable. A mounted control can appear before theme effects initialize; comparing two unresolved colors can otherwise produce a false pass.
 
