@@ -25,3 +25,18 @@
     border-spacing: 20px;
     text-align: left;
 }
+
+.creators :is(th, td, a) {
+    font-size: 14px;
+}
+
+.creators .catalog-link {
+    --appearance-hover-focus-glyphs-override: var(--appearance-default-glyphs-override, var(--appearance-default-glyphs));
+    text-decoration: none;
+}
+
+.catalog-link .catalog-link-icon {
+    display: inline-flex;
+    margin-inline-start: 0.3em;
+    vertical-align: middle;
+}

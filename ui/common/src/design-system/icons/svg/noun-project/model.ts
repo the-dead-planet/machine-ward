@@ -2,7 +2,8 @@ export interface RegistryEntry {
     id: string;
     title: string;
     creator: string;
+    creatorUrl?: string;
     source: string;
-    href: string;
+    url?: string;
     license: string;
 }

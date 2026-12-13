@@ -2,11 +2,12 @@ import { expect } from 'chai';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { processIcons } from '../../../src/design-system/icons/svg/noun-project/process-icons';
+import { processIcons, readIconPage } from '../../../src/design-system/icons/svg/noun-project/process-icons';
 import { RegistryEntry } from '../../../src/design-system/icons/svg/noun-project/model';
 
 const rawIcon = (creator: string): string =>
     `<svg xmlns="http://www.w3.org/2000/svg"><path fill="black" d="M0 0h10v10H0z"/><text>Created by ${creator} from Noun Project</text></svg>`;
+const attributionLicense = { license: 'CC BY 3.0' };
 
 describe('Icon processing', function () {
     this.timeout(10000);
@@ -31,7 +32,8 @@ describe('Icon processing', function () {
             path.join(directory, 'raw/second.svg'),
             rawIcon('Bob'),
         );
-        processIcons(directory);
+        processIcons(directory, 'first', attributionLicense);
+        processIcons(directory, 'second', attributionLicense);
 
         const registryFile = path.join(directory, 'icon-registry.json');
         const originalRegistry: RegistryEntry[] = JSON.parse(
@@ -74,7 +76,7 @@ describe('Icon processing', function () {
             path.join(directory, 'raw/middle.svg'),
             rawIcon('Dave'),
         );
-        processIcons(directory, 'middle');
+        processIcons(directory, 'middle', attributionLicense);
         const appendedRegistry: RegistryEntry[] = JSON.parse(
             fs.readFileSync(registryFile, 'utf8'),
         );
@@ -92,8 +94,54 @@ describe('Icon processing', function () {
         fs.unlinkSync(path.join(directory, 'raw/middle.svg'));
         processIcons(directory);
         expect(JSON.parse(fs.readFileSync(registryFile, 'utf8'))).to.deep.equal(
-            updatedRegistry,
+            appendedRegistry,
         );
+    });
+
+    it('centers a paid export and preserves its license and source on later runs', () => {
+        fs.writeFileSync(path.join(directory, 'raw/paid.svg'),
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200"><path d="M100 500h800v400H100z"/></svg>');
+        const url = 'https://thenounproject.com/icon/paid-123';
+        expect(() => processIcons(directory, 'paid', { url })).to.throw('Missing verified creator or license');
+        expect(() => processIcons(directory, 'paid', { url: 'https://thenounproject.com.example/icon/paid-123/' }))
+            .to.throw('Expected an HTTPS Noun Project icon URL');
+
+        const creatorUrl = 'https://thenounproject.com/creator/alice/';
+        processIcons(directory, 'paid', { url, creator: 'Alice', creatorUrl, license: 'Royalty-Free' });
+        processIcons(directory, 'paid', { url });
+        processIcons(directory);
+        const entries: RegistryEntry[] = JSON.parse(fs.readFileSync(path.join(directory, 'icon-registry.json'), 'utf8'));
+        expect(entries[0]).to.include({ creator: 'Alice', creatorUrl, url: `${url}/`, license: 'Royalty-Free' });
+        const output = fs.readFileSync(path.join(directory, 'output/paid.svg'), 'utf8');
+        const [left, top, width, height] = output.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+        expect(width).to.equal(height);
+        expect(left + width / 2).to.equal(500);
+        expect(top + height / 2).to.equal(700);
+    });
+
+    it('records the public page metadata without guessing an unrecognized license', async () => {
+        const url = 'https://thenounproject.com/icon/paid-123';
+        const originalFetch = globalThis.fetch;
+        let label = 'Royalty-Free Icon';
+        globalThis.fetch = async (target) => {
+            expect(target).to.equal(`${url}/`);
+            return new Response(`<script type="application/ld+json">{"@type":"ImageObject","creator":{"name":"Alice","url":"https://thenounproject.com/creator/alice/"}}</script><p>PNG &amp; SVG icon formats<br/>${label}</p>`);
+        };
+        try {
+            expect(await readIconPage(url)).to.deep.equal({
+                url: `${url}/`,
+                creator: 'Alice',
+                creatorUrl: 'https://thenounproject.com/creator/alice/',
+                license: 'Royalty-Free',
+            });
+            label = 'Unknown Icon';
+            await readIconPage(url).then(
+                () => expect.fail('Expected lookup to reject an unknown license'),
+                (error: Error) => expect(error.message).to.include('Could not verify the creator and license'),
+            );
+        } finally {
+            globalThis.fetch = originalFetch;
+        }
     });
 
     it('keeps decorated variants at the base icon scale without removing the decoration', () => {
@@ -106,7 +154,8 @@ describe('Icon processing', function () {
                 '<path data-icon-decoration="true" d="M-1 -1L11 11" fill="none" stroke="black" stroke-width="1"/></svg>',
             ),
         );
-        processIcons(directory);
+        processIcons(directory, 'base', attributionLicense);
+        processIcons(directory, 'decorated', attributionLicense);
         const original = fs.readFileSync(
             path.join(directory, 'output/base.svg'),
             'utf8',
