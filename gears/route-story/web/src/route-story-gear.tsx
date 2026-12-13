@@ -1,6 +1,6 @@
 import { combineLatest, Subscription } from 'rxjs';
 import * as maplibregl from "maplibre-gl";
-import { getRoutePlacement, RouteStoryGear } from '@the-dead-planet/machine-ward-gears-route-story-common';
+import { getImageRoutePlacement, RouteStoryGear } from '@the-dead-planet/machine-ward-gears-route-story-common';
 import { RouteLayer } from './layers/RouteLayer';
 import { ImagesLayer } from './images/ImagesLayer';
 import { Player } from './player/Player';
@@ -99,13 +99,13 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
       };
 
       reader.onload = async (e) => {
-         const { data, bitmap, thumbnailBitmap, lngLat, exif, error } = await parseImage(e, file);
+         const { data, bitmap, thumbnailBitmap, lngLat, exif } = await parseImage(e, file);
 
          const nextImages = this.images$.value.slice();
          const index = this.images$.value.findIndex((el) => el.name === file.name);
-         const placement = lngLat
-            ? getRoutePlacement(lngLat, geojson, this.routeGeometryData$.value, getExifTimeEpoch(exif))
-            : null;
+         const placement = getImageRoutePlacement(
+            lngLat, getExifTimeEpoch(exif), geojson, this.routeTimes$.value, this.routeGeometryData$.value,
+         );
 
          nextImages[index] = {
             ...nextImages[index],
@@ -113,7 +113,6 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
             lngLat,
             distanceFraction: placement?.distanceFraction,
             data: { data, bitmap, thumbnailBitmap },
-            error,
          };
 
          this.images$.next(nextImages);

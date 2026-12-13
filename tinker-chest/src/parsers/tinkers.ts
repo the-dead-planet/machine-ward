@@ -43,32 +43,29 @@ export const getExifLngLat = (exif?: ExifLngLat): LngLat | undefined => {
     const { GPSLongitude, GPSLongitudeRef, GPSLatitude, GPSLatitudeRef } = exif;
     if (
         GPSLongitude === undefined ||
-        GPSLongitudeRef === undefined ||
+        (GPSLongitudeRef !== 'E' && GPSLongitudeRef !== 'W') ||
         GPSLatitude === undefined ||
-        GPSLatitudeRef === undefined ||
-        (Array.isArray(GPSLongitude) && Array.isArray(GPSLatitude) && GPSLongitude.concat(GPSLatitude).some(isNaN))
+        (GPSLatitudeRef !== 'N' && GPSLatitudeRef !== 'S')
     ) {
         return;
     }
 
-    if (typeof GPSLongitude === 'number' && typeof GPSLatitude === 'number') {
-        return {
-            lng: GPSLongitude * (GPSLongitudeRef === 'W' ? -1 : 1),
-            lat: GPSLatitude * (GPSLatitudeRef === 'S' ? -1 : 1)
-        };
-    }
-
-    if (Array.isArray(GPSLongitude) && Array.isArray(GPSLatitude)) {
-        return {
-            lng: getLngLatValue(GPSLongitude, GPSLongitudeRef),
-            lat: getLngLatValue(GPSLatitude, GPSLatitudeRef)
-        };
+    const lng = getLngLatValue(GPSLongitude, GPSLongitudeRef);
+    const lat = getLngLatValue(GPSLatitude, GPSLatitudeRef);
+    if (Math.abs(lng) <= 180 && Math.abs(lat) <= 90) {
+        return { lng, lat };
     }
 };
 
-const getLngLatValue = ([deg, min, s]: [number, number, number], ref: string | 'N' | 'S' | 'W' | 'E') => {
-    return (deg + min / 60 + s / 3600) * (ref === 'S' || ref === 'W' ? -1 : 1);
+const getLngLatValue = (value: number | [number, number, number], ref: 'N' | 'S' | 'W' | 'E') => {
+    const degrees = Array.isArray(value)
+        ? readExifNumber(value[0]) + readExifNumber(value[1]) / 60 + readExifNumber(value[2]) / 3600
+        : readExifNumber(value);
+    return degrees * (ref === 'S' || ref === 'W' ? -1 : 1);
 };
+
+const readExifNumber = (value: unknown) =>
+    typeof value === 'number' || value instanceof Number ? Number(value) : NaN;
 
 interface ExifDateTime {
     DateTime?: string;
@@ -96,20 +93,5 @@ export const getExifError = (exif?: ExifLngLat | false | null): string => {
     if ([exif.GPSLongitude, exif.GPSLongitudeRef, exif.GPSLatitude, exif.GPSLatitudeRef].some((el) => el === undefined)) {
         return 'No GPS coordinates in EXIF';
     }
-    if ([exif.GPSLongitudeRef, exif.GPSLatitudeRef].some((el) => !['N', 'S', 'W', 'E'].includes(el as string))) {
-        return 'Unprocessable GPS data in EXIF';
-    }
-    if (
-        (Array.isArray(exif.GPSLongitude) && exif.GPSLongitude?.some((el) => isNaN(el))) ||
-        (Array.isArray(exif.GPSLatitude) && exif.GPSLatitude?.some((el) => isNaN(el)))
-    ) {
-        return 'Unprocessable GPS data in EXIF';
-    }
-    if (
-        (typeof exif.GPSLongitude === 'number' && isNaN(exif.GPSLongitude)) ||
-        (typeof exif.GPSLatitude === 'number' && isNaN(exif.GPSLatitude))
-    ) {
-        return 'Unprocessable GPS data in EXIF';
-    }
-    return "";
+    return getExifLngLat(exif) ? '' : 'Unprocessable GPS data in EXIF';
 };
