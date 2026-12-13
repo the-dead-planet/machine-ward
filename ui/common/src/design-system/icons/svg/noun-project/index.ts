@@ -93,6 +93,8 @@ export { default as TrainSide01 } from './output/train-side-01.svg';
 export { default as TrainSide02 } from './output/train-side-02.svg';
 export { default as UnderConstruction } from './output/under-construction.svg';
 export { default as Upload } from './output/upload.svg';
+export { default as UploadImage } from './output/upload-image.svg';
+export { default as UploadMap } from './output/upload-map.svg';
 export { default as VanSide01 } from './output/van-side-01.svg';
 export { default as VanSide02 } from './output/van-side-02.svg';
 export { default as Walk01 } from './output/walk-01.svg';

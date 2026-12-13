@@ -1,6 +1,6 @@
 import { describe } from "mocha";
 import { expect } from "chai";
-import { getDistanceFractionPercent, getRouteDistanceFraction, getRouteGeometryData, getRoutePlacement, getRoutePlacementPercent, getRouteSourceData, getRouteTimelinePositionForDistanceFraction, getSplineHeading, getRouteLngLatAtDistanceFraction } from "../src/tinkers";
+import { getDistanceFractionPercent, getImageRoutePlacement, getRouteDistanceFraction, getRouteGeometryData, getRoutePlacement, getRoutePlacementPercent, getRouteSourceData, getRouteTimelinePositionForDistanceFraction, getSplineHeading, getRouteLngLatAtDistanceFraction } from "../src/tinkers";
 import { GeoJson } from "@tinker-chest";
 import { defaultRouteStoryState } from "../src";
 import { getSliderMarkerGroups } from "../src/player/player-slider/slider-markers/useSliderMarkerGroups";
@@ -92,6 +92,20 @@ describe("Route story gear", () => {
     });
 
     describe("Route placement", () => {
+        it("uses GPS first, then an on-track capture time, then the first route point", () => {
+            const geometry = getRouteGeometryData(route);
+            const captureTime = startTimeEpoch + 60_000;
+            const photoGPS = { lng: 0.1, lat: 0.1 };
+            expect(getImageRoutePlacement(photoGPS, captureTime, route, routeTimes, geometry))
+                .to.deep.equal(getRoutePlacement(photoGPS, route, geometry, captureTime));
+            expect(getImageRoutePlacement(undefined, captureTime, route, routeTimes, geometry)?.distanceFraction)
+                .to.equal(geometry.lookup[1].lineProgress);
+            for (const unmatchedTime of [undefined, startTimeEpoch - 1, routeTimes.endTimeEpoch + 1]) {
+                expect(getImageRoutePlacement(undefined, unmatchedTime, route, routeTimes, geometry))
+                    .to.deep.equal({ lngLat: { lng: 0, lat: 0 }, distanceFraction: 0 });
+            }
+        });
+
         it("places an image between recorded points", () => {
             const routeGeometryData = getRouteGeometryData(route);
             const placement = getRoutePlacement({ lng: 0.5, lat: 0.5 }, route, routeGeometryData);

@@ -19,6 +19,27 @@ const iconSources = {
     ...otherIcons,
 };
 
+const CatalogLink = ({ href, children }: { href: string; children: string }) => (
+    <LinkText href={href} className={styles["catalog-link"]} aria-label={`${children} (opens in a new tab)`}>
+        {children}
+        <Icon
+            src={Icons.NounProject.ExternalLink}
+            width={12}
+            height={12}
+            className={styles["catalog-link-icon"]}
+        />
+    </LinkText>
+);
+const nounProjectLicenseTerms = "https://thenounproject.com/legal/terms-of-use/#icon-licenses";
+const licenseUrls = new Map([
+    ["CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"],
+    ["Royalty-Free", nounProjectLicenseTerms],
+    ["Royalty-Free License", nounProjectLicenseTerms],
+    ["Noun Studio Royalty-Free Commercial License", nounProjectLicenseTerms],
+    ["Public Domain", "https://creativecommons.org/publicdomain/mark/1.0/"],
+    ["Public Domain (PD)", "https://creativecommons.org/publicdomain/mark/1.0/"],
+]);
+
 const meta = {
     title: "Design System/Icon",
     component: Icon,
@@ -108,10 +129,11 @@ export const IconsWithCreators: Story = {
         <table className={styles.creators}>
             <thead>
                 <tr>
-                    <th scope="col">Image</th>
-                    <th scope="col">Component</th>
+                    <th scope="col">Icon</th>
                     <th scope="col">Name</th>
                     <th scope="col">Creator</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">License</th>
                 </tr>
             </thead>
             <tbody>
@@ -123,17 +145,10 @@ export const IconsWithCreators: Story = {
                                 entry.id.replaceAll("-", "").toLowerCase() ===
                                 iconName.toLowerCase(),
                         );
+                        const licenseUrl = data && licenseUrls.get(data.license);
 
                         return (
                             <tr key={iconName}>
-                                <td>
-                                    <img
-                                        src={src}
-                                        width={20}
-                                        height={20}
-                                        alt={iconName}
-                                    />
-                                </td>
                                 <td>
                                     <Icon
                                         src={src}
@@ -142,26 +157,37 @@ export const IconsWithCreators: Story = {
                                         color="neutral"
                                     />
                                 </td>
-                                <th scope="row">{iconName}</th>
+                                <th scope="row">
+                                    {data?.url ? (
+                                        <CatalogLink href={data.url}>{iconName}</CatalogLink>
+                                    ) : iconName}
+                                </th>
+                                <td>
+                                    {data?.creatorUrl ? (
+                                        <CatalogLink href={data.creatorUrl}>{data.creator}</CatalogLink>
+                                    ) : (data?.creator ?? "—")}
+                                </td>
                                 <td>
                                     {data ? (
-                                        <>
-                                            {data.creator} from{" "}
-                                            <LinkText href={data.href}>
-                                                {data.source}
-                                            </LinkText>
-                                        </>
+                                        <CatalogLink href="https://thenounproject.com/">
+                                            {data.source}
+                                        </CatalogLink>
                                     ) : (
                                         <>
-                                            <LinkText href="https://boxicons.com/icons?free=true">
+                                            <CatalogLink href="https://boxicons.com/icons?free=true">
                                                 Boxicons
-                                            </LinkText>
+                                            </CatalogLink>
                                             {" or "}
-                                            <LinkText href="https://lucide.dev/icons">
+                                            <CatalogLink href="https://lucide.dev/icons">
                                                 Lucide
-                                            </LinkText>
+                                            </CatalogLink>
                                         </>
                                     )}
+                                </td>
+                                <td>
+                                    {licenseUrl ? (
+                                        <CatalogLink href={licenseUrl}>{data.license}</CatalogLink>
+                                    ) : (data?.license ?? "—")}
                                 </td>
                             </tr>
                         );

@@ -1,7 +1,7 @@
-import { clampZeroOne, formatTimeMsAsStandard, GeoJson } from "@tinker-chest";
+import { clampZeroOne, formatTimeMsAsStandard, GeoJson, LngLat } from "@tinker-chest";
 import { PlaybackPacing } from "../animatrix";
 import { RouteTimes } from "../model";
-import { getRouteLngLatAtDistanceFraction, RouteGeometryData, RoutePlacement } from "./source-layers";
+import { getRouteLngLatAtDistanceFraction, getRoutePlacement, RouteGeometryData, RoutePlacement } from "./source-layers";
 
 export const getPlayerSliderStep = (playbackPacing: PlaybackPacing): number => playbackPacing === 'distance' ? 1 : 1000;
 
@@ -66,4 +66,30 @@ export const getRoutePlacementAtPercent = (
 
 export const formatCurrentTimestamp = (progressMs: number, progressPercentage: number): string => {
     return `${formatTimeMsAsStandard(progressMs)} (${progressPercentage.toFixed(0)}%)`;
+};
+
+export const getImageRoutePlacement = (
+    lngLat: LngLat | undefined,
+    photoTime: number | undefined,
+    geojson: GeoJson | undefined,
+    routeTimes: RouteTimes | null,
+    routeGeometryData: RouteGeometryData | null,
+): RoutePlacement | null => {
+    const firstPoint = geojson?.features[0];
+    if (!firstPoint) {
+        return null;
+    }
+    if (lngLat && routeGeometryData) {
+        return getRoutePlacement(lngLat, geojson, routeGeometryData, photoTime);
+    }
+    if (routeTimes && routeTimes.duration > 0 && photoTime !== undefined &&
+        photoTime >= routeTimes.startTimeEpoch && photoTime <= routeTimes.endTimeEpoch) {
+        const progressPercent = getProgressPercentage(photoTime - routeTimes.startTimeEpoch, routeTimes);
+        const placement = getRoutePlacementAtPercent(progressPercent, geojson, routeTimes, routeGeometryData, 'timeline');
+        if (placement) {
+            return placement;
+        }
+    }
+    const [lng, lat] = firstPoint.geometry.coordinates;
+    return { lngLat: { lng, lat }, distanceFraction: 0 };
 };

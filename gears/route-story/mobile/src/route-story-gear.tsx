@@ -1,11 +1,11 @@
 import RNFS from 'react-native-fs';
 import * as Exify from '@lodev09/react-native-exify';
-import { getRoutePlacement, RouteStoryGear } from '@the-dead-planet/machine-ward-gears-route-story-common';
+import { getImageRoutePlacement, RouteStoryGear } from '@the-dead-planet/machine-ward-gears-route-story-common';
 import { RouteLayer } from './layers/RouteLayer';
 import { ImagesLayer } from './images/ImagesLayer';
 import { Player } from './player/Player';
 import { MobileChronoLens, MobileMap } from '@mobile-apparatus';
-import { GeoJson, getExifError, getExifLngLat, getExifTimeEpoch, ParsingResultWithError } from '@tinker-chest';
+import { GeoJson, getExifLngLat, getExifTimeEpoch, ParsingResultWithError } from '@tinker-chest';
 import { MarkerImage, GearApparatus, parsers } from '@apparatus';
 import bbox from "@turf/bbox";
 import { cacheReducedImage, prependFilePrefix, MobileMarkerImageData, resetTempSubfolder, removeCachedImageFiles } from './images/image-parser';
@@ -171,7 +171,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
       let adopted = false;
 
       try {
-         const exif = await Exify.read(file.uri);
+         const exif = await Exify.read(file.uri).catch(() => undefined);
          cached = await cacheReducedImage(file, (error) => {
             this.apparatus.signaliumBureau.addNotice({
                id: 'image-resize',
@@ -192,9 +192,9 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
             return;
          }
          const lngLat = exif ? getExifLngLat(exif) : undefined;
-         const placement = lngLat
-            ? getRoutePlacement(lngLat, geojson, this.routeGeometryData$.value, getExifTimeEpoch(exif))
-            : null;
+         const placement = getImageRoutePlacement(
+            lngLat, getExifTimeEpoch(exif), geojson, this.routeTimes$.value, this.routeGeometryData$.value,
+         );
 
          nextImages[index] = {
             ...nextImages[index],
@@ -206,7 +206,6 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
                fullSize: fullSize ? prependFilePrefix(fullSize) : undefined,
                thumbnail: thumbnail ? prependFilePrefix(thumbnail) : undefined,
             },
-            error: getExifError(exif),
          };
          this.images$.next(nextImages);
          adopted = true;

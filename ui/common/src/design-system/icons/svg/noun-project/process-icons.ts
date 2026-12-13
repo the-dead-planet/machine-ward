@@ -24,8 +24,57 @@ const __dirname = path.dirname(__filename);
 
 const PADDING_Y = 2.5;
 const PADDING_X = 2;
+const ICON_SIZE = 24;
+const NOUN_PROJECT_URL = 'https://thenounproject.com';
+const ICON_URL = /^https:\/\/(?:www\.)?thenounproject\.com(\/icon\/[a-z\d-]+-\d+)\/?$/i;
+const CREATOR_URL = /^https:\/\/(?:www\.)?thenounproject\.com(\/creator\/[\w-]+)\/?$/i;
+const USAGE = 'Usage: yarn icons [foo-bar [icon-url ["Creator" "License"]]]';
 
-function applyPadding(bbox: BBox) {
+type IconMetadata = Partial<Pick<RegistryEntry, 'creator' | 'creatorUrl' | 'url' | 'license'>>;
+
+export async function readIconPage(url: string): Promise<IconMetadata> {
+    const iconPath = url.match(ICON_URL)?.[1];
+    if (!iconPath) {
+        throw new Error('Expected an HTTPS Noun Project icon URL ending in its numeric icon ID.');
+    }
+    const canonicalUrl = `${NOUN_PROJECT_URL}${iconPath}/`;
+    const response = await fetch(canonicalUrl, { redirect: 'error', signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) {
+        throw new Error(`Could not read ${canonicalUrl} (HTTP ${response.status}). ${USAGE}`);
+    }
+    const page = await response.text();
+    const creator = [...page.matchAll(/<script\b[^>]*\btype="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
+        .map((match) => {
+            try {
+                const entry: { '@type'?: string; creator?: { name?: unknown; url?: unknown } } | null = JSON.parse(match[1]);
+                const profile = entry?.creator;
+                return entry?.['@type'] === 'ImageObject' && typeof profile?.name === 'string' && profile.name.trim()
+                    ? { name: profile.name.trim(), url: typeof profile.url === 'string' ? profile.url : undefined }
+                    : undefined;
+            } catch {
+                return undefined;
+            }
+        }).find(Boolean);
+    const license = page.match(/<br\s*\/?>\s*(Royalty-Free|Public Domain) Icon\s*<\/p>/i)?.[1];
+    if (!creator || !license) {
+        throw new Error(`Could not verify the creator and license on ${canonicalUrl}. ${USAGE}`);
+    }
+    return { url: canonicalUrl, creator: creator.name, creatorUrl: creator.url, license };
+}
+
+function applyPadding(bbox: BBox, square: boolean): BBox {
+    if (square) {
+        const size = Math.max(
+            bbox.width * ICON_SIZE / (ICON_SIZE - 2 * PADDING_X),
+            bbox.height * ICON_SIZE / (ICON_SIZE - 2 * PADDING_Y),
+        );
+        return {
+            x: bbox.x + (bbox.width - size) / 2,
+            y: bbox.y + (bbox.height - size) / 2,
+            width: size,
+            height: size,
+        };
+    }
     return {
         x: bbox.x - PADDING_X,
         y: bbox.y - PADDING_Y,
@@ -38,7 +87,7 @@ function toViewBox(b: BBox) {
     return `${b.x} ${b.y} ${b.width} ${b.height}`;
 }
 
-function extractCreator(ast: INode): string {
+function extractCreator(ast: INode): string | undefined {
     const chunks: string[] = [];
 
     function walk(node: INode) {
@@ -79,7 +128,7 @@ function extractCreator(ast: INode): string {
         full.match(/Created\s+by\s+(.+?)\s+from/i) ||
         full.match(/by\s+(.+?)\s+from/i);
 
-    return match?.[1]?.trim() ?? "Unknown Artist";
+    return match?.[1]?.trim();
 }
 
 function stripText(node: INode): INode {
@@ -117,20 +166,27 @@ function toSVG(ast: INode) {
     return `<svg xmlns="http://www.w3.org/2000/svg">\n${inner}\n</svg>`;
 }
 
-function computeViewBox(svg: string) {
+function computeViewBox(svg: string, square: boolean) {
     const resvg = new Resvg(svg);
     const bbox = resvg.getBBox();
     if (!bbox) {
         throw new Error("Could not compute bounding box");
     }
-    const padded = applyPadding(bbox);
+    const padded = applyPadding(bbox, square);
 
     return toViewBox(padded);
 }
 
-export function processIcons(directory: string, iconName?: string): void {
+export function processIcons(directory: string, iconName?: string, metadata?: IconMetadata): void {
     if (iconName !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(iconName)) {
         throw new Error('Expected an icon name such as foo-bar, without a path or .svg extension.');
+    }
+    if (metadata && !iconName) {
+        throw new Error(USAGE);
+    }
+    const iconPath = metadata?.url?.match(ICON_URL)?.[1];
+    if (metadata?.url !== undefined && !iconPath) {
+        throw new Error('Expected an HTTPS Noun Project icon URL ending in its numeric icon ID.');
     }
 
     const rawDirectory = path.join(directory, 'raw');
@@ -142,16 +198,27 @@ export function processIcons(directory: string, iconName?: string): void {
     if (iconName && !fs.existsSync(path.join(rawDirectory, files[0]))) {
         throw new Error(`Icon not found: raw/${iconName}.svg`);
     }
-    const registry: RegistryEntry[] = iconName && fs.existsSync(registryFile)
+    const previousEntries: RegistryEntry[] = fs.existsSync(registryFile)
         ? JSON.parse(fs.readFileSync(registryFile, 'utf8'))
         : [];
+    const registry = new Map(previousEntries.map((entry) => [entry.id, entry]));
 
     fs.mkdirSync(outputDirectory, { recursive: true });
 
     for (const file of files) {
         const raw = fs.readFileSync(path.join(rawDirectory, file), 'utf8');
         let ast = parseSync(raw);
-        const creator = extractCreator(ast);
+        const embeddedCreator = extractCreator(ast);
+        const id = path.basename(file, '.svg');
+        const previous = registry.get(id);
+        const url = iconPath ? `${NOUN_PROJECT_URL}${iconPath}/` : previous?.url;
+        const creator = metadata?.creator?.trim() || (previous?.url ? previous.creator : embeddedCreator || previous?.creator);
+        const creatorPath = (metadata?.creatorUrl ?? (previous?.creator === creator && previous?.url === url ? previous?.creatorUrl : undefined))
+            ?.match(CREATOR_URL)?.[1];
+        const license = metadata?.license?.trim() || previous?.license;
+        if (!creator || !license || (creator === 'Unknown Artist' && (metadata || !previous))) {
+            throw new Error(`Missing verified creator or license for ${file}. ${USAGE}`);
+        }
 
         ast = stripText(ast);
         ast = stripColors(ast);
@@ -160,7 +227,7 @@ export function processIcons(directory: string, iconName?: string): void {
             ...ast,
             children: ast.children.filter((node) => node.attributes?.['data-icon-decoration'] !== 'true'),
         };
-        const viewBox = computeViewBox(toSVG(sizingAst));
+        const viewBox = computeViewBox(toSVG(sizingAst), !embeddedCreator);
         for (const node of ast.children) {
             delete node.attributes?.['data-icon-decoration'];
         }
@@ -170,33 +237,36 @@ export function processIcons(directory: string, iconName?: string): void {
 
         fs.writeFileSync(path.join(outputDirectory, file), finalSvg);
 
-        const id = path.basename(file, '.svg');
-        const entry: RegistryEntry = {
+        registry.set(id, {
             id,
             title: id.replace(/-/g, ' '),
             creator,
+            creatorUrl: creatorPath ? `${NOUN_PROJECT_URL}${creatorPath}/` : undefined,
             source: 'The Noun Project',
-            href: 'https://thenounproject.com',
-            license: 'CC BY 3.0',
-        };
-        const existingIndex = registry.findIndex(existing => existing.id === id);
-        if (existingIndex === -1) {
-            registry.push(entry);
-        } else {
-            registry[existingIndex] = entry;
-        }
+            url,
+            license,
+        });
 
         console.info(`✔ ${file} (${creator})`);
     }
 
-    registry.sort((first, second) => first.id.localeCompare(second.id, 'en'));
-    fs.writeFileSync(registryFile, JSON.stringify(registry, null, 2));
+    const entries = [...registry.values()].sort((first, second) => first.id.localeCompare(second.id, 'en'));
+    fs.writeFileSync(registryFile, JSON.stringify(entries, null, 2));
     console.info('\nDone.');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-    if (process.argv.length > 3) {
-        throw new Error('Usage: yarn icons [foo-bar]');
+async function main(): Promise<void> {
+    const [iconName, url, creator, license, ...extra] = process.argv.slice(2);
+    if (extra.length || (creator !== undefined && (!creator.trim() || !license?.trim()))) {
+        throw new Error(USAGE);
     }
-    processIcons(__dirname, process.argv[2]);
+    const metadata = url === undefined ? undefined : creator === undefined ? await readIconPage(url) : { url, creator, license };
+    processIcons(__dirname, iconName, metadata);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+    main().catch((error: unknown) => {
+        console.error(error instanceof Error ? error.message : error);
+        process.exitCode = 1;
+    });
 }

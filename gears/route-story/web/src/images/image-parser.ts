@@ -1,7 +1,7 @@
 import EXIF from 'exif-js';
 import { ExifData, glitchmitter } from '@apparatus';
 import { FULL_SIZE_IMAGE_SIZE, MAP_THUMBNAIL_SIZE   } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { getExifError, getExifLngLat, LngLat } from "@tinker-chest";
+import { getExifLngLat, LngLat } from "@tinker-chest";
 import { getResizeDimensions } from "@the-dead-planet/machine-ward-gears-route-story-common/src/file-parser";
 
 export interface WebMarkerImageData {
@@ -18,11 +18,15 @@ export const parseImage = async (
     bitmap?: ImageBitmap;
     thumbnailBitmap?: ImageBitmap;
     exif?: ExifData;
-    error?: string;
     lngLat?: LngLat;
 }> => {
     const buffer = await file.arrayBuffer();
-    const exif = EXIF.readFromBinaryFile(buffer) as false | ExifData;
+    let exif: ExifData | undefined;
+    try {
+        exif = (EXIF.readFromBinaryFile(buffer) as false | ExifData) || undefined;
+    } catch {
+        // A decodable photo can still have unreadable metadata.
+    }
 
     let bitmap: ImageBitmap | undefined;
     let thumbnailBitmap: ImageBitmap | undefined;
@@ -40,9 +44,8 @@ export const parseImage = async (
         data: e.target?.result?.toString(),
         bitmap,
         thumbnailBitmap,
-        exif: exif || undefined,
-        lngLat: getExifLngLat(exif || undefined),
-        error: getExifError(exif),
+        exif,
+        lngLat: getExifLngLat(exif),
     };
 };
 

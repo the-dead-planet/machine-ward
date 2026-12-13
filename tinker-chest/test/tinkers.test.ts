@@ -56,5 +56,14 @@ describe("Tinker chest", () => {
                 GPSLatitude: 38.715
             })).to.equal(undefined);
         });
+
+        it("ignores GPS tags blanked by the Android picker", () => {
+            expect(getExifLngLat({
+                GPSLongitude: [NaN, NaN, NaN],
+                GPSLongitudeRef: '\u0000',
+                GPSLatitude: [NaN, NaN, NaN],
+                GPSLatitudeRef: '\u0000',
+            })).to.equal(undefined);
+        });
     });
 });
