@@ -92,3 +92,9 @@ Available weights vary by font. Web may synthesize weights; mobile selects the n
 `usage` selects `header`, `body`, `label`, or `caption`. Use `<Text usage="label">` for compact display labels; it renders a `<span>` on web. Use `<Label>` for form labels. Optional `variant` selects the <a href="./?path=/docs/design-system-appearance--docs" target="_top" style={{ textDecoration: 'underline' }}>appearance policy</a>'s glyph color and weight without painting a background or border; omitting it preserves the default/inherited treatment. `shade` and `highlightShade` override glyph shades. Links follow the <a href="./?path=/docs/design-system-appearance--docs#appearance-states" target="_top" style={{ textDecoration: 'underline' }}>shared interaction states</a>.
 
 <Canvas of={TypographyStories.Gallery} />
+
+<h2 id="links">Links</h2>
+
+- Use links for navigation and buttons for actions. Make the link text describe the destination.
+- Underline links in prose. In dense tables and menus, use a visible trailing navigation icon instead of an underline, including on hover and focus. Do not rely on color or hover alone to distinguish links from plain text. Keep the keyboard focus indicator visible.
+- Use `NavigateTo` for same-origin navigation and `ExternalLink` for another origin or a link that opens a new tab. Keep the icon decorative; if a link opens a new tab, communicate that in text available to assistive technology.
