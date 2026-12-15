@@ -7,7 +7,7 @@ const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] 
     "recording-camera-configuration": 'Настройки камеры записи',
     "custom-preset": 'Своя настройка',
     "preset-classic": 'Классика',
-    "rename-route": 'Переименовать маршрут',
+    "rename": 'Переименовать',
     "images": 'Изображения',
     "shape": 'Форма',
     "square": 'Квадрат',
@@ -84,6 +84,19 @@ const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] 
     "timing": 'Время',
     "playback-duration-configuration": 'Настройка длительности воспроизведения',
     "camera": 'Камера',
+    'upload-photos': 'Добавить фотографии',
+    'acquire-target': 'Показать маршрут',
+    'upload-gps': 'Загрузить GPS',
+    'upload-images': 'Загрузить фото',
+    'restore-photos': 'Восстановить автоматическое размещение фотографий',
+    'combine-tracks': 'Импортировать ещё один трек',
+    'stitch-tracks': 'Соединить треки',
+    'replace-track': 'Заменить трек',
+    'apply-track-import': 'Применить',
+    'stitch-before': 'Новый трек будет перед текущим.',
+    'stitch-after': 'Новый трек будет после текущего.',
+    'replace-track-hint': 'Заменяет текущий трек.',
+    'stitch-unavailable': 'Время треков пересекается или точки соединения не совпадают.',
 };
 
 export default ru;

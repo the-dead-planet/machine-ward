@@ -7,7 +7,7 @@ const nl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['nl'] 
     "recording-camera-configuration": 'Camera-instellingen voor opname',
     "custom-preset": 'Aangepast',
     "preset-classic": 'Klassiek',
-    "rename-route": 'Route hernoemen',
+    "rename": 'Hernoemen',
     "images": 'Afbeeldingen',
     "shape": 'Vorm',
     "square": 'Vierkant',
@@ -84,6 +84,19 @@ const nl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['nl'] 
     "timing": 'Timing',
     "playback-duration-configuration": 'Instellingen voor afspeelduur',
     "camera": 'Camera',
+    'upload-photos': 'Foto’s toevoegen',
+    'acquire-target': 'Route centreren',
+    'upload-gps': 'GPS laden',
+    'upload-images': 'Foto’s laden',
+    'restore-photos': 'Automatische fotoposities herstellen',
+    'combine-tracks': 'Nog een track importeren',
+    'stitch-tracks': 'Tracks samenvoegen',
+    'replace-track': 'Track vervangen',
+    'apply-track-import': 'Toepassen',
+    'stitch-before': 'De nieuwe track komt vóór de huidige track.',
+    'stitch-after': 'De nieuwe track komt na de huidige track.',
+    'replace-track-hint': 'Vervangt de huidige track.',
+    'stitch-unavailable': 'De tijden overlappen of de aansluitpunten komen niet overeen.',
 };
 
 export default nl;

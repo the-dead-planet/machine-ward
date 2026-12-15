@@ -7,7 +7,7 @@ const de: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['de'] 
     "recording-camera-configuration": 'Kameraeinstellungen für die Aufnahme',
     "custom-preset": 'Benutzerdefiniert',
     "preset-classic": 'Klassisch',
-    "rename-route": 'Route umbenennen',
+    "rename": 'Umbenennen',
     "images": 'Bilder',
     "shape": 'Form',
     "square": 'Quadrat',
@@ -84,6 +84,19 @@ const de: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['de'] 
     "timing": 'Zeit',
     "playback-duration-configuration": 'Einstellungen zur Wiedergabedauer',
     "camera": 'Kamera',
+    'upload-photos': 'Fotos hinzufügen',
+    'acquire-target': 'Ziel erfassen',
+    'upload-gps': 'GPS laden',
+    'upload-images': 'Bilder laden',
+    'restore-photos': 'Automatische Fotopositionen wiederherstellen',
+    'combine-tracks': 'Weitere Strecke importieren',
+    'stitch-tracks': 'Strecken verbinden',
+    'replace-track': 'Strecke ersetzen',
+    'apply-track-import': 'Anwenden',
+    'stitch-before': 'Die neue Strecke wird vorangestellt.',
+    'stitch-after': 'Die neue Strecke wird angehängt.',
+    'replace-track-hint': 'Ersetzt die aktuelle Strecke.',
+    'stitch-unavailable': 'Die Zeiten überlappen sich oder die gemeinsamen Endpunkte stimmen nicht überein.',
 };
 
 export default de;

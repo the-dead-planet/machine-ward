@@ -7,7 +7,7 @@ const it: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['it'] 
     "recording-camera-configuration": 'Configurazione della videocamera di registrazione',
     "custom-preset": 'Personalizzata',
     "preset-classic": 'Classica',
-    "rename-route": 'Rinomina percorso',
+    "rename": 'Rinomina',
     "images": 'Immagini',
     "shape": 'Forma',
     "square": 'Quadrato',
@@ -84,6 +84,19 @@ const it: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['it'] 
     "timing": 'Tempi',
     "playback-duration-configuration": 'Configurazione della durata di riproduzione',
     "camera": 'Fotocamera',
+    'upload-photos': 'Aggiungi foto',
+    'acquire-target': 'Centra percorso',
+    'upload-gps': 'Carica GPS',
+    'upload-images': 'Carica immagini',
+    'restore-photos': 'Ripristina la posizione automatica delle foto',
+    'combine-tracks': 'Importa un altro percorso',
+    'stitch-tracks': 'Unisci i percorsi',
+    'replace-track': 'Sostituisci percorso',
+    'apply-track-import': 'Applica',
+    'stitch-before': 'Il nuovo percorso precederà quello attuale.',
+    'stitch-after': 'Il nuovo percorso seguirà quello attuale.',
+    'replace-track-hint': 'Sostituisce il percorso attuale.',
+    'stitch-unavailable': 'Gli orari si sovrappongono o i punti di raccordo non coincidono.',
 };
 
 export default it;

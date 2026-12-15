@@ -7,7 +7,7 @@ const pl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['pl'] 
     "recording-camera-configuration": 'Ustawienia kamery nagrywania',
     "custom-preset": 'Własne',
     "preset-classic": 'Klasyczne',
-    "rename-route": 'Zmień nazwę trasy',
+    "rename": 'Zmień nazwę',
     "images": 'Obrazy',
     "shape": 'Kształt',
     "square": 'Kwadrat',
@@ -84,6 +84,19 @@ const pl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['pl'] 
     "timing": 'Czas',
     "playback-duration-configuration": 'Ustawienia czasu odtwarzania',
     "camera": 'Kamera',
+    'upload-photos': 'Dodaj zdjęcia',
+    'acquire-target': 'Pokaż trasę',
+    'upload-gps': 'Wczytaj GPS',
+    'upload-images': 'Wczytaj zdjęcia',
+    'restore-photos': 'Przywróć automatyczne rozmieszczenie zdjęć',
+    'combine-tracks': 'Importuj kolejny ślad',
+    'stitch-tracks': 'Połącz ślady',
+    'replace-track': 'Zastąp ślad',
+    'apply-track-import': 'Zastosuj',
+    'stitch-before': 'Nowy ślad znajdzie się przed obecnym.',
+    'stitch-after': 'Nowy ślad znajdzie się po obecnym.',
+    'replace-track-hint': 'Zastępuje bieżący ślad.',
+    'stitch-unavailable': 'Czasy nakładają się lub punkty połączenia się różnią.',
 };
 
 export default pl;

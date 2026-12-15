@@ -153,6 +153,19 @@ export interface RouteStoryFile {
 }
 
 export enum RouteStoryTranslationKey {
+    UploadPhotos = 'upload-photos',
+    AcquireTarget = 'acquire-target',
+    UploadGps = 'upload-gps',
+    UploadImages = 'upload-images',
+    RestorePhotos = 'restore-photos',
+    CombineTracks = 'combine-tracks',
+    StitchTracks = 'stitch-tracks',
+    ReplaceTrack = 'replace-track',
+    ApplyTrackImport = 'apply-track-import',
+    StitchBefore = 'stitch-before',
+    StitchAfter = 'stitch-after',
+    ReplaceTrackHint = 'replace-track-hint',
+    StitchUnavailable = 'stitch-unavailable',
     Images = 'images',
     Shape = 'shape',
     Square = 'square',
@@ -165,7 +178,7 @@ export enum RouteStoryTranslationKey {
     NextImages = 'next-images',
     Player = 'player',
     NoName = 'no-name',
-    RenameRoute = 'rename-route',
+    Rename = 'rename',
     UploadFile = 'upload-file',
     ReplaceFile = 'replace-file',
     PurgeStory = 'purge-story',

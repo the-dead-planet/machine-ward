@@ -7,7 +7,7 @@ const fr: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['fr'] 
     "recording-camera-configuration": 'Configuration de la caméra d’enregistrement',
     "custom-preset": 'Personnalisé',
     "preset-classic": 'Classique',
-    "rename-route": 'Renommer l’itinéraire',
+    "rename": 'Renommer',
     "images": 'Images',
     "shape": 'Forme',
     "square": 'Carré',
@@ -84,6 +84,19 @@ const fr: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['fr'] 
     "timing": 'Durées',
     "playback-duration-configuration": 'Réglage de la durée de lecture',
     "camera": 'Caméra',
+    'upload-photos': 'Ajouter des photos',
+    'acquire-target': 'Cibler le trajet',
+    'upload-gps': 'Importer GPS',
+    'upload-images': 'Importer images',
+    'restore-photos': 'Rétablir le placement automatique des photos',
+    'combine-tracks': 'Importer un autre trajet',
+    'stitch-tracks': 'Raccorder les trajets',
+    'replace-track': 'Remplacer le trajet',
+    'apply-track-import': 'Appliquer',
+    'stitch-before': 'Le nouveau trajet précédera le trajet actuel.',
+    'stitch-after': 'Le nouveau trajet suivra le trajet actuel.',
+    'replace-track-hint': 'Remplace le trajet actuel.',
+    'stitch-unavailable': 'Les horaires se chevauchent ou les points de raccord diffèrent.',
 };
 
 export default fr;
