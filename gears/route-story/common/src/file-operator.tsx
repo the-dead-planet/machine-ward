@@ -1,12 +1,22 @@
 import { BehaviorSubject } from "rxjs";
-import { parsers, FileToGeoJSONParser, ChronoLens } from "@apparatus";
-import { GeoJson, getNext } from "@tinker-chest";
+import { parsers, FileToGeoJSONParser, ChronoLens, MarkerImage } from "@apparatus";
+import { GeoJson, getExifTimeEpoch, ParsingResultWithError } from "@tinker-chest";
 import { RouteStoryGear } from "./route-story-gear";
-import { RouteStoryFile } from "./model";
+import { RouteStoryFile, TrackImportChoice } from "./model";
+import { getImageRoutePlacement } from "./tinkers/player";
+import { getTrackStitchPlan, getTrackTimeRange, stitchTracks } from "./tinkers/track-stitch";
+
+const IMAGE_PLACEMENT_BATCH_MS = 8;
 
 export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends RouteStoryFile, TImageData> {
     private gear: RouteStoryGear<TMap, TChronoLens, TFile, TImageData>;
+    private nextImageId = 0;
     public isLoading$ = new BehaviorSubject(false);
+    public pendingTrack$ = new BehaviorSubject<{
+        current: GeoJson;
+        incoming: ParsingResultWithError & { geojson: GeoJson };
+        stitch: ReturnType<typeof getTrackStitchPlan>;
+    } | null>(null);
 
     public constructor(
         gear: RouteStoryGear<TMap, TChronoLens, TFile, TImageData>,
@@ -24,11 +34,11 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
         });
     };
 
-    public uploadFile = async (files: TFile[], map: TMap) => {
+    public uploadFile = async (files: TFile[], map: TMap | undefined, kind?: 'track' | 'image') => {
+        if (!files.length || this.isLoading$.value || this.pendingTrack$.value) {
+            return;
+        }
         try {
-            if (files.length === 0) {
-                return;
-            }
             this.isLoading$.next(true);
             let currentGeojson: GeoJson | undefined = this.gear.data$.value.geojson;
             let geojsonFile: TFile | undefined = undefined;
@@ -39,29 +49,48 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
                 if (!file.name) {
                     continue;
                 }
-                if (file.type?.includes('image')) {
+                if (kind !== 'track' && (file.type?.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(file.name))) {
                     imageFiles.push(file);
-                } else if (geoExtensions.some((ext) => file.name!.endsWith(ext))) {
+                } else if (kind !== 'image' && geoExtensions.some((ext) => file.name!.toLowerCase().endsWith(ext))) {
                     geojsonFile = file;
+                } else {
+                    this.onError(new Error(`Unsupported file: ${file.name}`));
                 }
             }
 
             if (geojsonFile) {
-                this.gear.data$.next({});
-                const text = await this.gear.fileToText(geojsonFile).catch((error: Error) => {
-                    this.onError(error);
-                    this.isLoading$.next(false);
-                }) ?? '';
+                const text = await this.gear.fileToText(geojsonFile);
                 const result = await parsers
-                    .get(FileToGeoJSONParser.getFileExtension(geojsonFile.name!))
+                    .get(FileToGeoJSONParser.getFileExtension(geojsonFile.name!.toLowerCase()))
                     ?.parse(text);
-
-                this.gear.data$.next(result ?? { error: new Error('No parser found for file.') });
-                currentGeojson = result?.geojson;
-                this.gear.fitBoundsHandler(map, result?.boundingBox);
+                const geojson = result?.geojson;
+                const incomingTimes = geojson && getTrackTimeRange(geojson);
+                if (!result || !geojson || result.error || !incomingTimes) {
+                    throw result?.error ?? new Error('The track must contain valid, chronological timestamps.');
+                }
+                if (currentGeojson) {
+                    this.pendingTrack$.next({
+                        current: currentGeojson,
+                        incoming: { ...result, geojson },
+                        stitch: getTrackStitchPlan(currentGeojson, geojson, incomingTimes),
+                    });
+                } else {
+                    await this.applyTrack(result, map);
+                    currentGeojson = geojson;
+                }
             }
 
-            imageFiles.forEach((file) => this.gear.readImage(file, currentGeojson));
+            for (const file of imageFiles) {
+                const imageId = this.nextImageId++;
+                const { images$ } = this.gear;
+                images$.next([...images$.value, { id: imageId, name: file.name!, progress: 0 }]);
+                try {
+                    await this.gear.readImage(file, imageId, currentGeojson);
+                } catch (error) {
+                    this.updateImageError(imageId, error instanceof Error ? error.message : String(error));
+                    this.onError(error instanceof Error ? error : new Error(String(error)));
+                }
+            }
         } catch (err) {
             this.onError(err as Error);
         } finally {
@@ -69,34 +98,70 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
         }
     };
 
-    public pushInitialImage = (fileName: string) => {
-        const current = this.gear.images$.value;
-        const nextImages = current
-            .filter((el) => el.name !== fileName)
-            .concat([{
-                id: getNext(current.map((el) => el.id)),
-                name: fileName,
-                progress: 0
-            }]);
-
-        this.gear.images$.next(nextImages);
+    private applyTrack = async (result: ParsingResultWithError, map: TMap | undefined) => {
+        this.gear.setImportedTrack(result);
+        if (map !== undefined) {
+            this.gear.fitBoundsHandler(map, result.boundingBox);
+        }
+        await this.restoreImagePlacement();
     };
 
-    public updateImageProgress = (fileName: string, progress: number) => {
-        const current = this.gear.images$.value;
-        const nextImages = current.slice();
-        const index = current.findIndex((el) => el.name === fileName);
-        nextImages[index] = { ...nextImages[index], progress: Number(progress.toFixed(0)) };
-
-        this.gear.images$.next(nextImages);
+    public resolveTrack = async (choice: TrackImportChoice, map: TMap) => {
+        const pending = this.pendingTrack$.value;
+        this.pendingTrack$.next(null);
+        const current = this.gear.data$.value;
+        if (!pending || pending.current !== current.geojson || choice === 'cancel') {
+            return;
+        }
+        try {
+            if (choice === 'replace') {
+                await this.applyTrack(pending.incoming, map);
+            } else if (pending.stitch) {
+                await this.applyTrack({ ...current, ...stitchTracks(pending.current, pending.incoming.geojson, pending.stitch) }, map);
+            }
+        } catch (error) {
+            this.onError(error instanceof Error ? error : new Error(String(error)));
+        }
     };
 
-    public updateImageError = (fileName: string, message?: string) => {
-        const current = this.gear.images$.value;
-        const nextImages = current.slice();
-        const index = current.findIndex((el) => el.name === fileName);
-        nextImages[index] = { ...nextImages[index], error: message ?? 'Cannot read file' };
+    public restoreImagePlacement = async () => {
+        const { data$, routeTimes$, routeGeometryData$, images$ } = this.gear;
+        const { geojson } = data$.value;
+        const routeTimes = routeTimes$.value;
+        const routeGeometry = routeGeometryData$.value;
+        const loadedImages = images$.value.filter((image) => image.data);
+        const placements = new Map<MarkerImage<TImageData>, number | undefined>();
+        let batchDeadline = 0;
+        for (const image of loadedImages) {
+            if (Date.now() >= batchDeadline) {
+                await new Promise<void>((resolve) => setTimeout(resolve, 0));
+                if (data$.value.geojson !== geojson) {
+                    return;
+                }
+                batchDeadline = Date.now() + IMAGE_PLACEMENT_BATCH_MS;
+            }
+            const placement = getImageRoutePlacement(image.lngLat, getExifTimeEpoch(image.exif), geojson, routeTimes, routeGeometry);
+            placements.set(image, placement?.distanceFraction);
+        }
+        if (placements.size) {
+            images$.next(images$.value.map((image) => placements.has(image) ? { ...image, distanceFraction: placements.get(image) } : image));
+        }
+    };
 
+    public updateImageProgress = (imageId: number, progress: number) =>
+        this.updateImage(imageId, { progress: Math.round(progress) });
+
+    public updateImageError = (imageId: number, message = 'Cannot read file') =>
+        this.updateImage(imageId, { error: message });
+
+    private updateImage = (imageId: number, update: { progress?: number; error?: string }) => {
+        const current = this.gear.images$.value;
+        const index = current.findIndex((image) => image.id === imageId);
+        if (index < 0) {
+            return;
+        }
+        const nextImages = current.slice();
+        nextImages[index] = { ...current[index], ...update };
         this.gear.images$.next(nextImages);
     }
 }

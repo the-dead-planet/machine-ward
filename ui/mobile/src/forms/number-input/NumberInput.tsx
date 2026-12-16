@@ -85,6 +85,9 @@ export const NumberInput: FC<NumberInputProps> = ({
     autoSelect = false,
     commitOnBlur = false,
     showStepControls = true,
+    stepControlGap = 0,
+    stepControlIconSize,
+    stepControlMinHeight = 0,
     stepTooltips,
     stepTooltipPlacement,
 }) => {
@@ -109,6 +112,9 @@ export const NumberInput: FC<NumberInputProps> = ({
         highlightGlyphsShade,
     );
     const controlSize = theme.sizes.control[size];
+    const fieldHeight = showStepControls
+        ? Math.max(controlSize.height, 2 * (stepControlMinHeight + appearance.border.width)) + stepControlGap
+        : controlSize.height;
     const incrementDisabled = disabled || getNextNumberStep(value, step ?? 1, min, max, clampToBounds) === undefined;
     const decrementDisabled = disabled || getNextNumberStep(value, -(step ?? 1), min, max, clampToBounds) === undefined;
     const stepRepeat = useStepRepeat({
@@ -152,7 +158,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                         backgroundColor: appearance.surface,
                         borderColor: appearance.border.color,
                         borderWidth: appearance.border.width,
-                        height: controlSize.height,
+                        height: fieldHeight,
                         outlineStyle: "solid",
                         outlineWidth: focused ? 2 : 0,
                         outlineOffset: 2,
@@ -210,11 +216,17 @@ export const NumberInput: FC<NumberInputProps> = ({
                         collapsable={tooltipAnchorRef ? false : undefined}
                         style={[
                             styles.steppers,
-                            { borderLeftColor: appearance.border.color, borderLeftWidth: appearance.border.width },
+                            {
+                                gap: stepControlGap,
+                                minWidth: stepControlIconSize === undefined ? undefined : controlSize.iconSize + styles.stepper.paddingHorizontal * 2,
+                                borderLeftColor: appearance.border.color,
+                                borderLeftWidth: appearance.border.width,
+                            },
                         ]}
                     >
                         <Button
                             icon={Icons.NounProject.ChevronDownSingle}
+                            iconSize={stepControlIconSize}
                             iconRotateZ={180}
                             color={color}
                             highlightColor={highlightColor}
@@ -237,6 +249,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                         />
                         <Button
                             icon={Icons.NounProject.ChevronDownSingle}
+                            iconSize={stepControlIconSize}
                             color={color}
                             highlightColor={highlightColor}
                             highlightGlyphsShade={highlightGlyphsShade}

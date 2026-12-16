@@ -97,7 +97,7 @@ describe('Mobile rig content', () => {
         expect(screen.getByText('route.gpx')).toHaveStyle({ color: ghostColor });
         expect(screen.getByText('route.gpx')).toHaveProp('numberOfLines', 1);
         expect(screen.getByText('route.gpx')).toHaveProp('ellipsizeMode', 'middle');
-        expect(screen.getByText('route.gpx')).toHaveStyle({ flexGrow: 1, flexShrink: 1 });
+        expect(screen.getByText('route.gpx')).toHaveStyle({ flexShrink: 1 });
         expect(screen.getByText('route.gpx')).not.toHaveStyle({ flex: 1 });
         expect(jest.mocked(Icon).mock.lastCall?.[0].color).toBe(ghostColor);
         await screen.rerender(content(false));
@@ -117,6 +117,10 @@ describe('Mobile rig content', () => {
                     fileLabel="Upload"
                     noNameLabel="No file"
                     renameLabel="Rename route"
+                    renameInputProps={{
+                        variant: "fill-translucent",
+                        placeholder: "New name",
+                    }}
                     onUpload={() => undefined}
                     onRename={rename}
                 />
@@ -128,6 +132,7 @@ describe('Mobile rig content', () => {
         await fireEvent.press(screen.getByRole('button', { name: 'Rename route' }));
         const editor = screen.getByLabelText('Rename route');
         expect(editor).toHaveDisplayValue('route.gpx');
+        expect(editor).toHaveProp('placeholder', 'New name');
         expect(screen.queryByRole('button', { name: 'Rename route' })).toBeNull();
         await fireEvent(editor, 'submitEditing', { nativeEvent: { text: ' Evening walk ' } });
         expect(onRename).toHaveBeenCalledWith('Evening walk');

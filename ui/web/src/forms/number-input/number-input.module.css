@@ -21,14 +21,18 @@
 }
 
 .field {
-    height: var(--size-control-height);
+    --field-border-width: var(--appearance-default-border-width);
+    height: calc(
+        max(var(--size-control-height), 2 * var(--number-input-step-control-min-height) + 2 * var(--field-border-width))
+        + var(--number-input-step-control-gap)
+    );
     display: flex;
     align-items: stretch;
     box-sizing: border-box;
     overflow: hidden;
     border-radius: 0;
     background-color: var(--appearance-default-surface);
-    border: var(--appearance-default-border-width) solid
+    border: var(--field-border-width) solid
         var(--appearance-default-border);
     backdrop-filter: var(--appearance-backdrop-filter);
     transition:
@@ -93,11 +97,17 @@
 }
 
 .steppers {
+    --stepper-padding-inline: 2px;
     min-width: var(--size-control-icon-size);
     display: flex;
     flex-direction: column;
+    gap: var(--number-input-step-control-gap);
     flex-shrink: 0;
     border-left: 1px solid var(--appearance-default-border);
+}
+
+.steppers[data-custom-step-icon-size] {
+    min-width: calc(var(--size-control-icon-size) + 2 * var(--stepper-padding-inline));
 }
 
 .container[data-appearance-variant="ghost"] .steppers {
@@ -115,7 +125,7 @@
     justify-content: center;
     min-width: 0;
     min-height: 0;
-    padding: 0 2px;
+    padding: 0 var(--stepper-padding-inline);
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -147,7 +157,7 @@
     & .field {
         background-color: var(--appearance-hover-focus-surface);
         border-color: var(--appearance-hover-focus-border);
-        border-width: var(--appearance-hover-focus-border-width);
+        --field-border-width: var(--appearance-hover-focus-border-width);
     }
 
     & .steppers {
@@ -167,7 +177,7 @@
     & .field {
         background-color: var(--appearance-active-pressed-surface);
         border-color: var(--appearance-active-pressed-border);
-        border-width: var(--appearance-active-pressed-border-width);
+        --field-border-width: var(--appearance-active-pressed-border-width);
     }
 
     & .steppers {
@@ -181,7 +191,7 @@
     & .field {
         background-color: var(--appearance-disabled-surface);
         border-color: var(--appearance-disabled-border);
-        border-width: var(--appearance-disabled-border-width);
+        --field-border-width: var(--appearance-disabled-border-width);
     }
 
     & .steppers {

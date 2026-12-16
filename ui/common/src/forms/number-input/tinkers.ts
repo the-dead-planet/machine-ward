@@ -62,6 +62,24 @@ export const numberInputStoryControls: StoryControls<NumberInputProps> = {
             type: "number",
         },
     },
+    stepControlGap: {
+        control: {
+            type: "number",
+            min: 0,
+        },
+    },
+    stepControlIconSize: {
+        control: {
+            type: "number",
+            min: 1,
+        },
+    },
+    stepControlMinHeight: {
+        control: {
+            type: "number",
+            min: 0,
+        },
+    },
     color: {
         control: "select",
         options: appearanceColorOptions,

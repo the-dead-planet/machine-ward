@@ -1,11 +1,11 @@
 import { ComponentType, FC } from "react";
-import { ObservedToolIcon, useTranslation } from "@apparatus";
+import { ObservedToolIcon, toolIconValueSizes, useTranslation } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { SizeVariant, useTheme } from "@ui";
+import { SizeVariant, themeSizes, useTheme } from "@ui";
 import { Button } from "@mobile-ui";
 import { T, MobileMap } from "@mobile-apparatus";
 import { SvgProps } from "react-native-svg";
-import { type StyleProp, type ViewStyle } from "react-native";
+import { Text, type StyleProp, type ViewStyle } from "react-native";
 
 interface Props {
     map: MobileMap;
@@ -62,7 +62,7 @@ export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
             disabled={disabled}
             style={style}
         >
-            {value}
+            {value && <Text style={{ fontSize: themeSizes.control[toolIconValueSizes[size]].fontSize }}>{value}</Text>}
         </Button>
     );
 };

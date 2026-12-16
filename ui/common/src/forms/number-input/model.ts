@@ -20,6 +20,9 @@ export interface NumberInputProps extends AppearanceProps<FillVariant | "ghost">
     unit?: string;
     textAlign?: "left" | "right";
     showStepControls?: boolean;
+    stepControlGap?: number;
+    stepControlIconSize?: number;
+    stepControlMinHeight?: number;
     stepTooltips?: { increase?: string; decrease?: string };
     stepTooltipPlacement?: TooltipPlacement;
 }

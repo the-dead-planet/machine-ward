@@ -39,7 +39,7 @@ export const BottomToolPanel: FC<Props> = ({
     const { height: windowHeight } = useWindowDimensions();
 
     const [naturalHeight, setNaturalHeight] = useState(0);
-    const maxHeight = windowHeight * 0.30;
+    const maxHeight = windowHeight * 0.50;
     const animatedHeight = useAnimatedSize(toolPanel ? Math.min(naturalHeight, maxHeight) : 0);
 
     return (

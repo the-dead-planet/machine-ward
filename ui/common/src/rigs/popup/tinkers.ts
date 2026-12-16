@@ -22,5 +22,6 @@ export const popupStoryControls: StoryControls<PopupProps> = {
     variant: { control: 'select', options: fillVariantOptions },
     triggerAnchor: { control: 'select', options: menuAnchorOptions },
     popupAnchor: { control: 'select', options: menuAnchorOptions },
+    compactPlacement: { control: 'select', options: [undefined, 'top'] },
     dismissOnClickAway: { control: 'boolean' },
 };

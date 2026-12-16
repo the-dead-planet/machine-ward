@@ -2,7 +2,7 @@ import { FC } from "react";
 import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@web-ui";
 import { Icons } from "@ui";
-import type { PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import styles from './speed-control.module.css';
 
@@ -31,6 +31,7 @@ export const SpeedControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed: P
                     max={speed.max}
                     onChange={speed.onChange}
                     ariaLabel={speed.hint}
+                    {...playbackStepControlLayout}
                     stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
                     stepTooltipPlacement="top"
                     unit={speed.unit}

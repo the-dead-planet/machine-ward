@@ -292,6 +292,9 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
                         style={[
                             styles.caption,
                             captionNowrap && styles.singleLineCaption,
+                            icon && labelChildren.length === 0 && {
+                                transform: [{ translateY: buttonCaptionLayout.iconCaptionOffset[size] }],
+                            },
                             { color: textColor },
                         ]}
                     >

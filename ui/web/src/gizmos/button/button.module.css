@@ -97,6 +97,7 @@
 
 .captioned-button > .caption {
     width: min-content;
+    transform: translateY(var(--caption-offset, 0px));
     color: inherit;
     min-height: var(--caption-min-height);
     text-align: center;

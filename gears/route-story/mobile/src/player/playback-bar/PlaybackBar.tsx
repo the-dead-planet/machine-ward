@@ -1,8 +1,8 @@
-import { FC } from "react";
+import { FC, ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "@ui";
 import { useMobileMachineWard } from "@mobile-apparatus";
-import { usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { Divider } from "@mobile-ui";
 import { MobileRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
@@ -36,9 +36,22 @@ const styles = StyleSheet.create({
         flex: 0,
         paddingHorizontal: 8,
     },
+    footerTiming: {
+        minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        paddingHorizontal: 8,
+    },
 });
 
-export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "data$" | "routeTimes$" | "animatrix" | "displayedImageCount$"> & { compact: boolean }> = ({
+export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "data$" | "routeTimes$" | "animatrix" | "displayedImageCount$"> & {
+    compact: boolean;
+    showControls: boolean;
+    inlineRouteName: boolean;
+    routeName: ReactNode;
+}> = ({
     gearId,
     translationKey,
     data$,
@@ -46,28 +59,48 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
     animatrix,
     displayedImageCount$,
     compact,
+    showControls,
+    inlineRouteName,
+    routeName,
 }) => {
     const theme = useTheme();
     const { cartomancer } = useMobileMachineWard();
     const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
+    const pacing = (
+        <View style={[styles.footerPacing, compact && styles.footerPacingStacked]}>
+            <PacingControls animatrix={animatrix} speed={speed} />
+        </View>
+    );
+    const timing = (
+        <TimingControls
+            gearId={gearId}
+            translationKey={translationKey}
+            speedHint={speed?.hint}
+            animatrix={animatrix}
+            displayedImageCount$={displayedImageCount$}
+            compact={compact}
+        />
+    );
 
     return (
         <View style={[styles.footer, { backgroundColor: theme.resolveAppearance().surface }]}>
             <Divider color="tertiary" />
             <View style={[styles.footerControls, compact && styles.footerControlsStacked]}>
-                <View style={[styles.footerPacing, compact && styles.footerPacingStacked]}>
-                    <PlaybackLabel animatrix={animatrix} />
-                    <PacingControls animatrix={animatrix} speed={speed} />
-                </View>
-                <TimingControls
-                    gearId={gearId}
-                    translationKey={translationKey}
-                    speedHint={speed?.hint}
-                    animatrix={animatrix}
-                    displayedImageCount$={displayedImageCount$}
-                    compact={compact}
-                />
+                {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
+                {inlineRouteName && routeName}
+                {showControls && <>
+                    {!compact && pacing}
+                    {compact ? (
+                        <View style={styles.footerTiming}>
+                            {timing}
+                        </View>
+                    ) : timing}
+                    {compact && <Divider color="tertiary" />}
+                    {compact && pacing}
+                </>}
             </View>
+            {!inlineRouteName && showControls && <Divider color="tertiary" />}
+            {!inlineRouteName && routeName}
         </View>
     );
 };

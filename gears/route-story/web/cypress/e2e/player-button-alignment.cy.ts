@@ -1,18 +1,33 @@
 describe("Route player alignment", () => {
     beforeEach(() => {
-        cy.visit("/", { onBeforeLoad: (window) => window.localStorage.clear() });
+        cy.visit("/", {
+            onBeforeLoad: (window) => {
+                window.localStorage.clear();
+                window.localStorage.setItem("cartomancer:map-style", JSON.stringify({ id: "background" }));
+            },
+        });
         cy.get('button[aria-label="Play"]', { timeout: 20000 }).should("be.visible");
+        cy.get('button[aria-label="Replace file with GPS tracks"]', { timeout: 20000 }).should("be.enabled");
     });
 
-    it("keeps the route and photos on cancel and clears both on confirmed purge", () => {
+    it("keeps the route and images on cancel and clears both on confirmed purge", () => {
         const purge = 'button[aria-label="Purge story"]';
         const markers = 'span[role="button"][aria-label*="Image"]';
         const replace = 'button[aria-label="Replace file with GPS tracks"]';
         cy.get(markers, { timeout: 20000 }).should("exist");
-        cy.get(purge).click();
+        cy.get(purge).should(($purge) => {
+            const button = $purge[0];
+            const header = button.parentElement!;
+            const player = header.parentElement!.nextElementSibling!;
+            expect(button.getAttribute('data-appearance-color')).to.equal('primary');
+            expect(header.getBoundingClientRect().right - button.getBoundingClientRect().right).to.be.closeTo(7, 1);
+            expect(button.getBoundingClientRect().bottom).to.be.at.most(player.getBoundingClientRect().top + 1);
+        }).click();
         cy.contains('[role="dialog"]', 'This will remove the route and images').within(() => {
             cy.contains('button', 'Cancel').click();
         });
+        cy.get(purge).should('be.focused');
+        cy.contains('[role="tooltip"]', /^Purge story$/).should('not.exist');
         cy.get(replace).should("be.visible");
         cy.get(markers).should("exist");
         cy.get(purge).click();
@@ -22,32 +37,63 @@ describe("Route player alignment", () => {
         cy.get(replace).should("not.exist");
         cy.get(markers).should("not.exist");
         cy.get(purge).should("be.disabled");
-        cy.get('button[aria-label="Fit whole route"]').should("be.disabled");
+        cy.get('button[aria-label="Add images"]').should("be.disabled");
     });
 
-    it("keeps rename beside the route name and the other actions at the right edge", () => {
+    it("keeps rename beside the route name and orders track upload before image upload", () => {
         cy.get('button[aria-label="Replace file with GPS tracks"]').should("be.visible").should(($upload) => {
-            const header = $upload[0].closest('[class*="route-header"]')!;
-            const panel = $upload[0].closest('[class*="component-header"]')?.parentElement;
-            const play = panel?.querySelector('button[aria-label="Play"]');
-            expect(play, "Play in the same panel").to.exist;
-            expect($upload[0].getBoundingClientRect().bottom).to.be.at.most(play!.getBoundingClientRect().top);
-            const name = panel!.querySelector('[class*="file-name"][title]')!;
-            const rename = panel!.querySelector('button[aria-label="Rename route"]')!;
-            const fitRoute = panel!.querySelector('button[aria-label="Fit whole route"]')!;
-            const purge = panel!.querySelector('button[aria-label="Purge story"]')!;
-            expect(rename.getBoundingClientRect().left - name.getBoundingClientRect().right).to.be.within(0, 6);
-            expect(fitRoute.getBoundingClientRect().left).to.be.greaterThan(rename.getBoundingClientRect().right + 10);
-            expect(fitRoute.getBoundingClientRect().right).to.be.at.most(purge.getBoundingClientRect().left);
-            expect(purge.getBoundingClientRect().right).to.be.at.most($upload[0].getBoundingClientRect().left);
-            expect(header.getBoundingClientRect().right - $upload[0].getBoundingClientRect().right).to.be.closeTo(15, 1);
+            const upload = $upload[0];
+            const group = upload.parentElement!;
+            const images = group.querySelector('button[aria-label="Add images"]')!;
+            expect([upload, images].map((button) => button.textContent?.trim()))
+                .to.deep.equal(['Upload GPS', 'Upload Images']);
+            expect(upload.getBoundingClientRect().right).to.be.at.most(images.getBoundingClientRect().left);
         });
-        cy.get('button[aria-label="Fit whole route"]').should("be.enabled").click();
+        cy.get('button[aria-label="Rename"]').should(($rename) => {
+            const header = $rename[0].closest('[class*="route-inline"], [class*="route-footer"]')!;
+            const name = header.querySelector('[title]')!;
+            expect($rename[0].getBoundingClientRect().left - name.getBoundingClientRect().right).to.be.within(0, 6);
+            expect(header.querySelector('button[aria-label="Purge story"]')).to.be.null;
+        });
+    });
+
+    it("places image restore before purge and resets a moved marker only after confirmation", () => {
+        const restore = 'button[aria-label="Restore automatic image placement"]';
+        cy.get(restore, { timeout: 20000 }).should('be.enabled').should(($restore) => {
+            const button = $restore[0];
+            const purge = button.nextElementSibling!;
+            expect(button.textContent?.trim()).to.equal('');
+            expect(button.getAttribute('data-appearance-color')).to.equal('primary');
+            expect(purge.getAttribute('aria-label')).to.equal('Purge story');
+            expect(button.getBoundingClientRect().right).to.be.at.most(purge.getBoundingClientRect().left);
+        });
+        cy.get('span[role="button"][aria-label*="Image"]')
+            .filter((_index, marker) => parseFloat(marker.parentElement!.style.left) < 90)
+            .first().focus().trigger('keydown', { key: 'Enter', force: true }).blur();
+        const selected = 'span[role="button"][aria-pressed="true"]';
+        cy.get(selected).then(($marker) => {
+            const original = parseFloat($marker.parent()[0].style.left);
+            cy.get('body').trigger('keydown', { key: 'ArrowRight', ctrlKey: true });
+            cy.get(selected).should(($moved) => {
+                expect(parseFloat($moved.parent()[0].style.left)).to.be.closeTo(original + 1, 0.001);
+            });
+            cy.get(restore).click();
+            cy.contains('[role="dialog"]', 'This will reset any image positions you moved manually.').contains('button', 'Cancel').click();
+            cy.get('[role="dialog"]').should('not.exist');
+            cy.get(selected).should(($moved) => {
+                expect(parseFloat($moved.parent()[0].style.left)).to.be.closeTo(original + 1, 0.001);
+            });
+            cy.get(restore).click();
+            cy.get('[role="dialog"]').contains('button', /^Restore$/).click();
+            cy.get(selected).should(($restored) => {
+                expect(parseFloat($restored.parent()[0].style.left)).to.be.closeTo(original, 0.001);
+            });
+        });
     });
 
     it("renames the route on Enter without resetting the slider and discards canceled edits", () => {
-        const rename = 'button[aria-label="Rename route"]';
-        const editor = 'input[aria-label="Rename route"]';
+        const rename = 'button[aria-label="Rename"]';
+        const editor = 'input[aria-label="Rename"]';
         const slider = 'input[aria-label="Slider"]';
         cy.get(slider).focus().type('{rightarrow}').invoke('val').then((progress) => {
             cy.get(rename).click();
@@ -107,9 +153,6 @@ describe("Route player alignment", () => {
     it("updates the estimate and shows playback pacing labels and speed hints", () => {
         const summary = '[role="group"][aria-label="Timing"]';
         const totalOutput = 'output[aria-label="Estimated recording duration"]';
-        cy.get('button[aria-label="Hide image markers"]').click();
-        cy.get('span[role="button"][aria-label*="Image"]').should('not.exist');
-        cy.get('button[aria-label="Show image markers"]').click();
         cy.get('span[role="button"][aria-label*="Image"]').should('exist');
         cy.get(summary).find(totalOutput, { timeout: 20000 }).should('have.text', '0min 51s');
         const routeDuration = 'input[type="number"][aria-label="Route playback duration"]';
@@ -261,10 +304,11 @@ describe("Route player alignment", () => {
 
     it("keeps the last marker readout inside the player without horizontal scrolling", () => {
         cy.viewport(320, 640);
-        const markers = 'span[role="button"][aria-label*="Image"]';
         cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
-        cy.get(markers).last().focus();
-        cy.focused().siblings('[class*="drag-readout"]').should(($readout) => {
+        cy.get('span[role="button"][aria-label*="Image"]').last()
+            .focus()
+            .trigger('keydown', { key: 'Enter', force: true });
+        cy.get('[class*="drag-readout"]').should('have.length', 1).should(($readout) => {
             const readout = $readout[0];
             const panel = readout.closest<HTMLElement>('[class*="component"]')!;
             const bounds = readout.getBoundingClientRect();
@@ -301,7 +345,7 @@ describe("Route player alignment", () => {
 
     it("keeps the playback footer legible on narrow and wide layouts", () => {
         cy.document().then((document) => document.fonts.ready);
-        for (const width of [320, 599, 600, 1100]) {
+        for (const width of [320, 599, 767, 768, 1100]) {
             cy.viewport(width, 800);
             cy.get('button[aria-label^="Playback pacing:"]').should(($pacing) => {
                 const controls = $pacing[0].closest('[class*="footer-controls"]')!;
@@ -312,34 +356,60 @@ describe("Route player alignment", () => {
                 const total = controls.querySelector('output[aria-label="Estimated recording duration"]')!;
                 const speed = controls.querySelector('input[aria-label^="Estimated map speed"]')!;
                 const stacked = width < 600;
-                if (width === 320) {
-                    expect(footerBounds.height).to.be.oneOf([64, 95]);
-                } else {
-                    expect(footerBounds.height).to.equal(stacked ? 64 : 32);
-                }
-                const title = footer.querySelector('[class*="footer-label"]')!;
-                expect(title.textContent?.trim()).to.equal('PLAYBACK');
-                const titleIcon = title.querySelector(':scope > span[aria-hidden="true"]')!;
-                expect(titleIcon.getBoundingClientRect().right).to.be.below(titleIcon.nextElementSibling!.getBoundingClientRect().left);
                 expect(footerBounds.top).to.be.at.least(slider.getBoundingClientRect().bottom);
                 expect(pacingBounds.left).to.be.at.least(footerBounds.left);
+                const increaseButtons = controls.querySelectorAll('button[aria-label$=" (+)"]');
+                expect(increaseButtons).to.have.length(3);
+                increaseButtons.forEach((increase) => {
+                    const decrease = increase.nextElementSibling!;
+                    const up = increase.getBoundingClientRect();
+                    const down = decrease.getBoundingClientRect();
+                    expect(down.top - up.bottom).to.be.closeTo(0, 0.1);
+                    expect(up.width).to.be.at.least(16);
+                    expect(down.width).to.be.at.least(16);
+                    expect(up.height).to.be.closeTo(16, 0.1);
+                    expect(down.height).to.be.closeTo(16, 0.1);
+                    expect(increase.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
+                    expect(decrease.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
+                });
                 if (stacked) {
+                    expect(footer.querySelector('[class*="footer-label"]')).to.be.null;
                     const rowDivider = controls.querySelector(':scope > hr[aria-orientation="horizontal"]')!;
                     const rowDividerBounds = rowDivider.getBoundingClientRect();
                     const pacingRow = $pacing[0].closest('[class*="footer-pacing"]')!.getBoundingClientRect();
-                    expect(rowDividerBounds.top).to.equal(pacingRow.bottom);
+                    expect(rowDividerBounds.top).to.be.at.least(total.getBoundingClientRect().bottom);
+                    expect(rowDividerBounds.bottom).to.be.closeTo(pacingRow.top, 1);
                     expect(rowDividerBounds.left).to.equal(footerBounds.left);
                     expect(rowDividerBounds.right).to.equal(footerBounds.right);
                     expect(rowDividerBounds.height).to.equal(1);
-                    expect(rowDividerBounds.bottom).to.be.below(total.getBoundingClientRect().top);
-                    if (footerBounds.height === 95) {
-                        expect(title.getBoundingClientRect().bottom).to.be.below(pacingBounds.top);
-                    } else {
-                        expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
-                    }
+                    const routeRow = footer.querySelector('[class*="route-footer"]')!;
+                    const routeDivider = routeRow.previousElementSibling!;
+                    expect(routeDivider.matches('hr[aria-orientation="horizontal"]')).to.be.true;
+                    expect(routeDivider.getBoundingClientRect().top).to.be.closeTo(pacingRow.bottom, 1);
+                    expect(getComputedStyle(footer).backgroundColor).to.match(/^rgb\(/);
+                    const row = routeRow.getBoundingClientRect();
+                    const button = routeRow.querySelector('button[aria-label="Rename"]')!.getBoundingClientRect();
+                    expect(button.top + button.height / 2).to.be.closeTo(row.top + row.height / 2, 1);
                 } else {
+                    const title = footer.querySelector('[class*="footer-label"]')!;
+                    expect(title.textContent?.trim()).to.equal('');
+                    const titleIcon = title.querySelector('[role="img"][aria-label="Playback"]')!;
+                    const titleDivider = title.querySelector('hr')!;
+                    const titleIconBounds = titleIcon.getBoundingClientRect();
+                    expect(titleIconBounds.left - footerBounds.left).to.be.closeTo(8, 1);
+                    expect(titleDivider.getBoundingClientRect().left - titleIconBounds.right).to.be.closeTo(8, 1);
+                    expect(controls.firstElementChild).to.equal(title);
                     expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
                     expect(pacingBounds.right).to.be.below(total.getBoundingClientRect().left);
+                    if (width < 768) {
+                        const routeRow = footer.querySelector('[class*="route-footer"]')!;
+                        expect(routeRow.getBoundingClientRect().top).to.be.at.least(controls.getBoundingClientRect().bottom);
+                    } else {
+                        const routeName = controls.querySelector('[class*="route-inline"]')!;
+                        const rename = routeName.querySelector('button[aria-label="Rename"]')!.getBoundingClientRect();
+                        expect(rename.left).to.be.at.least(title.getBoundingClientRect().right);
+                        expect(rename.right).to.be.at.most(pacingBounds.left);
+                    }
                 }
                 const pacingControls = $pacing[0].closest('[class*="pacing-controls"]')!;
                 const icon = pacingControls.querySelector(':scope > [class*="speed-icon"]')!;
@@ -351,12 +421,12 @@ describe("Route player alignment", () => {
                 expect(speedDividerBounds.right).to.be.below(iconBounds.left);
                 expect(speedDividerBounds.top).to.equal(pacingRowBounds.top);
                 expect(speedDividerBounds.bottom).to.equal(pacingRowBounds.bottom);
-                expect(speedDividerBounds.height).to.equal(31);
+                expect(speedDividerBounds.height).to.equal(32);
                 expect(iconBounds.right).to.be.below(speed.getBoundingClientRect().left);
                 expect(speed.getBoundingClientRect().top).to.be.at.least(pacingBounds.top);
                 expect(speed.getBoundingClientRect().bottom).to.be.at.most(pacingBounds.bottom);
                 expect(total.getBoundingClientRect().right).to.be.closeTo(footerBounds.right - 8, 1);
-                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(stacked ? 4 : 5);
+                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(stacked ? 3 : 5);
                 const timingDivider = controls.querySelector('[role="group"] hr')!;
                 expect(getComputedStyle(speedDivider).marginRight).to.equal(getComputedStyle(timingDivider).marginRight);
                 expect(getComputedStyle(speedDivider).marginLeft).to.equal('0px');
@@ -376,7 +446,7 @@ describe("Route player alignment", () => {
         }
     });
 
-    it("aligns marker, Play/Pause, and recording controls without overlap on narrow screens", () => {
+    it("aligns uploads, Play/Pause, and recording controls without overlap on narrow screens", () => {
         cy.get('button[aria-label="Application menu"]').click();
         cy.get('[role="menu"] [role^="menuitem"]').first().click();
         cy.get('input[aria-labelledby="individuator-debug-mode-label"]').check({ force: true });
@@ -390,8 +460,8 @@ describe("Route player alignment", () => {
                 const play = button.getBoundingClientRect();
                 const row = button.parentElement!.getBoundingClientRect();
                 expect(Math.abs(play.left + play.width / 2 - row.left - row.width / 2)).to.be.lessThan(1);
-                const marker = button.parentElement!.querySelector('button[aria-label$="image markers"] [data-appearance-glyph]')!.getBoundingClientRect();
-                expect(marker.left).to.be.at.least(play.right);
+                const uploadTrack = button.parentElement!.querySelector('button[aria-label="Replace file with GPS tracks"]')!.getBoundingClientRect();
+                expect(uploadTrack.left).to.be.at.least(play.right);
                 const recordingIcons = button.previousElementSibling!.querySelectorAll("[data-appearance-glyph]");
                 expect(recordingIcons.length).to.equal(3);
                 for (const icon of recordingIcons) {

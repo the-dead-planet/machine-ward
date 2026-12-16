@@ -3,7 +3,7 @@ import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
 import { FontType, Icons, typographyUsageSpecifications } from "@ui";
-import { getRecordingDurationInput, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getRecordingDurationInput, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
 const styles = StyleSheet.create({
@@ -43,7 +43,7 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
         <View style={[styles.row, styles.timing]}>
             <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
                 <View accessible accessibilityRole="image" accessibilityLabel={durationConfigurationLabel}>
-                    <Icon icon={Icons.NounProject.Duration} color="tertiary" size="sm" />
+                    <Icon icon={Icons.NounProject.RouteTime} color="tertiary" size="sm" />
                 </View>
             </Tooltip>
             <NumberInput
@@ -57,6 +57,7 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 autoSelect
                 fitContent
                 ariaLabel={routeDurationLabel}
+                {...playbackStepControlLayout}
                 stepTooltips={{ increase: increaseRoute, decrease: decreaseRoute }}
                 stepTooltipPlacement="top"
             />
@@ -79,12 +80,14 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 autoSelect
                 fitContent
                 ariaLabel={imagePauseLabel}
+                {...playbackStepControlLayout}
                 stepTooltips={{ increase: increasePause, decrease: decreasePause }}
                 stepTooltipPlacement="top"
             />
             <Divider color="tertiary" orientation="vertical" mr="xs" />
             <Tooltip color="tertiary" content={speedHint ? `${estimateHint} ${speedHint}` : estimateHint} placement="top">
-                <View accessible accessibilityLabel={`${totalLabel}: ${formattedTotal}`} accessibilityLiveRegion="polite">
+                <View style={styles.row} accessible accessibilityLabel={`${totalLabel}: ${formattedTotal}`} accessibilityLiveRegion="polite">
+                    <Icon icon={Icons.NounProject.Duration} color="tertiary" size="sm" />
                     <Text
                         usage="label"
                         color="tertiary"

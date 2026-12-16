@@ -57,6 +57,7 @@ export const fileInputStoryControls: StoryControls<FileInputProps<unknown>> = {
     fileName: { control: "text" },
     noNameLabel: { control: "text" },
     fileNameProps: surfaceVariantControl,
+    renameInputProps: { control: "object" },
     fileIcon: { control: "text" },
     fileLabel: { control: "text" },
     uploadPlacement: { control: "select", options: ["start", "end"] },

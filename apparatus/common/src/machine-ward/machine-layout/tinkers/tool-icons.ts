@@ -1,5 +1,12 @@
 import { SizeVariant, Theme, themeSizes } from "@ui";
 
+export const toolIconValueSizes: Record<SizeVariant, SizeVariant> = {
+    xs: 'xs',
+    sm: 'xs',
+    md: 'sm',
+    lg: 'md',
+};
+
 export const getSideToolIconLayout = (placement: 'left' | 'right', windowWidth: number) => {
     const compact = windowWidth < Theme.breakpointThresholds.xs;
     const regularSize = placement === 'left' ? 'lg' : 'md';

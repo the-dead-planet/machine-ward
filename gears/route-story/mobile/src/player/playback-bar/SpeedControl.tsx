@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { Icons } from "@ui";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
-import type { PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
 export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
@@ -31,6 +31,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
                     max={speed.max}
                     onChange={speed.onChange}
                     ariaLabel={speed.hint}
+                    {...playbackStepControlLayout}
                     stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
                     stepTooltipPlacement="top"
                     unit={speed.unit}

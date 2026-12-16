@@ -4,6 +4,8 @@ import { ReactNode } from 'react';
 import type { TransitionProps } from '../../motion/transition';
 
 export interface PopupProps extends Pick<PanelProps, 'color' | 'highlightColor' | 'highlighted' | 'disabled' | 'borderWidth'> {
+    /** Overrides the anchored placement at the small breakpoint. */
+    compactPlacement?: 'top';
     anchor?: React.RefObject<HTMLElement | null>;
     position?: { x: number; y: number };
     variant?: PanelProps['variant'];

@@ -1,5 +1,4 @@
-import { ComponentProps, FC, Fragment, useRef } from "react";
-import { flushSync } from "react-dom";
+import { ComponentProps, FC, Fragment } from "react";
 import classNames from "classnames";
 import {
     ButtonProps,
@@ -8,12 +7,11 @@ import {
     DEFAULT_SURFACE_VARIANT,
     FileInputProps,
     Icons,
-    useFileInputRename,
 } from "@ui";
 import { Button } from "../../gizmos/button";
 import { Dialog } from "../../rigs/dialog";
-import { P, Text } from "../../design-system/typography";
-import { TextInput } from "../text-input";
+import { P } from "../../design-system/typography";
+import { Rename } from "../rename";
 import { useFileInput } from "./useFileInput";
 import styles from "./file-input.module.css";
 
@@ -30,6 +28,7 @@ export const FileInput: FC<
     fileName,
     fileNameProps,
     renameLabel = "Rename",
+    renameInputProps,
     onRename,
     fileUploadButtonProps,
     purgeButtonProps,
@@ -74,9 +73,6 @@ export const FileInput: FC<
         onError,
         onIsLoadingChange,
     });
-    const rename = useFileInputRename({ fileName, onRename });
-    const renameButtonRef = useRef<HTMLButtonElement>(null);
-    const isRenaming = !!onRename && rename.draft !== null;
     const buttonAppearance: Partial<ButtonProps> = {
         color,
         variant,
@@ -118,60 +114,16 @@ export const FileInput: FC<
                 className={styles["file-input"]}
             />
             {uploadPlacement === "start" && uploadButton}
-            {isRenaming ? (
-                <TextInput
-                    autoFocus
-                    aria-label={renameLabel}
-                    className={styles["rename-input"]}
-                    size={size}
-                    color={color}
-                    value={rename.draft ?? ""}
-                    onChange={rename.setDraft}
-                    onBlur={rename.cancel}
-                    onKeyDown={(event) => {
-                        if (event.nativeEvent.isComposing || (event.key !== "Enter" && event.key !== "Escape")) {
-                            return;
-                        }
-                        event.preventDefault();
-                        event.stopPropagation();
-                        const name = event.currentTarget.value;
-                        flushSync(() => {
-                            if (event.key === "Enter") {
-                                rename.save(name);
-                            } else {
-                                rename.cancel();
-                            }
-                        });
-                        renameButtonRef.current?.focus();
-                    }}
-                />
-            ) : <Text
-                usage="label"
-                color={color}
-                highlightColor={highlightColor}
-                shade={glyphsShade}
-                highlightShade={highlightGlyphsShade}
-                highlighted={highlighted}
-                {...fileNameProps}
-                disabled={disabled || fileNameProps?.disabled}
-                title={fileName ?? undefined}
-                className={styles["file-name"]}
-            >
-                {fileName || noNameLabel}
-            </Text>}
-            {onRename && !isRenaming && (
-                <Button
-                    {...buttonAppearance}
-                    ref={renameButtonRef}
-                    icon={Icons.NounProject.Rename}
-                    corners="circle"
-                    aria-label={renameLabel}
-                    tooltip={renameLabel}
-                    tooltipPlacement={fileTooltipPlacement}
-                    showTooltipConnection
-                    onClick={rename.start}
-                />
-            )}
+            <Rename
+                {...buttonAppearance}
+                name={fileName}
+                nameProps={fileNameProps}
+                noNameLabel={noNameLabel}
+                renameLabel={renameLabel}
+                inputProps={renameInputProps}
+                onRename={onRename}
+                tooltipPlacement={fileTooltipPlacement}
+            />
             {alignActionsEnd && <span className={styles['actions-spacer']} aria-hidden="true" />}
             {actionButtons?.map(({ id, element }) => (
                 <Fragment key={id}>{element}</Fragment>

@@ -1,8 +1,9 @@
 import { KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { restoreFocus } from '../../tinkers';
 import { useOverlayDismiss } from '../useOverlayDismiss';
 
 const focusableSelector =
-    'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
+    'button:not(:disabled), [href], input:not(:disabled):not([type="radio"][name]:not(:checked)), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
 
 export const useDialog = (focusDialogOnOpen = false) => {
     const [render, setRender] = useState(true);
@@ -22,11 +23,8 @@ export const useDialog = (focusDialogOnOpen = false) => {
         initialControl?.focus({ preventScroll: true });
 
         return () => {
-            if (
-                previousFocus instanceof HTMLElement &&
-                previousFocus.isConnected
-            ) {
-                previousFocus.focus({ preventScroll: true });
+            if (previousFocus instanceof HTMLElement) {
+                restoreFocus(previousFocus);
             }
         };
     }, []);

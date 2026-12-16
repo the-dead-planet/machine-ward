@@ -8,7 +8,9 @@ import { useSubjectState } from "@tinker-chest";
 import { WebRouteStoryProps } from "../model";
 import { PlaybackBar } from "./playback-bar/PlaybackBar";
 import { RecordingButtons } from "./RecordingButtons";
-import { MarkerButton } from "./player-slider/MarkerButton";
+import { InlineRouteName } from "../file-input/InlineRouteName";
+import { RouteNameFooter } from "../file-input/RouteNameFooter";
+import { RouteUploads } from "../file-input/RouteUploads";
 import { PlayButton } from "./player-slider/PlayButton";
 import { SliderWithMarkers } from "./player-slider/SliderWithMarkers";
 import styles from './player.module.css';
@@ -29,6 +31,8 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
     fitBoundsHandler,
     animatrix,
     displayedImageCount$,
+    fileOperator,
+    renameRoute,
 }) => {
     const [{ geojson }] = useSubjectState(data$);
     const [{ isLessThanMd, isLessThanSm }] = useSubjectState(useTheme().media$);
@@ -60,7 +64,9 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
             className={!isLessThanMd ? styles['slider-desktop'] : undefined}
         />
     );
-    const markerButton = <MarkerButton gearId={gearId} translationKey={translationKey} state$={state$} />;
+    const routeControls = { gearId, translationKey, data$, fileOperator };
+    const uploads = <RouteUploads {...routeControls} map={map} />;
+    const RouteName = isLessThanMd ? RouteNameFooter : InlineRouteName;
 
     return (
         <>
@@ -69,7 +75,7 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
                     <div className={styles.buttons}>
                         <div>{recordingButtons}</div>
                         {playButton}
-                        <div>{markerButton}</div>
+                        <div>{uploads}</div>
                     </div>
                     <div className={styles.slider}>
                         {sliderWithMarkers}
@@ -82,13 +88,17 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
                     <div className={styles.slider}>
                         {playButton}
                         {sliderWithMarkers}
-                        {markerButton}
+                        {uploads}
                     </div>
                 </div>
             )}
-            {geojson
-                ? <PlaybackBar {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$ }} compact={isLessThanSm} />
-                : null}
+            <PlaybackBar
+                {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$ }}
+                compact={isLessThanSm}
+                showControls={!!geojson}
+                inlineRouteName={!isLessThanMd}
+                routeName={<RouteName {...routeControls} renameRoute={renameRoute} />}
+            />
         </>
     );
 };

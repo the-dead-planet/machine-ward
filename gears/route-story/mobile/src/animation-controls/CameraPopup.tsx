@@ -35,6 +35,7 @@ export const CameraPopup: FC<ToolPopupProps<MobileMap> & RouteStoryLayerStylingP
 
     return (
         <Popup
+            compactPlacement="top"
             visible
             anchor={anchor as unknown as React.RefObject<HTMLElement | null>}
             triggerAnchor="top-left"

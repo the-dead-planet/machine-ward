@@ -143,6 +143,7 @@ export const LayerStylingPopup: FC<Props> = ({
 
     return (
         <Popup
+            compactPlacement="top"
             modal={false}
             visible={active && !!anchorRef?.current}
             anchor={anchorRef as unknown as React.RefObject<HTMLElement | null>}

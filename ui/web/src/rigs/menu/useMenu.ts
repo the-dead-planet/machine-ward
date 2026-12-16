@@ -1,5 +1,6 @@
 import { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { MenuAnchor } from '@ui';
+import { restoreFocus } from '../../tinkers';
 import { useOverlayDismiss } from '../useOverlayDismiss';
 import { usePopupPosition } from '../popup/usePopupPosition';
 
@@ -23,7 +24,7 @@ export const useMenu = ({
     });
     const close = () => {
         setOpen(false);
-        triggerRef.current?.focus();
+        restoreFocus(triggerRef.current);
     };
     useOverlayDismiss({
         visible,

@@ -8,7 +8,9 @@ import { MobileMap } from "@mobile-apparatus";
 import { MobileRouteStoryProps } from "../model";
 import { PlaybackBar } from "./playback-bar/PlaybackBar";
 import { RecordingButtons } from "./RecordingButtons";
-import { MarkerButton } from "./player-slider/MarkerButton";
+import { InlineRouteName } from "./InlineRouteName";
+import { RouteNameFooter } from "./RouteNameFooter";
+import { RouteUploads } from "./RouteUploads";
 import { PlayButton } from "./player-slider/PlayButton";
 import { SliderWithMarkers } from "./player-slider/SliderWithMarkers";
 
@@ -20,12 +22,12 @@ const styles = StyleSheet.create({
         rowGap: 5,
         paddingHorizontal: 15,
         paddingVertical: 5,
-        marginTop: 5,
+        marginTop: 0,
     },
     lg: {
         flexDirection: "row",
         alignItems: "flex-start",
-        marginTop: 15,
+        marginTop: 10,
     },
     slider: {
         flex: 1,
@@ -39,7 +41,7 @@ const styles = StyleSheet.create({
     buttons: {
         flexDirection: "row",
         alignItems: "flex-start",
-        columnGap: 10,
+        columnGap: 4,
         paddingTop: 10,
     },
     buttonGroup: {
@@ -70,6 +72,8 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
     animatrix,
     displayedImageCount$,
     fitBoundsHandler,
+    fileOperator,
+    renameRoute,
 }) => {
     const [{ geojson }] = useSubjectState(data$);
     const [{ isLessThanMd, isLessThanSm }] = useSubjectState(useTheme().media$);
@@ -102,7 +106,9 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
             style={!isLessThanMd ? styles.sliderDesktop : undefined}
         />
     );
-    const markerButton = <MarkerButton gearId={gearId} translationKey={translationKey} state$={state$} />;
+    const routeControls = { gearId, translationKey, data$, fileOperator };
+    const uploads = <RouteUploads {...routeControls} map={map} />;
+    const RouteName = isLessThanMd ? RouteNameFooter : InlineRouteName;
 
     return (
         <>
@@ -111,7 +117,7 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
                     <View style={styles.buttons}>
                         <View style={styles.buttonGroup}>{recordingButtons}</View>
                         {playButton}
-                        <View style={[styles.buttonGroup, styles.buttonGroupEnd]}>{markerButton}</View>
+                        <View style={[styles.buttonGroup, styles.buttonGroupEnd]}>{uploads}</View>
                     </View>
                     <View style={styles.slider}>
                         {sliderWithMarkers}
@@ -124,13 +130,17 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
                     <View style={styles.slider}>
                         {playButton}
                         {sliderWithMarkers}
-                        {markerButton}
+                        {uploads}
                     </View>
                 </View>
             )}
-            {geojson
-                ? <PlaybackBar {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$ }} compact={isLessThanSm} />
-                : null}
+            <PlaybackBar
+                {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$ }}
+                compact={isLessThanSm}
+                showControls={!!geojson}
+                inlineRouteName={!isLessThanMd}
+                routeName={<RouteName {...routeControls} renameRoute={renameRoute} />}
+            />
         </>
     );
 };

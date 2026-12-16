@@ -152,7 +152,24 @@ export interface RouteStoryFile {
     type: string | null;
 }
 
+export type TrackImportChoice = 'stitch' | 'replace' | 'cancel';
+
 export enum RouteStoryTranslationKey {
+    AddImages = 'add-images',
+    AcquireTarget = 'acquire-target',
+    UploadGps = 'upload-gps',
+    UploadImages = 'upload-images',
+    RestoreImages = 'restore-images',
+    RestoreImagesText = 'restore-images-text',
+    ConfirmRestoreImages = 'confirm-restore-images',
+    CombineTracks = 'combine-tracks',
+    StitchTracks = 'stitch-tracks',
+    ReplaceTrack = 'replace-track',
+    ApplyTrackImport = 'apply-track-import',
+    StitchBefore = 'stitch-before',
+    StitchAfter = 'stitch-after',
+    ReplaceTrackHint = 'replace-track-hint',
+    StitchUnavailable = 'stitch-unavailable',
     Images = 'images',
     Shape = 'shape',
     Square = 'square',
@@ -165,7 +182,7 @@ export enum RouteStoryTranslationKey {
     NextImages = 'next-images',
     Player = 'player',
     NoName = 'no-name',
-    RenameRoute = 'rename-route',
+    Rename = 'rename',
     UploadFile = 'upload-file',
     ReplaceFile = 'replace-file',
     PurgeStory = 'purge-story',

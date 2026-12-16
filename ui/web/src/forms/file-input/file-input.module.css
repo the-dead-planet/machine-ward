@@ -10,19 +10,6 @@
     max-width: 100%;
 }
 
-.file-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-    max-width: 20ch;
-}
-
-.rename-input {
-    width: 20ch;
-    min-width: 0;
-}
-
 .actions-spacer {
     flex: 1;
 }

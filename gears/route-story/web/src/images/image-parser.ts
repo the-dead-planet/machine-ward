@@ -72,6 +72,7 @@ const resizeImage = (
         }
 
         const img = new Image();
+        img.onerror = () => reject(new Error('Cannot decode image'));
 
         img.onload = () => {
             const {
@@ -86,7 +87,11 @@ const resizeImage = (
             const canvas = document.createElement("canvas");
             canvas.width = targetWidth;
             canvas.height = targetHeight;
-            const ctx = canvas.getContext("2d")!;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+                reject(new Error('Cannot resize image'));
+                return;
+            }
 
             ctx.drawImage(
                 img,
@@ -105,7 +110,7 @@ const resizeImage = (
                     reject();
                     return;
                 }
-                createImageBitmap(blob).then(resolve);
+                createImageBitmap(blob).then(resolve, reject);
             }, "image/png");
         };
 

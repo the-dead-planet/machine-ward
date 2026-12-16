@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { useMultipleTranslations } from "@apparatus";
-import { Divider, Icon, Text } from "@web-ui";
+import { Divider, Icon, Tooltip } from "@web-ui";
 import { Icons } from "@ui";
 import { WebRouteStoryProps } from "../../model";
 import styles from './playback-label.module.css';
@@ -14,8 +14,11 @@ export const PlaybackLabel: FC<Pick<WebRouteStoryProps, "animatrix">> = ({
 
     return (
         <div className={styles['footer-label']}>
-            <Icon src={Icons.NounProject.PlaybackVideo} size="sm" color="tertiary" />
-            <Text as="span" usage="label" color="tertiary">{playbackLabel.toLocaleUpperCase()}</Text>
+            <Tooltip color="tertiary" content={playbackLabel} placement="top">
+                <span tabIndex={0} role="img" aria-label={playbackLabel}>
+                    <Icon src={Icons.NounProject.PlaybackVideo} size="sm" color="tertiary" />
+                </span>
+            </Tooltip>
             <Divider color="tertiary" orientation="vertical" aria-hidden="true" />
         </div>
     );

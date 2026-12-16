@@ -6,7 +6,7 @@ import {
     DocumentPickerResponse,
 } from "@react-native-documents/picker";
 import { Button } from "../../gizmos/button";
-import { Label, Text } from "../../design-system/typography";
+import { Text } from "../../design-system/typography";
 import { Dialog } from "../../rigs/dialog";
 import {
     ButtonProps,
@@ -15,11 +15,10 @@ import {
     DEFAULT_SURFACE_VARIANT,
     FileInputProps,
     Icons,
-    useFileInputRename,
     useTheme,
 } from "@ui";
 import { useFileInput } from "./useFileInput";
-import { TextInput } from "../text-input";
+import { Rename } from "../rename";
 
 const styles = StyleSheet.create({
     container: {
@@ -28,22 +27,12 @@ const styles = StyleSheet.create({
         minWidth: 0,
         maxWidth: "100%",
     },
-    fileName: {
+    expandedName: {
         flexGrow: 1,
-        flexShrink: 1,
-        minWidth: 0,
-        overflow: "hidden",
-    },
-    compactName: {
-        flexGrow: 0,
+        justifyContent: "space-between",
     },
     actionsSpacer: {
         flex: 1,
-    },
-    renameInput: {
-        width: 160,
-        minWidth: 0,
-        flexShrink: 1,
     },
 });
 
@@ -66,6 +55,7 @@ export const FileInput: FC<Props & ViewProps> = ({
     fileName,
     fileNameProps,
     renameLabel = "Rename",
+    renameInputProps,
     onRename,
     fileUploadButtonProps,
     purgeButtonProps,
@@ -104,8 +94,6 @@ export const FileInput: FC<Props & ViewProps> = ({
         onError,
         onIsLoadingChange,
     });
-    const rename = useFileInputRename({ fileName, onRename });
-    const isRenaming = !!onRename && rename.draft !== null;
     const buttonAppearance: Partial<ButtonProps> = {
         color,
         variant,
@@ -140,51 +128,17 @@ export const FileInput: FC<Props & ViewProps> = ({
                 {...props}
             >
                 {uploadPlacement === "start" && uploadButton}
-                {isRenaming ? (
-                    <View style={styles.renameInput}>
-                        <TextInput
-                            autoFocus
-                            accessibilityLabel={renameLabel}
-                            returnKeyType="done"
-                            size={size}
-                            color={color}
-                            value={rename.draft ?? ""}
-                            onChange={rename.setDraft}
-                            onBlur={rename.cancel}
-                            onKeyPress={({ nativeEvent }) => {
-                                if (nativeEvent.key === "Escape") {
-                                    rename.cancel();
-                                }
-                            }}
-                            onSubmitEditing={({ nativeEvent }) => rename.save(nativeEvent.text)}
-                        />
-                    </View>
-                ) : <Label
-                    color={color}
-                    highlightColor={highlightColor}
-                    shade={glyphsShade}
-                    highlightShade={highlightGlyphsShade}
-                    highlighted={highlighted}
-                    {...fileNameProps}
-                    disabled={disabled || fileNameProps?.disabled}
-                    numberOfLines={1}
-                    ellipsizeMode="middle"
-                    style={[styles.fileName, alignActionsEnd && styles.compactName]}
-                >
-                    {fileName || noNameLabel}
-                </Label>}
-                {onRename && !isRenaming && (
-                    <Button
-                        {...buttonAppearance}
-                        icon={Icons.NounProject.Rename}
-                        corners="circle"
-                        accessibilityLabel={renameLabel}
-                        tooltip={renameLabel}
-                        tooltipPlacement={fileTooltipPlacement}
-                        showTooltipConnection
-                        onPress={rename.start}
-                    />
-                )}
+                <Rename
+                    {...buttonAppearance}
+                    name={fileName}
+                    nameProps={fileNameProps}
+                    noNameLabel={noNameLabel}
+                    renameLabel={renameLabel}
+                    inputProps={renameInputProps}
+                    onRename={onRename}
+                    tooltipPlacement={fileTooltipPlacement}
+                    style={!alignActionsEnd ? styles.expandedName : undefined}
+                />
                 {alignActionsEnd && <View style={styles.actionsSpacer} />}
                 {actionButtons?.map(({ id, element }) => (
                     <Fragment key={id}>{element}</Fragment>

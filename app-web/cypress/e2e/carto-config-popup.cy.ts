@@ -25,7 +25,9 @@ describe("Carto config popup", () => {
         cy.get(dialog).find("#map-border-radius").should("be.visible");
         cy.contains(`${dialog} button`, /^Close$/).click();
         cy.get(dialog).should("not.exist");
-        cy.get(trigger).should("be.focused").click();
+        cy.get(trigger).should("be.focused");
+        cy.contains('[role="tooltip"]', /^Carto config$/).should('not.exist');
+        cy.get(trigger).click();
         cy.get(dialog).find('[role="tab"][aria-selected="true"]').should("have.text", "Style");
     });
 
@@ -54,6 +56,7 @@ describe("Carto config popup", () => {
         cy.get(zoomIn, { timeout: 20000 }).should("be.visible");
         cy.get('button[aria-label="Set to North"]').should("be.visible");
         cy.get('button[aria-label="Zoom out"]').should("be.visible");
+        cy.get('button[aria-label^="Zoom to "] span[data-size]').should('have.css', 'font-size', '12px');
         cy.get(trigger).should(($trigger) => {
             const button = $trigger[0];
             const bounds = button.getBoundingClientRect();

@@ -53,6 +53,9 @@ export const NumberInput: FC<
     unit,
     textAlign,
     showStepControls = true,
+    stepControlGap = 0,
+    stepControlIconSize,
+    stepControlMinHeight = 0,
     stepTooltips,
     stepTooltipPlacement,
     className,
@@ -112,6 +115,8 @@ export const NumberInput: FC<
                         highlightGlyphsShade === undefined
                             ? undefined
                             : theme.color(highlightColor, highlightGlyphsShade),
+                    "--number-input-step-control-gap": `${showStepControls ? stepControlGap : 0}px`,
+                    "--number-input-step-control-min-height": `${showStepControls ? stepControlMinHeight : 0}px`,
                 } as CSSProperties
             }
         >
@@ -172,7 +177,7 @@ export const NumberInput: FC<
                     {unit ? <span className={styles.unit}>{unit}</span> : null}
                 </div>
                 {showStepControls ? (
-                    <div className={styles.steppers} ref={steppersRef}>
+                    <div className={styles.steppers} data-custom-step-icon-size={stepControlIconSize !== undefined || undefined} ref={steppersRef}>
                         {stepDirections.map((direction) => {
                             const increase = direction === 1;
                             const symbol = increase ? '+' : '−';
@@ -186,7 +191,13 @@ export const NumberInput: FC<
                                     disabled={increase ? incrementDisabled : decrementDisabled}
                                     aria-label={ariaLabel ? `${ariaLabel} (${symbol})` : symbol}
                                 >
-                                    <Icon src={Icons.NounProject.ChevronDownSingle} size={size} className={increase ? styles.rotate : undefined} />
+                                    <Icon
+                                        src={Icons.NounProject.ChevronDownSingle}
+                                        size={size}
+                                        width={stepControlIconSize}
+                                        height={stepControlIconSize}
+                                        className={increase ? styles.rotate : undefined}
+                                    />
                                 </button>
                             );
                             return tooltip ? (

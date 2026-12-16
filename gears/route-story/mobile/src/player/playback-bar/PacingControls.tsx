@@ -1,5 +1,5 @@
 import { FC } from "react";
-import type { PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_ROW_HEIGHT, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { StyleSheet, View } from "react-native";
 import { MobileRouteStoryProps } from "../../model";
 import { PacingTypeControl } from "./PacingTypeControl";
@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: 6,
         marginStart: "auto",
-        height: 31,
+        minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
     },
 });
 

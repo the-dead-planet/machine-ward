@@ -1,4 +1,5 @@
 import { RefObject, useEffect, useEffectEvent } from 'react';
+import { restoreFocus } from '../tinkers';
 
 const openOverlays: symbol[] = [];
 
@@ -58,10 +59,10 @@ export const useOverlayDismiss = ({
                 openOverlays[openOverlays.length - 1] === overlay
             ) {
                 event.preventDefault();
-                const restoreFocus = isOwnedTarget(document.activeElement);
+                const hadFocus = isOwnedTarget(document.activeElement);
                 close();
-                if (restoreFocus) {
-                    anchor?.current?.focus();
+                if (hadFocus) {
+                    restoreFocus(anchor?.current);
                 }
             }
         };

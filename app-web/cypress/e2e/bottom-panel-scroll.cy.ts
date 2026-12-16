@@ -52,7 +52,7 @@ describe("Bottom tool panel scrolling", () => {
         });
 
         cy.get(toggle).click();
-        cy.viewport(1000, 260);
+        cy.viewport(390, 260);
         cy.get("@scrollArea").should(($area) => {
             const area = $area[0];
             expect(area.parentElement!.clientHeight).to.equal(area.clientHeight);

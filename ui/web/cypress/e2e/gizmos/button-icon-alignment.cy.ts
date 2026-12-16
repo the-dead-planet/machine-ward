@@ -67,6 +67,11 @@ describe("Button icon and caption alignment", () => {
             const onClick = cy.stub().as('recordClick');
             $button[0].addEventListener('click', onClick);
         });
+        cy.get('button[aria-label="Start recording"] > span:last-child').should(($caption) => {
+            const caption = $caption[0];
+            const shape = caption.previousElementSibling!;
+            expect(caption.getBoundingClientRect().top - shape.getBoundingClientRect().bottom).to.be.closeTo(-6, 1);
+        });
         cy.contains('button span', 'Record').click();
         cy.get('@recordClick').should('have.been.calledOnce');
     });

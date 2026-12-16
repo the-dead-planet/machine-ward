@@ -89,7 +89,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
 
     public abstract fitBounds: (map: TMap, sw: [number, number], ne: [number, number]) => void;
     public abstract fileToText: (file: TFile,) => Promise<string>;
-    public abstract readImage: (file: TFile, geojson?: GeoJson) => Promise<void>;
+    public abstract readImage: (file: TFile, imageId: number, geojson?: GeoJson) => Promise<void>;
     public abstract onCleanupStory: (data: ParsingResultWithError, images: MarkerImage<TImageData>[]) => Promise<void>;
 
     public engageRouteStory?: () => void;
@@ -125,7 +125,6 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
     public recTopBarToolId = 'rec';
     public abstract topBarChipComponent: ComponentType<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
 
-    public abstract routeUploadComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
 
     private layerStylingToolIconId = 'layer-styling';
     private cameraToolIconId = 'recording-camera';
@@ -135,6 +134,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
 
     private readonly playerToolId = 'player';
     public abstract playerComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
+    public abstract playerHeaderComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
 
 
     private routeOverlayId = 'route';
@@ -179,9 +179,9 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
     private registerMarkerLayerTool = (): Subscription => {
         const toolIcon = this.apparatus.toolsStation.addToolIcon(this.markerLayerToolIconId, {
             placement: 'left',
-            tooltip: (value) => ({
+            tooltip: () => ({
                 n: this.id,
-                t: value === 'visible' ? this.internalTranslationKey.HideImageLayer : this.internalTranslationKey.ShowImageLayer,
+                t: this.state$.value.markerLayerVisibility ? this.internalTranslationKey.HideImageLayer : this.internalTranslationKey.ShowImageLayer,
             }),
             onClick: () => this.state$.next({
                 ...this.state$.value,
@@ -194,7 +194,6 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         ).subscribe((visible) => {
             toolIcon.icon$.next((visible ? Icons.NounProject.ImageMarker : Icons.NounProject.ImageMarkerHidden) as unknown as string);
             toolIcon.active$.next(visible);
-            toolIcon.value$.next(visible ? 'visible' : 'hidden');
         });
     };
 
@@ -227,14 +226,13 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
             6,
         );
 
-        const headerComponent = this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, ToolPanelProps<TMap>>(this.routeUploadComponent, this.getProps());
         this.apparatus.toolsStation.addToolPanel(
             this.playerToolId,
             {
                 title: { n: this.id, t: this.internalTranslationKey.Player },
                 placement: 'bottom',
                 icon: Icons.NounProject.PlayerConfiguration as unknown as string,
-                headerComponent,
+                headerComponent: this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, ToolPanelProps<TMap>>(this.playerHeaderComponent, this.getProps()),
                 contentComponent: this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, ToolPanelProps<TMap>>(this.playerComponent, this.getProps()),
             }
         );
@@ -330,7 +328,13 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         }
     };
 
+    public setImportedTrack = (result: ParsingResultWithError): void => {
+        this.playerOperator.stopForRouteChange();
+        this.data$.next(result);
+    };
+
     public resetStory = async (): Promise<void> => {
+        this.fileOperator.pendingTrack$.next(null);
         this.fileOperator.isLoading$.next(true);
         try {
             await this.onCleanupStory(this.data$.value, this.images$.value);

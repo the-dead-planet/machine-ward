@@ -4,7 +4,12 @@ describe("Recording camera popup", () => {
     const preset = 'button[aria-label="Camera preset"]';
 
     beforeEach(() => {
-        cy.visit("/", { onBeforeLoad: (window) => window.localStorage.clear() });
+        cy.visit("/", {
+            onBeforeLoad: (window) => {
+                window.localStorage.clear();
+                window.localStorage.setItem("cartomancer:map-style", JSON.stringify({ id: "background" }));
+            },
+        });
         cy.get(cameraTool, { timeout: 20000 }).should("be.visible");
     });
 
@@ -94,5 +99,18 @@ describe("Recording camera popup", () => {
         }).click();
         cy.get(dialog).find(preset).should('contain.text', 'Classic');
         cy.get(stylingTool).should('be.visible');
+    });
+
+    it("opens a full-width panel at the top of a narrow viewport", () => {
+        cy.viewport(390, 844);
+        cy.get(cameraTool).click();
+        cy.get(dialog).should(($dialog) => {
+            const panel = $dialog[0];
+            const bounds = panel.getBoundingClientRect();
+            expect(bounds.top).to.be.closeTo(0, 1);
+            expect(bounds.left).to.be.closeTo(0, 1);
+            expect(bounds.width).to.be.closeTo(panel.ownerDocument.documentElement.clientWidth, 1);
+            expect(bounds.bottom).to.be.lessThan(panel.ownerDocument.documentElement.clientHeight);
+        });
     });
 });

@@ -1,6 +1,6 @@
 import type * as maplibregl from "maplibre-gl";
 import { FC, RefObject, useState } from "react";
-import { Checkbox, ColorInput, Dropdown, NumberInput, Popup, Tabstrip, Text, TextArea, TextInput } from "@web-ui";
+import { Checkbox, ColorInput, Dropdown, NumberInput, Popup, restoreFocus, Tabstrip, Text, TextArea, TextInput } from "@web-ui";
 import { Cartomancer, MapLayout, ToolIcon, ToolPopupProps, useTranslate } from "@apparatus";
 import { useWebMachineWard } from "@web-apparatus";
 import { useSubjectState } from "@tinker-chest";
@@ -167,6 +167,7 @@ export const CartoConfigPopup: FC<ToolPopupProps<maplibregl.Map> & { toolIcon: T
 
     return (
         <Popup
+            compactPlacement="top"
             visible
             anchor={anchor as RefObject<HTMLElement | null>}
             triggerAnchor="bottom-right"
@@ -190,7 +191,7 @@ export const CartoConfigPopup: FC<ToolPopupProps<maplibregl.Map> & { toolIcon: T
                         label: translate({ n: namespace, t: translationKey.Close }),
                         onPress: () => {
                             onClose();
-                            (anchor.current as HTMLElement | null)?.focus();
+                            restoreFocus(anchor.current as HTMLElement | null);
                         },
                     },
                 }}
