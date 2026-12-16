@@ -1,15 +1,15 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { Divider } from "@mobile-ui";
+import { PLAYBACK_CONTROL_ROW_HEIGHT } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 import { RecordingTiming } from "./RecordingTiming";
 
 const styles = StyleSheet.create({
     timingRow: {
-        minHeight: 31,
+        minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
         flexDirection: "row",
-        alignSelf: "flex-end",
-        marginEnd: 8,
+        marginStart: "auto",
     },
 });
 
@@ -30,11 +30,7 @@ export const TimingControls: FC<Pick<MobileRouteStoryProps, "gearId" | "translat
 
     return (
         <>
-            <Divider
-                color="tertiary"
-                orientation={compact ? "horizontal" : "vertical"}
-                mr={compact ? undefined : "xs"}
-            />
+            {!compact && <Divider color="tertiary" orientation="vertical" mr="xs" />}
             {compact ? <View style={styles.timingRow}>{timing}</View> : timing}
         </>
     );

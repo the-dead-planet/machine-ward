@@ -3,5 +3,5 @@
     align-items: center;
     gap: 6px;
     margin-inline-start: auto;
-    height: 31px;
+    min-height: var(--playback-control-row-height);
 }

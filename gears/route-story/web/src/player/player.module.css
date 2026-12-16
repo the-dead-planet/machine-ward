@@ -1,10 +1,17 @@
+.story-action-header {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    padding-inline: 7px;
+}
+
 .player {
     display: flex;
     column-gap: 10px;
     padding: 5px 15px 5px 15px;
     flex-direction: column;
     align-items: stretch;
-    margin-top: 14px;
+    margin-top: 5px;
     box-sizing: border-box;
 }
 
@@ -12,7 +19,7 @@
     flex-direction: row;
     align-items: flex-start;
     row-gap: 5px;
-    margin-top: 19px;
+    margin-top: 10px;
 }
 
 .slider {
@@ -26,7 +33,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
     align-items: start;
-    column-gap: 10px;
+    column-gap: 4px;
     box-sizing: border-box;
 }
 

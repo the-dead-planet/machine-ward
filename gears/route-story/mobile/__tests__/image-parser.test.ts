@@ -18,7 +18,7 @@ jest.mock('@lodev09/react-native-exify', () => ({ read: jest.fn(async () => ({})
 jest.mock('../src/layers/RouteLayer', () => ({}));
 jest.mock('../src/images/ImagesLayer', () => ({}));
 jest.mock('../src/player/Player', () => ({}));
-jest.mock('../src/player/RouteName', () => ({}));
+jest.mock('../src/player/StoryActionButton', () => ({}));
 jest.mock('../src/animation-controls/AnimationControlsSearch', () => ({}));
 jest.mock('../src/animation-controls/AnimationControls', () => ({}));
 jest.mock('../src/top-bar/RecChip', () => ({}));
@@ -45,9 +45,7 @@ jest.mock('@the-dead-planet/machine-ward-gears-route-story-common', () => {
             }
             public fitBounds(_map: unknown, _sw: [number, number], _ne: [number, number]) {}
             public images$ = new BehaviorSubject<MarkerImage<MobileMarkerImageData>[]>([]);
-            public fileOperator = {
-                pushInitialImage: (name: string) => this.images$.next([{ id: 0, name, progress: 0 }]),
-            };
+            public fileOperator = { isLoading$: new BehaviorSubject(false) };
         },
     };
 });
@@ -153,7 +151,8 @@ test('purging during a resize discards and deletes the late files', async () => 
             markResizeStarted();
         }));
     const gear = new MobileRouteStoryGear({} as ConstructorParameters<typeof MobileRouteStoryGear>[0]);
-    const processing = gear.readImage(file);
+    gear.images$.next([{ id: 0, name: 'original.jpg', progress: 0 }]);
+    const processing = gear.readImage(file, 0);
     await resizeStarted;
     expect(RNFS.unlink).not.toHaveBeenCalled();
     await gear.onCleanupStory({}, gear.images$.value);

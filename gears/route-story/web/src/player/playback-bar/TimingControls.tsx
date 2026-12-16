@@ -13,12 +13,7 @@ export const TimingControls: FC<Pick<WebRouteStoryProps, "gearId" | "translation
 }) => {
     return (
         <>
-            <Divider
-                color="tertiary"
-                orientation={compact ? "horizontal" : "vertical"}
-                mr={compact ? undefined : "xs"}
-                aria-hidden="true"
-            />
+            {!compact && <Divider color="tertiary" orientation="vertical" mr="xs" aria-hidden="true" />}
             <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$, speedHint }} />
         </>
     );

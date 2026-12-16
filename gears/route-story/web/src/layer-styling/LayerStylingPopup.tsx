@@ -105,6 +105,7 @@ export const LayerStylingPopup: FC<Props> = ({
 
     return (
         <Popup
+            compactPlacement="top"
             visible
             anchor={anchorRef as unknown as React.RefObject<HTMLElement | null>}
             triggerAnchor="bottom-right"

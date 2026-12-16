@@ -2,7 +2,7 @@ import { FC } from "react";
 import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@web-ui";
 import { FontType, Icons } from "@ui";
-import { getRecordingDurationInput, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getRecordingDurationInput, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import styles from './recording-timing.module.css';
 
@@ -27,7 +27,7 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
         <div className={styles['recording-timing']}>
             <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
                 <span className={styles['equation-term']} tabIndex={0} role="img" aria-label={durationConfigurationLabel}>
-                    <Icon src={Icons.NounProject.Duration} color="tertiary" size="sm" />
+                    <Icon src={Icons.NounProject.RouteTime} color="tertiary" size="sm" />
                 </span>
             </Tooltip>
             <div className={styles.equation} role="group" aria-label={timingLabel}>
@@ -42,6 +42,7 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
                     autoSelect
                     fitContent
                     ariaLabel={routeDurationLabel}
+                    {...playbackStepControlLayout}
                     stepTooltips={{ increase: increaseRoute, decrease: decreaseRoute }}
                     stepTooltipPlacement="top"
                 />
@@ -64,12 +65,14 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
                     autoSelect
                     fitContent
                     ariaLabel={imagePauseLabel}
+                    {...playbackStepControlLayout}
                     stepTooltips={{ increase: increasePause, decrease: decreasePause }}
                     stepTooltipPlacement="top"
                 />
                 <Divider color="tertiary" orientation="vertical" mr="xs" aria-hidden="true" />
                 <Tooltip color="tertiary" content={speedHint ? `${estimateHint} ${speedHint}` : estimateHint} placement="top">
-                    <span tabIndex={0}>
+                    <span className={styles['equation-term']} tabIndex={0}>
+                        <Icon src={Icons.NounProject.Duration} color="tertiary" size="sm" />
                         <Text className={styles.total} as="span" usage="label" color="tertiary" fontType={FontType.Numeric} tabular>
                             <span aria-hidden="true">~ </span><output aria-label={totalLabel}>{formattedTotal}</output>
                         </Text>

@@ -32,8 +32,15 @@
     padding-inline: 8px;
 }
 
-.footer-stacked .footer-controls> :last-child {
-    min-height: 31px;
-    align-self: flex-end;
-    margin-inline-end: 8px;
+.footer-timing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: var(--playback-control-row-height);
+    padding-inline: 8px;
+}
+
+.footer-timing > :last-child {
+    min-height: var(--playback-control-row-height);
 }

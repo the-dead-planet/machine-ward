@@ -11,8 +11,8 @@ import bbox from "@turf/bbox";
 import { cacheReducedImage, prependFilePrefix, MobileMarkerImageData, resetTempSubfolder, removeCachedImageFiles } from './images/image-parser';
 import { combineLatest, EMPTY, filter, map, pairwise, Subscription, switchMap, take } from 'rxjs';
 import { DocumentPickerResponse } from '@react-native-documents/picker';
-import { RouteName } from './player/RouteName';
 import { RecChip } from './top-bar/RecChip';
+import { StoryActionHeader } from './player/StoryActionButton';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
 import { CameraPopup } from './animation-controls/CameraPopup';
 
@@ -44,7 +44,7 @@ const toDocumentPickerResponse = (uri: string, name: string, type: string): Docu
 
 export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChronoLens, DocumentPickerResponse, MobileMarkerImageData> {
    public playerComponent = Player;
-   public routeUploadComponent = RouteName;
+   public playerHeaderComponent = StoryActionHeader;
    public routeLayerComponent = RouteLayer;
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
@@ -54,6 +54,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
 
    public constructor(apparatus: GearApparatus<MobileMap, MobileChronoLens>) {
       super(apparatus);
+      this.fileOperator.isLoading$.next(true);
 
       this.images$.pipe(pairwise()).subscribe(([previous, current]) => {
          const retained = new Set(current.flatMap((image) => [image.data?.fullSize, image.data?.thumbnail]));
@@ -63,9 +64,13 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
 
       this.loadSampleRoute()
          .catch(console.error)
-         .then(() => this.loadSampleImages())
+         .then(() => this.readSampleImages())
          .catch(console.error)
-         .then(() => this.isEngaged$.next(true));
+         .then(async (files) => {
+            this.isEngaged$.next(true);
+            this.fileOperator.isLoading$.next(false);
+            await this.fileOperator.uploadFile(files ?? [], this.apparatus.cartomancer.map ?? undefined, 'image');
+         });
    }
 
    private loadSampleRoute = async (): Promise<void> => {
@@ -77,21 +82,15 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
       this.data$.next({ ...result, boundingBox: bbox(result.geojson) });
    };
 
-   private loadSampleImages = async (): Promise<void> => {
+   private readSampleImages = async (): Promise<DocumentPickerResponse[]> => {
       await resetTempSubfolder();
-      const files = await Promise.all(
+      return Promise.all(
          SAMPLE_IMAGES.map(async (name) => {
             const destination = `${RNFS.TemporaryDirectoryPath}/images/${name}`;
             await RNFS.copyFileAssets(name, destination);
             return toDocumentPickerResponse(prependFilePrefix(destination), name, 'image/jpeg');
          }),
       );
-
-      setTimeout(() => {
-         if (this.apparatus.cartomancer.map) {
-            this.fileOperator.uploadFile(files, this.apparatus.cartomancer.map);
-         }
-      }, 3000);
    };
 
    public engageRouteStory = () => {
@@ -156,16 +155,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
 
    public fileToText = async (file: DocumentPickerResponse) => RNFS.readFile(file.uri, 'utf8');
 
-   public readImage = async (file: DocumentPickerResponse, geojson?: GeoJson) => {
-      const fileName = file.name;
-      if (!fileName) {
-         return;
-      }
-      this.fileOperator.pushInitialImage(fileName);
-      const pendingImage = this.images$.value.find((image) => image.name === fileName);
-      if (!pendingImage) {
-         return;
-      }
+   public readImage = async (file: DocumentPickerResponse, imageId: number, geojson?: GeoJson) => {
       const generation = this.imageProcessingGeneration;
       let cached: { fullSize?: string; thumbnail?: string } = {};
       let adopted = false;
@@ -183,12 +173,12 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
          const { fullSize, thumbnail } = cached;
 
          const nextImages = this.images$.value.slice();
-         const index = nextImages.indexOf(pendingImage);
+         const index = nextImages.findIndex((image) => image.id === imageId);
          if (generation !== this.imageProcessingGeneration || index < 0) {
             return;
          }
          if (!fullSize || !thumbnail) {
-            this.fileOperator.updateImageError(fileName, 'Error processing image');
+            this.fileOperator.updateImageError(imageId, 'Error processing image');
             return;
          }
          const lngLat = exif ? getExifLngLat(exif) : undefined;
@@ -200,6 +190,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
             ...nextImages[index],
             progress: 100,
             lngLat,
+            exif: exif ? { DateTime: exif.DateTime, DateTimeOriginal: exif.DateTimeOriginal, DateTimeDigitized: exif.DateTimeDigitized } : undefined,
             distanceFraction: placement?.distanceFraction,
             data: {
                uri: file.uri,
@@ -210,8 +201,8 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
          this.images$.next(nextImages);
          adopted = true;
       } catch (err) {
-         if (generation === this.imageProcessingGeneration && this.images$.value.includes(pendingImage)) {
-            this.fileOperator.updateImageError(fileName, (err as Error)?.message);
+         if (generation === this.imageProcessingGeneration) {
+            throw err;
          }
       } finally {
          if (!adopted) {

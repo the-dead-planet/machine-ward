@@ -8,12 +8,12 @@ import { GeoJson, getExifTimeEpoch, ParsingResultWithError } from '@tinker-chest
 import { MarkerImage, GearApparatus, parsers } from '@apparatus';
 import bbox from "@turf/bbox";
 import { parseImage, WebMarkerImageData } from './images/image-parser';
-import { RouteName } from './file-input/RouteName';
 import { WebChronoLens } from '@web-apparatus';
 import { RecChip } from './top-bar/RecChip';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
 import { CameraPopup } from './animation-controls/CameraPopup';
 import { registerImageMarkerShortcuts } from './images/tinkers';
+import { StoryActionHeader } from './player/StoryActionButton';
 
 const SAMPLE_IMAGE_NAMES = [
    'IMG20260403173904.jpg',
@@ -26,8 +26,8 @@ const SAMPLE_IMAGE_NAMES = [
 ];
 
 export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoLens, File, WebMarkerImageData> {
-   public routeUploadComponent = RouteName;
    public playerComponent = Player;
+   public playerHeaderComponent = StoryActionHeader;
    public routeLayerComponent = RouteLayer;
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
@@ -42,6 +42,7 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
 
    public constructor(apparatus: GearApparatus<maplibregl.Map, WebChronoLens>) {
       super(apparatus);
+      this.fileOperator.isLoading$.next(true);
 
       fetch('/Lisboa walk.kml')
          .then((file) => file.text())
@@ -53,23 +54,22 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
             this.data$.next({ ...result, boundingBox: bbox(result.geojson) });
          })
          .catch(console.error)
-         .then(() => this.loadSampleImages())
+         .then(() => this.readSampleImages())
          .catch(console.error)
-         .then(() => this.isEngaged$.next(true));
+         .then(async (files) => {
+            this.isEngaged$.next(true);
+            this.fileOperator.isLoading$.next(false);
+            await this.fileOperator.uploadFile(files ?? [], this.apparatus.cartomancer.map ?? undefined, 'image');
+         });
    }
 
-   private loadSampleImages = async (): Promise<void> => {
-      const files = await Promise.all(
+   private readSampleImages = () =>
+       Promise.all(
          SAMPLE_IMAGE_NAMES.map(async (name) => {
             const blob = await fetch(`/${name}`).then((response) => response.blob());
             return new File([blob], name, { type: blob.type || 'image/jpeg' });
          }),
       );
-
-      if (this.apparatus.cartomancer.map) {
-         this.fileOperator.uploadFile(files, this.apparatus.cartomancer.map);
-      }
-   };
 
    public fitBounds = (map: maplibregl.Map, sw: [number, number], ne: [number, number]) => {
       const { measuredToolbarHeights$, rightToolPanelSizeRef, leftToolPanelSizeRef, bottomSecondaryToolPanelSizeRef } = this.apparatus.toolsStation;
@@ -87,42 +87,47 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
 
    public fileToText = async (file: File) => file.text();
 
-   public readImage = async (file: File, geojson?: GeoJson) => {
+   public readImage = async (file: File, imageId: number, geojson?: GeoJson) => {
       const reader = new FileReader();
 
-      reader.onloadstart = () => {
-         this.fileOperator.pushInitialImage(file.name);
-      };
-
       reader.onprogress = (e) => {
-         this.fileOperator.updateImageProgress(file.name, e.loaded / e.total * 100)
+         if (e.lengthComputable && e.total > 0) {
+            this.fileOperator.updateImageProgress(imageId, e.loaded / e.total * 100);
+         }
       };
 
-      reader.onload = async (e) => {
-         const { data, bitmap, thumbnailBitmap, lngLat, exif } = await parseImage(e, file);
+      const e = await new Promise<ProgressEvent<FileReader>>((resolve, reject) => {
+         reader.onload = resolve;
+         reader.onerror = () => reject(reader.error ?? new Error('Cannot read image'));
+         reader.onabort = () => reject(new Error('Image read was cancelled'));
+         reader.readAsDataURL(file);
+      });
+      const { data, bitmap, thumbnailBitmap, lngLat, exif } = await parseImage(e, file);
+      if (!bitmap || !thumbnailBitmap) {
+         throw new Error('Cannot prepare image');
+      }
 
-         const nextImages = this.images$.value.slice();
-         const index = this.images$.value.findIndex((el) => el.name === file.name);
-         const placement = getImageRoutePlacement(
-            lngLat, getExifTimeEpoch(exif), geojson, this.routeTimes$.value, this.routeGeometryData$.value,
-         );
+      const nextImages = this.images$.value.slice();
+      const index = nextImages.findIndex((image) => image.id === imageId);
+      if (index < 0) {
+         bitmap.close();
+         thumbnailBitmap.close();
+         return;
+      }
+      const placement = getImageRoutePlacement(
+         lngLat, getExifTimeEpoch(exif), geojson, this.routeTimes$.value, this.routeGeometryData$.value,
+      );
 
-         nextImages[index] = {
-            ...nextImages[index],
-            progress: 100,
-            lngLat,
-            distanceFraction: placement?.distanceFraction,
-            data: { data, bitmap, thumbnailBitmap },
-         };
-
-         this.images$.next(nextImages);
+      nextImages[index] = {
+         ...nextImages[index],
+         progress: 100,
+         lngLat,
+         exif,
+         distanceFraction: placement?.distanceFraction,
+         data: { data, bitmap, thumbnailBitmap },
       };
 
-      reader.onerror = (e) => {
-         this.fileOperator.updateImageError(file.name, e.target?.error?.message);
-      };
-
-      reader.readAsDataURL(file);
+      this.images$.next(nextImages);
    };
 
    public onCleanupStory = async (_data: ParsingResultWithError, _images: MarkerImage<WebMarkerImageData>[]): Promise<void> => { };
