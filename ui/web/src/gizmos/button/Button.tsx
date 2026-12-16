@@ -172,6 +172,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
                 '--caption-min-height': `${captionNowrap ? typographyUsageSpecifications.caption.lineHeight : buttonCaptionLayout.minHeight}px`,
                 '--caption-width': `${buttonCaptionLayout.width}px`,
                 '--caption-gap': `${buttonCaptionLayout.gap}px`,
+                '--caption-offset': icon && !hasLabel ? `${buttonCaptionLayout.iconCaptionOffset[size]}px` : undefined,
             } as CSSProperties}
         >
             {shapedButton}
