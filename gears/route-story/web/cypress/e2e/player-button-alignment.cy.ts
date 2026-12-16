@@ -305,7 +305,10 @@ describe("Route player alignment", () => {
     it("keeps the last marker readout inside the player without horizontal scrolling", () => {
         cy.viewport(320, 640);
         cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
-        cy.get('span[role="button"][aria-label*="Image"]').last().focus().siblings('[class*="drag-readout"]').should(($readout) => {
+        cy.get('span[role="button"][aria-label*="Image"]').last()
+            .focus()
+            .trigger('keydown', { key: 'Enter', force: true });
+        cy.get('[class*="drag-readout"]').should('have.length', 1).should(($readout) => {
             const readout = $readout[0];
             const panel = readout.closest<HTMLElement>('[class*="component"]')!;
             const bounds = readout.getBoundingClientRect();
