@@ -7,6 +7,7 @@ describe("Route player alignment", () => {
             },
         });
         cy.get('button[aria-label="Play"]', { timeout: 20000 }).should("be.visible");
+        cy.get('button[aria-label="Replace file with GPS tracks"]', { timeout: 20000 }).should("be.enabled");
     });
 
     it("keeps the route and images on cancel and clears both on confirmed purge", () => {

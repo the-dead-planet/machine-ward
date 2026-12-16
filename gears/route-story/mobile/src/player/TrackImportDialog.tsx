@@ -1,8 +1,7 @@
-import { FC, useState } from "react";
+import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { useMultipleTranslations } from "@apparatus";
 import { Dialog, Radio, Text } from "@mobile-ui";
-import { MobileRouteStoryProps } from "../model";
+import { TrackImportDialogProps, useTrackImportDialog } from "@the-dead-planet/machine-ward-gears-route-story-common";
 
 const styles = StyleSheet.create({
     trackExplanation: {
@@ -19,38 +18,29 @@ const styles = StyleSheet.create({
     },
 });
 
-type TrackChoice = 'stitch' | 'replace';
-type Props = Pick<MobileRouteStoryProps, 'gearId' | 'translationKey'> & {
-    incomingFirst?: boolean;
-    onResolve: (choice: TrackChoice | 'cancel') => void;
-};
-
-export const TrackImportDialog: FC<Props> = ({ gearId, translationKey, incomingFirst, onResolve }) => {
-    const [trackChoice, setTrackChoice] = useState<TrackChoice>('stitch');
-    const canStitch = incomingFirst !== undefined;
-    const selectedChoice = canStitch ? trackChoice : 'replace';
-    const [combine, cancel, stitch, replace, apply, before, after, replaceHint, unavailable] = useMultipleTranslations([
-        translationKey.CombineTracks, translationKey.Cancel, translationKey.StitchTracks,
-        translationKey.ReplaceTrack, translationKey.ApplyTrackImport,
-        translationKey.StitchBefore, translationKey.StitchAfter, translationKey.ReplaceTrackHint, translationKey.StitchUnavailable,
-    ].map((t) => ({ n: gearId, t })));
+export const TrackImportDialog: FC<TrackImportDialogProps> = (props) => {
+    const {
+        canStitch, selectedChoice, selectChoice,
+        header, cancelLabel, stitchLabel, replaceLabel, applyLabel, stitchHint, replaceHint, unavailableHint,
+        cancel, apply,
+    } = useTrackImportDialog(props);
 
     return (
         <Dialog
-            header={combine}
-            closeText={cancel}
-            onClose={() => onResolve('cancel')}
-            save={{ saveText: apply, onSave: () => onResolve(selectedChoice) }}
+            header={header}
+            closeText={cancelLabel}
+            onClose={cancel}
+            save={{ saveText: applyLabel, onSave: apply }}
         >
-            <View accessibilityRole="radiogroup" accessibilityLabel={combine}>
-                <Radio corners="square" checked={selectedChoice === 'stitch'} disabled={!canStitch} onChange={() => setTrackChoice('stitch')}>
-                    {stitch}
+            <View accessibilityRole="radiogroup" accessibilityLabel={header}>
+                <Radio corners="square" checked={selectedChoice === 'stitch'} disabled={!canStitch} onChange={() => selectChoice('stitch')}>
+                    {stitchLabel}
                 </Radio>
-                <Radio corners="square" checked={selectedChoice === 'replace'} onChange={() => setTrackChoice('replace')}>
-                    {replace}
+                <Radio corners="square" checked={selectedChoice === 'replace'} onChange={() => selectChoice('replace')}>
+                    {replaceLabel}
                 </Radio>
             </View>
-            {!canStitch && <Text>{unavailable}</Text>}
+            {!canStitch && <Text>{unavailableHint}</Text>}
             <View style={styles.trackExplanation}>
                 {canStitch && (
                     <Text
@@ -58,7 +48,7 @@ export const TrackImportDialog: FC<Props> = ({ gearId, translationKey, incomingF
                         accessibilityElementsHidden={selectedChoice === 'replace'}
                         importantForAccessibility={selectedChoice === 'replace' ? 'no-hide-descendants' : 'auto'}
                     >
-                        {incomingFirst ? before : after}
+                        {stitchHint}
                     </Text>
                 )}
                 <Text

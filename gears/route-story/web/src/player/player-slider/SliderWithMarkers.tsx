@@ -12,7 +12,6 @@ import {
     Animatrix,
     RouteGeometryData,
     getRouteDistanceFraction,
-    getRouteTimelinePositionForDistanceFraction,
     getPlayerSliderStep,
 } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { updateRouteLayer } from "../../tinkers";
@@ -75,11 +74,8 @@ export const SliderWithMarkers: FC<Props> = ({
     ]);
 
     const handleProgressChange = (value: number) => {
-        const nextProgressMs = animationControls.playbackPacing === 'distance' && geojson && routeGeometryData && routeTimes
-            ? getRouteTimelinePositionForDistanceFraction(geojson, routeGeometryData, routeTimes.startTimeEpoch, value / Math.max(routeGeometryData.totalDistanceMeters, 1))
-            : value;
-        playerOperator.updateProgress(
-            nextProgressMs,
+        playerOperator.seekSlider(
+            value,
             (line, currentPoint, state) => {
                 updateRouteLayer(map, line, currentPoint, state);
             }

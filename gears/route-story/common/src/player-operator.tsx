@@ -74,7 +74,17 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
         this.gear.apparatus.cartomancer.blinkingState$.next({ color: "glitch" });
     };
 
-    public updateProgress = (
+    public stopForRouteChange = () => {
+        const chronoLens = this.gear.apparatus.chronoLens;
+        if (chronoLens.isPlaying$.value || chronoLens.surveillanceState$.value !== SurveillanceState.Stopped) {
+            this.onStop();
+        }
+        this.cleanupAnimateRoute();
+        this.heading = undefined;
+        this.headingRouteGeometryData = undefined;
+    };
+
+    public seekSlider = (
         value: number,
         updateLayer?: (
             line: GeoJSON.GeoJSON,
@@ -82,24 +92,29 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
             state: RouteStoryState,
         ) => void,
     ) => {
-        if (!this.gear.routeTimes$.value || isNaN(value)) {
+        const routeTimes = this.gear.routeTimes$.value;
+        if (!routeTimes || !Number.isFinite(value)) {
             return;
         }
+        const { geojson } = this.gear.data$.value;
+        const routeGeometryData = this.gear.routeGeometryData$.value;
+        const progressMs = this.gear.animatrix.controls$.value.playbackPacing === 'distance' && geojson && routeGeometryData
+            ? getRouteTimelinePositionForDistanceFraction(geojson, routeGeometryData, routeTimes.startTimeEpoch, value / Math.max(routeGeometryData.totalDistanceMeters, 1))
+            : value;
         if (this.gear.apparatus.chronoLens.isPlaying$.value) {
             this.gear.apparatus.chronoLens.isPlaying$.next(false);
         }
-        this.gear.progressMs$.next(value);
-        const routeGeometryData = this.gear.routeGeometryData$.value;
-        if (this.gear.data$.value.geojson && routeGeometryData) {
+        this.gear.progressMs$.next(progressMs);
+        if (geojson && routeGeometryData) {
             if (this.headingRouteGeometryData !== routeGeometryData) {
                 this.heading = undefined;
                 this.headingRouteGeometryData = routeGeometryData;
             }
             const { currentPoint, line } = getRouteSourceData(
                 this.gear.state$.value,
-                this.gear.data$.value.geojson,
-                this.gear.routeTimes$.value.startTimeEpoch,
-                value,
+                geojson,
+                routeTimes.startTimeEpoch,
+                progressMs,
                 routeGeometryData,
             );
             const rawHeading = currentPoint.properties?.heading;
@@ -247,6 +262,7 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
 
         if (this.animation !== undefined) {
             cancelAnimationFrame(this.animation);
+            this.animation = undefined;
         }
     };
 

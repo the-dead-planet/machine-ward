@@ -328,6 +328,11 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         }
     };
 
+    public setImportedTrack = (result: ParsingResultWithError): void => {
+        this.playerOperator.stopForRouteChange();
+        this.data$.next(result);
+    };
+
     public resetStory = async (): Promise<void> => {
         this.fileOperator.pendingTrack$.next(null);
         this.fileOperator.isLoading$.next(true);

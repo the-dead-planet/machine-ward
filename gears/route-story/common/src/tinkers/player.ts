@@ -3,14 +3,6 @@ import { PlaybackPacing } from "../animatrix";
 import { RouteTimes } from "../model";
 import { getRouteLngLatAtDistanceFraction, getRoutePlacement, RouteGeometryData, RoutePlacement } from "./source-layers";
 
-export const playbackStepControlLayout = {
-    stepControlGap: 0,
-    stepControlIconSize: 10,
-    stepControlMinHeight: 16,
-};
-
-export const PLAYBACK_CONTROL_ROW_HEIGHT = 2 * playbackStepControlLayout.stepControlMinHeight + playbackStepControlLayout.stepControlGap;
-
 export const getPlayerSliderStep = (playbackPacing: PlaybackPacing): number => playbackPacing === 'distance' ? 1 : 1000;
 
 /**

@@ -1,52 +1,42 @@
-import { FC, useId, useState } from "react";
-import { useMultipleTranslations } from "@apparatus";
+import { FC, useId } from "react";
 import { Dialog, Radio } from "@web-ui";
-import { WebRouteStoryProps } from "../model";
+import { TrackImportDialogProps, useTrackImportDialog } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import styles from "./file-input.module.css";
 
-type TrackChoice = 'stitch' | 'replace';
-type Props = Pick<WebRouteStoryProps, 'gearId' | 'translationKey'> & {
-    incomingFirst?: boolean;
-    onResolve: (choice: TrackChoice | 'cancel') => void;
-};
-
-export const TrackImportDialog: FC<Props> = ({ gearId, translationKey, incomingFirst, onResolve }) => {
-    const [trackChoice, setTrackChoice] = useState<TrackChoice>('stitch');
-    const canStitch = incomingFirst !== undefined;
-    const selectedChoice = canStitch ? trackChoice : 'replace';
+export const TrackImportDialog: FC<TrackImportDialogProps> = (props) => {
+    const {
+        canStitch, selectedChoice, selectChoice,
+        header, cancelLabel, stitchLabel, replaceLabel, applyLabel, stitchHint, replaceHint, unavailableHint,
+        cancel, apply,
+    } = useTrackImportDialog(props);
     const radioName = useId();
-    const [combine, cancel, stitch, replace, apply, before, after, replaceHint, unavailable] = useMultipleTranslations([
-        translationKey.CombineTracks, translationKey.Cancel, translationKey.StitchTracks,
-        translationKey.ReplaceTrack, translationKey.ApplyTrackImport,
-        translationKey.StitchBefore, translationKey.StitchAfter, translationKey.ReplaceTrackHint, translationKey.StitchUnavailable,
-    ].map((t) => ({ n: gearId, t })));
 
     return (
         <Dialog
-            header={combine}
-            closeText={cancel}
-            onClose={() => onResolve('cancel')}
-            save={{ saveText: apply, onSave: () => onResolve(selectedChoice) }}
+            header={header}
+            closeText={cancelLabel}
+            onClose={cancel}
+            save={{ saveText: applyLabel, onSave: apply }}
         >
-            <div className={styles['track-options']} role="radiogroup" aria-label={combine}>
+            <div className={styles['track-options']} role="radiogroup" aria-label={header}>
                 <Radio
                     name={radioName}
                     corners="square"
                     checked={selectedChoice === 'stitch'}
                     disabled={!canStitch}
-                    onChange={() => setTrackChoice('stitch')}
+                    onChange={() => selectChoice('stitch')}
                 >
-                    {stitch}
+                    {stitchLabel}
                 </Radio>
-                <Radio name={radioName} corners="square" checked={selectedChoice === 'replace'} onChange={() => setTrackChoice('replace')}>
-                    {replace}
+                <Radio name={radioName} corners="square" checked={selectedChoice === 'replace'} onChange={() => selectChoice('replace')}>
+                    {replaceLabel}
                 </Radio>
             </div>
-            {!canStitch && <p>{unavailable}</p>}
+            {!canStitch && <p>{unavailableHint}</p>}
             <div className={styles['track-explanation']}>
                 {canStitch && (
                     <p className={selectedChoice === 'replace' ? styles['hidden-track-explanation'] : undefined}>
-                        {incomingFirst ? before : after}
+                        {stitchHint}
                     </p>
                 )}
                 <p className={selectedChoice === 'stitch' ? styles['hidden-track-explanation'] : undefined}>{replaceHint}</p>

@@ -3,7 +3,7 @@ import { StyleSheet, View, ViewStyle } from "react-native";
 import { BehaviorSubject, Observable } from "rxjs";
 import { MarkerImage } from "@apparatus";
 import { ParsingResultWithError, useObservableState, useSubjectState } from "@tinker-chest";
-import { RouteStoryState, RouteStoryTranslationKey, RouteTimes, Animatrix, RouteGeometryData, getRouteDistanceFraction, getRouteTimelinePositionForDistanceFraction, getPlayerSliderStep } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { RouteStoryState, RouteStoryTranslationKey, RouteTimes, Animatrix, RouteGeometryData, getRouteDistanceFraction, getPlayerSliderStep } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { SliderRange } from "@ui";
 import { Slider } from "@mobile-ui";
 import { currentPointRef$, linesRef$ } from "../../layers/RouteLayer";
@@ -72,10 +72,7 @@ export const SliderWithMarkers: FC<Props> = ({
     const markerDrag = useSliderMarkerDrag({ data$, routeGeometryData$, routeTimes$, images$, animatrix, imageMarkerOperator });
 
     const handleProgressChange = (value: number) => {
-        const nextProgressMs = animationControls.playbackPacing === 'distance' && geojson && routeGeometryData && routeTimes
-            ? getRouteTimelinePositionForDistanceFraction(geojson, routeGeometryData, routeTimes.startTimeEpoch, value / Math.max(routeGeometryData.totalDistanceMeters, 1))
-            : value;
-        playerOperator.updateProgress(nextProgressMs, (line, currentPoint) => {
+        playerOperator.seekSlider(value, (line, currentPoint) => {
             linesRef$.next(line);
             currentPointRef$.next(currentPoint);
         });

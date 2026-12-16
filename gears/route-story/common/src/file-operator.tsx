@@ -2,36 +2,11 @@ import { BehaviorSubject } from "rxjs";
 import { parsers, FileToGeoJSONParser, ChronoLens, MarkerImage } from "@apparatus";
 import { GeoJson, getExifTimeEpoch, ParsingResultWithError } from "@tinker-chest";
 import { RouteStoryGear } from "./route-story-gear";
-import { RouteStoryFile } from "./model";
+import { RouteStoryFile, TrackImportChoice } from "./model";
 import { getImageRoutePlacement } from "./tinkers/player";
+import { getTrackStitchPlan, getTrackTimeRange, stitchTracks } from "./tinkers/track-stitch";
 
 const IMAGE_PLACEMENT_BATCH_MS = 8;
-
-const readTrackTimes = ({ features }: GeoJson) => {
-    const times = features.map(({ properties }) => Date.parse(properties.time));
-    return times.length && times.every((time, index) => Number.isFinite(time) && (!index || time >= times[index - 1])) ? times : null;
-};
-
-export const getTrackStitch = (current: GeoJson, incoming: GeoJson) => {
-    const currentTimes = readTrackTimes(current);
-    const incomingTimes = readTrackTimes(incoming);
-    if (!currentTimes || !incomingTimes) {
-        return null;
-    }
-    const join = (first: GeoJson, second: GeoJson, end: number, start: number, incomingFirst: boolean) => {
-        const before = first.features.at(-1)!.geometry.coordinates;
-        const after = second.features[0].geometry.coordinates;
-        const samePlace = before[0] === after[0] && before[1] === after[1];
-        if (end > start || (end === start && !samePlace)) {
-            return null;
-        }
-        const features = [...first.features, ...second.features.slice(end === start ? 1 : 0)]
-            .map((point, id) => ({ ...point, id, properties: { ...point.properties, id } }));
-        return { features, incomingFirst };
-    };
-    return join(current, incoming, currentTimes.at(-1)!, incomingTimes[0], false)
-        ?? join(incoming, current, incomingTimes.at(-1)!, currentTimes[0], true);
-};
 
 export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends RouteStoryFile, TImageData> {
     private gear: RouteStoryGear<TMap, TChronoLens, TFile, TImageData>;
@@ -40,7 +15,7 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
     public pendingTrack$ = new BehaviorSubject<{
         current: GeoJson;
         incoming: ParsingResultWithError & { geojson: GeoJson };
-        stitch: ReturnType<typeof getTrackStitch>;
+        stitch: ReturnType<typeof getTrackStitchPlan>;
     } | null>(null);
 
     public constructor(
@@ -89,11 +64,16 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
                     .get(FileToGeoJSONParser.getFileExtension(geojsonFile.name!.toLowerCase()))
                     ?.parse(text);
                 const geojson = result?.geojson;
-                if (!result || !geojson || result.error || !readTrackTimes(geojson)) {
+                const incomingTimes = geojson && getTrackTimeRange(geojson);
+                if (!result || !geojson || result.error || !incomingTimes) {
                     throw result?.error ?? new Error('The track must contain valid, chronological timestamps.');
                 }
                 if (currentGeojson) {
-                    this.pendingTrack$.next({ current: currentGeojson, incoming: { ...result, geojson }, stitch: getTrackStitch(currentGeojson, geojson) });
+                    this.pendingTrack$.next({
+                        current: currentGeojson,
+                        incoming: { ...result, geojson },
+                        stitch: getTrackStitchPlan(currentGeojson, geojson, incomingTimes),
+                    });
                 } else {
                     await this.applyTrack(result, map);
                     currentGeojson = geojson;
@@ -119,14 +99,14 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
     };
 
     private applyTrack = async (result: ParsingResultWithError, map: TMap | undefined) => {
-        this.gear.data$.next(result);
+        this.gear.setImportedTrack(result);
         if (map !== undefined) {
             this.gear.fitBoundsHandler(map, result.boundingBox);
         }
         await this.restoreImagePlacement();
     };
 
-    public resolveTrack = async (choice: 'stitch' | 'replace' | 'cancel', map: TMap) => {
+    public resolveTrack = async (choice: TrackImportChoice, map: TMap) => {
         const pending = this.pendingTrack$.value;
         this.pendingTrack$.next(null);
         const current = this.gear.data$.value;
@@ -137,15 +117,7 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
             if (choice === 'replace') {
                 await this.applyTrack(pending.incoming, map);
             } else if (pending.stitch) {
-                const { features } = pending.stitch;
-                const bounds: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
-                for (const { geometry: { coordinates: [longitude, latitude] } } of features) {
-                    bounds[0] = Math.min(bounds[0], longitude);
-                    bounds[1] = Math.min(bounds[1], latitude);
-                    bounds[2] = Math.max(bounds[2], longitude);
-                    bounds[3] = Math.max(bounds[3], latitude);
-                }
-                await this.applyTrack({ ...current, geojson: { type: 'FeatureCollection', features }, boundingBox: bounds }, map);
+                await this.applyTrack({ ...current, ...stitchTracks(pending.current, pending.incoming.geojson, pending.stitch) }, map);
             }
         } catch (error) {
             this.onError(error instanceof Error ? error : new Error(String(error)));

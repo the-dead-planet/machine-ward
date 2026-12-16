@@ -1,7 +1,8 @@
 import { expect } from 'chai';
-import { Cartomancer, ChronoLens, GearApparatus, SignaliumBureau, ToolsStation } from '@apparatus';
+import { Cartomancer, ChronoLens, GearApparatus, SignaliumBureau, SurveillanceState, ToolsStation } from '@apparatus';
+import { BehaviorSubject } from 'rxjs';
 import { createFeature, GeoJson } from '@tinker-chest';
-import { getTrackStitch } from '../src/file-operator';
+import { getTrackStitchPlan, stitchTracks } from '../src/tinkers/track-stitch';
 import { TestRouteStoryGear } from './test-route-story-gear';
 
 const track = (...points: [number, number][]): GeoJson => ({
@@ -18,21 +19,25 @@ describe('Stitch tracks', () => {
     it('orders a second track chronologically in either direction and assigns unique point IDs', () => {
         const earlier = track([0, 0], [10, 1]);
         for (const [first, second, incomingFirst] of [[current, earlier, true], [earlier, current, false]] as const) {
-            const stitch = getTrackStitch(first, second);
-            expect(stitch?.incomingFirst).to.equal(incomingFirst);
-            expect(stitch?.features.map(({ geometry }) => geometry.coordinates[0])).to.deep.equal([0, 1, 2, 3]);
-            expect(stitch?.features.map(({ properties }) => properties.id)).to.deep.equal([0, 1, 2, 3]);
-            expect(stitch?.features.map(({ id }) => id)).to.deep.equal([0, 1, 2, 3]);
+            const plan = getTrackStitchPlan(first, second)!;
+            expect(plan).to.deep.equal({ incomingFirst, sharedEndpoint: false });
+            const { geojson, boundingBox } = stitchTracks(first, second, plan);
+            expect(geojson.features.map(({ geometry }) => geometry.coordinates[0])).to.deep.equal([0, 1, 2, 3]);
+            expect(geojson.features.map(({ properties }) => properties.id)).to.deep.equal([0, 1, 2, 3]);
+            expect(geojson.features.map(({ id }) => id)).to.deep.equal([0, 1, 2, 3]);
+            expect(boundingBox).to.deep.equal([0, 0, 3, 0]);
         }
     });
 
     it('deduplicates a shared endpoint but refuses overlap, different endpoints at the same time, and invalid times', () => {
-        const sharedEndpoint = getTrackStitch(current, track([30, 3], [40, 4]));
-        expect(sharedEndpoint?.features.map(({ geometry }) => geometry.coordinates[0])).to.deep.equal([2, 3, 4]);
-        expect(getTrackStitch(current, track([25, 2.5], [40, 4]))).to.equal(null);
-        expect(getTrackStitch(current, track([30, 5], [40, 4]))).to.equal(null);
-        expect(getTrackStitch(current, track([NaN, 1], [40, 4]))).to.equal(null);
-        expect(getTrackStitch(current, track([40, 4], [35, 3.5]))).to.equal(null);
+        const incoming = track([30, 3], [40, 4]);
+        const plan = getTrackStitchPlan(current, incoming)!;
+        const { geojson } = stitchTracks(current, incoming, plan);
+        expect(geojson.features.map(({ geometry }) => geometry.coordinates[0])).to.deep.equal([2, 3, 4]);
+        expect(getTrackStitchPlan(current, track([25, 2.5], [40, 4]))).to.equal(null);
+        expect(getTrackStitchPlan(current, track([30, 5], [40, 4]))).to.equal(null);
+        expect(getTrackStitchPlan(current, track([NaN, 1], [40, 4]))).to.equal(null);
+        expect(getTrackStitchPlan(current, track([40, 4], [35, 3.5]))).to.equal(null);
     });
 });
 
@@ -41,12 +46,18 @@ describe('Apply a track import', () => {
         cartomancer: new Cartomancer<unknown>(),
         toolsStation: new ToolsStation<unknown>(),
         signaliumBureau: new SignaliumBureau(),
+        chronoLens: {
+            isPlaying$: new BehaviorSubject(false),
+            surveillanceState$: new BehaviorSubject(SurveillanceState.Stopped),
+        },
     } as GearApparatus<unknown, ChronoLens>);
 
-    it('replaces an overlapping track and recalculates image positions', async () => {
+    it('stops playback before publishing the replacement track and recalculates image positions', async () => {
         const gear = makeGear();
         const current = track([0, 0], [20, 1]);
         gear.data$.next({ geojson: current, routeName: 'Original' });
+        const { isPlaying$ } = gear.apparatus.chronoLens;
+        isPlaying$.next(true);
         gear.images$.next([{ id: 0, name: 'image.jpg', progress: 100, data: {}, distanceFraction: 0.8 }]);
         gear.fileToText = async () => `<gpx><metadata><name>Replacement</name></metadata><trk><trkseg>
             <trkpt lat="0" lon="2"><time>1970-01-01T00:00:10Z</time></trkpt>
@@ -56,11 +67,20 @@ describe('Apply a track import', () => {
         await gear.fileOperator.uploadFile([{ name: 'replacement.gpx', type: null }], undefined, 'track');
         expect(gear.data$.value.geojson).to.equal(current);
         expect(gear.fileOperator.pendingTrack$.value?.stitch).to.equal(null);
+        expect(isPlaying$.value).to.equal(true);
+        let playingWhenReplaced: boolean | undefined;
+        const subscription = gear.data$.subscribe(({ routeName }) => {
+            if (routeName === 'Replacement') {
+                playingWhenReplaced = isPlaying$.value;
+            }
+        });
         const replacement = gear.fileOperator.resolveTrack('replace', undefined);
         expect(gear.images$.value[0].distanceFraction).to.equal(0.8);
         await replacement;
         expect(gear.data$.value.routeName).to.equal('Replacement');
         expect(gear.images$.value[0].distanceFraction).to.equal(0);
+        expect(playingWhenReplaced).to.equal(false);
+        subscription.unsubscribe();
     });
 
     it('does not republish an image placement after purging the story', async () => {

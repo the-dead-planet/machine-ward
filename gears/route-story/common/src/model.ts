@@ -152,6 +152,8 @@ export interface RouteStoryFile {
     type: string | null;
 }
 
+export type TrackImportChoice = 'stitch' | 'replace' | 'cancel';
+
 export enum RouteStoryTranslationKey {
     AddImages = 'add-images',
     AcquireTarget = 'acquire-target',
