@@ -153,11 +153,13 @@ export interface RouteStoryFile {
 }
 
 export enum RouteStoryTranslationKey {
-    UploadPhotos = 'upload-photos',
+    AddImages = 'add-images',
     AcquireTarget = 'acquire-target',
     UploadGps = 'upload-gps',
     UploadImages = 'upload-images',
-    RestorePhotos = 'restore-photos',
+    RestoreImages = 'restore-images',
+    RestoreImagesText = 'restore-images-text',
+    ConfirmRestoreImages = 'confirm-restore-images',
     CombineTracks = 'combine-tracks',
     StitchTracks = 'stitch-tracks',
     ReplaceTrack = 'replace-track',

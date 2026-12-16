@@ -3,11 +3,13 @@ import { RouteStoryTranslationKey } from "../model";
 
 const en: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['en'] = {
     "playback-preset": 'Camera preset',
-    'upload-photos': 'Add photos',
+    'add-images': 'Add images',
     'acquire-target': 'Acquire target',
     'upload-gps': 'Upload GPS',
     'upload-images': 'Upload Images',
-    'restore-photos': 'Restore automatic photo placement',
+    'restore-images': 'Restore automatic image placement',
+    'restore-images-text': 'This will reset any image positions you moved manually.',
+    'confirm-restore-images': 'Restore',
     'combine-tracks': 'Import another track',
     'stitch-tracks': 'Stitch tracks',
     'replace-track': 'Replace track',
