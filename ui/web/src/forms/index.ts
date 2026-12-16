@@ -12,6 +12,7 @@ export * from './icon-rotate-input';
 export * from './input';
 export * from './number-input';
 export * from './radio';
+export * from './rename';
 export * from './slider';
 export * from './step-controls';
 export * from './text-area';

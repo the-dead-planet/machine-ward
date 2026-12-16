@@ -1,0 +1,20 @@
+.container {
+    display: inline-flex;
+    gap: var(--size-control-gap);
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    max-width: 20ch;
+}
+
+.rename-input {
+    width: 20ch;
+    min-width: 0;
+}

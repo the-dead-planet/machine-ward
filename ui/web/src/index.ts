@@ -6,3 +6,4 @@ export * from './hud';
 export * from './chassis';
 export * from './motion';
 export * from './rigs';
+export * from './tinkers';

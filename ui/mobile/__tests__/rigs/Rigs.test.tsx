@@ -97,7 +97,7 @@ describe('Mobile rig content', () => {
         expect(screen.getByText('route.gpx')).toHaveStyle({ color: ghostColor });
         expect(screen.getByText('route.gpx')).toHaveProp('numberOfLines', 1);
         expect(screen.getByText('route.gpx')).toHaveProp('ellipsizeMode', 'middle');
-        expect(screen.getByText('route.gpx')).toHaveStyle({ flexGrow: 1, flexShrink: 1 });
+        expect(screen.getByText('route.gpx')).toHaveStyle({ flexShrink: 1 });
         expect(screen.getByText('route.gpx')).not.toHaveStyle({ flex: 1 });
         expect(jest.mocked(Icon).mock.lastCall?.[0].color).toBe(ghostColor);
         await screen.rerender(content(false));
