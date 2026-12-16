@@ -15,12 +15,14 @@ import styles from "./radio.module.css";
 
 interface Props {
     labelledBy?: string;
+    name?: string;
 }
 
 export const Radio: FC<
     Omit<ComponentProps<"label">, "onChange"> & RadioProps & Props
 > = ({
     id,
+    name,
     labelledBy,
     color = DEFAULT_COLOR,
     glyphsShade,
@@ -76,6 +78,7 @@ export const Radio: FC<
             <input
                 id={effectiveId}
                 type="radio"
+                name={name}
                 className={styles["input"]}
                 checked={checked}
                 onChange={handleChange}
