@@ -306,8 +306,8 @@ describe("Route player alignment", () => {
         cy.viewport(320, 640);
         const markers = 'span[role="button"][aria-label*="Image"]';
         cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
-        cy.get(markers).last().focus();
-        cy.focused().siblings('[class*="drag-readout"]').should(($readout) => {
+        cy.get(markers).last().as('lastMarker').focus();
+        cy.get('@lastMarker').siblings('[class*="drag-readout"]').should(($readout) => {
             const readout = $readout[0];
             const panel = readout.closest<HTMLElement>('[class*="component"]')!;
             const bounds = readout.getBoundingClientRect();
