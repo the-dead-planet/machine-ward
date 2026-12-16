@@ -210,6 +210,7 @@ export const CartoConfigPopup: FC<ToolPopupProps<MobileMap> & { toolIcon: ToolIc
 
     return (
         <Popup
+            compactPlacement="top"
             visible
             anchor={anchor as RefObject<HTMLElement | null>}
             triggerAnchor="bottom-right"

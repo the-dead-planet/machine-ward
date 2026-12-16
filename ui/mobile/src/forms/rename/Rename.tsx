@@ -28,6 +28,7 @@ export const Rename: FC<RenameProps & Pick<ViewProps, 'style'>> = ({
     name,
     noNameLabel,
     nameProps,
+    inputProps,
     renameLabel = "Rename",
     tooltipPlacement,
     onRename,
@@ -53,6 +54,7 @@ export const Rename: FC<RenameProps & Pick<ViewProps, 'style'>> = ({
                         returnKeyType="done"
                         size={size}
                         color={color}
+                        {...inputProps}
                         value={rename.draft}
                         onChange={rename.setDraft}
                         onBlur={rename.cancel}

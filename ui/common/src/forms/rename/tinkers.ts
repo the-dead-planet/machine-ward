@@ -17,6 +17,7 @@ export const renameStoryControls: StoryControls<RenameProps> = {
     name: { control: "text" },
     noNameLabel: { control: "text" },
     renameLabel: { control: "text" },
+    inputProps: { control: "object" },
     color: buttonStoryControls.color,
     variant: buttonStoryControls.variant,
     size: buttonStoryControls.size,

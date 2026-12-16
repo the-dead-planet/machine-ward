@@ -6,7 +6,7 @@ import { Rename } from "./Rename";
 const story: MobileStoryDefinition<RenameProps> = {
     args: renameStoryArgs,
     controls: renameStoryControls,
-    galleryEditableControls: ["name", "noNameLabel", "renameLabel", "disabled"],
+    galleryEditableControls: ["name", "noNameLabel", "renameLabel", "inputProps", "disabled"],
     renderPlayground: (args, updateArgs) => <Rename {...args} onRename={(name) => updateArgs({ name })} />,
     renderGallery: (args, updateArgs) => (
         <VariantGallery

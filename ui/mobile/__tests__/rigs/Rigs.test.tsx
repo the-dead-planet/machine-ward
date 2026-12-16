@@ -117,6 +117,10 @@ describe('Mobile rig content', () => {
                     fileLabel="Upload"
                     noNameLabel="No file"
                     renameLabel="Rename route"
+                    renameInputProps={{
+                        variant: "fill-translucent",
+                        placeholder: "New name",
+                    }}
                     onUpload={() => undefined}
                     onRename={rename}
                 />
@@ -128,6 +132,7 @@ describe('Mobile rig content', () => {
         await fireEvent.press(screen.getByRole('button', { name: 'Rename route' }));
         const editor = screen.getByLabelText('Rename route');
         expect(editor).toHaveDisplayValue('route.gpx');
+        expect(editor).toHaveProp('placeholder', 'New name');
         expect(screen.queryByRole('button', { name: 'Rename route' })).toBeNull();
         await fireEvent(editor, 'submitEditing', { nativeEvent: { text: ' Evening walk ' } });
         expect(onRename).toHaveBeenCalledWith('Evening walk');

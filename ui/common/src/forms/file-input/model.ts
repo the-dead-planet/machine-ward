@@ -4,6 +4,7 @@ import { TooltipPlacement } from "../../gizmos/tooltip";
 import type { TypographyProps } from "../../design-system/typography/model";
 import type { ButtonProps } from "../../gizmos/button/model";
 import type { DialogProps } from "../../rigs/dialog/model";
+import type { RenameProps } from "../rename/model";
 
 interface FileInputBaseProps<TFile, TIcon> extends AppearanceProps {
     fileIcon?: TIcon;
@@ -18,6 +19,7 @@ interface FileInputBaseProps<TFile, TIcon> extends AppearanceProps {
     fileName: string | null | undefined;
     fileNameProps?: TypographyProps;
     renameLabel?: string;
+    renameInputProps?: RenameProps["inputProps"];
     onRename?: (name: string) => void;
     fileLabel: string;
     fileTooltipPlacement?: TooltipPlacement;

@@ -11,6 +11,7 @@ export const Rename: FC<RenameProps & { className?: string }> = ({
     name,
     noNameLabel,
     nameProps,
+    inputProps,
     renameLabel = "Rename",
     tooltipPlacement,
     onRename,
@@ -36,6 +37,7 @@ export const Rename: FC<RenameProps & { className?: string }> = ({
                     className={styles['rename-input']}
                     size={size}
                     color={color}
+                    {...inputProps}
                     value={rename.draft}
                     onChange={rename.setDraft}
                     onBlur={rename.cancel}

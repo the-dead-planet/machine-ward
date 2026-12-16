@@ -20,9 +20,17 @@ const meta = preview.meta({
 
 export const Playground = meta.story({
     name: "Playground with Live code editor",
-    play: async ({ canvas, userEvent }) => {
+    args: {
+        inputProps: {
+            variant: "fill-translucent",
+        },
+    },
+    play: async ({ args, canvas, userEvent }) => {
         await userEvent.click(canvas.getByRole("button", { name: "Rename" }));
         const editor = canvas.getByRole("textbox", { name: "Rename" });
+        if (args.inputProps?.variant) {
+            await expect(editor.closest("[data-appearance-variant]")).toHaveAttribute("data-appearance-variant", args.inputProps.variant);
+        }
         await userEvent.clear(editor);
         await userEvent.type(editor, "Morning walk{Enter}");
         await expect(canvas.getByText("Morning walk")).toBeVisible();

@@ -28,6 +28,7 @@ export const FileInput: FC<
     fileName,
     fileNameProps,
     renameLabel = "Rename",
+    renameInputProps,
     onRename,
     fileUploadButtonProps,
     purgeButtonProps,
@@ -119,6 +120,7 @@ export const FileInput: FC<
                 nameProps={fileNameProps}
                 noNameLabel={noNameLabel}
                 renameLabel={renameLabel}
+                inputProps={renameInputProps}
                 onRename={onRename}
                 tooltipPlacement={fileTooltipPlacement}
             />
