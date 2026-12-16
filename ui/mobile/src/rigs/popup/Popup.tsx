@@ -1,4 +1,4 @@
-import { FC, RefObject } from 'react';
+import { FC, RefObject, useContext } from 'react';
 import {
     Animated,
     HostInstance,
@@ -10,6 +10,8 @@ import {
     ViewStyle,
 } from 'react-native';
 import { DEFAULT_COLOR, DEFAULT_FILL_VARIANT, PopupProps, useTheme } from '@ui';
+import { useSubjectState } from '@tinker-chest';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { HudContent } from '../../hud/HudContent';
 import { Button } from '../../gizmos/button';
 import { resolveLayerStyle } from '../../design-system/theme';
@@ -54,6 +56,7 @@ export const Popup: FC<Props> = ({
     modal = true,
     overlayStyle,
     popupStyle,
+    compactPlacement,
     children,
     actions,
     variant = DEFAULT_FILL_VARIANT,
@@ -64,6 +67,9 @@ export const Popup: FC<Props> = ({
     borderWidth,
 }) => {
     const theme = useTheme();
+    const [{ isLessThanSm }] = useSubjectState(theme.media$);
+    const insets = useContext(SafeAreaInsetsContext);
+    const topAligned = compactPlacement === 'top' && isLessThanSm;
     const layer = resolveLayerStyle(theme, 'popup');
     const appearance = theme.resolveAppearance(
         variant,
@@ -78,8 +84,8 @@ export const Popup: FC<Props> = ({
         triggerAnchor,
         popupAnchor,
     });
-    const positioned = popupPosition !== null || (!anchor && !position);
-    const animatedStyle = usePopupTransition(visible && positioned, slide);
+    const positioned = topAligned || popupPosition !== null || (!anchor && !position);
+    const animatedStyle = usePopupTransition(visible && positioned, topAligned ? 'to-bottom' : slide);
     const overlayStyles: StyleProp<ViewStyle> = [
         styles.overlay,
         { zIndex: layer.zIndex },
@@ -100,9 +106,10 @@ export const Popup: FC<Props> = ({
                     borderWidth:
                         appearance.border.width * Math.max(0, borderWidth ?? 1),
                 },
-                popupPosition,
+                !topAligned && popupPosition,
                 animatedStyle,
                 popupStyle,
+                topAligned && { top: insets?.top ?? 0, left: insets?.left ?? 0, right: insets?.right ?? 0, width: 'auto', minWidth: 0, maxWidth: '100%', height: 'auto', maxHeight: '90%' },
             ]}
         >
             <Pressable

@@ -20,6 +20,12 @@ export const buttonCaptionLayout = {
     minHeight: typographyUsageSpecifications.caption.lineHeight * 2,
     width: 48,
     gap: 2,
+    iconCaptionOffset: {
+        xs: -4,
+        sm: -6,
+        md: -8,
+        lg: -10,
+    },
 };
 
 export const buttonStoryArgs = {

@@ -11,6 +11,7 @@ import {
     useState,
 } from "react";
 import { getAutoTooltipPlacement, TooltipPlacement, TooltipProps } from "@ui";
+import { isRestoringFocus } from "../../tinkers";
 
 interface ChildProps {
     "aria-describedby"?: string;
@@ -167,7 +168,6 @@ export const useTooltip = ({
     } | null>(null);
     const hoveredRef = useRef(false);
     const focusedRef = useRef(false);
-    const pointerInputRef = useRef(false);
     const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
         null,
     );
@@ -265,26 +265,6 @@ export const useTooltip = ({
     const popupType = childProps["aria-haspopup"];
     const isPopupTrigger = popupType === "menu" || popupType === "dialog";
 
-    useEffect(() => {
-        if (!isPopupTrigger) {
-            return;
-        }
-
-        const pointerInput = () => {
-            pointerInputRef.current = true;
-        };
-        const keyboardInput = () => {
-            pointerInputRef.current = false;
-        };
-        document.addEventListener("pointerdown", pointerInput, true);
-        document.addEventListener("keydown", keyboardInput, true);
-        
-        return () => {
-            document.removeEventListener("pointerdown", pointerInput, true);
-            document.removeEventListener("keydown", keyboardInput, true);
-        };
-    }, [isPopupTrigger]);
-
     const trigger = cloneElement(child, {
         "aria-describedby": visible
             ? [childProps["aria-describedby"], tooltipId]
@@ -307,9 +287,7 @@ export const useTooltip = ({
             }
         },
         onClick: (event: MouseEvent) => {
-            if (isPopupTrigger) {
-                hoveredRef.current = false;
-            }
+            hoveredRef.current = false;
             focusedRef.current = false;
             setVisible(false);
             if (longPressRecognizedRef.current) {
@@ -334,8 +312,7 @@ export const useTooltip = ({
         },
         onFocus: (event: FocusEvent) => {
             const target = event.currentTarget;
-            // Returning focus after a pointer dismissal shouldn't reopen the tooltip.
-            focusedRef.current = !isPopupTrigger || (!pointerInputRef.current && target.matches(":focus-visible"));
+            focusedRef.current = !isRestoringFocus(target) && (!isPopupTrigger || target.matches(":focus-visible"));
             if (focusedRef.current) {
                 setVisible(true);
             }

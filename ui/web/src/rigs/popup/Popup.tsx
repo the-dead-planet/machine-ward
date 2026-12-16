@@ -1,7 +1,8 @@
 import { ComponentProps, FC, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
-import { DEFAULT_FILL_VARIANT, PopupProps } from '@ui';
+import { DEFAULT_FILL_VARIANT, PopupProps, useTheme } from '@ui';
+import { useSubjectState } from '@tinker-chest';
 import { Transition } from '../../motion/transition';
 import { Panel } from '../../hud';
 import { Button } from '../../gizmos/button';
@@ -30,12 +31,15 @@ export const Popup: FC<Props> = ({
     overlayClassName,
     popupClassName,
     initialFocus,
+    compactPlacement,
     className,
     style,
     children,
     actions,
     ...props
 }) => {
+    const [{ isLessThanSm }] = useSubjectState(useTheme().media$);
+    const topAligned = compactPlacement === 'top' && isLessThanSm;
     const { containerRef, popupPosition } = usePopupPosition({
         visible,
         anchor,
@@ -67,7 +71,7 @@ export const Popup: FC<Props> = ({
     return createPortal(
         <div className={classNames(styles.overlay, overlayClassName)}>
             <Transition
-                slide={slide}
+                slide={topAligned ? 'to-bottom' : slide}
                 render
             >
                 <Panel
@@ -77,10 +81,11 @@ export const Popup: FC<Props> = ({
                     variant={variant}
                     className={classNames(
                         styles.popup,
+                        topAligned && styles['top-aligned'],
                         popupClassName,
                         className,
                     )}
-                    style={{ ...style, ...popupPosition }}
+                    style={topAligned ? undefined : { ...style, ...popupPosition }}
                     elevationLayer="popup"
                 >
                     {children}
