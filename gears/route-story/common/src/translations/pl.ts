@@ -87,7 +87,7 @@ const pl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['pl'] 
     'add-images': 'Dodaj obrazy',
     'acquire-target': 'Pokaż trasę',
     'upload-gps': 'Wczytaj GPS',
-    'upload-images': 'Wczytaj zdjęcia',
+    'upload-images': 'Wczytaj obrazy',
     'restore-images': 'Przywróć automatyczne rozmieszczenie obrazów',
     'restore-images-text': 'Ręcznie przesunięte obrazy wrócą na swoje automatyczne pozycje.',
     'confirm-restore-images': 'Przywróć',

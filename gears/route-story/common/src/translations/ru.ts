@@ -87,7 +87,7 @@ const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] 
     'add-images': 'Добавить изображения',
     'acquire-target': 'Показать маршрут',
     'upload-gps': 'Загрузить GPS',
-    'upload-images': 'Загрузить фото',
+    'upload-images': 'Загрузить изображения',
     'restore-images': 'Восстановить автоматическое размещение изображений',
     'restore-images-text': 'Перемещённые вручную изображения вернутся на свои автоматически выбранные места.',
     'confirm-restore-images': 'Восстановить',

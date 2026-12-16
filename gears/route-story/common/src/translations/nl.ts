@@ -87,7 +87,7 @@ const nl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['nl'] 
     'add-images': 'Afbeeldingen toevoegen',
     'acquire-target': 'Route centreren',
     'upload-gps': 'GPS laden',
-    'upload-images': 'Foto’s laden',
+    'upload-images': 'Afbeeldingen laden',
     'restore-images': 'Automatische afbeeldingsposities herstellen',
     'restore-images-text': 'Handmatig verplaatste afbeeldingen keren terug naar hun automatische positie.',
     'confirm-restore-images': 'Herstellen',
