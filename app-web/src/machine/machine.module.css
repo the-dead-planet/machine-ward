@@ -215,6 +215,10 @@
     height: var(--tuning-height);
 }
 
+.tool-icon-value {
+    font-size: var(--size-control-font-size);
+}
+
 .icons.left .tuning {
     left: calc(50% - 7px * var(--tool-icon-scale) + var(--tuning-offset));
     top: var(--tuning-inset);
@@ -259,7 +263,7 @@
 
 .toolbar.bottom .component {
     /* Let the full player fit on phones without taking over very short viewports. */
-    max-height: clamp(30svh, 16rem, 40svh);
+    max-height: 50svh;
     overflow: auto;
 }
 

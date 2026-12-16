@@ -1,10 +1,11 @@
 import type * as maplibregl from "maplibre-gl";
 import { FC } from "react";
-import { ObservedToolIcon, useTranslation } from "@apparatus";
+import { ObservedToolIcon, toolIconValueSizes, useTranslation } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { SizeVariant, useTheme } from "@ui";
 import { Button, Transition } from "@web-ui";
 import { T } from "@web-apparatus";
+import styles from "../../machine.module.css";
 
 interface Props {
     map: maplibregl.Map;
@@ -62,7 +63,7 @@ export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
                 disabled={disabled}
                 className={className}
             >
-                {value}
+                {value && <span className={styles['tool-icon-value']} data-size={toolIconValueSizes[size]}>{value}</span>}
             </Button>
         </Transition>
     );
