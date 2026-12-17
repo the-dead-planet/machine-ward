@@ -68,7 +68,7 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
     const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
     const pacing = (
         <View style={[styles.footerPacing, compact && styles.footerPacingStacked]}>
-            <PacingControls animatrix={animatrix} speed={speed} />
+            <PacingControls animatrix={animatrix} speed={speed} compact={compact} />
         </View>
     );
     const timing = (

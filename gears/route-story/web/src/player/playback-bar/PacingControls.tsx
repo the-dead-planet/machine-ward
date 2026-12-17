@@ -5,13 +5,14 @@ import { PacingTypeControl } from "./PacingTypeControl";
 import { SpeedControl } from "./SpeedControl";
 import styles from './pacing-controls.module.css';
 
-export const PacingControls: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
+export const PacingControls: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed; compact: boolean }> = ({
     speed,
     animatrix,
+    compact,
 }) => {
     return (
         <div className={styles['pacing-controls']}>
-            <PacingTypeControl animatrix={animatrix} />
+            <PacingTypeControl animatrix={animatrix} compact={compact} />
             <SpeedControl animatrix={animatrix} speed={speed} />
         </div>
     );
