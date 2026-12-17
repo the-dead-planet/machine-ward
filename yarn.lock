@@ -6475,6 +6475,7 @@ __metadata:
     "@react-native-documents/picker": "npm:^12.1.0"
     "@react-native-documents/viewer": "npm:^4.1.0"
     "@react-native/babel-preset": "npm:0.89.0"
+    "@react-native/community-cli-plugin": "npm:0.89.0"
     "@react-native/eslint-config": "npm:0.89.0"
     "@react-native/jest-preset": "npm:^0.89.0"
     "@react-native/metro-config": "npm:0.89.0"
