@@ -34,6 +34,7 @@ const story: MobileStoryDefinition<Parameters<typeof CheckboxButtonGroup>[0]> = 
                         colors={appearanceColorOptions}
                         variants={buttonGroupVariants}
                         scrollEnabled={false}
+                        stackVariants
                         render={(appearance) => (
                             <CheckboxButtonGroup {...args} {...appearance} corners={corners} onChange={(value) => updateArgs({ value })} />
                         )}

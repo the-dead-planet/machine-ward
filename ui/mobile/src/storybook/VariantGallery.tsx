@@ -48,6 +48,7 @@ interface VariantGalleryProps<Variant extends string = FillVariant> {
     }) => ReactNode;
     children?: ReactNode;
     scrollEnabled?: boolean;
+    stackVariants?: boolean;
 }
 
 export const VariantGallery = <Variant extends string = FillVariant>({
@@ -57,29 +58,35 @@ export const VariantGallery = <Variant extends string = FillVariant>({
     render,
     children,
     scrollEnabled,
+    stackVariants = false,
 }: VariantGalleryProps<Variant>) => {
     const selectedSize = useContext(GallerySizeContext);
     const size = providedSize ?? selectedSize;
+    const variantSections = stackVariants ? variants.map((variant) => [variant]) : [variants];
     const content = (
         <>
             {children}
             <View style={styles.section}>
                 <Text style={styles.label}>{size}</Text>
-                <View style={styles.row}>
-                    {variants.map((variant) => (
-                        <View key={variant} style={styles.cell}>
-                            <Text>{variant}</Text>
+                {variantSections.map((section) => (
+                    <View key={section.join(",")} style={styles.section}>
+                        <View style={styles.row}>
+                            {section.map((variant) => (
+                                <View key={variant} style={styles.cell}>
+                                    <Text>{variant}</Text>
+                                </View>
+                            ))}
                         </View>
-                    ))}
-                </View>
-                {colors.map((color) => (
-                    <View key={color} style={styles.row}>
-                        {variants.map((variant) => (
-                            <View
-                                key={`${size}-${color}-${variant}`}
-                                style={styles.cell}
-                            >
-                                {render({ color, variant, size })}
+                        {colors.map((color) => (
+                            <View key={color} style={styles.row}>
+                                {section.map((variant) => (
+                                    <View
+                                        key={`${size}-${color}-${variant}`}
+                                        style={styles.cell}
+                                    >
+                                        {render({ color, variant, size })}
+                                    </View>
+                                ))}
                             </View>
                         ))}
                     </View>
