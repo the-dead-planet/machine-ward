@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { Dialog, Radio, Text } from "@mobile-ui";
+import { Dialog, RadioGroup, Text } from "@mobile-ui";
 import { TrackImportDialogProps, useTrackImportDialog } from "@the-dead-planet/machine-ward-gears-route-story-common";
 
 const styles = StyleSheet.create({
@@ -32,14 +32,16 @@ export const TrackImportDialog: FC<TrackImportDialogProps> = (props) => {
             onClose={cancel}
             save={{ saveText: applyLabel, onSave: apply }}
         >
-            <View accessibilityRole="radiogroup" accessibilityLabel={header}>
-                <Radio corners="square" checked={selectedChoice === 'stitch'} disabled={!canStitch} onChange={() => selectChoice('stitch')}>
-                    {stitchLabel}
-                </Radio>
-                <Radio corners="square" checked={selectedChoice === 'replace'} onChange={() => selectChoice('replace')}>
-                    {replaceLabel}
-                </Radio>
-            </View>
+            <RadioGroup
+                ariaLabel={header}
+                corners="square"
+                value={selectedChoice}
+                options={[
+                    { value: "stitch", label: stitchLabel, disabled: !canStitch },
+                    { value: "replace", label: replaceLabel },
+                ]}
+                onChange={selectChoice}
+            />
             {!canStitch && <Text>{unavailableHint}</Text>}
             <View style={styles.trackExplanation}>
                 {canStitch && (

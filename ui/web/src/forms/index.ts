@@ -1,3 +1,4 @@
+export * from './button-group';
 export * from './checkbox';
 export * from './clock-input';
 export * from './color-button';

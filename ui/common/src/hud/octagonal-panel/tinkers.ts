@@ -9,6 +9,8 @@ import { StoryControls } from "../../storybook";
 import { hudSurfaceStoryControls } from "../tinkers";
 import { OctagonalPanelProps } from "./model";
 
+export const OCTAGONAL_BORDER_DASH = "3 2";
+
 export const octagonalPanelStoryArgs: OctagonalPanelProps = {
     children: "Preview",
     color: DEFAULT_COLOR,

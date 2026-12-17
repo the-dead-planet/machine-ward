@@ -1,0 +1,13 @@
+:where(.group) {
+    display: grid;
+    justify-items: start;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.legend {
+    margin-block-end: 4px;
+    padding: 0;
+}

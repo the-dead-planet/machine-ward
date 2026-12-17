@@ -15,13 +15,14 @@ const styles = StyleSheet.create({
     },
 });
 
-export const PacingControls: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
+export const PacingControls: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed; compact: boolean }> = ({
     speed,
     animatrix,
+    compact,
 }) => {
     return (
         <View style={styles.pacingControls}>
-            <PacingTypeControl animatrix={animatrix} />
+            <PacingTypeControl animatrix={animatrix} compact={compact} />
             <SpeedControl animatrix={animatrix} speed={speed} />
         </View>
     );

@@ -190,24 +190,19 @@ describe("Route player alignment", () => {
         cy.contains('[role="tooltip"]', 'Increase playback speed').should('be.visible');
         cy.get(summary).find(totalOutput).closest('[tabindex="0"]').focus();
         cy.contains('[role="tooltip"]', /Estimated map speed.*px\/s/).should('be.visible');
-        const pacing = 'button[aria-label^="Playback pacing:"]';
+        const pacing = '[role="radiogroup"][aria-label="Playback pacing"]';
         cy.get(`[class*="component-header"] ${pacing}`).should('not.exist');
-        cy.get(pacing).should(($constant) => {
-            expect($constant.attr('aria-label')).to.equal('Playback pacing: Constant');
-            expect($constant.text().trim()).to.equal('Constant');
-        }).then(($constant) => {
-            const width = $constant[0].getBoundingClientRect().width;
-            cy.wrap($constant).focus();
-            cy.contains('[role="tooltip"]', 'Change playback pacing').should('be.visible');
-            cy.wrap($constant).click();
-            cy.contains('[role="option"]', 'Constant').should('be.visible');
-            cy.contains('[role="option"]', 'Timeline').click();
-            cy.get(pacing).should(($timeline) => {
-                expect($timeline.attr('aria-label')).to.equal('Playback pacing: Timeline');
-                expect($timeline.text().trim()).to.equal('Timeline');
-                expect($timeline[0].getBoundingClientRect().width).to.equal(width);
-            });
-        });
+        const constant = `${pacing} [role="radio"][aria-label="Constant"]`;
+        const timeline = `${pacing} [role="radio"][aria-label="Timeline"]`;
+        cy.get(constant).should(($button) => expect($button.text().trim()).to.equal('Constant'))
+            .should('have.attr', 'aria-checked', 'true');
+        cy.get(timeline).should(($button) => expect($button.text().trim()).to.equal('Timeline'))
+            .should('have.attr', 'aria-checked', 'false');
+        cy.get(constant).focus();
+        cy.contains('[role="tooltip"]', 'Change playback pacing: Constant').should('be.visible');
+        cy.press(Cypress.Keyboard.Keys.RIGHT);
+        cy.get(timeline).should('be.focused').and('have.attr', 'aria-checked', 'true');
+        cy.get(constant).should('have.attr', 'aria-checked', 'false');
         cy.get(summary).find(totalOutput).closest('[tabindex="0"]').focus();
         cy.contains('[role="tooltip"]', /× recorded speed/).should('be.visible');
         const timelineSpeed = 'input[aria-label$="× recorded speed."]';
@@ -241,11 +236,11 @@ describe("Route player alignment", () => {
     });
 
     it("explains why pacing is locked during playback and unlocks it after pause", () => {
-        const pacing = 'button[aria-label^="Playback pacing:"]';
+        const pacing = '[role="radiogroup"][aria-label="Playback pacing"] [role="radio"]';
         cy.get(pacing).should('be.enabled');
         cy.get('button[aria-label="Play"]').click();
         cy.get(pacing).should('be.disabled');
-        cy.get(pacing).closest('[tabindex="0"]').focus();
+        cy.get(pacing).first().closest('[tabindex="0"]').focus();
         cy.contains('[role="tooltip"]', 'Stop playback or recording to change playback pacing.').should('be.visible');
         cy.get('button[aria-label="Pause"]').click();
         cy.get(pacing).should('be.enabled');
@@ -347,7 +342,7 @@ describe("Route player alignment", () => {
         cy.document().then((document) => document.fonts.ready);
         for (const width of [320, 599, 767, 768, 1100]) {
             cy.viewport(width, 800);
-            cy.get('button[aria-label^="Playback pacing:"]').should(($pacing) => {
+            cy.get('[role="radiogroup"][aria-label="Playback pacing"]').should(($pacing) => {
                 const controls = $pacing[0].closest('[class*="footer-controls"]')!;
                 const footer = controls.parentElement!;
                 const slider = footer.parentElement!.querySelector('input[aria-label="Slider"]')!;
@@ -356,6 +351,8 @@ describe("Route player alignment", () => {
                 const total = controls.querySelector('output[aria-label="Estimated recording duration"]')!;
                 const speed = controls.querySelector('input[aria-label^="Estimated map speed"]')!;
                 const stacked = width < 600;
+                const options = Array.from($pacing[0].querySelectorAll('[role="radio"]'));
+                expect(options.map((option) => option.textContent?.trim())).to.deep.equal(stacked ? ['', ''] : ['Timeline', 'Constant']);
                 expect(footerBounds.top).to.be.at.least(slider.getBoundingClientRect().bottom);
                 expect(pacingBounds.left).to.be.at.least(footerBounds.left);
                 const increaseButtons = controls.querySelectorAll('button[aria-label$=" (+)"]');
@@ -423,8 +420,10 @@ describe("Route player alignment", () => {
                 expect(speedDividerBounds.bottom).to.equal(pacingRowBounds.bottom);
                 expect(speedDividerBounds.height).to.equal(32);
                 expect(iconBounds.right).to.be.below(speed.getBoundingClientRect().left);
-                expect(speed.getBoundingClientRect().top).to.be.at.least(pacingBounds.top);
-                expect(speed.getBoundingClientRect().bottom).to.be.at.most(pacingBounds.bottom);
+                const speedBounds = speed.getBoundingClientRect();
+                expect(speedBounds.top + speedBounds.height / 2).to.be.closeTo(pacingBounds.top + pacingBounds.height / 2, 1);
+                expect(pacingBounds.height).to.equal(18);
+                expect(options[0].getBoundingClientRect().height).to.be.lessThan(pacingBounds.height);
                 expect(total.getBoundingClientRect().right).to.be.closeTo(footerBounds.right - 8, 1);
                 expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(stacked ? 3 : 5);
                 const timingDivider = controls.querySelector('[role="group"] hr')!;

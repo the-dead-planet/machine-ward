@@ -1,54 +1,49 @@
 import { FC } from "react";
-import { useMultipleTranslations } from "@apparatus";
-import { Dropdown, Tooltip } from "@web-ui";
+import { RadioButtonGroup, Tooltip } from "@web-ui";
 import { Icons } from "@ui";
-import { usePlaybackPacing, usePlaybackPacingOptions } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { usePlaybackPacing } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { useWebMachineWard } from "@web-apparatus";
 import { WebRouteStoryProps } from "../../model";
 import styles from './pacing-type-control.module.css';
 
-export const PacingTypeControl: FC<Pick<WebRouteStoryProps, "animatrix">> = ({
+export const PacingTypeControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { compact: boolean }> = ({
     animatrix,
+    compact,
 }) => {
     const { chronoLens } = useWebMachineWard();
-    const { playbackPacing, disabled: pacingDisabled, setPlaybackPacing } = usePlaybackPacing(animatrix, chronoLens);
-    const [pacingLabel, pacingTooltip, pacingLockedTooltip] = useMultipleTranslations([
-        { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacing },
-        { n: animatrix.namespace, t: animatrix.translationKey.ChangePlaybackPacing },
-        { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacingLocked },
-    ]);
-    const pacingOptions = usePlaybackPacingOptions(animatrix);
-    const pacingDropdown = (
-        <Dropdown
-            fitTriggerToOptions
-            ariaLabel={`${pacingLabel}: ${pacingOptions.find(({ value }) => value === playbackPacing)?.label ?? ''}`}
-            tooltip={pacingDisabled ? undefined : pacingTooltip}
+    const { playbackPacing, disabled, label, lockedHint, options, setPlaybackPacing } = usePlaybackPacing(animatrix, chronoLens);
+    const pacingGroup = (
+        <RadioButtonGroup
+            ariaLabel={label}
             color="tertiary"
             size="xs"
-            disabled={pacingDisabled}
+            variant="outline"
+            iconOnly={compact}
+            disabled={disabled}
             value={playbackPacing}
-            options={pacingOptions.map((option) => ({
+            options={options.map(({ iconName, ...option }) => ({
                 ...option,
-                icon: option.value === 'distance' ? Icons.NounProject.ChartLineConstant : Icons.NounProject.ChartLineVariable,
+                icon: Icons.NounProject[iconName],
             }))}
+            tooltipPlacement="top"
             onChange={setPlaybackPacing}
         />
     );
 
     return (
         <>
-            {pacingDisabled ? (
-                <Tooltip color="tertiary" content={pacingLockedTooltip} placement="top">
+            {disabled ? (
+                <Tooltip color="tertiary" content={lockedHint} placement="top">
                     <div
                         className={styles['locked-pacing']}
                         tabIndex={0}
                         role="group"
-                        aria-label={`${pacingLabel}. ${pacingLockedTooltip}`}
+                        aria-label={`${label}. ${lockedHint}`}
                     >
-                        {pacingDropdown}
+                        {pacingGroup}
                     </div>
                 </Tooltip>
-            ) : pacingDropdown}
+            ) : pacingGroup}
         </>
     );
 };

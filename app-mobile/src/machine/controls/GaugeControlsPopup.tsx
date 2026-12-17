@@ -1,9 +1,9 @@
 import { FC, RefObject } from "react";
 import { StyleSheet, View } from "react-native";
-import { gaugeControlOptions, ToolbarTuningPopupProps, useTranslate } from "@apparatus";
+import { CartomancerTranslationKey, gaugeControlOptions, ToolbarTuningPopupProps, useTranslate } from "@apparatus";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { Checkbox, Popup } from "@mobile-ui";
+import { CheckboxGroup, Popup } from "@mobile-ui";
 
 const styles = StyleSheet.create({
     controls: {
@@ -27,17 +27,18 @@ export const GaugeControlsPopup: FC<ToolbarTuningPopupProps<MobileMap>> = ({ anc
             color="primary"
             onClose={onClose}
         >
-            <View style={styles.controls} onAccessibilityEscape={onClose}>
-                {gaugeControlOptions.map(([key, label]) => (
-                    <Checkbox
-                        key={key}
-                        color="primary"
-                        checked={controls[key]}
-                        onChange={() => setControls((previous) => ({ ...previous, [key]: !previous[key] }))}
-                    >
-                        {translate({ n: cartomancer.namespace, t: label })}
-                    </Checkbox>
-                ))}
+            <View onAccessibilityEscape={onClose}>
+                <CheckboxGroup
+                    ariaLabel={translate({ n: cartomancer.namespace, t: CartomancerTranslationKey.GaugeControls })}
+                    style={styles.controls}
+                    color="primary"
+                    options={gaugeControlOptions.map(([value, translationKey]) => ({
+                        value,
+                        label: translate({ n: cartomancer.namespace, t: translationKey }),
+                    }))}
+                    value={gaugeControlOptions.map(([key]) => key).filter((key) => controls[key])}
+                    onChange={(_selection, changed) => setControls((previous) => ({ ...previous, [changed.value]: changed.checked }))}
+                />
             </View>
         </Popup>
     );

@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import {
     DEFAULT_SIZE,
@@ -46,6 +46,34 @@ it('renders a single gallery size and follows the drawer size context', async ()
     expect(screen.getByText('Rendered lg')).toBeTruthy();
     await screen.unmount();
     theme.destroy();
+});
+
+it('gives each variant its own row when the gallery is stacked', async () => {
+    const theme = new Theme(themeSpecifications[ThemeName.Default].light, {
+        initial: () => ({ orientation: Orientation.Portrait, windowWidth: 360, windowHeight: 800 }),
+        subscribe: () => ({ unsubscribe: () => undefined }),
+    });
+    try {
+        const screen = await render(
+            <ThemeContext.Provider value={theme}>
+                <VariantGallery
+                    colors={['primary']}
+                    variants={['fill-inverse', 'outline']}
+                    stackVariants
+                    render={({ variant }) => <Text>{`Example: ${variant}`}</Text>}
+                />
+            </ThemeContext.Provider>,
+        );
+        const fillRow = screen.getByText('Example: fill-inverse').parent!.parent!;
+        const outlineRow = screen.getByText('Example: outline').parent!.parent!;
+        expect(fillRow).toHaveStyle({ flexDirection: 'row' });
+        expect(outlineRow).toHaveStyle({ flexDirection: 'row' });
+        expect(within(fillRow).queryByText('Example: outline')).toBeNull();
+        expect(within(outlineRow).queryByText('Example: fill-inverse')).toBeNull();
+        await screen.unmount();
+    } finally {
+        theme.destroy();
+    }
 });
 
 it('keeps invalid JSON editable without publishing it and accepts corrected ranges', async () => {

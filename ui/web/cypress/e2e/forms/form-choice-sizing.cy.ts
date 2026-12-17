@@ -2,6 +2,56 @@ import { themeSizes } from "@the-dead-planet/machine-ward-ui-common/src/design-s
 import { cornerOptions } from "@the-dead-planet/machine-ward-ui-common/src/design-system/tinkers";
 
 describe("Form choice row sizing", () => {
+    for (const [control, groupRole] of [["radio", "radiogroup"], ["checkbox", "group"]]) {
+        it(`keeps the ${control} button group at the standard field height`, () => {
+            const storyId = `forms-${control}buttongroup--playground`;
+            const group = `.story [role="${groupRole}"]:has(button[role="${control}"])`;
+            cy.visit(`/iframe.html?id=${storyId}&viewMode=story`);
+            cy.get(group).should("be.visible");
+            cy.get(group).invoke("attr", "aria-labelledby").then((labelId) => {
+                cy.get(`[id="${labelId}"]`).should("be.visible").and("not.be.empty");
+            });
+            for (const [size, metrics] of Object.entries(themeSizes.control)) {
+                for (const corners of cornerOptions) {
+                    cy.window().its("__STORYBOOK_PREVIEW__.channel").invoke("emit", "updateStoryArgs", {
+                        storyId,
+                        updatedArgs: { size, corners, variant: "outline", disabled: true },
+                    });
+                    cy.get(group).should(($group) => {
+                        const element = $group[0];
+                        const bounds = element.getBoundingClientRect();
+                        const buttons = Array.from(element.querySelectorAll("button"));
+                        expect(element.getAttribute("data-size")).to.equal(size);
+                        expect(element.getAttribute("aria-disabled")).to.equal("true");
+                        expect(bounds.height).to.equal(metrics.height);
+                        expect(buttons).to.have.length(2);
+                        for (const button of buttons) {
+                            const buttonBounds = button.getBoundingClientRect();
+                            expect(button.disabled).to.be.true;
+                            expect(buttonBounds.height).to.be.lessThan(bounds.height);
+                            expect(buttonBounds.top - bounds.top).to.be.closeTo(bounds.bottom - buttonBounds.bottom, 0.1);
+                        }
+                        const gap = buttons[1].getBoundingClientRect().left - buttons[0].getBoundingClientRect().right;
+                        const layout = buttons[0].parentElement!;
+                        expect(gap).to.be.closeTo(Number.parseFloat(getComputedStyle(layout).columnGap), 0.1);
+                        if (corners === "hexagon") {
+                            const border = element.querySelector(":scope > svg polygon")!;
+                            expect(border).to.exist;
+                            expect(border.hasAttribute("stroke-dasharray")).to.equal(control === "checkbox");
+                        } else {
+                            expect(getComputedStyle(element).borderTopStyle).to.equal(control === "checkbox" ? "dashed" : "solid");
+                        }
+                        if (corners === "circle") {
+                            expect(getComputedStyle(element).borderRadius).to.equal(`${metrics.height / 2}px`);
+                        } else if (corners === "square") {
+                            expect(getComputedStyle(element).borderRadius).to.equal("0px");
+                        }
+                    });
+                }
+            }
+        });
+    }
+
     for (const control of ["checkbox", "radio"]) {
         it(`keeps the real ${control} row stable when its selection mark appears`, () => {
             const storyId = `forms-${control}--playground`;
