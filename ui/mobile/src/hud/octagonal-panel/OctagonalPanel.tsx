@@ -32,6 +32,7 @@ export const OctagonalPanel: FC<OctagonalPanelProps & Props> = ({
     size = DEFAULT_SIZE,
     highlighted = false,
     disabled = false,
+    dashedBorder,
     forwardRef,
     accessibilityState,
     onLayout,
@@ -74,6 +75,7 @@ export const OctagonalPanel: FC<OctagonalPanelProps & Props> = ({
                     height={dimensions.height}
                     size={size}
                     appearance={appearance}
+                    dashedBorder={dashedBorder}
                 />
             ) : null}
             <View style={styles.content}>

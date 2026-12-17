@@ -11,7 +11,7 @@ import Svg, {
     FeMerge,
     FeMergeNode,
 } from "react-native-svg";
-import { DEFAULT_SIZE, getOctagonalGeometry, OctagonalSurfaceProps } from "@ui";
+import { DEFAULT_SIZE, getOctagonalGeometry, OCTAGONAL_BORDER_DASH, OctagonalSurfaceProps } from "@ui";
 import { HudGlow } from "../HudGlow";
 
 export const OctagonalSurface: FC<OctagonalSurfaceProps> = ({
@@ -21,6 +21,7 @@ export const OctagonalSurface: FC<OctagonalSurfaceProps> = ({
     appearance,
     regular = false,
     strokeWidth,
+    dashedBorder,
     showGlow = false,
 }) => {
     const insetFilterId = useId();
@@ -54,6 +55,7 @@ export const OctagonalSurface: FC<OctagonalSurfaceProps> = ({
                 fill={appearance.surface}
                 stroke={appearance.border.color}
                 strokeWidth={borderWidth}
+                strokeDasharray={dashedBorder ? OCTAGONAL_BORDER_DASH : undefined}
                 vectorEffect="non-scaling-stroke"
                 filter={
                     appearance.effects.depth === "inset"

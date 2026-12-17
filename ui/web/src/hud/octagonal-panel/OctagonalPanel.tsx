@@ -29,6 +29,7 @@ export const OctagonalPanel: FC<
     size = DEFAULT_SIZE,
     highlighted = false,
     disabled = false,
+    dashedBorder,
     className,
     contentClassName,
     contentStyle,
@@ -74,6 +75,7 @@ export const OctagonalPanel: FC<
                     height={height}
                     size={size}
                     appearance={appearance}
+                    dashedBorder={dashedBorder}
                 />
             ) : null}
             <div

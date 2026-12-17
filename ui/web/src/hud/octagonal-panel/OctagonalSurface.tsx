@@ -1,5 +1,5 @@
 import { FC, useId } from "react";
-import { DEFAULT_SIZE, getOctagonalGeometry, OctagonalSurfaceProps } from "@ui";
+import { DEFAULT_SIZE, getOctagonalGeometry, OCTAGONAL_BORDER_DASH, OctagonalSurfaceProps } from "@ui";
 import styles from "./octagonal-panel.module.css";
 import surface from "../surface.module.css";
 
@@ -10,6 +10,7 @@ export const OctagonalSurface: FC<OctagonalSurfaceProps> = ({
     appearance,
     regular = false,
     strokeWidth,
+    dashedBorder,
     showGlow = false,
 }) => {
     const insetFilterId = useId();
@@ -60,6 +61,7 @@ export const OctagonalSurface: FC<OctagonalSurfaceProps> = ({
                 <polygon
                     className={surface.paint}
                     points={points}
+                    strokeDasharray={dashedBorder ? OCTAGONAL_BORDER_DASH : undefined}
                     vectorEffect="non-scaling-stroke"
                     filter={
                         appearance.effects.depth === "inset"

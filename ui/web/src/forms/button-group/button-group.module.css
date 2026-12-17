@@ -1,0 +1,35 @@
+.labeled {
+    display: inline-grid;
+    justify-items: start;
+    gap: 4px;
+}
+
+.group {
+    --button-group-option-height: calc(var(--size-control-height) - 2 * (var(--button-group-padding) + var(--appearance-default-border-width)));
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    height: var(--size-control-height);
+    gap: var(--button-group-padding);
+    padding: var(--button-group-padding);
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.circle {
+    border-radius: calc(var(--size-control-height) / 2);
+}
+
+.group.dashed {
+    border-style: dashed;
+}
+
+.beveled-frame {
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.beveled {
+    padding: calc(var(--button-group-padding) + var(--appearance-default-border-width));
+}
