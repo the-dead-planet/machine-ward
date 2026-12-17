@@ -4,7 +4,7 @@ import { appearanceColorOptions, buttonCorners, buttonGroupStoryArgs, buttonGrou
 import preview from "../../../.storybook/preview";
 import { livePlayground } from "../../storybook/livePlayground";
 import { VariantGallery } from "../../storybook/VariantGallery";
-import { CheckboxButtonGroup } from "./ButtonGroup";
+import { CheckboxButtonGroup } from "./CheckboxButtonGroup";
 
 const meta = preview.meta({
     title: "Forms/CheckboxButtonGroup",

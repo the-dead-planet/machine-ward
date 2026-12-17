@@ -4,7 +4,7 @@ import { appearanceColorOptions, buttonCorners, buttonGroupStoryArgs, buttonGrou
 import preview from "../../../.storybook/preview";
 import { livePlayground } from "../../storybook/livePlayground";
 import { VariantGallery } from "../../storybook/VariantGallery";
-import { RadioButtonGroup } from "./ButtonGroup";
+import { RadioButtonGroup } from "./RadioButtonGroup";
 
 const meta = preview.meta({
     title: "Forms/RadioButtonGroup",

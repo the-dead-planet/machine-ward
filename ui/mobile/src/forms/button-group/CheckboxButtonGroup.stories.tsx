@@ -3,7 +3,7 @@ import { appearanceColorOptions, buttonCorners, buttonGroupStoryArgs, buttonGrou
 import { Text } from "../../design-system/typography";
 import { MobileStoryDefinition } from "../../storybook/model";
 import { VariantGallery } from "../../storybook/VariantGallery";
-import { CheckboxButtonGroup } from "./ButtonGroup";
+import { CheckboxButtonGroup } from "./CheckboxButtonGroup";
 
 const story: MobileStoryDefinition<Parameters<typeof CheckboxButtonGroup>[0]> = {
     args: {

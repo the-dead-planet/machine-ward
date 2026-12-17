@@ -9,6 +9,7 @@ export * from './color-select-field';
 export * from './dropdown';
 export * from './fieldset';
 export * from './file-input';
+export * from './form-group';
 export * from './icon-rotate-input';
 export * from './number-input';
 export * from './radio';

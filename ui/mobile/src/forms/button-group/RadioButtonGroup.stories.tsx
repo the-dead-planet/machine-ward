@@ -3,7 +3,7 @@ import { appearanceColorOptions, buttonCorners, buttonGroupStoryArgs, buttonGrou
 import { Text } from "../../design-system/typography";
 import { MobileStoryDefinition } from "../../storybook/model";
 import { VariantGallery } from "../../storybook/VariantGallery";
-import { RadioButtonGroup } from "./ButtonGroup";
+import { RadioButtonGroup } from "./RadioButtonGroup";
 
 const story: MobileStoryDefinition<Parameters<typeof RadioButtonGroup>[0]> = {
     args: {

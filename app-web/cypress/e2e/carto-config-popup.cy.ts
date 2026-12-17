@@ -76,10 +76,11 @@ describe("Carto config popup", () => {
             expect(diagonalGap, 'gap to the slanted edge').to.be.closeTo(expectedGap, 0.1);
         }).click();
         cy.get(dialog).should('have.attr', 'data-appearance-color', 'primary');
-        cy.get(dialog).find('[role="tablist"], fieldset').should("not.exist");
-        cy.get(dialog).find('input[type="checkbox"]').should("have.length", 4);
+        cy.get(dialog).find('[role="tablist"]').should("not.exist");
+        cy.get(dialog).find('fieldset[aria-label="Gauge controls"]').find('input[type="checkbox"]').should("have.length", 4);
         cy.contains(`${dialog} label`, "Show zoom buttons").click();
         cy.get(zoomIn).should("not.exist");
+        cy.get('button[aria-label="Set to North"]').should("be.visible");
         cy.contains(`${dialog} label`, "Show zoom buttons").click();
         cy.get(zoomIn).should("exist");
     });

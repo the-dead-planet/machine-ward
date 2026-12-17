@@ -3,13 +3,14 @@ import { FC, RefObject } from "react";
 import { CartomancerTranslationKey, gaugeControlOptions, ToolbarTuningPopupProps, useTranslate } from "@apparatus";
 import { useWebMachineWard } from "@web-apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { Checkbox, Popup } from "@web-ui";
+import { CheckboxGroup, Popup } from "@web-ui";
 import styles from "./controls.module.css";
 
 export const GaugeControlsPopup: FC<ToolbarTuningPopupProps<Map>> = ({ anchor, onClose }) => {
     const { cartomancer } = useWebMachineWard();
     const [controls, setControls] = useSubjectState(cartomancer.gaugeControls$);
     const translate = useTranslate();
+    const label = translate({ n: cartomancer.namespace, t: CartomancerTranslationKey.GaugeControls });
 
     return (
         <Popup
@@ -21,21 +22,20 @@ export const GaugeControlsPopup: FC<ToolbarTuningPopupProps<Map>> = ({ anchor, o
             color="primary"
             role="dialog"
             initialFocus='input[type="checkbox"]'
-            aria-label={translate({ n: cartomancer.namespace, t: CartomancerTranslationKey.GaugeControls })}
+            aria-label={label}
             onClose={onClose}
         >
-            <div className={styles["gauge-controls"]}>
-                {gaugeControlOptions.map(([key, label]) => (
-                    <Checkbox
-                        key={key}
-                        color="primary"
-                        checked={controls[key]}
-                        onChange={() => setControls((previous) => ({ ...previous, [key]: !previous[key] }))}
-                    >
-                        {translate({ n: cartomancer.namespace, t: label })}
-                    </Checkbox>
-                ))}
-            </div>
+            <CheckboxGroup
+                ariaLabel={label}
+                className={styles["gauge-controls"]}
+                color="primary"
+                options={gaugeControlOptions.map(([value, translationKey]) => ({
+                    value,
+                    label: translate({ n: cartomancer.namespace, t: translationKey }),
+                }))}
+                value={gaugeControlOptions.map(([key]) => key).filter((key) => controls[key])}
+                onChange={(_selection, changed) => setControls((previous) => ({ ...previous, [changed.value]: changed.checked }))}
+            />
         </Popup>
     );
 };

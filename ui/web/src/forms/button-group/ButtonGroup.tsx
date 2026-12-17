@@ -3,12 +3,9 @@ import classNames from "classnames";
 import {
     ButtonGroupProps,
     buttonGroupPadding,
-    CheckboxButtonGroupProps,
     DEFAULT_BUTTON_GROUP_VARIANT,
     DEFAULT_COLOR,
     DEFAULT_SIZE,
-    RadioButtonGroupProps,
-    toggleButtonGroupValue,
 } from "@ui";
 import { Text } from "../../design-system/typography";
 import { Button } from "../../gizmos/button";
@@ -48,7 +45,7 @@ interface Props<Value extends string> extends ButtonGroupProps<Value, string> {
     onSelect: (value: Value) => void;
 }
 
-const ButtonGroup = <Value extends string>({
+export const ButtonGroup = <Value extends string>({
     label,
     ariaLabel,
     options,
@@ -137,24 +134,3 @@ const ButtonGroup = <Value extends string>({
         </div>
     ) : group;
 };
-
-export const RadioButtonGroup = <Value extends string>({ value, onChange, ...props }: RadioButtonGroupProps<Value, string>) => (
-    <ButtonGroup
-        {...props}
-        radio
-        isChecked={(option) => option === value}
-        onSelect={(option) => {
-            if (option !== value) {
-                onChange(option);
-            }
-        }}
-    />
-);
-
-export const CheckboxButtonGroup = <Value extends string>({ value, onChange, ...props }: CheckboxButtonGroupProps<Value, string>) => (
-    <ButtonGroup
-        {...props}
-        isChecked={(option) => value.includes(option)}
-        onSelect={(option) => onChange(toggleButtonGroupValue(value, option))}
-    />
-);

@@ -1,20 +1,15 @@
-import { ComponentType } from "react";
 import { StyleSheet, View, ViewProps } from "react-native";
-import { SvgProps } from "react-native-svg";
 import {
     ButtonGroupProps,
     buttonGroupPadding,
-    CheckboxButtonGroupProps,
     DEFAULT_BUTTON_GROUP_VARIANT,
     DEFAULT_COLOR,
     DEFAULT_SIZE,
-    RadioButtonGroupProps,
     hexagonGeometry,
-    toggleButtonGroupValue,
     useTheme,
 } from "@ui";
 import { Label } from "../../design-system/typography";
-import { Button } from "../../gizmos/button";
+import { Button, MobileButtonProps } from "../../gizmos/button";
 import { OctagonalPanel } from "../../hud/octagonal-panel";
 
 const styles = StyleSheet.create({
@@ -30,15 +25,15 @@ const styles = StyleSheet.create({
     },
 });
 
-type Icon = ComponentType<SvgProps>;
+export type ButtonGroupIcon = NonNullable<MobileButtonProps["icon"]>;
 
-interface Props<Value extends string> extends ButtonGroupProps<Value, Icon> {
+interface Props<Value extends string> extends ButtonGroupProps<Value, ButtonGroupIcon> {
     radio?: boolean;
     isChecked: (value: Value) => boolean;
     onSelect: (value: Value) => void;
 }
 
-const ButtonGroup = <Value extends string>({
+export const ButtonGroup = <Value extends string>({
     label,
     ariaLabel = label,
     options,
@@ -139,24 +134,3 @@ const ButtonGroup = <Value extends string>({
         </View>
     ) : group;
 };
-
-export const RadioButtonGroup = <Value extends string>({ value, onChange, ...props }: RadioButtonGroupProps<Value, Icon>) => (
-    <ButtonGroup
-        {...props}
-        radio
-        isChecked={(option) => option === value}
-        onSelect={(option) => {
-            if (option !== value) {
-                onChange(option);
-            }
-        }}
-    />
-);
-
-export const CheckboxButtonGroup = <Value extends string>({ value, onChange, ...props }: CheckboxButtonGroupProps<Value, Icon>) => (
-    <ButtonGroup
-        {...props}
-        isChecked={(option) => value.includes(option)}
-        onSelect={(option) => onChange(toggleButtonGroupValue(value, option))}
-    />
-);

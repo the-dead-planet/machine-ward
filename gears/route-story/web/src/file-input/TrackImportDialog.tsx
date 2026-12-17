@@ -1,5 +1,5 @@
-import { FC, useId } from "react";
-import { Dialog, Radio } from "@web-ui";
+import { FC } from "react";
+import { Dialog, RadioGroup } from "@web-ui";
 import { TrackImportDialogProps, useTrackImportDialog } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import styles from "./file-input.module.css";
 
@@ -9,7 +9,6 @@ export const TrackImportDialog: FC<TrackImportDialogProps> = (props) => {
         header, cancelLabel, stitchLabel, replaceLabel, applyLabel, stitchHint, replaceHint, unavailableHint,
         cancel, apply,
     } = useTrackImportDialog(props);
-    const radioName = useId();
 
     return (
         <Dialog
@@ -18,20 +17,16 @@ export const TrackImportDialog: FC<TrackImportDialogProps> = (props) => {
             onClose={cancel}
             save={{ saveText: applyLabel, onSave: apply }}
         >
-            <div className={styles['track-options']} role="radiogroup" aria-label={header}>
-                <Radio
-                    name={radioName}
-                    corners="square"
-                    checked={selectedChoice === 'stitch'}
-                    disabled={!canStitch}
-                    onChange={() => selectChoice('stitch')}
-                >
-                    {stitchLabel}
-                </Radio>
-                <Radio name={radioName} corners="square" checked={selectedChoice === 'replace'} onChange={() => selectChoice('replace')}>
-                    {replaceLabel}
-                </Radio>
-            </div>
+            <RadioGroup
+                ariaLabel={header}
+                corners="square"
+                value={selectedChoice}
+                options={[
+                    { value: "stitch", label: stitchLabel, disabled: !canStitch },
+                    { value: "replace", label: replaceLabel },
+                ]}
+                onChange={selectChoice}
+            />
             {!canStitch && <p>{unavailableHint}</p>}
             <div className={styles['track-explanation']}>
                 {canStitch && (
