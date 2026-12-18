@@ -2,11 +2,13 @@ import { useState } from "react";
 import { View } from "react-native";
 import {
     appearanceColorOptions,
+    Icons,
     numberInputVariantOptions,
     numberInputStoryArgs,
     numberInputStoryControls,
     NumberInputProps,
 } from "@ui";
+import { Icon } from "../../design-system/icons";
 import { MobileStoryDefinition } from "../../storybook/model";
 import { VariantGallery } from "../../storybook/VariantGallery";
 import { NumberInput } from "./NumberInput";
@@ -51,6 +53,7 @@ const story: MobileStoryDefinition<NumberInputProps> = {
                     highlightColor={args.highlightColor}
                     variant={variant}
                     size={size}
+                    prepend={<Icon icon={Icons.NounProject.Speed} size={size} color={color} />}
                     ariaLabel={`${color} ${variant} ${size}`}
                 />
             )}

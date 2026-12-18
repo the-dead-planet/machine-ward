@@ -1,49 +1,68 @@
 import { FC } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
-import { Icons } from "@ui";
-import { Divider, Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
+import { Icons, useTheme } from "@ui";
+import { Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
 import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
+
+const styles = StyleSheet.create({
+    border: {
+        borderStartWidth: 0,
+    },
+    speedIcon: {
+        marginEnd: 2,
+    },
+});
 
 export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
     speed,
     animatrix,
 }) => {
+    const { border } = useTheme().resolveAppearance("outline", "tertiary");
     const [increaseSpeed, decreaseSpeed] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.IncreasePlaybackSpeed },
         { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
     ]);
 
-    return (
+    const speedIcon = (
+        <Tooltip color="tertiary" content={speed?.hint} placement="top">
+            <View style={styles.speedIcon} accessible={!!speed} accessibilityRole="image" accessibilityLabel={speed?.hint}>
+                <Icon icon={Icons.NounProject.Speed} size="sm" color="tertiary" />
+            </View>
+        </Tooltip>
+    );
+
+    return speed ? (
+        <View>
+            <NumberInput
+                value={speed.value}
+                displayValue={speed.displayValue}
+                min={speed.min}
+                max={speed.max}
+                onChange={speed.onChange}
+                ariaLabel={speed.hint}
+                {...playbackStepControlLayout}
+                stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
+                stepTooltipPlacement="top"
+                prepend={speedIcon}
+                unit={speed.unit}
+                color="tertiary"
+                variant="ghost"
+                textAlign="right"
+                autoSelect
+                commitOnBlur
+                fitContent
+            />
+            <View
+                pointerEvents="none"
+                style={[StyleSheet.absoluteFill, styles.border, { borderColor: border.color, borderWidth: border.width }]}
+            />
+        </View>
+    ) : (
         <>
-            <Divider color="tertiary" orientation="vertical" mr="xs" />
-            <Tooltip color="tertiary" content={speed?.hint} placement="top">
-                <View accessible={!!speed} accessibilityRole="image" accessibilityLabel={speed?.hint}>
-                    <Icon icon={Icons.NounProject.Speed} size="sm" color="tertiary" />
-                </View>
-            </Tooltip>
-            {speed ? (
-                <NumberInput
-                    value={speed.value}
-                    displayValue={speed.displayValue}
-                    min={speed.min}
-                    max={speed.max}
-                    onChange={speed.onChange}
-                    ariaLabel={speed.hint}
-                    {...playbackStepControlLayout}
-                    stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
-                    stepTooltipPlacement="top"
-                    unit={speed.unit}
-                    size="xs"
-                    color="tertiary"
-                    variant="ghost"
-                    textAlign="right"
-                    autoSelect
-                    commitOnBlur
-                    fitContent
-                />
-            ) : <Text usage="label" color="tertiary">–</Text>}
+            {speedIcon}
+            <Text usage="label" color="tertiary">—</Text>
         </>
     );
 };

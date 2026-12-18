@@ -7,6 +7,10 @@
     padding: 6px 15px;
 }
 
+.route-footer-compact {
+    padding-inline-end: 0;
+}
+
 .route-file {
     flex: 1;
     min-width: 0;

@@ -129,7 +129,6 @@ test("counts the latest assigned photos only while Timing is mounted", async () 
     const renderTiming = () => renderHook(() => useRecordingTiming(animatrix, displayedImageCount$));
     const { result, unmount } = await renderTiming();
     expect(result.current.displayedImageCount).toBe(1);
-    expect(result.current.totalRecordingDuration).toBe(33000);
     const reads = distanceFraction.mock.calls.length;
     const readCount = jest.fn();
     const summarySubscription = displayedImageCount$.subscribe(readCount);
@@ -137,13 +136,13 @@ test("counts the latest assigned photos only while Timing is mounted", async () 
     expect(distanceFraction).toHaveBeenCalledTimes(reads);
     summarySubscription.unsubscribe();
     await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, displayImageDuration: 5000 }));
-    expect(result.current.totalRecordingDuration).toBe(35000);
+    expect(result.current.displayedImageCount).toBe(1);
     expect(distanceFraction).toHaveBeenCalledTimes(reads);
     await unmount();
     await act(() => images$.next([...images$.value, { id: 3, name: "New", progress: 1, distanceFraction: 1 }]));
     expect(distanceFraction).toHaveBeenCalledTimes(reads);
     const remounted = await renderTiming();
-    expect(remounted.result.current.totalRecordingDuration).toBe(40000);
+    expect(remounted.result.current.displayedImageCount).toBe(2);
 });
 
 test("previews native camera changes only while paused", async () => {

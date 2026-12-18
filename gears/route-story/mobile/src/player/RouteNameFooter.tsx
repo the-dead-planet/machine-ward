@@ -13,6 +13,9 @@ const styles = StyleSheet.create({
         paddingVertical: 6,
         paddingHorizontal: 7,
     },
+    compact: {
+        paddingEnd: 0,
+    },
     routeFile: {
         flex: 1,
         minWidth: 0,
@@ -20,8 +23,8 @@ const styles = StyleSheet.create({
     },
 });
 
-export const RouteNameFooter: FC<RouteNameProps> = (props) => (
-    <View style={styles.routeFooter}>
+export const RouteNameFooter: FC<RouteNameProps & { compact: boolean }> = ({ compact, ...props }) => (
+    <View style={[styles.routeFooter, compact && styles.compact]}>
         <RouteName {...props} style={styles.routeFile} />
     </View>
 );

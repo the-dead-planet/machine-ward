@@ -44,6 +44,7 @@ export const ButtonGroup = <Value extends string>({
     disabled = false,
     iconOnly,
     tooltipPlacement,
+    optionPaddingInline,
     radio,
     isChecked,
     onSelect,
@@ -81,6 +82,7 @@ export const ButtonGroup = <Value extends string>({
                     minWidth: option.icon ? buttonHeight : undefined,
                     width: buttonWidth,
                     paddingVertical: 0,
+                    ...(optionPaddingInline === undefined ? undefined : { paddingHorizontal: optionPaddingInline }),
                     borderRadius: buttonCorners === "circle" ? buttonHeight / 2 : undefined,
                 }}
                 icon={option.icon}

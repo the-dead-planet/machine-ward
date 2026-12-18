@@ -114,7 +114,7 @@ export const SliderWithMarkers: FC<Props> = ({
                 size="sm"
                 style={styles.slider}
             />
-            <PlayerSliderLabels data$={data$} routeGeometryData$={routeGeometryData$} progressMs$={progressMs$} routeTimes$={routeTimes$} animatrix={animatrix} />
+            <PlayerSliderLabels {...{ data$, images$, routeGeometryData$, progressMs$, routeTimes$, animatrix }} />
         </View>
     );
 };

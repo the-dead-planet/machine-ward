@@ -150,11 +150,11 @@ describe("Route player alignment", () => {
         });
     });
 
-    it("updates the estimate and shows playback pacing labels and speed hints", () => {
+    it("updates timing inputs and shows playback pacing labels and speed hints", () => {
         const summary = '[role="group"][aria-label="Timing"]';
-        const totalOutput = 'output[aria-label="Estimated recording duration"]';
+        const estimate = 'output[aria-label="Estimated recording duration"]';
         cy.get('span[role="button"][aria-label*="Image"]').should('exist');
-        cy.get(summary).find(totalOutput, { timeout: 20000 }).should('have.text', '0min 51s');
+        cy.get(estimate).should('have.text', '00:00:51');
         const routeDuration = 'input[type="number"][aria-label="Route playback duration"]';
         const imagePause = 'input[type="number"][aria-label="Image pause duration"]';
         cy.get(`${routeDuration}, ${imagePause}`).each(($input) => {
@@ -164,8 +164,8 @@ describe("Route player alignment", () => {
         cy.get(routeDuration).should('have.value', '42');
         cy.get(imagePause).should('have.value', '3').click().type('2');
         cy.get(imagePause).should('have.value', '2');
-        cy.get(summary).invoke('text').should('match', /×.*~\s*0min/s);
-        cy.get(summary).find(totalOutput, { timeout: 20000 }).should('have.text', '0min 56s');
+        cy.get(summary).invoke('text').should('match', /7\s*×/);
+        cy.get(estimate).should('have.text', '00:00:56');
         cy.get('input[aria-label^="Estimated map speed"]').invoke('val').then((value) => {
             expect(Number(value)).to.be.greaterThan(0);
         });
@@ -188,22 +188,20 @@ describe("Route player alignment", () => {
         cy.contains('[role="tooltip"]', 'Decrease image pause duration by 1s').should('be.visible');
         cy.get('button[aria-label^="Estimated map speed"][aria-label$=" (+)"]').focus();
         cy.contains('[role="tooltip"]', 'Increase playback speed').should('be.visible');
-        cy.get(summary).find(totalOutput).closest('[tabindex="0"]').focus();
-        cy.contains('[role="tooltip"]', /Estimated map speed.*px\/s/).should('be.visible');
         const pacing = '[role="radiogroup"][aria-label="Playback pacing"]';
         cy.get(`[class*="component-header"] ${pacing}`).should('not.exist');
         const constant = `${pacing} [role="radio"][aria-label="Constant"]`;
-        const timeline = `${pacing} [role="radio"][aria-label="Timeline"]`;
+        const realTime = `${pacing} [role="radio"][aria-label="Real time"]`;
         cy.get(constant).should(($button) => expect($button.text().trim()).to.equal('Constant'))
             .should('have.attr', 'aria-checked', 'true');
-        cy.get(timeline).should(($button) => expect($button.text().trim()).to.equal('Timeline'))
+        cy.get(realTime).should(($button) => expect($button.text().trim()).to.equal('Real time'))
             .should('have.attr', 'aria-checked', 'false');
         cy.get(constant).focus();
         cy.contains('[role="tooltip"]', 'Change playback pacing: Constant').should('be.visible');
         cy.press(Cypress.Keyboard.Keys.RIGHT);
-        cy.get(timeline).should('be.focused').and('have.attr', 'aria-checked', 'true');
+        cy.get(realTime).should('be.focused').and('have.attr', 'aria-checked', 'true');
         cy.get(constant).should('have.attr', 'aria-checked', 'false');
-        cy.get(summary).find(totalOutput).closest('[tabindex="0"]').focus();
+        cy.get('[class*="speed-icon"][tabindex="0"]').focus();
         cy.contains('[role="tooltip"]', /× recorded speed/).should('be.visible');
         const timelineSpeed = 'input[aria-label$="× recorded speed."]';
         cy.get(timelineSpeed).click().type('2.4');
@@ -246,36 +244,11 @@ describe("Route player alignment", () => {
         cy.get(pacing).should('be.enabled');
     });
 
-    it("keeps the total's slot fixed when the minute count gains a digit", () => {
-        const total = 'output[aria-label="Estimated recording duration"]';
-        const pause = 'input[aria-label="Image pause duration"]';
-        const route = 'input[aria-label="Route playback duration"]';
-        cy.get(total, { timeout: 20000 }).should('have.text', '0min 51s');
-        cy.get(pause).click().type('{selectall}1').blur();
-        cy.get(pause).should('have.value', '1');
-        cy.get(route).click().type('{selectall}592').blur();
-        cy.get(route).should('have.value', '592');
-        cy.get(total).should('have.text', '9min 59s');
-        cy.document().then((document) => document.fonts.ready);
-        cy.get(total).closest('[tabindex="0"]').then(($slot) => {
-            const before = $slot[0].getBoundingClientRect();
-            cy.get('button[aria-label="Route playback duration (+)"]').click();
-            cy.get(total).should('have.text', '10min 00s');
-            cy.get(total).closest('[tabindex="0"]').should(($updatedSlot) => {
-                const after = $updatedSlot[0].getBoundingClientRect();
-                expect(after.width).to.be.closeTo(before.width, 1);
-                expect(after.right).to.be.closeTo(before.right, 1);
-            });
-        });
-    });
-
     it("repeats duration steps while held and stops on release", () => {
         const increase = 'button[aria-label="Route playback duration (+)"]';
         const pause = 'button[aria-label="Image pause duration (+)"]';
         const routeDuration = 'input[aria-label="Route playback duration"]';
-        const summary = '[role="group"][aria-label="Timing"]';
         cy.get(routeDuration).should('have.value', '30');
-        cy.get(summary).find('output', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.document().then((document) => document.fonts.ready);
         const positions: number[] = [];
         cy.get(`${increase}, ${pause}`).then(($buttons) => {
@@ -299,28 +272,57 @@ describe("Route player alignment", () => {
 
     it("keeps the last marker readout inside the player without horizontal scrolling", () => {
         cy.viewport(320, 640);
-        cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
-        cy.get('span[role="button"][aria-label*="Image"]').last()
+        cy.get('span[role="button"][aria-label*="Image"]', { timeout: 20000 }).last()
             .focus()
             .trigger('keydown', { key: 'Enter', force: true });
         cy.get('[class*="drag-readout"]').should('have.length', 1).should(($readout) => {
             const readout = $readout[0];
-            const panel = readout.closest<HTMLElement>('[class*="component"]')!;
+            expect(readout.getAttribute('data-appearance-variant')).to.equal('fill-inverse');
+            expect(readout.getAttribute('data-appearance-color')).to.equal('tertiary');
+            const rows = readout.firstElementChild!.children;
+            expect(rows).to.have.length(2);
+            const [recordingPosition, routePosition] = rows;
+            expect(recordingPosition.textContent).to.match(/^\d{2}:\d{2}:\d{2} · \d+%$/);
+            const fields = routePosition.textContent?.split(" · ") ?? [];
+            expect(fields).to.have.length(3);
+            expect(fields[0]).to.match(/^\d{2}:\d{2}:\d{2}$/);
+            expect(routePosition.getBoundingClientRect().top).to.be.at.least(recordingPosition.getBoundingClientRect().bottom);
+            const marker = readout.ownerDocument.querySelector('[data-route-image-marker] [aria-pressed="true"]')!;
+            const panel = marker.closest<HTMLElement>('[class*="machine-module---component---"]')!;
+            expect(readout.parentElement).to.equal(readout.ownerDocument.body);
             const bounds = readout.getBoundingClientRect();
             expect(bounds.right).to.be.at.most(panel.getBoundingClientRect().right);
+            expect(bounds.top).to.be.at.least(0);
             expect(panel.scrollWidth).to.equal(panel.clientWidth);
         });
+        cy.get('[data-route-image-marker] [aria-pressed="true"]')
+            .closest('[class*="machine-module---component---"]').then(([$panel]) => {
+                $panel.style.maxHeight = '32px';
+                $panel.scrollTop = $panel.scrollHeight;
+            });
+        cy.get('[class*="drag-readout"]').should('not.be.visible');
     });
 
     it("fits the slider captions within the player on a short phone viewport", () => {
         cy.viewport(412, 700);
-        cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.document().then((document) => document.fonts.ready);
-        cy.get('[class*="player-slider-labels-module---container---"]').should(($captions) => {
+        cy.get('[class*="route-playback-readout-module---container---"]').should(($captions) => {
             const captions = $captions[0];
             const panel = captions.closest<HTMLElement>('[class*="machine-module---component---"]')!;
-            const captionsBottom = captions.getBoundingClientRect().bottom;
-            expect(captionsBottom, 'captions within the player').to.be.at.most(panel.getBoundingClientRect().bottom);
+            const [start, estimate, current] = captions.children;
+            const captionBounds = captions.getBoundingClientRect();
+            const startBounds = start.getBoundingClientRect();
+            const currentBounds = current.getBoundingClientRect();
+            expect(start.textContent).to.equal('00:00:00 · 0%');
+            const fields = current.textContent?.split(' · ') ?? [];
+            expect(fields).to.have.length(3);
+            expect(fields[0]).to.match(/^\d{2}:\d{2}:\d{2}$/);
+            expect(estimate.textContent).to.equal('00:00:51');
+            expect(startBounds.left).to.be.closeTo(captionBounds.left, 1);
+            expect(currentBounds.left).to.be.closeTo(captionBounds.left, 1);
+            expect(currentBounds.top).to.be.at.least(startBounds.bottom);
+            expect(estimate.getBoundingClientRect().right).to.be.closeTo(captionBounds.right, 1);
+            expect(captionBounds.bottom, 'captions within the player').to.be.at.most(panel.getBoundingClientRect().bottom);
             expect(panel.scrollHeight, 'no vertical scrollbar').to.equal(panel.clientHeight);
         });
     });
@@ -344,17 +346,21 @@ describe("Route player alignment", () => {
             cy.viewport(width, 800);
             cy.get('[role="radiogroup"][aria-label="Playback pacing"]').should(($pacing) => {
                 const controls = $pacing[0].closest('[class*="footer-controls"]')!;
-                const footer = controls.parentElement!;
+                const footer = controls.closest('[class*="playback-bar-module---footer---"]')!;
                 const slider = footer.parentElement!.querySelector('input[aria-label="Slider"]')!;
                 const pacingBounds = $pacing[0].getBoundingClientRect();
                 const footerBounds = footer.getBoundingClientRect();
-                const total = controls.querySelector('output[aria-label="Estimated recording duration"]')!;
+                const timing = controls.querySelector('[role="group"][aria-label="Timing"]')!;
+                const timingBounds = timing.getBoundingClientRect();
                 const speed = controls.querySelector('input[aria-label^="Estimated map speed"]')!;
-                const stacked = width < 600;
+                const speedField = speed.closest('[data-appearance-variant="ghost"]')!.firstElementChild!;
+                const speedFrame = speed.closest('[data-appearance-variant="outline"][data-appearance-color="tertiary"]')!;
+                const compact = width < 600;
                 const options = Array.from($pacing[0].querySelectorAll('[role="radio"]'));
-                expect(options.map((option) => option.textContent?.trim())).to.deep.equal(stacked ? ['', ''] : ['Timeline', 'Constant']);
+                expect(options.map((option) => option.textContent?.trim())).to.deep.equal(['Real time', 'Constant']);
+                expect(options.every((option) => !!option.querySelector('svg') === !compact)).to.be.true;
                 expect(footerBounds.top).to.be.at.least(slider.getBoundingClientRect().bottom);
-                expect(pacingBounds.left).to.be.at.least(footerBounds.left);
+                expect(pacingBounds.left, `pacing fits inside the footer at ${width}px`).to.be.at.least(footerBounds.left);
                 const increaseButtons = controls.querySelectorAll('button[aria-label$=" (+)"]');
                 expect(increaseButtons).to.have.length(3);
                 increaseButtons.forEach((increase) => {
@@ -364,25 +370,21 @@ describe("Route player alignment", () => {
                     expect(down.top - up.bottom).to.be.closeTo(0, 0.1);
                     expect(up.width).to.be.at.least(16);
                     expect(down.width).to.be.at.least(16);
-                    expect(up.height).to.be.closeTo(16, 0.1);
-                    expect(down.height).to.be.closeTo(16, 0.1);
+                    expect(up.height).to.be.closeTo(12, 0.1);
+                    expect(down.height).to.be.closeTo(12, 0.1);
                     expect(increase.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
                     expect(decrease.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
                 });
-                if (stacked) {
+                if (compact) {
                     expect(footer.querySelector('[class*="footer-label"]')).to.be.null;
-                    const rowDivider = controls.querySelector(':scope > hr[aria-orientation="horizontal"]')!;
-                    const rowDividerBounds = rowDivider.getBoundingClientRect();
-                    const pacingRow = $pacing[0].closest('[class*="footer-pacing"]')!.getBoundingClientRect();
-                    expect(rowDividerBounds.top).to.be.at.least(total.getBoundingClientRect().bottom);
-                    expect(rowDividerBounds.bottom).to.be.closeTo(pacingRow.top, 1);
-                    expect(rowDividerBounds.left).to.equal(footerBounds.left);
-                    expect(rowDividerBounds.right).to.equal(footerBounds.right);
-                    expect(rowDividerBounds.height).to.equal(1);
+                    expect(controls.querySelector(':scope > hr[aria-orientation="horizontal"]')).to.be.null;
+                    expect(controls.getBoundingClientRect().height).to.equal(24);
                     const routeRow = footer.querySelector('[class*="route-footer"]')!;
+                    expect(getComputedStyle(routeRow).paddingInlineStart).to.equal('15px');
+                    expect(getComputedStyle(routeRow).paddingInlineEnd).to.equal('0px');
                     const routeDivider = routeRow.previousElementSibling!;
                     expect(routeDivider.matches('hr[aria-orientation="horizontal"]')).to.be.true;
-                    expect(routeDivider.getBoundingClientRect().top).to.be.closeTo(pacingRow.bottom, 1);
+                    expect(routeDivider.getBoundingClientRect().top).to.be.closeTo(controls.parentElement!.getBoundingClientRect().bottom, 1);
                     expect(getComputedStyle(footer).backgroundColor).to.match(/^rgb\(/);
                     const row = routeRow.getBoundingClientRect();
                     const button = routeRow.querySelector('button[aria-label="Rename"]')!.getBoundingClientRect();
@@ -397,7 +399,7 @@ describe("Route player alignment", () => {
                     expect(titleDivider.getBoundingClientRect().left - titleIconBounds.right).to.be.closeTo(8, 1);
                     expect(controls.firstElementChild).to.equal(title);
                     expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
-                    expect(pacingBounds.right).to.be.below(total.getBoundingClientRect().left);
+                    expect(pacingBounds.right).to.be.below(timingBounds.left);
                     if (width < 768) {
                         const routeRow = footer.querySelector('[class*="route-footer"]')!;
                         expect(routeRow.getBoundingClientRect().top).to.be.at.least(controls.getBoundingClientRect().bottom);
@@ -408,34 +410,36 @@ describe("Route player alignment", () => {
                         expect(rename.right).to.be.at.most(pacingBounds.left);
                     }
                 }
-                const pacingControls = $pacing[0].closest('[class*="pacing-controls"]')!;
-                const icon = pacingControls.querySelector(':scope > [class*="speed-icon"]')!;
+                const icon = speedField.querySelector('[class*="speed-icon"]')!;
                 const iconBounds = icon.getBoundingClientRect();
-                const speedDivider = pacingControls.querySelector(':scope > hr')!;
-                const speedDividerBounds = speedDivider.getBoundingClientRect();
-                const pacingRowBounds = pacingControls.getBoundingClientRect();
-                expect(speedDividerBounds.left).to.be.greaterThan(pacingBounds.right);
-                expect(speedDividerBounds.right).to.be.below(iconBounds.left);
-                expect(speedDividerBounds.top).to.equal(pacingRowBounds.top);
-                expect(speedDividerBounds.bottom).to.equal(pacingRowBounds.bottom);
-                expect(speedDividerBounds.height).to.equal(32);
-                expect(iconBounds.right).to.be.below(speed.getBoundingClientRect().left);
+                const speedFieldBounds = speedField.getBoundingClientRect();
+                const speedBorder = getComputedStyle(speedFrame, '::after');
+                expect(speedBorder.borderInlineStartWidth).to.equal('0px');
+                expect(speedBorder.borderInlineEndWidth).to.equal('1px');
+                expect(speedBorder.borderBlockStartWidth).to.equal('1px');
+                expect(speedBorder.borderBlockEndWidth).to.equal('1px');
+                expect(speedFieldBounds.right).to.be.at.most(footerBounds.right);
+                expect(speedFieldBounds.left).to.be.closeTo(pacingBounds.right, 1);
+                expect(speedFieldBounds.top).to.be.closeTo(pacingBounds.top, 1);
+                expect(speedFieldBounds.bottom).to.be.closeTo(pacingBounds.bottom, 1);
+                expect(speed.getBoundingClientRect().left - iconBounds.right).to.be.closeTo(2, 0.1);
                 const speedBounds = speed.getBoundingClientRect();
                 expect(speedBounds.top + speedBounds.height / 2).to.be.closeTo(pacingBounds.top + pacingBounds.height / 2, 1);
-                expect(pacingBounds.height).to.equal(18);
                 expect(options[0].getBoundingClientRect().height).to.be.lessThan(pacingBounds.height);
-                expect(total.getBoundingClientRect().right).to.be.closeTo(footerBounds.right - 8, 1);
-                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(stacked ? 3 : 5);
-                const timingDivider = controls.querySelector('[role="group"] hr')!;
-                expect(getComputedStyle(speedDivider).marginRight).to.equal(getComputedStyle(timingDivider).marginRight);
-                expect(getComputedStyle(speedDivider).marginLeft).to.equal('0px');
-                if (!stacked) {
-                    const pacingDivider = controls.querySelector(':scope > hr')!;
-                    const dividerStyle = getComputedStyle(pacingDivider);
-                    expect(dividerStyle.marginRight).to.equal(getComputedStyle(timingDivider).marginRight);
-                    expect(dividerStyle.marginLeft).to.equal('0px');
+                if (!compact) {
+                    expect(timingBounds.right).to.be.closeTo(footerBounds.right - 8, 1);
+                } else if (timingBounds.right > footerBounds.right) {
+                    const scroller = controls.parentElement!;
+                    expect(scroller.scrollWidth).to.be.greaterThan(scroller.clientWidth);
+                    expect(pacingBounds.left).to.be.closeTo(footerBounds.left, 1);
+                } else {
+                    expect(timingBounds.right).to.be.closeTo(footerBounds.right, 1);
                 }
-                const timingBounds = total.closest('[role="group"]')!.getBoundingClientRect();
+                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(compact ? 1 : 2);
+                const timingStart = timing.parentElement!.getBoundingClientRect().left;
+                expect(timingStart - speedFieldBounds.right).to.be.closeTo(6, 1);
+                expect(timingBounds.top).to.be.closeTo(speedFieldBounds.top, 1);
+                expect(timingBounds.height).to.equal(24);
                 controls.querySelectorAll('[role="group"] hr').forEach((divider) => {
                     const bounds = divider.getBoundingClientRect();
                     expect(bounds.top).to.be.closeTo(timingBounds.top, 1);
@@ -443,6 +447,23 @@ describe("Route player alignment", () => {
                 });
             });
         }
+    });
+
+    it("keeps the image pause input reachable when the playback row overflows", () => {
+        cy.viewport(320, 800);
+        cy.get('input[aria-label^="Estimated map speed"]').should('exist');
+        cy.document().then((document) => document.fonts.ready);
+        cy.get('[class*="controls-scroll"]').should(([$scroller]) => {
+            expect($scroller.scrollWidth).to.be.greaterThan($scroller.clientWidth);
+        }).scrollTo('right', { ensureScrollable: false });
+        cy.get('input[aria-label="Image pause duration"]').should(($input) => {
+            const input = $input[0];
+            const scroller = input.closest('[class*="controls-scroll"]')!;
+            const bounds = input.getBoundingClientRect();
+            const visible = scroller.getBoundingClientRect();
+            expect(bounds.left).to.be.at.least(visible.left);
+            expect(bounds.right).to.be.at.most(visible.right);
+        }).click().type('{selectall}2').should('have.value', '2');
     });
 
     it("aligns uploads, Play/Pause, and recording controls without overlap on narrow screens", () => {
@@ -494,13 +515,13 @@ describe("Route player alignment", () => {
             }
         });
         cy.get('input[aria-label="Slider"]').focus();
-        cy.get('span[role="button"][aria-pressed="true"]').siblings('span')
+        cy.get('[class*="drag-readout"]')
             .should("be.visible")
-            .invoke("text").should("match", /^\d+% · .* (km|mi)/);
+            .invoke("text").should("match", /^\d{2}:\d{2}:\d{2} · \d+%.* (km|mi)/);
         cy.get('span[role="button"][aria-label*="Image"]').first()
             .trigger("keydown", { key: " ", force: true });
         cy.get('span[role="button"][aria-label*="Image"]').first().should("have.attr", "aria-pressed", "false");
-        cy.get('span[role="button"][aria-label*="Image"]').first().siblings('span').should("not.exist");
+        cy.get('[class*="drag-readout"]').should("not.exist");
     });
 
     it("releases focus on pointer deselection but keeps it on keyboard deselection", () => {
@@ -513,14 +534,25 @@ describe("Route player alignment", () => {
         cy.get('span[role="button"][aria-label*="Image"]').first().click("bottom")
             .should("have.attr", "aria-pressed", "false")
             .and("not.be.focused");
-        cy.get('span[role="button"][aria-label*="Image"]').first().trigger("mouseout", "bottom", { force: true })
-            .siblings('span').should("not.exist");
+        cy.get('span[role="button"][aria-label*="Image"]').first().trigger("mouseout", "bottom", { force: true });
+        cy.get('[class*="drag-readout"]').should("not.exist");
         cy.get('span[role="button"][aria-label*="Image"]').first().focus()
             .trigger("keydown", { key: "Enter", force: true })
             .should("have.attr", "aria-pressed", "true")
             .trigger("keydown", { key: " ", force: true })
             .should("have.attr", "aria-pressed", "false")
             .and("be.focused");
+    });
+
+    it("clears the selected image marker when clicking elsewhere in the player panel", () => {
+        const marker = 'span[role="button"][aria-label*="Image"]';
+        cy.get(marker, { timeout: 20000 }).first()
+            .focus()
+            .trigger("keydown", { key: "Enter", force: true })
+            .should("have.attr", "aria-pressed", "true");
+        cy.get('output[aria-label="Estimated recording duration"]').click();
+        cy.get(marker).first().should("have.attr", "aria-pressed", "false");
+        cy.get('[class*="drag-readout"]').should("not.exist");
     });
 
     it("moves the selected marker with arrows without using the focused element or the slider", () => {
@@ -577,7 +609,6 @@ describe("Route player alignment", () => {
     });
 
     it("keeps markers behind the slider while their exposed thumbs remain interactive", () => {
-        cy.get('output[aria-label="Estimated recording duration"]', { timeout: 20000 }).should('have.text', '0min 51s');
         cy.get('span[role="button"][aria-label*="Image"]', { timeout: 20000 })
             .first()
             .should(($marker) => {
@@ -595,17 +626,18 @@ describe("Route player alignment", () => {
         });
         cy.get('span[role="button"][aria-label*="Image"]').first()
             .invoke("attr", "class").should("match", /highlight/);
-        cy.get('span[role="button"][aria-label*="Image"]').first()
-            .siblings('span').should(($readout) => {
-                expect($readout.text()).to.match(/^\d+% · .* (km|mi)/);
-                const readout = $readout[0].getBoundingClientRect();
-                const icon = $readout[0].parentElement!.querySelector("button")!.getBoundingClientRect();
-                const lane = $readout[0].parentElement!.closest('[class*="slider-markers---"]')!.getBoundingClientRect();
+        cy.get('span[role="button"][aria-label*="Image"]').first().then(([$marker]) => {
+            cy.get('[class*="drag-readout"]').should(([$readout]) => {
+                expect($readout.textContent).to.match(/^\d{2}:\d{2}:\d{2} · \d+%.* (km|mi)/);
+                const readout = $readout.getBoundingClientRect();
+                const icon = $marker.parentElement!.querySelector("button")!.getBoundingClientRect();
+                const lane = $marker.parentElement!.parentElement!.getBoundingClientRect();
                 const centeredLeft = icon.left + (icon.width - readout.width) / 2;
                 const expectedLeft = Math.max(lane.left, Math.min(centeredLeft, lane.right - readout.width));
                 expect(Math.abs(readout.left - expectedLeft)).to.be.lessThan(1);
-                expect(readout.bottom).to.be.at.most(icon.top);
+                expect(icon.top - readout.bottom).to.be.closeTo(2, 1);
             });
+        });
         cy.get('[role="tooltip"]').should("not.exist");
         cy.document().then((document) => {
             cy.get('span[role="button"][aria-label*="Image"]').first()
@@ -613,7 +645,7 @@ describe("Route player alignment", () => {
         });
         cy.get('span[role="button"][aria-label*="Image"]').first()
             .invoke("attr", "class").should("not.match", /highlight/);
-        cy.get('span[role="button"][aria-label*="Image"]').first().siblings('span').should("not.exist");
+        cy.get('[class*="drag-readout"]').should("not.exist");
         cy.get('input[aria-label="Slider"]').should(($range) => {
             const input = $range[0];
             const bounds = input.getBoundingClientRect();
@@ -632,16 +664,16 @@ describe("Route player alignment", () => {
             cy.get("body").trigger("pointermove", { clientX: marker.left - 10, clientY: marker.top });
             cy.get("body").trigger("pointermove", { clientX: track.left + track.width / 2, clientY: marker.top });
         });
-        cy.get('[inert] > span').first().should(($readout) => {
-            expect($readout.text()).to.match(/^50% · /);
-            const readout = $readout[0].getBoundingClientRect();
-            const icon = $readout[0].parentElement!.querySelector("button")!.getBoundingClientRect();
+        cy.get('[class*="drag-readout"][aria-hidden="true"]').should(([$readout]) => {
+            expect($readout.textContent).to.match(/^\d{2}:\d{2}:\d{2} · 50%/);
+            const readout = $readout.getBoundingClientRect();
+            const icon = $readout.ownerDocument.querySelector('[class*="image-marker-container"][inert] > button')!.getBoundingClientRect();
             expect(Math.abs(readout.left + readout.width / 2 - icon.left - icon.width / 2)).to.be.lessThan(1);
             expect(readout.bottom).to.be.at.most(icon.top);
         });
         cy.get('input[aria-label="Slider"]').should("have.css", "cursor", "grabbing");
         cy.get("body").trigger("pointercancel");
-        cy.get('[inert] > span').should("not.exist");
+        cy.get('[class*="drag-readout"][aria-hidden="true"]').should("not.exist");
         cy.get('input[aria-label="Slider"]').should("have.css", "cursor", "pointer");
     });
 

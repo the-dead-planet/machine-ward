@@ -108,10 +108,10 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
     );
     const routeControls = { gearId, translationKey, data$, fileOperator };
     const uploads = <RouteUploads {...routeControls} map={map} />;
-    const RouteName = isLessThanMd ? RouteNameFooter : InlineRouteName;
+    const routeNameProps = { ...routeControls, renameRoute };
 
     return (
-        <>
+        <View onTouchEnd={imageMarkerOperator.clearImageMarkerSelection}>
             {isLessThanMd ? (
                 <View style={styles.player}>
                     <View style={styles.buttons}>
@@ -139,8 +139,10 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
                 compact={isLessThanSm}
                 showControls={!!geojson}
                 inlineRouteName={!isLessThanMd}
-                routeName={<RouteName {...routeControls} renameRoute={renameRoute} />}
+                routeName={isLessThanMd
+                    ? <RouteNameFooter {...routeNameProps} compact={isLessThanSm} />
+                    : <InlineRouteName {...routeNameProps} />}
             />
-        </>
+        </View>
     );
 };

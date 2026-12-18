@@ -1,5 +1,5 @@
 import type * as maplibregl from "maplibre-gl";
-import { FC } from "react";
+import { FC, useRef } from "react";
 import { BehaviorSubject } from "rxjs";
 import classNames from "classnames";
 import { MarkerImage, useMultipleTranslations } from "@apparatus";
@@ -27,6 +27,7 @@ import styles from "./slider-markers.module.css";
 interface Props {
     imageMarkerOperator: ImageMarkerOperator;
     image: MarkerImage<WebMarkerImageData>;
+    images$: BehaviorSubject<MarkerImage<WebMarkerImageData>[]>;
     imageIds: number[];
     percent: number;
     gearId: string;
@@ -41,6 +42,7 @@ interface Props {
 }
 
 export const SliderMarkerGroup: FC<Props> = (props) => {
+    const anchorRef = useRef<HTMLDivElement>(null);
     const { image, imageIds, percent, gearId, translationKey, map, data$, routeGeometryData$, routeTimes$, fitBoundsHandler } = props;
     const [selectedImageId] = useSubjectState(props.imageMarkerOperator.selectedImageId$);
     const [draggingImage] = useSubjectState(draggingImage$);
@@ -51,10 +53,12 @@ export const SliderMarkerGroup: FC<Props> = (props) => {
 
     return (
         <div
+            ref={anchorRef}
+            data-route-image-marker
             className={classNames(styles["image-marker-container"], {
                 [styles["unselected"]]: selectedImageId !== null && !imageIds.includes(selectedImageId),
             })}
-            style={{ left: `${percent}%`, ["--marker-offset" as string]: `${percent}cqw` }}
+            style={{ left: `${percent}%` }}
         >
             <Tooltip color="tertiary" content={label} placement="top" size="xs">
                 <Button
@@ -88,7 +92,7 @@ export const SliderMarkerGroup: FC<Props> = (props) => {
                 gearId={gearId}
                 translationKey={translationKey}
                 drag={props.drag}
-                readout={<SliderMarkerHoverReadout {...props} distanceFraction={image.distanceFraction} />}
+                readout={<SliderMarkerHoverReadout {...props} anchorRef={anchorRef} distanceFraction={image.distanceFraction} />}
             />
         </div>
     );

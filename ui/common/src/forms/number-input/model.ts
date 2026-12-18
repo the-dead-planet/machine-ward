@@ -17,6 +17,7 @@ export interface NumberInputProps extends AppearanceProps<FillVariant | "ghost">
     autoSelect?: boolean;
     commitOnBlur?: boolean;
     ariaLabel?: string;
+    prepend?: ReactNode;
     unit?: string;
     textAlign?: "left" | "right";
     showStepControls?: boolean;

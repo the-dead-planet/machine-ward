@@ -28,6 +28,7 @@ export interface ButtonGroupProps<Value extends string, Icon> {
     disabled?: boolean;
     iconOnly?: boolean;
     tooltipPlacement?: TooltipProps["placement"];
+    optionPaddingInline?: number;
 }
 
 export interface RadioButtonGroupProps<Value extends string, Icon> extends ButtonGroupProps<Value, Icon> {

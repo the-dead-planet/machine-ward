@@ -1,7 +1,6 @@
 .pacing-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
     margin-inline-start: auto;
     min-height: var(--playback-control-row-height);
 }

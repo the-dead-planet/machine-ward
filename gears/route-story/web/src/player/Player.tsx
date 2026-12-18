@@ -66,10 +66,14 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
     );
     const routeControls = { gearId, translationKey, data$, fileOperator };
     const uploads = <RouteUploads {...routeControls} map={map} />;
-    const RouteName = isLessThanMd ? RouteNameFooter : InlineRouteName;
+    const routeNameProps = { ...routeControls, renameRoute };
 
     return (
-        <>
+        <div onClickCapture={(event) => {
+            if (event.target instanceof Element && !event.target.closest("[data-route-image-marker]")) {
+                imageMarkerOperator.clearImageMarkerSelection();
+            }
+        }}>
             {isLessThanMd ? (
                 <div className={styles.player}>
                     <div className={styles.buttons}>
@@ -97,8 +101,10 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
                 compact={isLessThanSm}
                 showControls={!!geojson}
                 inlineRouteName={!isLessThanMd}
-                routeName={<RouteName {...routeControls} renameRoute={renameRoute} />}
+                routeName={isLessThanMd
+                    ? <RouteNameFooter {...routeNameProps} compact={isLessThanSm} />
+                    : <InlineRouteName {...routeNameProps} />}
             />
-        </>
+        </div>
     );
 };

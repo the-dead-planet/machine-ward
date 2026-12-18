@@ -8,6 +8,19 @@ import type { ImageMarkerOperator } from "./image-marker-operator";
 import { Animatrix } from "./animatrix";
 import { RouteGeometryData } from "./tinkers";
 
+export interface RoutePositionReadoutValues {
+    distance: string;
+    elapsed: string | null;
+    timestamp: string | null;
+}
+
+export interface RoutePlaybackReadoutValues {
+    recordingPosition: string;
+    percentage: string;
+    estimate?: string;
+    readout: RoutePositionReadoutValues;
+}
+
 export interface RouteTimes {
     startTime: string;
     endTime: string;

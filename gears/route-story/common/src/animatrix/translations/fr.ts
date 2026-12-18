@@ -17,7 +17,7 @@ const fr: TranslationTable<AnimatrixTranslationKey>['fr'] = {
     "playback-pacing": 'Rythme de lecture',
     "change-playback-pacing": 'Modifier le rythme de lecture',
     "playback-pacing-locked": 'Arrêtez la lecture ou l’enregistrement pour modifier le rythme de lecture.',
-    "timeline-pacing": 'Chronologie',
+    "timeline-pacing": 'Temps réel',
     "playback": 'Lecture',
     "constant-playback-speed": 'Vitesse estimée sur la carte au niveau de zoom de la lecture : {{speed}} px/s.',
     "timeline-playback-speed": '{{speed}}× la vitesse originale.',

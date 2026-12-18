@@ -75,11 +75,11 @@ jest.mock("@ui", () => {
 });
 jest.mock("@mobile-ui", () => {
     const { View, Text } = jest.requireActual<typeof import("react-native")>("react-native");
-    return { Button: View, Caption: Text, Text, Tooltip: View, Slider: View };
+    return { Button: View, Caption: Text, Panel: View, Text, Tooltip: View, Slider: View };
 });
 jest.mock("../../common/src/layer-specification/images/images-layers", () => {
     const { BehaviorSubject } = jest.requireActual<typeof import("rxjs")>("rxjs");
-    return { draggingPlacement$: new BehaviorSubject(null) };
+    return { draggingImage$: new BehaviorSubject(null), draggingPlacement$: new BehaviorSubject(null) };
 });
 jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => {
     const { BehaviorSubject } = jest.requireActual<typeof import("rxjs")>("rxjs");
@@ -89,9 +89,9 @@ jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => {
         ...jest.requireActual("../../common/src/animatrix/animatrix"),
         ...jest.requireActual("../../common/src/player/player-slider/slider-markers/useSliderMarkerGroups"),
         ...jest.requireActual("../../common/src/player/player-slider/slider-markers/useSliderMarkerReadout"),
+        ...jest.requireActual("../../common/src/player/player-slider/usePlayerSliderReadout"),
         ...jest.requireActual("../../common/src/player/player-slider/slider-markers/slider-marker-specification"),
         ...jest.requireMock("../../common/src/layer-specification/images/images-layers"),
-        draggingImage$: new BehaviorSubject(null),
         highlightIdsBySourceId$: new BehaviorSubject(new Map()),
         imageSourceIds: { thumbnails: "thumbnails" },
         RouteStoryTranslationKey: { Image: "Image", PanToImage: "Pan to image" },
@@ -116,7 +116,9 @@ test("slider diamond taps never enter drag state; movement commits on release bu
     const subscription = draggingImage$.subscribe((value) => dragStates.push(value));
     const touch = { nativeEvent: { pageX: 100, pageY: 862 } } as GestureResponderEvent;
     const move = { nativeEvent: { pageX: 120, pageY: 862 } } as GestureResponderEvent;
-    const routeTimes$ = new BehaviorSubject<RouteTimes | null>({ startTimeEpoch: 0, duration: 1000 } as RouteTimes);
+    const routeTimes = { startTimeEpoch: Date.parse("1970-01-01T12:00:00Z"), duration: 10_000 } as RouteTimes;
+    const routeTimes$ = new BehaviorSubject<RouteTimes | null>(routeTimes);
+    const progressMs$ = new BehaviorSubject(0);
     const screen = await render(
         <SliderWithMarkers
             imageMarkerOperator={imageMarkerOperator}
@@ -127,8 +129,8 @@ test("slider diamond taps never enter drag state; movement commits on release bu
                 geojson: {
                     type: "FeatureCollection",
                     features: [
-                        { type: "Feature", geometry: { type: "Point", coordinates: [0, 0] }, properties: { id: 1, time: "1970-01-01T00:00:00Z" } },
-                        { type: "Feature", geometry: { type: "Point", coordinates: [1, 1] }, properties: { id: 2, time: "1970-01-01T00:00:01Z" } },
+                        { type: "Feature", geometry: { type: "Point", coordinates: [0, 0] }, properties: { id: 1, time: "1970-01-01T12:00:00Z" } },
+                        { type: "Feature", geometry: { type: "Point", coordinates: [1, 1] }, properties: { id: 2, time: "1970-01-01T12:00:10Z" } },
                     ],
                 },
             })}
@@ -137,14 +139,29 @@ test("slider diamond taps never enter drag state; movement commits on release bu
             images$={images$}
             animatrix={new Animatrix()}
             fitBoundsHandler={() => {}}
-            progressMs$={new BehaviorSubject(0)}
+            progressMs$={progressMs$}
             viewportRanges$={new BehaviorSubject([])}
             state$={new BehaviorSubject<RouteStoryState>({ markerPlayerVisibility: true } as RouteStoryState)}
             playerOperator={{} as MobilePlayerOperator}
         />,
     );
     const marker = () => screen.getByRole("button", { name: "Image 1" });
+    const draggedMarkerStyle = (readout: string) => {
+        let overlay = screen.getByText(readout, { includeHiddenElements: true }).parent;
+        while (overlay && !overlay.props.accessibilityElementsHidden) {
+            overlay = overlay.parent;
+        }
+        return StyleSheet.flatten(overlay?.props.style);
+    };
     try {
+        expect(screen.getByText("00:00:00 · 0%")).toBeTruthy();
+        await act(() => progressMs$.next(6000));
+        expect(screen.getByText("00:00:21 · 60%")).toBeTruthy();
+        expect(screen.getByText("00:00:06 · 0.60 km · 1970-01-01T12:00:06.000Z")).toBeTruthy();
+        await act(() => progressMs$.next(routeTimes.duration));
+        expect(screen.getByText("00:00:33 · 100%")).toBeTruthy();
+        expect(screen.getByText("00:00:33")).toBeTruthy();
+        await act(() => progressMs$.next(0));
         mockMeasurementY = 813;
         let gestureOwner = marker().parent;
         while (gestureOwner && gestureOwner.props.nativeID !== "route-story-player-slider") {
@@ -178,14 +195,14 @@ test("slider diamond taps never enter drag state; movement commits on release bu
             }
             expect(draggingImage$.value).toEqual({ id: 1, interaction: "player" });
             expect(draggingPlacement$.value?.distanceFraction).toBe(0.6);
-            const draggedReadout = screen.getByText("60% · 0.60 km · 1970-01-01T00:00:00.600Z", { includeHiddenElements: true });
-            expect(StyleSheet.flatten(draggedReadout.parent?.parent?.props.style).opacity ?? 1).toBe(1);
+            expect(screen.getByText("00:00:06 · 0.60 km · 1970-01-01T12:00:06.000Z", { includeHiddenElements: true })).toBeTruthy();
+            expect(draggedMarkerStyle("00:00:18 · 60%").opacity ?? 1).toBe(1);
             const originalLine = marker().children.find((child) => typeof child !== "string");
             expect(StyleSheet.flatten(originalLine?.props.style).opacity).toBe(0.5);
             await act(() => routeTimes$.next(null));
-            expect(screen.getByText("60% · 0.60 km", { includeHiddenElements: true })).toBeTruthy();
-            expect(screen.queryByText(/1970-01-01T00:00:00.600Z/, { includeHiddenElements: true })).toBeNull();
-            await act(() => routeTimes$.next({ startTimeEpoch: 0, duration: 1000 } as RouteTimes));
+            expect(screen.getByText("0.60 km", { includeHiddenElements: true })).toBeTruthy();
+            expect(screen.queryByText(/00:00:06|1970-01-01T12:00:06/, { includeHiddenElements: true })).toBeNull();
+            await act(() => routeTimes$.next(routeTimes));
             await act(() => {
                 if (cancelled) {
                     marker().props.onResponderTerminate();
@@ -195,7 +212,7 @@ test("slider diamond taps never enter drag state; movement commits on release bu
             });
             expect(draggingImage$.value).toBeNull();
             expect(draggingPlacement$.value).toBeNull();
-            expect(screen.queryByText(/^60% · 0.60 km/, { includeHiddenElements: true })).toBeNull();
+            expect(screen.queryByText("00:00:18 · 60%", { includeHiddenElements: true })).toBeNull();
         }
         expect(updateImageDistanceFraction).toHaveBeenCalledTimes(1);
         expect(updateImageDistanceFraction).toHaveBeenCalledWith(images$, 1, 0.6);
@@ -229,8 +246,8 @@ test("slider diamond taps never enter drag state; movement commits on release bu
             draggingImage$.next({ id: 1, interaction: "map" });
             draggingPlacement$.next({ distanceFraction: 0.25, lngLat: { lng: 0.25, lat: 0.25 } });
         });
-        const readout = screen.getByText("25% · 0.25 km · 1970-01-01T00:00:00.250Z", { includeHiddenElements: true });
-        expect(StyleSheet.flatten(readout.parent?.parent?.props.style).left).toBe("25%");
+        expect(screen.getByText("00:00:02 · 0.25 km · 1970-01-01T12:00:02.500Z", { includeHiddenElements: true })).toBeTruthy();
+        expect(draggedMarkerStyle("00:00:08 · 25%").left).toBe("25%");
     } finally {
         draggingImage$.next(null);
         draggingPlacement$.next(null);

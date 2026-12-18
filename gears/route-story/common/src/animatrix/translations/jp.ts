@@ -17,7 +17,7 @@ const jp: TranslationTable<AnimatrixTranslationKey>['jp'] = {
     "playback-pacing": '再生ペース',
     "change-playback-pacing": '再生ペースを変更',
     "playback-pacing-locked": '再生ペースを変更するには、再生または録画を停止してください。',
-    "timeline-pacing": 'タイムライン',
+    "timeline-pacing": 'リアルタイム',
     "playback": '再生',
     "constant-playback-speed": '再生時のズームでの推定地図上速度：{{speed}} px/s。',
     "timeline-playback-speed": '記録時の{{speed}}倍速。',

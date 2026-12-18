@@ -1,8 +1,8 @@
 import { FC } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
-import { FontType, Icons, typographyUsageSpecifications } from "@ui";
+import { FontType, Icons } from "@ui";
 import { getRecordingDurationInput, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
@@ -15,24 +15,17 @@ const styles = StyleSheet.create({
     timing: {
         alignSelf: "stretch",
     },
-    total: {
-        textAlign: "right",
-    },
 });
 
-export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$"> & { speedHint?: string }> = ({
-    gearId, translationKey, animatrix, displayedImageCount$, speedHint,
+export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$">> = ({
+    gearId, translationKey, animatrix, displayedImageCount$,
 }) => {
-    const { fontScale } = useWindowDimensions();
-    const totalWidth = Math.ceil(13 * typographyUsageSpecifications.label.fontSize * fontScale / 2);
-    const { animationControls, displayedImageCount, formattedTotal } = useRecordingTiming(animatrix, displayedImageCount$);
-    const [durationConfigurationLabel, routeDurationLabel, imagesLabel, imagePauseLabel, totalLabel, estimateHint, increaseRoute, decreaseRoute, increasePause, decreasePause] = useMultipleTranslations([
+    const { animationControls, displayedImageCount } = useRecordingTiming(animatrix, displayedImageCount$);
+    const [durationConfigurationLabel, routeDurationLabel, imagesLabel, imagePauseLabel, increaseRoute, decreaseRoute, increasePause, decreasePause] = useMultipleTranslations([
         { n: gearId, t: translationKey.PlaybackDurationConfiguration },
         { n: animatrix.namespace, t: animatrix.translationKey.RoutePlaybackDuration },
         { n: gearId, t: translationKey.Images },
         { n: animatrix.namespace, t: animatrix.translationKey.ImagePauseDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.EstimatedRecordingDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.RecordingDurationEstimateHint },
         { n: animatrix.namespace, t: animatrix.translationKey.IncreaseRoutePlaybackDuration },
         { n: animatrix.namespace, t: animatrix.translationKey.DecreaseRoutePlaybackDuration },
         { n: animatrix.namespace, t: animatrix.translationKey.IncreaseImagePauseDuration },
@@ -84,22 +77,6 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 stepTooltips={{ increase: increasePause, decrease: decreasePause }}
                 stepTooltipPlacement="top"
             />
-            <Divider color="tertiary" orientation="vertical" mr="xs" />
-            <Tooltip color="tertiary" content={speedHint ? `${estimateHint} ${speedHint}` : estimateHint} placement="top">
-                <View style={styles.row} accessible accessibilityLabel={`${totalLabel}: ${formattedTotal}`} accessibilityLiveRegion="polite">
-                    <Icon icon={Icons.NounProject.Duration} color="tertiary" size="sm" />
-                    <Text
-                        usage="label"
-                        color="tertiary"
-                        fontType={FontType.Numeric}
-                        tabular
-                        numberOfLines={1}
-                        style={[styles.total, { width: totalWidth }]}
-                    >
-                        ~ {formattedTotal}
-                    </Text>
-                </View>
-            </Tooltip>
         </View>
     );
 };

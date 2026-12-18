@@ -23,14 +23,13 @@ export const PacingTypeControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { 
             <RadioButtonGroup
                 ariaLabel={label}
                 color="tertiary"
-                size="xs"
                 variant="outline"
-                iconOnly={compact}
+                optionPaddingInline={compact ? 4 : undefined}
                 disabled={disabled}
                 value={playbackPacing}
                 options={options.map(({ iconName, ...option }) => ({
                     ...option,
-                    icon: Icons.NounProject[iconName],
+                    icon: compact ? undefined : Icons.NounProject[iconName],
                 }))}
                 tooltipPlacement="top"
                 onChange={setPlaybackPacing}

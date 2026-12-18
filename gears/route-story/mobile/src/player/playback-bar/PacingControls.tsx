@@ -9,7 +9,6 @@ const styles = StyleSheet.create({
     pacingControls: {
         flexDirection: "row",
         alignItems: "center",
-        gap: 6,
         marginStart: "auto",
         minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
     },
