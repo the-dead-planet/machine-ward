@@ -27,6 +27,7 @@ import styles from "./slider-markers.module.css";
 interface Props {
     imageMarkerOperator: ImageMarkerOperator;
     image: MarkerImage<WebMarkerImageData>;
+    images$: BehaviorSubject<MarkerImage<WebMarkerImageData>[]>;
     imageIds: number[];
     percent: number;
     gearId: string;
@@ -51,6 +52,7 @@ export const SliderMarkerGroup: FC<Props> = (props) => {
 
     return (
         <div
+            data-route-image-marker
             className={classNames(styles["image-marker-container"], {
                 [styles["unselected"]]: selectedImageId !== null && !imageIds.includes(selectedImageId),
             })}

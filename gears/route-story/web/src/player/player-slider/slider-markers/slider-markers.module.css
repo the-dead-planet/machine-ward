@@ -109,12 +109,12 @@
 .drag-readout {
     pointer-events: none;
     position: absolute;
-    bottom: calc(100% + 12px);
+    bottom: calc(100% + 14px);
     left: calc(-1 * var(--marker-offset));
     width: max-content;
     max-width: 100cqw;
+    padding: 2px var(--spacing-xs);
     overflow: hidden;
-    text-overflow: ellipsis;
     transform: translateX(clamp(0px, calc(var(--marker-offset) + 1px - 50%), calc(100cqw - 100%)));
 }
 

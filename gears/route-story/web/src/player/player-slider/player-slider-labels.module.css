@@ -1,13 +1,16 @@
 .container {
-    display: flex;
-    column-gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 4px;
 }
 
-.metrics {
-    display: flex;
-    column-gap: 10px;
+.position {
+    grid-column: 1 / -1;
+    text-align: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.align-flex-right {
-    margin-left: auto;
+.estimate {
+    justify-self: end;
 }

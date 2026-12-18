@@ -1,6 +1,6 @@
 import { clampZeroOne, formatTimeMsAsStandard, GeoJson, LngLat } from "@tinker-chest";
 import { PlaybackPacing } from "../animatrix";
-import { RouteTimes } from "../model";
+import { RoutePositionReadoutValues, RouteTimes } from "../model";
 import { getRouteLngLatAtDistanceFraction, getRoutePlacement, RouteGeometryData, RoutePlacement } from "./source-layers";
 
 export const getPlayerSliderStep = (playbackPacing: PlaybackPacing): number => playbackPacing === 'distance' ? 1 : 1000;
@@ -67,6 +67,11 @@ export const getRoutePlacementAtPercent = (
 export const formatCurrentTimestamp = (progressMs: number, progressPercentage: number): string => {
     return `${formatTimeMsAsStandard(progressMs)} (${progressPercentage.toFixed(0)}%)`;
 };
+
+export const ROUTE_READOUT_SEPARATOR = " · ";
+
+export const formatRoutePositionReadout = ({ elapsed, distance, timestamp }: RoutePositionReadoutValues): string =>
+    [elapsed, distance, timestamp].filter(Boolean).join(ROUTE_READOUT_SEPARATOR);
 
 export const getImageRoutePlacement = (
     lngLat: LngLat | undefined,

@@ -1,13 +1,9 @@
 import { FC } from "react";
-import { BehaviorSubject } from "rxjs";
 import classNames from "classnames";
 import { useMultipleTranslations } from "@apparatus";
-import { ParsingResultWithError } from "@tinker-chest";
 import {
-    Animatrix,
-    RouteGeometryData,
-    RouteTimes,
     RouteStoryTranslationKey,
+    SliderMarkerReadoutProps,
     useSliderMarkerReadout,
 } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { Icons } from "@ui";
@@ -15,17 +11,13 @@ import { Button } from "@web-ui";
 import { SliderMarkerReadout } from "./SliderMarkerReadout";
 import styles from "./slider-markers.module.css";
 
-interface Props {
+interface Props extends SliderMarkerReadoutProps {
     gearId: string;
     translationKey: typeof RouteStoryTranslationKey;
-    data$: BehaviorSubject<ParsingResultWithError>;
-    routeGeometryData$: BehaviorSubject<RouteGeometryData | null>;
-    routeTimes$: BehaviorSubject<RouteTimes | null>;
-    animatrix: Animatrix;
 }
 
-export const DraggedSliderMarker: FC<Props> = ({ gearId, translationKey, data$, routeGeometryData$, routeTimes$, animatrix }) => {
-    const preview = useSliderMarkerReadout({ data$, routeGeometryData$, routeTimes$, animatrix });
+export const DraggedSliderMarker: FC<Props> = ({ gearId, translationKey, ...props }) => {
+    const preview = useSliderMarkerReadout(props);
     const [label] = useMultipleTranslations([{ n: gearId, t: translationKey.PanToImage }]);
 
     if (!preview) {

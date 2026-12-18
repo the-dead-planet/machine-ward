@@ -62,7 +62,11 @@ export const SliderMarkerGroup: FC<Props> = ({ image, imageIds, percent, touchWi
     };
 
     return (
-        <View pointerEvents="box-none" style={[sharedStyles.marker, selectedImageId !== null && !imageIds.includes(selectedImageId) && styles.unselected, { left: `${percent}%` }]}>
+        <View
+            pointerEvents="box-none"
+            onTouchEnd={(event) => event.stopPropagation()}
+            style={[sharedStyles.marker, selectedImageId !== null && !imageIds.includes(selectedImageId) && styles.unselected, { left: `${percent}%` }]}
+        >
             <Tooltip color="tertiary" content={label} placement="top" size="xs">
                 <Button
                     icon={Icons.NounProject.Target}

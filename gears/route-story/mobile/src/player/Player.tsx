@@ -111,7 +111,7 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
     const RouteName = isLessThanMd ? RouteNameFooter : InlineRouteName;
 
     return (
-        <>
+        <View onTouchEnd={imageMarkerOperator.clearImageMarkerSelection}>
             {isLessThanMd ? (
                 <View style={styles.player}>
                     <View style={styles.buttons}>
@@ -141,6 +141,6 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
                 inlineRouteName={!isLessThanMd}
                 routeName={<RouteName {...routeControls} renameRoute={renameRoute} />}
             />
-        </>
+        </View>
     );
 };

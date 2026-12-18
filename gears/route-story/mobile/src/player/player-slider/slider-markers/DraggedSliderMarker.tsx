@@ -1,31 +1,32 @@
 import { FC } from "react";
 import { Animated, StyleSheet, View } from "react-native";
-import { BehaviorSubject } from "rxjs";
 import { useMultipleTranslations } from "@apparatus";
-import { ParsingResultWithError, useSubjectState } from "@tinker-chest";
-import { Animatrix, draggingImage$, RouteGeometryData, RouteStoryTranslationKey, RouteTimes, sliderMarkerSpecification, useSliderMarkerReadout } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { FontType, Icons, useTheme } from "@ui";
-import { Button, Caption } from "@mobile-ui";
+import { useSubjectState } from "@tinker-chest";
+import { draggingImage$, RouteStoryTranslationKey, sliderMarkerSpecification, SliderMarkerReadoutProps, useSliderMarkerReadout } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Icons, useTheme } from "@ui";
+import { Button, Panel } from "@mobile-ui";
+import { PlayerPositionReadout } from "../PlayerPositionReadout";
 import { styles as sharedStyles } from "./slider-markers.styles";
 
 const styles = StyleSheet.create({
     readout: {
         position: "absolute",
-        top: sharedStyles.panToButton.top + 2,
+        top: sharedStyles.panToButton.top,
         transform: [{ translateY: "-100%" }],
-        alignItems: "center",
         width: 260,
+    },
+    panel: {
+        alignSelf: "flex-start",
+        maxWidth: "100%",
+        paddingHorizontal: 4,
+        paddingVertical: 2,
     },
 });
 
-interface Props {
+interface Props extends SliderMarkerReadoutProps {
     position: Animated.Value;
     gearId: string;
     translationKey: typeof RouteStoryTranslationKey;
-    data$: BehaviorSubject<ParsingResultWithError>;
-    routeGeometryData$: BehaviorSubject<RouteGeometryData | null>;
-    routeTimes$: BehaviorSubject<RouteTimes | null>;
-    animatrix: Animatrix;
 }
 
 export const DraggedSliderMarker: FC<Props> = ({ position, gearId, translationKey, ...props }) => {
@@ -59,9 +60,9 @@ export const DraggedSliderMarker: FC<Props> = ({ position, gearId, translationKe
             ]}
         >
             <View style={styles.readout}>
-                <Caption fontType={FontType.Numeric} color="tertiary" tabular nowrap>
-                    {[preview.percentage, preview.distance, preview.timestamp].filter(Boolean).join(" · ")}
-                </Caption>
+                <Panel color="tertiary" variant="fill-inverse" style={styles.panel}>
+                    <PlayerPositionReadout {...preview} />
+                </Panel>
             </View>
             <Button icon={Icons.NounProject.Target} size="xs" color="tertiary" accessibilityLabel={label} style={sharedStyles.panToButton} />
             <View style={[sharedStyles.markerLine, { borderColor }]}>

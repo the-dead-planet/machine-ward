@@ -69,7 +69,11 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
     const RouteName = isLessThanMd ? RouteNameFooter : InlineRouteName;
 
     return (
-        <>
+        <div onClickCapture={(event) => {
+            if (event.target instanceof Element && !event.target.closest("[data-route-image-marker]")) {
+                imageMarkerOperator.clearImageMarkerSelection();
+            }
+        }}>
             {isLessThanMd ? (
                 <div className={styles.player}>
                     <div className={styles.buttons}>
@@ -99,6 +103,6 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
                 inlineRouteName={!isLessThanMd}
                 routeName={<RouteName {...routeControls} renameRoute={renameRoute} />}
             />
-        </>
+        </div>
     );
 };
