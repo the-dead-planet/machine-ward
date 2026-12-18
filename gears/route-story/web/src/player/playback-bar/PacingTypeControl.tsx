@@ -6,8 +6,9 @@ import { useWebMachineWard } from "@web-apparatus";
 import { WebRouteStoryProps } from "../../model";
 import styles from './pacing-type-control.module.css';
 
-export const PacingTypeControl: FC<Pick<WebRouteStoryProps, "animatrix">> = ({
+export const PacingTypeControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { compact: boolean }> = ({
     animatrix,
+    compact,
 }) => {
     const { chronoLens } = useWebMachineWard();
     const { playbackPacing, disabled, label, lockedHint, options, setPlaybackPacing } = usePlaybackPacing(animatrix, chronoLens);
@@ -16,11 +17,12 @@ export const PacingTypeControl: FC<Pick<WebRouteStoryProps, "animatrix">> = ({
             ariaLabel={label}
             color="tertiary"
             variant="outline"
+            optionPaddingInline={compact ? 4 : undefined}
             disabled={disabled}
             value={playbackPacing}
             options={options.map(({ iconName, ...option }) => ({
                 ...option,
-                icon: Icons.NounProject[iconName],
+                icon: compact ? undefined : Icons.NounProject[iconName],
             }))}
             tooltipPlacement="top"
             onChange={setPlaybackPacing}

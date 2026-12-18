@@ -56,6 +56,7 @@ export const ButtonGroup = <Value extends string>({
     disabled,
     iconOnly,
     tooltipPlacement,
+    optionPaddingInline,
     radio,
     isChecked,
     onSelect,
@@ -90,6 +91,7 @@ export const ButtonGroup = <Value extends string>({
                 style={{
                     "--size-control-height": "var(--button-group-option-height)",
                     "--size-control-padding-block": "0px",
+                    "--size-control-padding-inline": optionPaddingInline === undefined ? undefined : `${optionPaddingInline}px`,
                 } as CSSProperties}
                 corners={option.icon ? corners : "square"}
                 icon={option.icon}

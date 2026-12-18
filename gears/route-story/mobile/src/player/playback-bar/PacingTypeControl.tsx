@@ -6,8 +6,9 @@ import { useMobileMachineWard } from "@mobile-apparatus";
 import { usePlaybackPacing } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
-export const PacingTypeControl: FC<Pick<MobileRouteStoryProps, "animatrix">> = ({
+export const PacingTypeControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { compact: boolean }> = ({
     animatrix,
+    compact,
 }) => {
     const { chronoLens } = useMobileMachineWard();
     const { playbackPacing, disabled, label, lockedHint, options, setPlaybackPacing } = usePlaybackPacing(animatrix, chronoLens);
@@ -23,11 +24,12 @@ export const PacingTypeControl: FC<Pick<MobileRouteStoryProps, "animatrix">> = (
                 ariaLabel={label}
                 color="tertiary"
                 variant="outline"
+                optionPaddingInline={compact ? 4 : undefined}
                 disabled={disabled}
                 value={playbackPacing}
                 options={options.map(({ iconName, ...option }) => ({
                     ...option,
-                    icon: Icons.NounProject[iconName],
+                    icon: compact ? undefined : Icons.NounProject[iconName],
                 }))}
                 tooltipPlacement="top"
                 onChange={setPlaybackPacing}

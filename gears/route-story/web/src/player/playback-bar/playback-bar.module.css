@@ -20,27 +20,18 @@
     align-items: center;
 }
 
-.footer-stacked .footer-controls {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
+.controls-scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.controls-scroll .footer-controls {
+    min-width: max-content;
+    justify-content: flex-start;
     padding-inline: 0;
 }
 
-.footer-stacked .footer-pacing {
+.controls-scroll .footer-pacing {
     flex: none;
-    padding-inline: 8px;
 }
 
-.footer-timing {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    min-height: var(--playback-control-row-height);
-    padding-inline: 8px;
-}
-
-.footer-timing > :last-child {
-    min-height: var(--playback-control-row-height);
-}

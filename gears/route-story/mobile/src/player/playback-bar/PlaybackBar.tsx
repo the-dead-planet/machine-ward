@@ -1,5 +1,5 @@
 import { FC, ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useTheme } from "@ui";
 import { useMobileMachineWard } from "@mobile-apparatus";
 import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
@@ -20,29 +20,18 @@ const styles = StyleSheet.create({
         gap: 6,
         paddingHorizontal: 8,
     },
-    footerControlsStacked: {
-        flexDirection: "column",
-        alignItems: "stretch",
-        gap: 0,
-        paddingHorizontal: 0,
-    },
     footerPacing: {
         flex: 1,
         flexDirection: "row",
         flexWrap: "wrap",
         alignItems: "center",
     },
-    footerPacingStacked: {
+    footerPacingCompact: {
         flex: 0,
-        paddingHorizontal: 8,
     },
-    footerTiming: {
-        minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
-        flexDirection: "row",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "flex-end",
-        paddingHorizontal: 8,
+    footerControlsCompact: {
+        justifyContent: "flex-start",
+        paddingHorizontal: 0,
     },
 });
 
@@ -67,8 +56,8 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
     const { cartomancer } = useMobileMachineWard();
     const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
     const pacing = (
-        <View style={[styles.footerPacing, compact && styles.footerPacingStacked]}>
-            <PacingControls animatrix={animatrix} speed={speed} />
+        <View style={[styles.footerPacing, compact && styles.footerPacingCompact]}>
+            <PacingControls animatrix={animatrix} speed={speed} compact={compact} />
         </View>
     );
     const timing = (
@@ -79,24 +68,25 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
             displayedImageCount$={displayedImageCount$}
         />
     );
+    const controls = (
+        <View style={[styles.footerControls, compact && styles.footerControlsCompact]}>
+            {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
+            {inlineRouteName && routeName}
+            {showControls && <>
+                {pacing}
+                {timing}
+            </>}
+        </View>
+    );
 
     return (
         <View style={[styles.footer, { backgroundColor: theme.resolveAppearance().surface }]}>
             <Divider color="tertiary" />
-            <View style={[styles.footerControls, compact && styles.footerControlsStacked]}>
-                {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
-                {inlineRouteName && routeName}
-                {showControls && <>
-                    {!compact && pacing}
-                    {compact ? (
-                        <View style={styles.footerTiming}>
-                            {timing}
-                        </View>
-                    ) : timing}
-                    {compact && <Divider color="tertiary" />}
-                    {compact && pacing}
-                </>}
-            </View>
+            {compact ? (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    {controls}
+                </ScrollView>
+            ) : controls}
             {!inlineRouteName && showControls && <Divider color="tertiary" />}
             {!inlineRouteName && routeName}
         </View>

@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useRef } from "react";
 import classNames from "classnames";
 import { useMultipleTranslations } from "@apparatus";
 import {
@@ -17,6 +17,7 @@ interface Props extends SliderMarkerReadoutProps {
 }
 
 export const DraggedSliderMarker: FC<Props> = ({ gearId, translationKey, ...props }) => {
+    const anchorRef = useRef<HTMLDivElement>(null);
     const preview = useSliderMarkerReadout(props);
     const [label] = useMultipleTranslations([{ n: gearId, t: translationKey.PanToImage }]);
 
@@ -26,12 +27,13 @@ export const DraggedSliderMarker: FC<Props> = ({ gearId, translationKey, ...prop
 
     return (
         <div
+            ref={anchorRef}
             aria-hidden="true"
             inert
             className={classNames(styles["image-marker-container"], styles["drag-marker"])}
-            style={{ left: `${preview.position}%`, ["--marker-offset" as string]: `${preview.position}cqw` }}
+            style={{ left: `${preview.position}%` }}
         >
-            <SliderMarkerReadout preview={preview} />
+            <SliderMarkerReadout anchorRef={anchorRef} preview={preview} dragging />
             <Button icon={Icons.NounProject.Target} size="xs" color="tertiary" aria-label={label} tabIndex={-1} className={styles["pan-to-icon"]} />
             <span className={classNames(styles["image-marker"], styles["drag-marker"], styles["highlight"])} />
         </div>

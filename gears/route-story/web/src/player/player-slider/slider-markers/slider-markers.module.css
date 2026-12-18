@@ -1,5 +1,4 @@
 .slider-markers {
-    container-type: inline-size;
     height: calc(100% - 2px);
     pointer-events: none;
     position: absolute;
@@ -108,14 +107,14 @@
 
 .drag-readout {
     pointer-events: none;
-    position: absolute;
-    bottom: calc(100% + 14px);
-    left: calc(-1 * var(--marker-offset));
+    position: fixed;
+    top: var(--readout-top);
+    left: var(--readout-track-left);
     width: max-content;
-    max-width: 100cqw;
+    max-width: var(--readout-track-width);
     padding: 2px var(--spacing-xs);
     overflow: hidden;
-    transform: translateX(clamp(0px, calc(var(--marker-offset) + 1px - 50%), calc(100cqw - 100%)));
+    transform: translate(clamp(0px, calc(var(--readout-offset) - 50%), calc(var(--readout-track-width) - 100%)), calc(-100% - 14px));
 }
 
 .route-end-marker-container {
