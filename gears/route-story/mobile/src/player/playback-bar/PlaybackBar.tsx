@@ -30,8 +30,11 @@ const styles = StyleSheet.create({
         flex: 0,
     },
     footerControlsCompact: {
-        justifyContent: "flex-start",
         paddingHorizontal: 0,
+    },
+    scrollContent: {
+        flexGrow: 1,
+        justifyContent: "flex-end",
     },
 });
 
@@ -83,7 +86,7 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
         <View style={[styles.footer, { backgroundColor: theme.resolveAppearance().surface }]}>
             <Divider color="tertiary" />
             {compact ? (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <ScrollView horizontal persistentScrollbar contentContainerStyle={styles.scrollContent}>
                     {controls}
                 </ScrollView>
             ) : controls}

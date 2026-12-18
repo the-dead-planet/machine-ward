@@ -107,14 +107,19 @@
 
 .drag-readout {
     pointer-events: none;
+    visibility: hidden;
     position: fixed;
     top: var(--readout-top);
     left: var(--readout-track-left);
     width: max-content;
     max-width: var(--readout-track-width);
+    max-height: 100dvh;
     padding: 2px var(--spacing-xs);
     overflow: hidden;
-    transform: translate(clamp(0px, calc(var(--readout-offset) - 50%), calc(var(--readout-track-width) - 100%)), calc(-100% - 14px));
+    transform: translate(
+        clamp(0px, calc(var(--readout-offset) - 50%), calc(var(--readout-track-width) - 100%)),
+        max(calc(-100% - 14px), calc(-1 * var(--readout-top)))
+    );
 }
 
 .route-end-marker-container {

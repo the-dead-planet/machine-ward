@@ -5,7 +5,7 @@ import { useSubjectState } from "@tinker-chest";
 import { draggingImage$, RouteStoryTranslationKey, sliderMarkerSpecification, SliderMarkerReadoutProps, useSliderMarkerReadout } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { Icons, useTheme } from "@ui";
 import { Button, Panel } from "@mobile-ui";
-import { PlayerPositionReadout } from "../PlayerPositionReadout";
+import { RoutePlaybackReadout } from "../RoutePlaybackReadout";
 import { styles as sharedStyles } from "./slider-markers.styles";
 
 const styles = StyleSheet.create({
@@ -61,7 +61,7 @@ export const DraggedSliderMarker: FC<Props> = ({ position, gearId, translationKe
         >
             <View style={styles.readout}>
                 <Panel color="tertiary" variant="fill-inverse" style={styles.panel}>
-                    <PlayerPositionReadout {...preview} />
+                    <RoutePlaybackReadout {...preview} />
                 </Panel>
             </View>
             <Button icon={Icons.NounProject.Target} size="xs" color="tertiary" accessibilityLabel={label} style={sharedStyles.panToButton} />

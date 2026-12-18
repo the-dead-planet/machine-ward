@@ -21,13 +21,13 @@
 }
 
 .controls-scroll {
+    contain: inline-size;
     overflow-x: auto;
-    scrollbar-width: none;
+    scrollbar-width: thin;
 }
 
 .controls-scroll .footer-controls {
     min-width: max-content;
-    justify-content: flex-start;
     padding-inline: 0;
 }
 

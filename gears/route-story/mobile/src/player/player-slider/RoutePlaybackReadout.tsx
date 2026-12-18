@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { PlayerPositionReadoutValues } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { RoutePlaybackReadoutValues } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { Caption, Tooltip } from "@mobile-ui";
 import { FontType } from "@ui";
 import { RecordingPositionLabel } from "./RecordingPositionLabel";
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     },
 });
 
-export const PlayerPositionReadout: FC<PlayerPositionReadoutValues & { estimateLabel?: string; estimateHint?: string }> = ({
+export const RoutePlaybackReadout: FC<RoutePlaybackReadoutValues & { estimateLabel?: string; estimateHint?: string }> = ({
     readout, recordingPosition, percentage, estimate, estimateLabel, estimateHint,
 }) => {
     const total = estimate === undefined ? null : (

@@ -14,7 +14,7 @@ export interface RoutePositionReadoutValues {
     timestamp: string | null;
 }
 
-export interface PlayerPositionReadoutValues {
+export interface RoutePlaybackReadoutValues {
     recordingPosition: string;
     percentage: string;
     estimate?: string;

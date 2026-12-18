@@ -1,17 +1,17 @@
 import { BehaviorSubject, Observable } from "rxjs";
 import { useMachineWard, useMultipleTranslations } from "@apparatus";
-import { formatDistance, formatTimeMsAsStandard, ParsingResultWithError, useObservableState, useSubjectState } from "@tinker-chest";
+import { formatDistance, formatTimeMsAsStandard, ParsingResultWithError, useSubjectState } from "@tinker-chest";
 import { useTheme } from "@ui";
 import { Animatrix } from "../../animatrix";
 import type { RouteTimes } from "../../model";
 import { getProgressPercentage, getRouteDistanceFraction } from "../../tinkers/player";
 import type { RouteGeometryData } from "../../tinkers/source-layers";
-import { getRecordingReadout, RecordingReadoutImage } from "./recording-readout";
+import { estimateRecordingTiming, RecordingImage, useRecordingImagePositions } from "./recording-timing";
 
 export interface PlayerSliderReadoutProps {
     animatrix: Animatrix;
     data$: BehaviorSubject<ParsingResultWithError>;
-    images$: Observable<readonly RecordingReadoutImage[]>;
+    images$: Observable<readonly RecordingImage[]>;
     progressMs$: BehaviorSubject<number>;
     routeGeometryData$: BehaviorSubject<RouteGeometryData | null>;
     routeTimes$: BehaviorSubject<RouteTimes | null>;
@@ -23,7 +23,7 @@ export const usePlayerSliderReadout = ({ animatrix, data$, images$, progressMs$,
     const [progressMs] = useSubjectState(progressMs$);
     const [{ geojson }] = useSubjectState(data$);
     const [geometry] = useSubjectState(routeGeometryData$);
-    const images = useObservableState(images$, []);
+    const imagePositions = useRecordingImagePositions(images$);
     const [animationControls] = useSubjectState(animatrix.controls$);
     const { individuator } = useMachineWard();
     const [settings] = useSubjectState(individuator.settings$);
@@ -46,7 +46,7 @@ export const usePlayerSliderReadout = ({ animatrix, data$, images$, progressMs$,
             elapsed: formatTimeMsAsStandard(progressMs),
             timestamp: Number.isFinite(timeEpoch) ? individuator.formatTimestamp(timeEpoch, settings, { short: media.isLessThanMd }) : null,
         },
-        ...getRecordingReadout(animationControls, images, progress, distanceFraction, atEnd),
+        ...estimateRecordingTiming(animationControls, imagePositions, progress, distanceFraction, { atEnd }),
         estimateLabel,
         estimateHint,
     };

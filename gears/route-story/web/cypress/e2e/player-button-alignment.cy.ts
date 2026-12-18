@@ -292,14 +292,21 @@ describe("Route player alignment", () => {
             expect(readout.parentElement).to.equal(readout.ownerDocument.body);
             const bounds = readout.getBoundingClientRect();
             expect(bounds.right).to.be.at.most(panel.getBoundingClientRect().right);
+            expect(bounds.top).to.be.at.least(0);
             expect(panel.scrollWidth).to.equal(panel.clientWidth);
         });
+        cy.get('[data-route-image-marker] [aria-pressed="true"]')
+            .closest('[class*="machine-module---component---"]').then(([$panel]) => {
+                $panel.style.maxHeight = '32px';
+                $panel.scrollTop = $panel.scrollHeight;
+            });
+        cy.get('[class*="drag-readout"]').should('not.be.visible');
     });
 
     it("fits the slider captions within the player on a short phone viewport", () => {
         cy.viewport(412, 700);
         cy.document().then((document) => document.fonts.ready);
-        cy.get('[class*="player-slider-labels-module---container---"]').should(($captions) => {
+        cy.get('[class*="route-playback-readout-module---container---"]').should(($captions) => {
             const captions = $captions[0];
             const panel = captions.closest<HTMLElement>('[class*="machine-module---component---"]')!;
             const [start, estimate, current] = captions.children;
@@ -339,7 +346,7 @@ describe("Route player alignment", () => {
             cy.viewport(width, 800);
             cy.get('[role="radiogroup"][aria-label="Playback pacing"]').should(($pacing) => {
                 const controls = $pacing[0].closest('[class*="footer-controls"]')!;
-                const footer = controls.parentElement!;
+                const footer = controls.closest('[class*="playback-bar-module---footer---"]')!;
                 const slider = footer.parentElement!.querySelector('input[aria-label="Slider"]')!;
                 const pacingBounds = $pacing[0].getBoundingClientRect();
                 const footerBounds = footer.getBoundingClientRect();
@@ -373,12 +380,11 @@ describe("Route player alignment", () => {
                     expect(controls.querySelector(':scope > hr[aria-orientation="horizontal"]')).to.be.null;
                     expect(controls.getBoundingClientRect().height).to.equal(24);
                     const routeRow = footer.querySelector('[class*="route-footer"]')!;
-                    expect(pacingBounds.left).to.be.closeTo(footerBounds.left, 1);
                     expect(getComputedStyle(routeRow).paddingInlineStart).to.equal('15px');
                     expect(getComputedStyle(routeRow).paddingInlineEnd).to.equal('0px');
                     const routeDivider = routeRow.previousElementSibling!;
                     expect(routeDivider.matches('hr[aria-orientation="horizontal"]')).to.be.true;
-                    expect(routeDivider.getBoundingClientRect().top).to.be.closeTo(timingBounds.bottom, 1);
+                    expect(routeDivider.getBoundingClientRect().top).to.be.closeTo(controls.parentElement!.getBoundingClientRect().bottom, 1);
                     expect(getComputedStyle(footer).backgroundColor).to.match(/^rgb\(/);
                     const row = routeRow.getBoundingClientRect();
                     const button = routeRow.querySelector('button[aria-label="Rename"]')!.getBoundingClientRect();
@@ -425,6 +431,9 @@ describe("Route player alignment", () => {
                 } else if (timingBounds.right > footerBounds.right) {
                     const scroller = controls.parentElement!;
                     expect(scroller.scrollWidth).to.be.greaterThan(scroller.clientWidth);
+                    expect(pacingBounds.left).to.be.closeTo(footerBounds.left, 1);
+                } else {
+                    expect(timingBounds.right).to.be.closeTo(footerBounds.right, 1);
                 }
                 expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(compact ? 1 : 2);
                 const timingStart = timing.parentElement!.getBoundingClientRect().left;
@@ -438,6 +447,23 @@ describe("Route player alignment", () => {
                 });
             });
         }
+    });
+
+    it("keeps the image pause input reachable when the playback row overflows", () => {
+        cy.viewport(320, 800);
+        cy.get('input[aria-label^="Estimated map speed"]').should('exist');
+        cy.document().then((document) => document.fonts.ready);
+        cy.get('[class*="controls-scroll"]').should(([$scroller]) => {
+            expect($scroller.scrollWidth).to.be.greaterThan($scroller.clientWidth);
+        }).scrollTo('right', { ensureScrollable: false });
+        cy.get('input[aria-label="Image pause duration"]').should(($input) => {
+            const input = $input[0];
+            const scroller = input.closest('[class*="controls-scroll"]')!;
+            const bounds = input.getBoundingClientRect();
+            const visible = scroller.getBoundingClientRect();
+            expect(bounds.left).to.be.at.least(visible.left);
+            expect(bounds.right).to.be.at.most(visible.right);
+        }).click().type('{selectall}2').should('have.value', '2');
     });
 
     it("aligns uploads, Play/Pause, and recording controls without overlap on narrow screens", () => {
