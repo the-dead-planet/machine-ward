@@ -29,6 +29,11 @@ const styles = StyleSheet.create({
         borderRadius: 0,
         overflow: "hidden",
     },
+    prepend: {
+        alignSelf: "center",
+        flexShrink: 0,
+        marginStart: Number.parseInt(Theme.spacing.xs, 10),
+    },
     input: {
         paddingHorizontal: Number.parseInt(Theme.spacing.xs, 10),
         flex: 1,
@@ -76,6 +81,7 @@ export const NumberInput: FC<NumberInputProps> = ({
     disabled = false,
     highlighted = false,
     ariaLabel,
+    prepend,
     unit,
     textAlign,
     min,
@@ -166,6 +172,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                     },
                 ]}
             >
+                {prepend ? <View style={styles.prepend}>{prepend}</View> : null}
                 <TextInput
                     style={[
                         styles.input,

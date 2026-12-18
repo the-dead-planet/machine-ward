@@ -1,3 +1,17 @@
+.speed-field {
+    position: relative;
+}
+
+.speed-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: var(--appearance-default-border-width) solid var(--appearance-default-border);
+    border-inline-start: none;
+}
+
 .speed-icon {
     display: flex;
+    margin-inline-end: 2px;
 }

@@ -40,6 +40,13 @@
         border-color 0.15s ease;
 }
 
+.prepend {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-inline-start: var(--spacing-xs);
+}
+
 .input-with-unit {
     display: flex;
     align-items: center;

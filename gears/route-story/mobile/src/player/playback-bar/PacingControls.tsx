@@ -9,20 +9,18 @@ const styles = StyleSheet.create({
     pacingControls: {
         flexDirection: "row",
         alignItems: "center",
-        gap: 6,
         marginStart: "auto",
         minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
     },
 });
 
-export const PacingControls: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed; compact: boolean }> = ({
+export const PacingControls: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
     speed,
     animatrix,
-    compact,
 }) => {
     return (
         <View style={styles.pacingControls}>
-            <PacingTypeControl animatrix={animatrix} compact={compact} />
+            <PacingTypeControl animatrix={animatrix} />
             <SpeedControl animatrix={animatrix} speed={speed} />
         </View>
     );

@@ -6,7 +6,7 @@ import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/
 import { WebRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
 import { PlaybackLabel } from "./PlaybackLabel";
-import { TimingControls } from "./TimingControls";
+import { RecordingTiming } from "./RecordingTiming";
 import styles from './playback-bar.module.css';
 
 export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "data$" | "routeTimes$" | "animatrix" | "displayedImageCount$"> & {
@@ -30,17 +30,15 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
     const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
     const pacing = (
         <div className={styles['footer-pacing']}>
-            <PacingControls animatrix={animatrix} speed={speed} compact={compact} />
+            <PacingControls animatrix={animatrix} speed={speed} />
         </div>
     );
     const timing = (
-        <TimingControls
+        <RecordingTiming
             gearId={gearId}
             translationKey={translationKey}
-            speedHint={speed?.hint}
             animatrix={animatrix}
             displayedImageCount$={displayedImageCount$}
-            compact={compact}
         />
     );
 

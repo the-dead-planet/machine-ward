@@ -6,9 +6,8 @@ import { useWebMachineWard } from "@web-apparatus";
 import { WebRouteStoryProps } from "../../model";
 import styles from './pacing-type-control.module.css';
 
-export const PacingTypeControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { compact: boolean }> = ({
+export const PacingTypeControl: FC<Pick<WebRouteStoryProps, "animatrix">> = ({
     animatrix,
-    compact,
 }) => {
     const { chronoLens } = useWebMachineWard();
     const { playbackPacing, disabled, label, lockedHint, options, setPlaybackPacing } = usePlaybackPacing(animatrix, chronoLens);
@@ -16,9 +15,7 @@ export const PacingTypeControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { com
         <RadioButtonGroup
             ariaLabel={label}
             color="tertiary"
-            size="xs"
             variant="outline"
-            iconOnly={compact}
             disabled={disabled}
             value={playbackPacing}
             options={options.map(({ iconName, ...option }) => ({

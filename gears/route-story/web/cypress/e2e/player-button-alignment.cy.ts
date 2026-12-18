@@ -193,15 +193,15 @@ describe("Route player alignment", () => {
         const pacing = '[role="radiogroup"][aria-label="Playback pacing"]';
         cy.get(`[class*="component-header"] ${pacing}`).should('not.exist');
         const constant = `${pacing} [role="radio"][aria-label="Constant"]`;
-        const timeline = `${pacing} [role="radio"][aria-label="Timeline"]`;
+        const realTime = `${pacing} [role="radio"][aria-label="Real Time"]`;
         cy.get(constant).should(($button) => expect($button.text().trim()).to.equal('Constant'))
             .should('have.attr', 'aria-checked', 'true');
-        cy.get(timeline).should(($button) => expect($button.text().trim()).to.equal('Timeline'))
+        cy.get(realTime).should(($button) => expect($button.text().trim()).to.equal('Real Time'))
             .should('have.attr', 'aria-checked', 'false');
         cy.get(constant).focus();
         cy.contains('[role="tooltip"]', 'Change playback pacing: Constant').should('be.visible');
         cy.press(Cypress.Keyboard.Keys.RIGHT);
-        cy.get(timeline).should('be.focused').and('have.attr', 'aria-checked', 'true');
+        cy.get(realTime).should('be.focused').and('have.attr', 'aria-checked', 'true');
         cy.get(constant).should('have.attr', 'aria-checked', 'false');
         cy.get(summary).find(totalOutput).closest('[tabindex="0"]').focus();
         cy.contains('[role="tooltip"]', /× recorded speed/).should('be.visible');
@@ -350,9 +350,11 @@ describe("Route player alignment", () => {
                 const footerBounds = footer.getBoundingClientRect();
                 const total = controls.querySelector('output[aria-label="Estimated recording duration"]')!;
                 const speed = controls.querySelector('input[aria-label^="Estimated map speed"]')!;
+                const speedField = speed.closest('[data-appearance-variant="ghost"]')!.firstElementChild!;
+                const speedFrame = speed.closest('[data-appearance-variant="outline"][data-appearance-color="tertiary"]')!;
                 const stacked = width < 600;
                 const options = Array.from($pacing[0].querySelectorAll('[role="radio"]'));
-                expect(options.map((option) => option.textContent?.trim())).to.deep.equal(stacked ? ['', ''] : ['Timeline', 'Constant']);
+                expect(options.map((option) => option.textContent?.trim())).to.deep.equal(['Real Time', 'Constant']);
                 expect(footerBounds.top).to.be.at.least(slider.getBoundingClientRect().bottom);
                 expect(pacingBounds.left).to.be.at.least(footerBounds.left);
                 const increaseButtons = controls.querySelectorAll('button[aria-label$=" (+)"]');
@@ -364,8 +366,8 @@ describe("Route player alignment", () => {
                     expect(down.top - up.bottom).to.be.closeTo(0, 0.1);
                     expect(up.width).to.be.at.least(16);
                     expect(down.width).to.be.at.least(16);
-                    expect(up.height).to.be.closeTo(16, 0.1);
-                    expect(down.height).to.be.closeTo(16, 0.1);
+                    expect(up.height).to.be.closeTo(12, 0.1);
+                    expect(down.height).to.be.closeTo(12, 0.1);
                     expect(increase.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
                     expect(decrease.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
                 });
@@ -374,6 +376,7 @@ describe("Route player alignment", () => {
                     const rowDivider = controls.querySelector(':scope > hr[aria-orientation="horizontal"]')!;
                     const rowDividerBounds = rowDivider.getBoundingClientRect();
                     const pacingRow = $pacing[0].closest('[class*="footer-pacing"]')!.getBoundingClientRect();
+                    expect(pacingRow.height).to.equal(24);
                     expect(rowDividerBounds.top).to.be.at.least(total.getBoundingClientRect().bottom);
                     expect(rowDividerBounds.bottom).to.be.closeTo(pacingRow.top, 1);
                     expect(rowDividerBounds.left).to.equal(footerBounds.left);
@@ -408,34 +411,30 @@ describe("Route player alignment", () => {
                         expect(rename.right).to.be.at.most(pacingBounds.left);
                     }
                 }
-                const pacingControls = $pacing[0].closest('[class*="pacing-controls"]')!;
-                const icon = pacingControls.querySelector(':scope > [class*="speed-icon"]')!;
+                const icon = speedField.querySelector('[class*="speed-icon"]')!;
                 const iconBounds = icon.getBoundingClientRect();
-                const speedDivider = pacingControls.querySelector(':scope > hr')!;
-                const speedDividerBounds = speedDivider.getBoundingClientRect();
-                const pacingRowBounds = pacingControls.getBoundingClientRect();
-                expect(speedDividerBounds.left).to.be.greaterThan(pacingBounds.right);
-                expect(speedDividerBounds.right).to.be.below(iconBounds.left);
-                expect(speedDividerBounds.top).to.equal(pacingRowBounds.top);
-                expect(speedDividerBounds.bottom).to.equal(pacingRowBounds.bottom);
-                expect(speedDividerBounds.height).to.equal(32);
-                expect(iconBounds.right).to.be.below(speed.getBoundingClientRect().left);
+                const speedFieldBounds = speedField.getBoundingClientRect();
+                const speedBorder = getComputedStyle(speedFrame, '::after');
+                expect(speedBorder.borderInlineStartWidth).to.equal('0px');
+                expect(speedBorder.borderInlineEndWidth).to.equal('1px');
+                expect(speedBorder.borderBlockStartWidth).to.equal('1px');
+                expect(speedBorder.borderBlockEndWidth).to.equal('1px');
+                expect(speedFieldBounds.right).to.be.at.most(footerBounds.right);
+                expect(speedFieldBounds.left).to.be.closeTo(pacingBounds.right, 1);
+                expect(speedFieldBounds.top).to.be.closeTo(pacingBounds.top, 1);
+                expect(speedFieldBounds.bottom).to.be.closeTo(pacingBounds.bottom, 1);
+                expect(speed.getBoundingClientRect().left - iconBounds.right).to.be.closeTo(2, 0.1);
                 const speedBounds = speed.getBoundingClientRect();
                 expect(speedBounds.top + speedBounds.height / 2).to.be.closeTo(pacingBounds.top + pacingBounds.height / 2, 1);
-                expect(pacingBounds.height).to.equal(18);
                 expect(options[0].getBoundingClientRect().height).to.be.lessThan(pacingBounds.height);
                 expect(total.getBoundingClientRect().right).to.be.closeTo(footerBounds.right - 8, 1);
-                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(stacked ? 3 : 5);
-                const timingDivider = controls.querySelector('[role="group"] hr')!;
-                expect(getComputedStyle(speedDivider).marginRight).to.equal(getComputedStyle(timingDivider).marginRight);
-                expect(getComputedStyle(speedDivider).marginLeft).to.equal('0px');
+                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(stacked ? 2 : 3);
                 if (!stacked) {
-                    const pacingDivider = controls.querySelector(':scope > hr')!;
-                    const dividerStyle = getComputedStyle(pacingDivider);
-                    expect(dividerStyle.marginRight).to.equal(getComputedStyle(timingDivider).marginRight);
-                    expect(dividerStyle.marginLeft).to.equal('0px');
+                    const timingStart = total.closest('[role="group"]')!.parentElement!.getBoundingClientRect().left;
+                    expect(timingStart - speedFieldBounds.right).to.be.closeTo(6, 1);
                 }
                 const timingBounds = total.closest('[role="group"]')!.getBoundingClientRect();
+                expect(timingBounds.height).to.equal(24);
                 controls.querySelectorAll('[role="group"] hr').forEach((divider) => {
                     const bounds = divider.getBoundingClientRect();
                     expect(bounds.top).to.be.closeTo(timingBounds.top, 1);

@@ -7,11 +7,11 @@ import { Divider } from "@mobile-ui";
 import { MobileRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
 import { PlaybackLabel } from "./PlaybackLabel";
-import { TimingControls } from "./TimingControls";
+import { RecordingTiming } from "./RecordingTiming";
 
 const styles = StyleSheet.create({
     footer: {
-        minHeight: 32,
+        minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
     },
     footerControls: {
         flexDirection: "row",
@@ -68,17 +68,15 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
     const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
     const pacing = (
         <View style={[styles.footerPacing, compact && styles.footerPacingStacked]}>
-            <PacingControls animatrix={animatrix} speed={speed} compact={compact} />
+            <PacingControls animatrix={animatrix} speed={speed} />
         </View>
     );
     const timing = (
-        <TimingControls
+        <RecordingTiming
             gearId={gearId}
             translationKey={translationKey}
-            speedHint={speed?.hint}
             animatrix={animatrix}
             displayedImageCount$={displayedImageCount$}
-            compact={compact}
         />
     );
 

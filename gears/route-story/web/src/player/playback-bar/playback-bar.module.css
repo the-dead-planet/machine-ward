@@ -1,5 +1,5 @@
 .footer {
-    min-height: 32px;
+    min-height: var(--playback-control-row-height);
     display: flex;
     flex-direction: column;
     background-color: var(--appearance-default-surface);

@@ -17,7 +17,7 @@ const nl: TranslationTable<AnimatrixTranslationKey>['nl'] = {
     "playback-pacing": 'Afspeeltempo',
     "change-playback-pacing": 'Afspeeltempo wijzigen',
     "playback-pacing-locked": 'Stop het afspelen of opnemen om het afspeeltempo te wijzigen.',
-    "timeline-pacing": 'Tijdlijn',
+    "timeline-pacing": 'Realtime',
     "playback": 'Afspelen',
     "constant-playback-speed": 'Geschatte kaartsnelheid bij het zoomniveau tijdens afspelen: {{speed}} px/s.',
     "timeline-playback-speed": '{{speed}}× de oorspronkelijke snelheid.',

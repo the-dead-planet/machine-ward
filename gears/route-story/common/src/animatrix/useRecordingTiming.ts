@@ -2,15 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { BehaviorSubject, distinctUntilChanged, map, Observable, of, shareReplay, switchMap } from "rxjs";
 import { MarkerImage, useTranslate } from "@apparatus";
 import { GeoJson, ParsingResultWithError, useObservableState, useSubjectState } from "@tinker-chest";
-import { millisecondsToDurationParts } from "@ui";
 import type { RouteTimes } from "../model";
 import { Animatrix } from "./animatrix";
 import { AnimatrixTranslationKey, PlaybackPacing } from "./model";
-
-const formatRecordingTime = (milliseconds: number): string => {
-    const { minutes, seconds } = millisecondsToDurationParts(milliseconds);
-    return `${minutes}min ${String(seconds).padStart(2, '0')}s`;
-};
 
 export const getDisplayedImageCount$ = <T>(images$: Observable<MarkerImage<T>[]>) => images$.pipe(
     map((images) => images.reduce((count, image) => count + Number(image.distanceFraction !== undefined), 0)),
@@ -104,14 +98,9 @@ export const useRecordingTiming = (
         const subscription = displayedImageCount$.subscribe(setDisplayedImageCount);
         return () => subscription.unsubscribe();
     }, [displayedImageCount$]);
-    const totalRecordingDuration = displayedImageCount !== undefined
-        ? animationControls.routePlaybackDuration + displayedImageCount * animationControls.displayImageDuration
-        : undefined;
     return {
         animationControls,
         displayedImageCount,
-        totalRecordingDuration,
-        formattedTotal: totalRecordingDuration === undefined ? '–' : formatRecordingTime(totalRecordingDuration),
     };
 };
 

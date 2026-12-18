@@ -6,11 +6,13 @@ import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
     appearanceColorOptions,
+    Icons,
     numberInputVariantOptions,
     numberInputStoryArgs,
     numberInputStoryControls,
     NumberInputProps,
 } from "@ui";
+import { Icon } from "../../design-system/icons";
 import { VariantGallery } from "../../storybook/VariantGallery";
 import { NumberInput } from "./NumberInput";
 
@@ -66,6 +68,7 @@ export const Gallery: Story = {
                     highlightColor={args.highlightColor}
                     variant={variant}
                     size={size}
+                    prepend={<Icon src={Icons.NounProject.Speed} size={size} color={color} />}
                     ariaLabel={`${color} ${variant} ${size}`}
                 />
             )}

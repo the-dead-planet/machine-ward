@@ -50,6 +50,7 @@ export const NumberInput: FC<
     autoSelect = false,
     commitOnBlur = false,
     ariaLabel,
+    prepend,
     unit,
     textAlign,
     showStepControls = true,
@@ -135,6 +136,7 @@ export const NumberInput: FC<
                 </Label>
             ) : null}
             <div className={styles.field}>
+                {prepend ? <span className={styles.prepend}>{prepend}</span> : null}
                 <div className={styles["input-with-unit"]}>
                     <input
                         {...props}

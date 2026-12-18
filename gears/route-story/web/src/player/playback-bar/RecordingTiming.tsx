@@ -6,17 +6,15 @@ import { getRecordingDurationInput, playbackStepControlLayout, useRecordingTimin
 import { WebRouteStoryProps } from "../../model";
 import styles from './recording-timing.module.css';
 
-export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$"> & { speedHint?: string }> = ({
-    gearId, translationKey, animatrix, displayedImageCount$, speedHint,
+export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$">> = ({
+    gearId, translationKey, animatrix, displayedImageCount$,
 }) => {
-    const { animationControls, displayedImageCount, formattedTotal } = useRecordingTiming(animatrix, displayedImageCount$);
-    const [timingLabel, durationConfigurationLabel, routeDurationLabel, imagePauseLabel, totalLabel, estimateHint, increaseRoute, decreaseRoute, increasePause, decreasePause] = useMultipleTranslations([
+    const { animationControls, displayedImageCount } = useRecordingTiming(animatrix, displayedImageCount$);
+    const [timingLabel, durationConfigurationLabel, routeDurationLabel, imagePauseLabel, increaseRoute, decreaseRoute, increasePause, decreasePause] = useMultipleTranslations([
         { n: gearId, t: translationKey.Timing },
         { n: gearId, t: translationKey.PlaybackDurationConfiguration },
         { n: animatrix.namespace, t: animatrix.translationKey.RoutePlaybackDuration },
         { n: animatrix.namespace, t: animatrix.translationKey.ImagePauseDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.EstimatedRecordingDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.RecordingDurationEstimateHint },
         { n: animatrix.namespace, t: animatrix.translationKey.IncreaseRoutePlaybackDuration },
         { n: animatrix.namespace, t: animatrix.translationKey.DecreaseRoutePlaybackDuration },
         { n: animatrix.namespace, t: animatrix.translationKey.IncreaseImagePauseDuration },
@@ -69,15 +67,6 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
                     stepTooltips={{ increase: increasePause, decrease: decreasePause }}
                     stepTooltipPlacement="top"
                 />
-                <Divider color="tertiary" orientation="vertical" mr="xs" aria-hidden="true" />
-                <Tooltip color="tertiary" content={speedHint ? `${estimateHint} ${speedHint}` : estimateHint} placement="top">
-                    <span className={styles['equation-term']} tabIndex={0}>
-                        <Icon src={Icons.NounProject.Duration} color="tertiary" size="sm" />
-                        <Text className={styles.total} as="span" usage="label" color="tertiary" fontType={FontType.Numeric} tabular>
-                            <span aria-hidden="true">~ </span><output aria-label={totalLabel}>{formattedTotal}</output>
-                        </Text>
-                    </span>
-                </Tooltip>
             </div>
         </div>
     );
