@@ -92,7 +92,7 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
             {showControls && (
                 <Divider color="tertiary" style={styles.controlsDividerStart} />
             )}
-            {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
+            {showControls && <PlaybackLabel animatrix={animatrix} />}
             {inlineRouteName && routeName}
             {showControls && (
                 <>

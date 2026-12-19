@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         gap: 8,
         paddingVertical: 6,
-        paddingHorizontal: 7,
+        paddingHorizontal: 8,
     },
     compact: {
         paddingEnd: 0,

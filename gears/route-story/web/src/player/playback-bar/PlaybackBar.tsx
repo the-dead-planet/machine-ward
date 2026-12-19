@@ -1,5 +1,4 @@
 import { CSSProperties, FC, ReactNode } from "react";
-import classNames from "classnames";
 import { Divider } from "@web-ui";
 import { useWebMachineWard } from "@web-apparatus";
 import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
@@ -43,7 +42,7 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
         />
     );
     const controls = (
-        <div className={classNames(styles['footer-controls'], compact && styles['footer-controls-compact'])}>
+        <div className={styles['footer-controls']}>
             {showControls && <Divider className={styles['controls-divider-start']} color="tertiary" aria-hidden="true" />}
             {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
             {inlineRouteName && routeName}
