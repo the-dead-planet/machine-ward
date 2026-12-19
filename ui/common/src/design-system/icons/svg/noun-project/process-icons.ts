@@ -227,7 +227,13 @@ export function processIcons(directory: string, iconName?: string, metadata?: Ic
             ...ast,
             children: ast.children.filter((node) => node.attributes?.['data-icon-decoration'] !== 'true'),
         };
-        const viewBox = computeViewBox(toSVG(sizingAst), !embeddedCreator);
+        const viewBox = ast.attributes['data-icon-preserve-viewbox'] === 'true'
+            ? ast.attributes.viewBox
+            : computeViewBox(toSVG(sizingAst), !embeddedCreator);
+        const coordinates = viewBox?.trim().split(/[\s,]+/).map(Number);
+        if (coordinates?.length !== 4 || !coordinates.every(Number.isFinite) || coordinates[2] <= 0 || coordinates[3] <= 0) {
+            throw new Error(`Invalid viewBox for ${file}.`);
+        }
         for (const node of ast.children) {
             delete node.attributes?.['data-icon-decoration'];
         }

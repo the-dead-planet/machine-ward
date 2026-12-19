@@ -14,6 +14,8 @@ Never manually edit `output/` or `icon-registry.json`. Replace SVGs in `raw/` an
 
 Mark a top-level decorative element with `data-icon-decoration="true"` to keep the base icon's framing when adding a slash or similar overlay. Decorations must fit within the base icon's existing padding.
 
+Set `data-icon-preserve-viewbox="true"` on the raw `<svg>` to keep its `viewBox` when the artwork has intentional whitespace.
+
 From the [root](/) folder run:
 
 ```bash
