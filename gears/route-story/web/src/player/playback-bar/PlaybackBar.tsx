@@ -44,6 +44,7 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
     );
     const controls = (
         <div className={classNames(styles['footer-controls'], compact && styles['footer-controls-compact'])}>
+            {showControls && <Divider className={styles['controls-divider-start']} color="tertiary" aria-hidden="true" />}
             {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
             {inlineRouteName && routeName}
             {showControls && (
@@ -51,6 +52,9 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
                     {pacing}
                     {timing}
                 </div>
+            )}
+            {!inlineRouteName && showControls && (
+                <Divider className={styles['controls-divider-end']} color="tertiary" aria-hidden="true" />
             )}
         </div>
     );
@@ -62,9 +66,8 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
             data-appearance-variant="default"
             data-appearance-color="neutral"
         >
-            <Divider color="tertiary" aria-hidden="true" />
+            {!showControls && <Divider color="tertiary" aria-hidden="true" />}
             {controls}
-            {!inlineRouteName && showControls && <Divider color="tertiary" aria-hidden="true" />}
             {!inlineRouteName && routeName}
         </div>
     );

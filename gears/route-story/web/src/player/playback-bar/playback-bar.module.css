@@ -6,6 +6,8 @@
 }
 
 .footer-controls {
+    position: relative;
+    isolation: isolate;
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -22,6 +24,8 @@
 }
 
 .footer-pacing {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex: 1;
     flex-wrap: wrap;
@@ -30,6 +34,22 @@
 
 .footer-controls-compact {
     padding-inline-start: 0;
+}
+
+.controls-divider-start,
+.controls-divider-end {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.controls-divider-start {
+    inset-block-start: 0;
+}
+
+.controls-divider-end {
+    inset-block-end: 0;
 }
 
 .footer-controls-compact .footer-pacing {

@@ -379,6 +379,16 @@ describe("Route player alignment", () => {
                 const speedField = speed.closest('[data-appearance-variant="ghost"]')!.firstElementChild!;
                 const speedFrame = speed.closest('[data-appearance-variant="outline"][data-appearance-color="tertiary"]')!;
                 const compact = width < 600;
+                const dividers = controls.querySelectorAll(':scope > hr[aria-orientation="horizontal"]');
+                expect(dividers).to.have.length(width < 768 ? 2 : 1);
+                const topDivider = dividers[0].getBoundingClientRect();
+                expect(topDivider.top).to.be.closeTo(pacingBounds.top, 0.1);
+                expect(topDivider.height).to.equal(1);
+                if (width < 768) {
+                    const bottomDivider = dividers[1].getBoundingClientRect();
+                    expect(bottomDivider.bottom).to.be.closeTo(pacingBounds.bottom, 0.1);
+                    expect(bottomDivider.height).to.equal(1);
+                }
                 const options = Array.from($pacing[0].querySelectorAll('[role="radio"]'));
                 expect(options.map((option) => option.getAttribute('aria-label'))).to.deep.equal(['Time', 'Distance']);
                 expect(options.map((option) => option.textContent?.trim())).to.deep.equal(compact ? ['', ''] : ['Time', 'Distance']);
@@ -401,14 +411,11 @@ describe("Route player alignment", () => {
                 });
                 if (compact) {
                     expect(footer.querySelector('[class*="footer-label"]')).to.be.null;
-                    expect(controls.querySelector(':scope > hr[aria-orientation="horizontal"]')).to.be.null;
                     expect(controls.getBoundingClientRect().height).to.equal(24);
                     const routeRow = footer.querySelector('[class*="route-footer"]')!;
                     expect(getComputedStyle(routeRow).paddingInlineStart).to.equal('15px');
                     expect(getComputedStyle(routeRow).paddingInlineEnd).to.equal('0px');
-                    const routeDivider = routeRow.previousElementSibling!;
-                    expect(routeDivider.matches('hr[aria-orientation="horizontal"]')).to.be.true;
-                    expect(routeDivider.getBoundingClientRect().top).to.be.closeTo(timingBounds.bottom, 1);
+                    expect(routeRow.getBoundingClientRect().top).to.be.closeTo(timingBounds.bottom, 1);
                     expect(getComputedStyle(footer).backgroundColor).to.match(/^rgb\(/);
                     const row = routeRow.getBoundingClientRect();
                     const button = routeRow.querySelector('button[aria-label="Rename"]')!.getBoundingClientRect();
@@ -421,7 +428,7 @@ describe("Route player alignment", () => {
                     const titleIconBounds = titleIcon.getBoundingClientRect();
                     expect(titleIconBounds.left - footerBounds.left).to.be.closeTo(8, 1);
                     expect(titleDivider.getBoundingClientRect().left - titleIconBounds.right).to.be.closeTo(8, 1);
-                    expect(controls.firstElementChild).to.equal(title);
+                    expect(title.previousElementSibling).to.equal(dividers[0]);
                     expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
                     expect(pacingBounds.right).to.be.below(timingBounds.left);
                     if (width < 768) {
@@ -442,6 +449,8 @@ describe("Route player alignment", () => {
                 }
                 const speedFieldBounds = speedField.getBoundingClientRect();
                 const speedFrameBounds = speedFrame.getBoundingClientRect();
+                expect(speedFrameBounds.top).to.be.closeTo(pacingBounds.top, 0.1);
+                expect(speedFrameBounds.bottom).to.be.closeTo(pacingBounds.bottom, 0.1);
                 const speedBorder = getComputedStyle(speedFrame, '::after');
                 expect(speedBorder.borderInlineStartWidth).to.equal('0px');
                 expect(speedBorder.borderInlineEndWidth).to.equal('1px');

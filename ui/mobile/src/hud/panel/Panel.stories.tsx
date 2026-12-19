@@ -4,6 +4,7 @@ import {
     PanelProps,
     panelStoryArgs,
     panelStoryControls,
+    panelVariants,
 } from "@ui";
 import { Panel } from "./Panel";
 import { MobileStoryDefinition } from "../../storybook/model";
@@ -31,6 +32,7 @@ const story: MobileStoryDefinition<PanelProps> = {
     renderGallery: (args) => (
         <VariantGallery
             colors={appearanceColorOptions}
+            variants={panelVariants}
             render={({ color, variant }) => (
                 <Panel
                     {...args}
