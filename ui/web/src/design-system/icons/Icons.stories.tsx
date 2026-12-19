@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
+import { useState } from "react";
 import { livePlayground } from "../../storybook/livePlayground";
 import {
     appearanceColorOptions,
@@ -9,6 +10,7 @@ import {
     themeAppearanceStateOptions,
 } from "@ui";
 import iconRegistry from "@the-dead-planet/machine-ward-ui-common/src/design-system/icons/svg/noun-project/icon-registry.json";
+import { TextInput } from "../../forms/text-input";
 import { Icon } from "./Icon";
 import { LinkText } from "../typography";
 import styles from "./icons-gallery.module.css";
@@ -125,74 +127,88 @@ export const IconsWithCreators: Story = {
             disable: true,
         },
     },
-    render: () => (
-        <table className={styles.creators}>
-            <thead>
-                <tr>
-                    <th scope="col">Icon</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Creator</th>
-                    <th scope="col">Source</th>
-                    <th scope="col">License</th>
-                </tr>
-            </thead>
-            <tbody>
-                {Object.entries(iconSources)
-                    .sort(([first], [second]) => first.localeCompare(second))
-                    .map(([iconName, src]) => {
-                        const data = iconRegistry.find(
-                            (entry) =>
-                                entry.id.replaceAll("-", "").toLowerCase() ===
-                                iconName.toLowerCase(),
-                        );
-                        const licenseUrl = data && licenseUrls.get(data.license);
+    render: function IconsWithCreatorsStory() {
+        const [search, setSearch] = useState("");
+        const query = search.trim().toLowerCase();
 
-                        return (
-                            <tr key={iconName}>
-                                <td>
-                                    <Icon
-                                        src={src}
-                                        width={24}
-                                        height={24}
-                                        color="neutral"
-                                    />
-                                </td>
-                                <th scope="row">
-                                    {data?.url ? (
-                                        <CatalogLink href={data.url}>{iconName}</CatalogLink>
-                                    ) : iconName}
-                                </th>
-                                <td>
-                                    {data?.creatorUrl ? (
-                                        <CatalogLink href={data.creatorUrl}>{data.creator}</CatalogLink>
-                                    ) : (data?.creator ?? "—")}
-                                </td>
-                                <td>
-                                    {data ? (
-                                        <CatalogLink href="https://thenounproject.com/">
-                                            {data.source}
-                                        </CatalogLink>
-                                    ) : (
-                                        <>
-                                            <CatalogLink href="https://boxicons.com/icons?free=true">
-                                                Boxicons
-                                            </CatalogLink>
-                                            {" or "}
-                                            <CatalogLink href="https://lucide.dev/icons">
-                                                Lucide
-                                            </CatalogLink>
-                                        </>
-                                    )}
-                                </td>
-                                <td>
-                                    {licenseUrl ? (
-                                        <CatalogLink href={licenseUrl}>{data.license}</CatalogLink>
-                                    ) : (data?.license ?? "—")}
-                                </td>
-                            </tr>
-                        );
-                    })}
-            </tbody>
-        </table>
-    ),
+        return (
+            <>
+                <TextInput
+                    label="Search icons"
+                    placeholder="Glitch"
+                    value={search}
+                    onChange={setSearch}
+                />
+                <table className={styles.creators}>
+                    <thead>
+                        <tr>
+                            <th scope="col">Icon</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Creator</th>
+                            <th scope="col">Source</th>
+                            <th scope="col">License</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {Object.entries(iconSources)
+                            .filter(([iconName]) => iconName.toLowerCase().includes(query))
+                            .sort(([first], [second]) => first.localeCompare(second))
+                            .map(([iconName, src]) => {
+                                const data = iconRegistry.find(
+                                    (entry) =>
+                                        entry.id.replaceAll("-", "").toLowerCase() ===
+                                        iconName.toLowerCase(),
+                                );
+                                const licenseUrl = data && licenseUrls.get(data.license);
+
+                                return (
+                                    <tr key={iconName}>
+                                        <td>
+                                            <Icon
+                                                src={src}
+                                                width={24}
+                                                height={24}
+                                                color="neutral"
+                                            />
+                                        </td>
+                                        <th scope="row">
+                                            {data?.url ? (
+                                                <CatalogLink href={data.url}>{iconName}</CatalogLink>
+                                            ) : iconName}
+                                        </th>
+                                        <td>
+                                            {data?.creatorUrl ? (
+                                                <CatalogLink href={data.creatorUrl}>{data.creator}</CatalogLink>
+                                            ) : (data?.creator ?? "—")}
+                                        </td>
+                                        <td>
+                                            {data ? (
+                                                <CatalogLink href="https://thenounproject.com/">
+                                                    {data.source}
+                                                </CatalogLink>
+                                            ) : (
+                                                <>
+                                                    <CatalogLink href="https://boxicons.com/icons?free=true">
+                                                        Boxicons
+                                                    </CatalogLink>
+                                                    {" or "}
+                                                    <CatalogLink href="https://lucide.dev/icons">
+                                                        Lucide
+                                                    </CatalogLink>
+                                                </>
+                                            )}
+                                        </td>
+                                        <td>
+                                            {licenseUrl ? (
+                                                <CatalogLink href={licenseUrl}>{data.license}</CatalogLink>
+                                            ) : (data?.license ?? "—")}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                    </tbody>
+                </table>
+            </>
+        );
+    },
 };

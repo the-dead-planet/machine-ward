@@ -182,4 +182,16 @@ describe('Icon processing', function () {
         );
         expect(fs.readdirSync(directory)).to.deep.equal(['raw']);
     });
+
+    it('preserves the raw viewBox for artwork with intentional whitespace', () => {
+        fs.writeFileSync(
+            path.join(directory, 'raw/inset.svg'),
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" data-icon-preserve-viewbox="true"><path d="M25 25h50v50H25z"/></svg>',
+        );
+        processIcons(directory, 'inset', { ...attributionLicense, creator: 'Alice' });
+        const output = fs.readFileSync(path.join(directory, 'output/inset.svg'), 'utf8');
+        expect(output).to.include('viewBox="0 0 100 100"');
+        expect(output).to.include('d="M25 25h50v50H25z"');
+        expect(output).not.to.include('data-icon-preserve-viewbox');
+    });
 });
