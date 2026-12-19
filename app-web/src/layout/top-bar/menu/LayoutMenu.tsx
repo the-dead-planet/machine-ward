@@ -1,6 +1,6 @@
 import { FC, useState } from 'react';
-import { Menu, MenuItem } from '@web-ui';
-import { getMachineMenuLinks, useTranslation } from '@apparatus';
+import { Dialog, Menu, MenuItem, P } from '@web-ui';
+import { getMachineMenuLinks, useMultipleTranslations, useTranslation } from '@apparatus';
 import { useWebMachineWard } from '@web-apparatus';
 import { T } from '@web-apparatus';
 import type { SizeVariant } from '@ui';
@@ -11,7 +11,14 @@ import styles from './layout-menu.module.css';
 export const LayoutMenu: FC<{ size: SizeVariant }> = ({ size }) => {
     const { namespace, translationKey, individuator } = useWebMachineWard();
     const [openDialog, setOpenDialog] = useState<'individuator' | 'keyboard-shortcuts' | null>(null);
+    const [showRebootConfirmation, setShowRebootConfirmation] = useState(false);
     const tooltip = useTranslation({ n: namespace, t: translationKey.Menu });
+    const [rebootLabel, cancelLabel, rebootText, confirmLabel] = useMultipleTranslations([
+        { n: namespace, t: translationKey.RebootMachine },
+        { n: namespace, t: translationKey.Cancel },
+        { n: namespace, t: translationKey.RebootMachineText },
+        { n: namespace, t: translationKey.Confirm },
+    ]);
     const links = getMachineMenuLinks(window.location.hostname);
 
     return (
@@ -83,6 +90,14 @@ export const LayoutMenu: FC<{ size: SizeVariant }> = ({ size }) => {
                 >
                     <T n={namespace} t={translationKey.Privacy} />
                 </MenuItem>
+                <MenuItem
+                    key="reboot-machine"
+                    type="button"
+                    closeOnPress
+                    onClick={() => setShowRebootConfirmation(true)}
+                >
+                    <T n={namespace} t={translationKey.RebootMachine} />
+                </MenuItem>
             </Menu>
             {openDialog === 'individuator' ? (
                 <SettingsDialog
@@ -96,6 +111,17 @@ export const LayoutMenu: FC<{ size: SizeVariant }> = ({ size }) => {
                     onOpenIndividuator={() => setOpenDialog('individuator')}
                 />
             ) : null}
+            {showRebootConfirmation && (
+                <Dialog
+                    header={rebootLabel}
+                    closeText={cancelLabel}
+                    variant="fill-translucent"
+                    onClose={() => setShowRebootConfirmation(false)}
+                    save={{ saveText: confirmLabel, onSave: () => window.location.reload() }}
+                >
+                    <P>{rebootText}</P>
+                </Dialog>
+            )}
         </>
     );
 };
