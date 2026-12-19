@@ -1,5 +1,4 @@
 .recording-timing,
-.equation,
 .equation-term {
     display: flex;
     align-items: center;
@@ -7,7 +6,38 @@
     white-space: nowrap;
 }
 
-.recording-timing,
-.equation {
+.recording-timing {
     align-self: stretch;
+}
+
+.recording-timing-padded {
+    padding-inline: 2px 8px;
+}
+
+.equation-term > .image-count {
+    color: inherit;
+    margin-right: 2px;
+}
+
+.addition-divider {
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    inline-size: 10px;
+}
+
+.addition-mark {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    inline-size: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--appearance-default-surface);
+    color: var(--appearance-default-glyphs);
 }

@@ -1,4 +1,5 @@
 import { CSSProperties, FC, ReactNode } from "react";
+import classNames from "classnames";
 import { Divider } from "@web-ui";
 import { useWebMachineWard } from "@web-apparatus";
 import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
@@ -38,16 +39,23 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
             translationKey={translationKey}
             animatrix={animatrix}
             displayedImageCount$={displayedImageCount$}
+            compact={compact}
         />
     );
     const controls = (
-        <div className={styles['footer-controls']}>
+        <div className={classNames(styles['footer-controls'], compact && styles['footer-controls-compact'])}>
+            {showControls && <Divider className={styles['controls-divider-start']} color="tertiary" aria-hidden="true" />}
             {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
             {inlineRouteName && routeName}
-            {showControls && <>
-                {pacing}
-                {timing}
-            </>}
+            {showControls && (
+                <div className={styles['footer-inputs']}>
+                    {pacing}
+                    {timing}
+                </div>
+            )}
+            {!inlineRouteName && showControls && (
+                <Divider className={styles['controls-divider-end']} color="tertiary" aria-hidden="true" />
+            )}
         </div>
     );
 
@@ -58,9 +66,8 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
             data-appearance-variant="default"
             data-appearance-color="neutral"
         >
-            <Divider color="tertiary" aria-hidden="true" />
-            {compact ? <div className={styles['controls-scroll']}>{controls}</div> : controls}
-            {!inlineRouteName && showControls && <Divider color="tertiary" aria-hidden="true" />}
+            {!showControls && <Divider color="tertiary" aria-hidden="true" />}
+            {controls}
             {!inlineRouteName && routeName}
         </div>
     );

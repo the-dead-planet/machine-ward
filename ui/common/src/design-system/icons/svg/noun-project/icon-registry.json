@@ -493,15 +493,28 @@
     "id": "plus",
     "title": "plus",
     "creator": "Lorena Salagre",
+    "creatorUrl": "https://thenounproject.com/creator/lorens/",
     "source": "The Noun Project",
-    "license": "CC BY 3.0"
+    "url": "https://thenounproject.com/icon/plus-82752/",
+    "license": "Royalty-Free"
+  },
+  {
+    "id": "plus-mini",
+    "title": "plus mini",
+    "creator": "Lorena Salagre",
+    "creatorUrl": "https://thenounproject.com/creator/lorens/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/plus-82752/",
+    "license": "Royalty-Free"
   },
   {
     "id": "plus-outlined",
     "title": "plus outlined",
     "creator": "Lorena Salagre",
+    "creatorUrl": "https://thenounproject.com/creator/lorens/",
     "source": "The Noun Project",
-    "license": "CC BY 3.0"
+    "url": "https://thenounproject.com/icon/plus-82752/",
+    "license": "Royalty-Free"
   },
   {
     "id": "previous",
@@ -553,6 +566,14 @@
     "creator": "Zulyadin Fahmi",
     "source": "The Noun Project",
     "license": "CC BY 3.0"
+  },
+  {
+    "id": "route-distance",
+    "title": "route distance",
+    "creator": "Gregor Cresnar",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/distance-4699757/",
+    "license": "Royalty-Free"
   },
   {
     "id": "route-time",
@@ -660,6 +681,15 @@
     "creator": "DinosoftLabs",
     "source": "The Noun Project",
     "license": "CC BY 3.0"
+  },
+  {
+    "id": "time",
+    "title": "time",
+    "creator": "pictranoosa",
+    "creatorUrl": "https://thenounproject.com/creator/ihsannugroho/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/time-tracking-7453908/",
+    "license": "Royalty-Free"
   },
   {
     "id": "time-management",

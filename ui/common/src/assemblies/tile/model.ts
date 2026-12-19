@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { ActionButtonVariants, SizeVariant } from "../../design-system/model";
+import { ActionButtonVariants, FillVariant, SizeVariant } from "../../design-system/model";
 import { PanelProps } from "../../hud/panel/model";
 
 export interface TileProps {
@@ -11,12 +11,11 @@ export interface TileProps {
     children?: ReactNode;
 }
 
-export type TileStoryProps = TileProps &
+export type TileStoryProps = TileProps & { variant?: FillVariant } &
     Pick<
         PanelProps,
         | "color"
         | "highlightColor"
-        | "variant"
         | "highlighted"
         | "disabled"
         | "interactive"

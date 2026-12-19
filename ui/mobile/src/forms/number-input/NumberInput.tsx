@@ -172,7 +172,11 @@ export const NumberInput: FC<NumberInputProps> = ({
                     },
                 ]}
             >
-                {prepend ? <View style={styles.prepend}>{prepend}</View> : null}
+                {prepend ? (
+                    <View style={styles.prepend}>
+                        {typeof prepend === "function" ? prepend(appearance.glyphs) : prepend}
+                    </View>
+                ) : null}
                 <TextInput
                     style={[
                         styles.input,

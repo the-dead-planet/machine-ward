@@ -81,6 +81,9 @@ export const Panel: FC<PanelProps & Props> = ({
     const depthStyle = elevationLayer
         ? resolveLayerStyle(theme, elevationLayer, "down")
         : resolveElevationStyle(theme, elevation, "down");
+    const depthShadow = appearance.effects.depth === "inset"
+        ? `3px 3px 4px ${appearance.effects.inset.shadow} inset, -2px -2px 4px ${appearance.effects.inset.highlight} inset`
+        : depthStyle.boxShadow;
     const panelStyle: StyleProp<ViewStyle> = [
         styles.panel,
         depthStyle,
@@ -91,12 +94,12 @@ export const Panel: FC<PanelProps & Props> = ({
                 appearance.border.width * Math.max(0, borderWidth ?? 1),
             boxShadow: showGlow
                 ? [
-                      depthStyle.boxShadow,
+                      depthShadow,
                       `0 0 4px ${appearance.effects.glowColor}, 0 0 20px ${appearance.effects.glowColor}`,
                   ]
                       .filter(Boolean)
                       .join(", ")
-                : depthStyle.boxShadow,
+                 : depthShadow,
         },
         style,
     ];

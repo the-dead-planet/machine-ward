@@ -3,6 +3,7 @@ import {
     actionButtonVariants,
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
+    FillVariant,
     TileProps,
 } from "@ui";
 import classNames from "classnames";
@@ -10,7 +11,7 @@ import { Panel } from "../../hud/panel";
 import styles from "./tile.module.css";
 
 interface Props extends TileProps {
-    panelProps?: ComponentProps<typeof Panel>;
+    panelProps?: ComponentProps<typeof Panel> & { variant?: FillVariant };
 }
 
 export const Tile: FC<Props> = ({

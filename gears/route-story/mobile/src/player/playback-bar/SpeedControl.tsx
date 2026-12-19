@@ -1,12 +1,13 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { useMultipleTranslations } from "@apparatus";
 import { Icons, useTheme } from "@ui";
 import { Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
 import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { MobileRouteStoryProps } from "../../model";
 
 const styles = StyleSheet.create({
+    compact: {
+        paddingStart: 2,
+    },
     border: {
         borderStartWidth: 0,
     },
@@ -15,26 +16,21 @@ const styles = StyleSheet.create({
     },
 });
 
-export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
+export const SpeedControl: FC<{ speed: PlaybackSpeed; compact: boolean }> = ({
     speed,
-    animatrix,
+    compact,
 }) => {
     const { border } = useTheme().resolveAppearance("outline", "tertiary");
-    const [increaseSpeed, decreaseSpeed] = useMultipleTranslations([
-        { n: animatrix.namespace, t: animatrix.translationKey.IncreasePlaybackSpeed },
-        { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
-    ]);
-
-    const speedIcon = (
-        <Tooltip color="tertiary" content={speed?.hint} placement="top">
+    const renderSpeedIcon = (glyphColor: string) => (
+        <Tooltip color="tertiary" content={speed?.tooltip} placement="top">
             <View style={styles.speedIcon} accessible={!!speed} accessibilityRole="image" accessibilityLabel={speed?.hint}>
-                <Icon icon={Icons.NounProject.Speed} size="sm" color="tertiary" />
+                <Icon icon={Icons.NounProject.Speed} size="sm" color={glyphColor} />
             </View>
         </Tooltip>
     );
 
     return speed ? (
-        <View>
+        <View style={compact ? styles.compact : undefined}>
             <NumberInput
                 value={speed.value}
                 displayValue={speed.displayValue}
@@ -43,9 +39,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
                 onChange={speed.onChange}
                 ariaLabel={speed.hint}
                 {...playbackStepControlLayout}
-                stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
-                stepTooltipPlacement="top"
-                prepend={speedIcon}
+                prepend={compact ? undefined : renderSpeedIcon}
                 unit={speed.unit}
                 color="tertiary"
                 variant="ghost"
@@ -61,7 +55,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
         </View>
     ) : (
         <>
-            {speedIcon}
+            {!compact && renderSpeedIcon("tertiary")}
             <Text usage="label" color="tertiary">—</Text>
         </>
     );

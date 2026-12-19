@@ -5,8 +5,8 @@ import { Animatrix } from "./animatrix";
 import type { PlaybackPacing } from "./model";
 
 const playbackPacingIcons: Record<PlaybackPacing, keyof typeof Icons.NounProject> = {
-    timeline: "ChartLineVariable",
-    distance: "ChartLineConstant",
+    timeline: "Time",
+    distance: "RouteDistance",
 };
 
 export const useCameraControls = (animatrix: Animatrix) => {
@@ -27,21 +27,17 @@ export const usePlaybackPacing = (animatrix: Animatrix, chronoLens: ChronoLens) 
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
     const [surveillanceState] = useSubjectState(chronoLens.surveillanceState$);
     const translate = useTranslate();
-    const [label, changeHint, lockedHint] = useMultipleTranslations([
+    const [label, lockedHint] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacing },
-        { n: animatrix.namespace, t: animatrix.translationKey.ChangePlaybackPacing },
         { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacingLocked },
     ]);
     const disabled = isPlaying || surveillanceState !== SurveillanceState.Stopped;
-    const options = Animatrix.playbackPacingOptions.map(({ value, translationKey }) => {
-        const optionLabel = translate({ n: animatrix.namespace, t: translationKey });
-        return {
-            value,
-            label: optionLabel,
-            iconName: playbackPacingIcons[value],
-            tooltip: disabled ? undefined : `${changeHint}: ${optionLabel}`,
-        };
-    });
+    const options = Animatrix.playbackPacingOptions.map(({ value, translationKey, tooltipKey }) => ({
+        value,
+        label: translate({ n: animatrix.namespace, t: translationKey }),
+        iconName: playbackPacingIcons[value],
+        tooltip: disabled ? undefined : translate({ n: animatrix.namespace, t: tooltipKey }),
+    }));
 
     return {
         playbackPacing,

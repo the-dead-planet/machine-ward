@@ -1,5 +1,5 @@
 import { FC, ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View, type ViewStyle } from "react-native";
 import { useTheme } from "@ui";
 import { useMobileMachineWard } from "@mobile-apparatus";
 import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
@@ -9,32 +9,47 @@ import { PacingControls } from "./PacingControls";
 import { PlaybackLabel } from "./PlaybackLabel";
 import { RecordingTiming } from "./RecordingTiming";
 
+const footerControlGap = 6;
+const controlsDivider: ViewStyle = {
+    position: "absolute",
+    start: 0,
+    zIndex: 1,
+    pointerEvents: "none",
+};
+
 const styles = StyleSheet.create({
     footer: {
         minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
     },
     footerControls: {
+        position: "relative",
         flexDirection: "row",
         justifyContent: "flex-end",
         alignItems: "center",
-        gap: 6,
-        paddingHorizontal: 8,
+        gap: footerControlGap,
+        paddingStart: 8,
     },
     footerPacing: {
         flex: 1,
         flexDirection: "row",
         flexWrap: "wrap",
         alignItems: "center",
+        marginEnd: -footerControlGap,
+        zIndex: 2,
     },
     footerPacingCompact: {
         flex: 0,
     },
     footerControlsCompact: {
-        paddingHorizontal: 0,
+        paddingStart: 0,
     },
-    scrollContent: {
-        flexGrow: 1,
-        justifyContent: "flex-end",
+    controlsDividerStart: {
+        ...controlsDivider,
+        top: 0,
+    },
+    controlsDividerEnd: {
+        ...controlsDivider,
+        bottom: 0,
     },
 });
 
@@ -69,28 +84,32 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
             translationKey={translationKey}
             animatrix={animatrix}
             displayedImageCount$={displayedImageCount$}
+            compact={compact}
         />
     );
     const controls = (
         <View style={[styles.footerControls, compact && styles.footerControlsCompact]}>
+            {showControls && (
+                <Divider color="tertiary" style={styles.controlsDividerStart} />
+            )}
             {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
             {inlineRouteName && routeName}
-            {showControls && <>
-                {pacing}
-                {timing}
-            </>}
+            {showControls && (
+                <>
+                    {pacing}
+                    {timing}
+                </>
+            )}
+            {!inlineRouteName && showControls && (
+                <Divider color="tertiary" style={styles.controlsDividerEnd} />
+            )}
         </View>
     );
 
     return (
         <View style={[styles.footer, { backgroundColor: theme.resolveAppearance().surface }]}>
-            <Divider color="tertiary" />
-            {compact ? (
-                <ScrollView horizontal persistentScrollbar contentContainerStyle={styles.scrollContent}>
-                    {controls}
-                </ScrollView>
-            ) : controls}
-            {!inlineRouteName && showControls && <Divider color="tertiary" />}
+            {!showControls && <Divider color="tertiary" />}
+            {controls}
             {!inlineRouteName && routeName}
         </View>
     );

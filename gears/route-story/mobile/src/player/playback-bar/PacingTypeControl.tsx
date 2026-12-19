@@ -24,12 +24,12 @@ export const PacingTypeControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { 
                 ariaLabel={label}
                 color="tertiary"
                 variant="outline"
-                optionPaddingInline={compact ? 4 : undefined}
+                iconOnly={compact}
                 disabled={disabled}
                 value={playbackPacing}
                 options={options.map(({ iconName, ...option }) => ({
                     ...option,
-                    icon: compact ? undefined : Icons.NounProject[iconName],
+                    icon: Icons.NounProject[iconName],
                 }))}
                 tooltipPlacement="top"
                 onChange={setPlaybackPacing}

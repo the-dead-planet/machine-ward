@@ -82,7 +82,6 @@ const es: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['es'] 
     "hide-image-layer": 'Ocultar capa de imágenes',
     "markers": 'Marcadores',
     "timing": 'Tiempos',
-    "playback-duration-configuration": 'Configuración de la duración de reproducción',
     "camera": 'Cámara',
     'add-images': 'Añadir imágenes',
     'acquire-target': 'Centrar ruta',

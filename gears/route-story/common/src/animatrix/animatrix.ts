@@ -34,9 +34,21 @@ export class Animatrix {
     public static cameraRollRange: [number, number] = [CLOCK_INPUT_RANGE[0], CLOCK_INPUT_RANGE[1]];
     public static routePlaybackDurationRange: [number, number] = [3000, Number.POSITIVE_INFINITY];
     public static easeDurationRange: [number, number] = [0, 1000];
-    public static playbackPacingOptions: { value: PlaybackPacing; translationKey: AnimatrixTranslationKey }[] = [
-        { value: 'timeline', translationKey: AnimatrixTranslationKey.TimelinePacing },
-        { value: 'distance', translationKey: AnimatrixTranslationKey.Constant },
+    public static playbackPacingOptions: {
+        value: PlaybackPacing;
+        translationKey: AnimatrixTranslationKey;
+        tooltipKey: AnimatrixTranslationKey;
+    }[] = [
+        {
+            value: 'timeline',
+            translationKey: AnimatrixTranslationKey.TimePacing,
+            tooltipKey: AnimatrixTranslationKey.TimePacingTooltip,
+        },
+        {
+            value: 'distance',
+            translationKey: AnimatrixTranslationKey.DistancePacing,
+            tooltipKey: AnimatrixTranslationKey.DistancePacingTooltip,
+        },
     ];
 
     private controlsStorageId = 'animatrix:controls';

@@ -67,6 +67,12 @@ export const usePlaybackSpeed = (
     const displayValue = isTimeline && value < 10
         ? Number(value < 0.05 ? value.toPrecision(1) : value.toFixed(1))
         : Math.round(value);
+    const speed = displayValue.toLocaleString(undefined, { maximumSignificantDigits: 21 });
+    const hint = translate({
+        n: animatrix.namespace,
+        t: isTimeline ? AnimatrixTranslationKey.TimelinePlaybackSpeed : AnimatrixTranslationKey.ConstantPlaybackSpeed,
+        p: { speed },
+    });
     return {
         value,
         displayValue,
@@ -78,11 +84,12 @@ export const usePlaybackSpeed = (
                 getRecordingDurationInput(animatrix, 'routePlaybackDuration', routePlaybackDuration).onChange(speedAtOneSecond / requestedSpeed);
             }
         },
-        hint: translate({
+        hint,
+        tooltip: isTimeline ? translate({
             n: animatrix.namespace,
-            t: isTimeline ? AnimatrixTranslationKey.TimelinePlaybackSpeed : AnimatrixTranslationKey.ConstantPlaybackSpeed,
-            p: { speed: displayValue.toLocaleString(undefined, { maximumSignificantDigits: 21 }) },
-        }),
+            t: AnimatrixTranslationKey.TimelinePlaybackSpeedTooltip,
+            p: { speed },
+        }) : hint,
     };
 };
 

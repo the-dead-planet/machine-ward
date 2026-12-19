@@ -136,7 +136,11 @@ export const NumberInput: FC<
                 </Label>
             ) : null}
             <div className={styles.field}>
-                {prepend ? <span className={styles.prepend}>{prepend}</span> : null}
+                {prepend ? (
+                    <span className={styles.prepend}>
+                        {typeof prepend === "function" ? prepend("currentColor") : prepend}
+                    </span>
+                ) : null}
                 <div className={styles["input-with-unit"]}>
                     <input
                         {...props}

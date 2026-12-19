@@ -82,7 +82,6 @@ const jp: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['jp'] 
     "hide-image-layer": '画像レイヤーを非表示',
     "markers": 'マーカー',
     "timing": '時間設定',
-    "playback-duration-configuration": '再生時間の設定',
     "camera": 'カメラ',
     'add-images': '画像を追加',
     'acquire-target': 'ルートを表示',

@@ -82,7 +82,6 @@ const nl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['nl'] 
     "hide-image-layer": 'Afbeeldingslaag verbergen',
     "markers": 'Markeringen',
     "timing": 'Timing',
-    "playback-duration-configuration": 'Instellingen voor afspeelduur',
     "camera": 'Camera',
     'add-images': 'Afbeeldingen toevoegen',
     'acquire-target': 'Route centreren',

@@ -22,7 +22,7 @@ export const PacingControls: FC<Pick<MobileRouteStoryProps, "animatrix"> & { spe
     return (
         <View style={styles.pacingControls}>
             <PacingTypeControl animatrix={animatrix} compact={compact} />
-            <SpeedControl animatrix={animatrix} speed={speed} />
+            <SpeedControl speed={speed} compact={compact} />
         </View>
     );
 };

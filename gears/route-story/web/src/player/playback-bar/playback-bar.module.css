@@ -6,32 +6,53 @@
 }
 
 .footer-controls {
+    position: relative;
+    isolation: isolate;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 6px;
-    padding-inline: 8px;
+    padding-inline-start: 8px;
+}
+
+.footer-inputs {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+    align-items: center;
 }
 
 .footer-pacing {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex: 1;
     flex-wrap: wrap;
     align-items: center;
 }
 
-.controls-scroll {
-    contain: inline-size;
-    overflow-x: auto;
-    scrollbar-width: thin;
+.footer-controls-compact {
+    padding-inline-start: 0;
 }
 
-.controls-scroll .footer-controls {
-    min-width: max-content;
-    padding-inline: 0;
+.controls-divider-start,
+.controls-divider-end {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    pointer-events: none;
 }
 
-.controls-scroll .footer-pacing {
+.controls-divider-start {
+    inset-block-start: 0;
+}
+
+.controls-divider-end {
+    inset-block-end: 0;
+}
+
+.footer-controls-compact .footer-pacing {
     flex: none;
 }
 
