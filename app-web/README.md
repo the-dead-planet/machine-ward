@@ -39,6 +39,15 @@ yarn build:web
 yarn start:web
 ```
 
+### Preview localhost on a mobile device
+
+Assure the device has USB debugging on.
+
+```
+adb devices
+ adb -s <device_id> reverse tcp:3000 tcp:3000
+```
+
 ### Production build and deployment
 
 - [Dockerfile](/app-web/app/Dockerfile)

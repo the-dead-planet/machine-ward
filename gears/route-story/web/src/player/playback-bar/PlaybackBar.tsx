@@ -44,7 +44,7 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
     const controls = (
         <div className={styles['footer-controls']}>
             {showControls && <Divider className={styles['controls-divider-start']} color="tertiary" aria-hidden="true" />}
-            {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
+            {showControls && <PlaybackLabel animatrix={animatrix} />}
             {inlineRouteName && routeName}
             {showControls && (
                 <div className={styles['footer-inputs']}>
