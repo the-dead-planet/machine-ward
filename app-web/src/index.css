@@ -4,6 +4,12 @@
   }
 }
 
+html,
+body {
+  /* Lock the root scroller so mobile browsers never hide their toolbars. */
+  overflow: clip;
+}
+
 body {
   margin: 0;
   font-family: var(--font-default, "Space Grotesk", sans-serif);

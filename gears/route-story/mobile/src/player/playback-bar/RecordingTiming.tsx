@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
         gap: 4,
     },
     imageCount: {
-        marginRight: 2,
+        marginRight: 4,
     },
     timing: {
         alignSelf: "stretch",
