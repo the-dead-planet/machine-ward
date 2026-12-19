@@ -22,52 +22,65 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
     ]);
 
     return (
-        <div className={styles['recording-timing']}>
-            <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
-                <span className={styles['equation-term']} tabIndex={0} role="img" aria-label={durationConfigurationLabel}>
-                    <Icon src={Icons.NounProject.RouteTime} color="tertiary" size="sm" />
+        <div className={styles['recording-timing']} role="group" aria-label={timingLabel}>
+            <NumberInput
+                {...getRecordingDurationInput(animatrix, 'routePlaybackDuration', animationControls.routePlaybackDuration)}
+                prepend={
+                    <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
+                        <span className={styles['equation-term']} tabIndex={0} role="img" aria-label={durationConfigurationLabel}>
+                            <Icon src={Icons.NounProject.RouteTime} size="sm" />
+                        </span>
+                    </Tooltip>
+                }
+                clampToBounds
+                size="xs"
+                color="tertiary"
+                variant="ghost"
+                unit="s"
+                textAlign="right"
+                autoSelect
+                fitContent
+                ariaLabel={routeDurationLabel}
+                {...playbackStepControlLayout}
+                stepTooltips={{ increase: increaseRoute, decrease: decreaseRoute }}
+                stepTooltipPlacement="top"
+            />
+            <div className={styles['addition-divider']}>
+                <Divider color="tertiary" orientation="vertical" aria-hidden="true" />
+                <span
+                    className={styles['addition-mark']}
+                    data-appearance-color="tertiary"
+                    data-appearance-variant="fill"
+                    role="img"
+                    aria-label="+"
+                >
+                    <Icon src={Icons.NounProject.PlusMini} width={8} height={8} />
                 </span>
-            </Tooltip>
-            <div className={styles.equation} role="group" aria-label={timingLabel}>
-                <NumberInput
-                    {...getRecordingDurationInput(animatrix, 'routePlaybackDuration', animationControls.routePlaybackDuration)}
-                    clampToBounds
-                    size="xs"
-                    color="tertiary"
-                    variant="ghost"
-                    unit="s"
-                    textAlign="right"
-                    autoSelect
-                    fitContent
-                    ariaLabel={routeDurationLabel}
-                    {...playbackStepControlLayout}
-                    stepTooltips={{ increase: increaseRoute, decrease: decreaseRoute }}
-                    stepTooltipPlacement="top"
-                />
-                <Divider color="tertiary" orientation="vertical" mr="xs" aria-hidden="true" />
-                <Tooltip color="tertiary" content={imagePauseLabel} placement="top">
-                    <span className={styles['equation-term']} tabIndex={0}>
-                        <Icon src={Icons.NounProject.ImageMarker} color="tertiary" width={13} height={13} />
-                        <Text as="span" usage="label" color="tertiary" fontType={FontType.Numeric} tabular>
-                            {displayedImageCount ?? '–'} ×
-                        </Text>
-                    </span>
-                </Tooltip>
-                <NumberInput
-                    {...getRecordingDurationInput(animatrix, 'displayImageDuration', animationControls.displayImageDuration)}
-                    size="xs"
-                    color="tertiary"
-                    variant="ghost"
-                    unit="s"
-                    textAlign="right"
-                    autoSelect
-                    fitContent
-                    ariaLabel={imagePauseLabel}
-                    {...playbackStepControlLayout}
-                    stepTooltips={{ increase: increasePause, decrease: decreasePause }}
-                    stepTooltipPlacement="top"
-                />
             </div>
+            <NumberInput
+                {...getRecordingDurationInput(animatrix, 'displayImageDuration', animationControls.displayImageDuration)}
+                prepend={
+                    <Tooltip color="tertiary" content={imagePauseLabel} placement="top">
+                        <span className={styles['equation-term']} tabIndex={0}>
+                            <Icon src={Icons.NounProject.ImageMarker} width={13} height={13} />
+                            <Text as="span" usage="label" className={styles['image-count']} fontType={FontType.Numeric} tabular>
+                                {displayedImageCount ?? '–'} ×
+                            </Text>
+                        </span>
+                    </Tooltip>
+                }
+                size="xs"
+                color="tertiary"
+                variant="ghost"
+                unit="s"
+                textAlign="right"
+                autoSelect
+                fitContent
+                ariaLabel={imagePauseLabel}
+                {...playbackStepControlLayout}
+                stepTooltips={{ increase: increasePause, decrease: decreasePause }}
+                stepTooltipPlacement="top"
+            />
         </div>
     );
 };

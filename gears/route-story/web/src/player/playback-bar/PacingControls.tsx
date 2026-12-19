@@ -13,7 +13,7 @@ export const PacingControls: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed:
     return (
         <div className={styles['pacing-controls']}>
             <PacingTypeControl animatrix={animatrix} compact={compact} />
-            <SpeedControl animatrix={animatrix} speed={speed} />
+            <SpeedControl animatrix={animatrix} speed={speed} compact={compact} />
         </div>
     );
 };

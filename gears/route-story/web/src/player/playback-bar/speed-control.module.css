@@ -2,6 +2,10 @@
     position: relative;
 }
 
+.speed-field-compact {
+    padding-inline-start: 2px;
+}
+
 .speed-field::after {
     content: "";
     position: absolute;

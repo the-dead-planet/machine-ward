@@ -7,6 +7,9 @@ import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/
 import { MobileRouteStoryProps } from "../../model";
 
 const styles = StyleSheet.create({
+    compact: {
+        paddingStart: 2,
+    },
     border: {
         borderStartWidth: 0,
     },
@@ -15,9 +18,10 @@ const styles = StyleSheet.create({
     },
 });
 
-export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
+export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed; compact: boolean }> = ({
     speed,
     animatrix,
+    compact,
 }) => {
     const { border } = useTheme().resolveAppearance("outline", "tertiary");
     const [increaseSpeed, decreaseSpeed] = useMultipleTranslations([
@@ -25,7 +29,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
         { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
     ]);
 
-    const speedIcon = (
+    const speedIcon = !compact && (
         <Tooltip color="tertiary" content={speed?.hint} placement="top">
             <View style={styles.speedIcon} accessible={!!speed} accessibilityRole="image" accessibilityLabel={speed?.hint}>
                 <Icon icon={Icons.NounProject.Speed} size="sm" color="tertiary" />
@@ -34,7 +38,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
     );
 
     return speed ? (
-        <View>
+        <View style={compact ? styles.compact : undefined}>
             <NumberInput
                 value={speed.value}
                 displayValue={speed.displayValue}

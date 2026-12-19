@@ -20,18 +20,11 @@
     align-items: center;
 }
 
-.controls-scroll {
-    contain: inline-size;
-    overflow-x: auto;
-    scrollbar-width: thin;
-}
-
-.controls-scroll .footer-controls {
-    min-width: max-content;
+.footer-controls-compact {
     padding-inline: 0;
 }
 
-.controls-scroll .footer-pacing {
+.footer-controls-compact .footer-pacing {
     flex: none;
 }
 

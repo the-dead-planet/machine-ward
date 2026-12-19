@@ -1,5 +1,5 @@
 import { FC, ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTheme } from "@ui";
 import { useMobileMachineWard } from "@mobile-apparatus";
 import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
@@ -31,10 +31,6 @@ const styles = StyleSheet.create({
     },
     footerControlsCompact: {
         paddingHorizontal: 0,
-    },
-    scrollContent: {
-        flexGrow: 1,
-        justifyContent: "flex-end",
     },
 });
 
@@ -85,11 +81,7 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
     return (
         <View style={[styles.footer, { backgroundColor: theme.resolveAppearance().surface }]}>
             <Divider color="tertiary" />
-            {compact ? (
-                <ScrollView horizontal persistentScrollbar contentContainerStyle={styles.scrollContent}>
-                    {controls}
-                </ScrollView>
-            ) : controls}
+            {controls}
             {!inlineRouteName && showControls && <Divider color="tertiary" />}
             {!inlineRouteName && routeName}
         </View>

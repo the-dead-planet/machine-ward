@@ -1,4 +1,5 @@
 import { FC } from "react";
+import classNames from "classnames";
 import { useMultipleTranslations } from "@apparatus";
 import { Icon, NumberInput, Text, Tooltip } from "@web-ui";
 import { Icons } from "@ui";
@@ -6,16 +7,17 @@ import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/
 import { WebRouteStoryProps } from "../../model";
 import styles from './speed-control.module.css';
 
-export const SpeedControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed }> = ({
+export const SpeedControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed; compact: boolean }> = ({
     speed,
     animatrix,
+    compact,
 }) => {
     const [increaseSpeed, decreaseSpeed] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.IncreasePlaybackSpeed },
         { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
     ]);
 
-    const speedIcon = (
+    const speedIcon = !compact && (
         <Tooltip color="tertiary" content={speed?.hint} placement="top">
             <span className={styles['speed-icon']} tabIndex={speed ? 0 : undefined}>
                 <Icon src={Icons.NounProject.Speed} size="sm" color="tertiary" />
@@ -24,7 +26,11 @@ export const SpeedControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed: P
     );
 
     return speed ? (
-        <div className={styles['speed-field']} data-appearance-variant="outline" data-appearance-color="tertiary">
+        <div
+            className={classNames(styles['speed-field'], compact && styles['speed-field-compact'])}
+            data-appearance-variant="outline"
+            data-appearance-color="tertiary"
+        >
             <NumberInput
                 value={speed.value}
                 displayValue={speed.displayValue}
