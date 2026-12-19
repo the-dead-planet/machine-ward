@@ -10,6 +10,10 @@
     align-self: stretch;
 }
 
+.recording-timing-padded {
+    padding-inline: 2px 8px;
+}
+
 .equation-term > .image-count {
     color: inherit;
 }

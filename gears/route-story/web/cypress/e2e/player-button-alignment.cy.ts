@@ -157,6 +157,10 @@ describe("Route player alignment", () => {
         cy.get(estimate).should('have.text', '00:00:51');
         const routeDuration = 'input[type="number"][aria-label="Route playback duration"]';
         const imagePause = 'input[type="number"][aria-label="Image pause duration"]';
+        cy.get(summary).should(($panel) => {
+            expect(getComputedStyle($panel[0]).boxShadow).to.include('inset');
+            expect($panel.find(`${routeDuration}, ${imagePause}`)).to.have.length(2);
+        });
         cy.get(`${routeDuration}, ${imagePause}`).each(($input) => {
             cy.wrap($input).should('have.css', 'text-align', 'right').should(([$fieldInput]) => {
                 const field = $fieldInput.closest('[data-appearance-variant="ghost"]')!;
@@ -180,6 +184,11 @@ describe("Route player alignment", () => {
         });
         cy.get('[class*="speed-icon"][tabindex="0"]').focus();
         cy.contains('[role="tooltip"]', /Estimated map speed.*px\/s/).should('be.visible');
+        cy.get('input[aria-label^="Estimated map speed"]').should(([$input]) => {
+            const field = $input.closest('[data-appearance-variant="ghost"]')!;
+            const icon = field.querySelector('[class*="speed-icon"] svg')!;
+            expect(getComputedStyle(icon).fill).to.equal(getComputedStyle($input).color);
+        });
         cy.get(routeDuration).closest('[data-appearance-variant="ghost"]')
             .find('[role="img"][aria-label="Playback duration configuration"]').focus();
         cy.contains('[role="tooltip"]', /^Playback duration configuration$/).should('be.visible');
@@ -446,9 +455,11 @@ describe("Route player alignment", () => {
                 const speedBounds = speed.getBoundingClientRect();
                 expect(speedBounds.top + speedBounds.height / 2).to.be.closeTo(pacingBounds.top + pacingBounds.height / 2, 1);
                 expect(options[0].getBoundingClientRect().height).to.be.lessThan(pacingBounds.height);
-                expect(timingBounds.right).to.be.closeTo(footerBounds.right - (compact ? 0 : 8), 1);
+                expect(timingBounds.right).to.be.closeTo(footerBounds.right, 1);
+                expect(getComputedStyle(timing).paddingInlineStart).to.equal(compact ? '0px' : '2px');
+                expect(getComputedStyle(timing).paddingInlineEnd).to.equal(compact ? '0px' : '8px');
                 expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(compact ? 1 : 2);
-                expect(timingBounds.left - speedFieldBounds.right).to.be.closeTo(6, 1);
+                expect(timingBounds.left).to.be.closeTo(speedFrameBounds.right, 1);
                 expect(timingBounds.top).to.be.closeTo(speedFieldBounds.top, 1);
                 expect(timingBounds.height).to.equal(24);
                 const addition = timing.querySelector('[role="img"][aria-label="+"]')!;

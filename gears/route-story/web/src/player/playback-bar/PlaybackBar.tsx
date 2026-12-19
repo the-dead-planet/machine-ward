@@ -39,16 +39,19 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
             translationKey={translationKey}
             animatrix={animatrix}
             displayedImageCount$={displayedImageCount$}
+            compact={compact}
         />
     );
     const controls = (
         <div className={classNames(styles['footer-controls'], compact && styles['footer-controls-compact'])}>
             {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
             {inlineRouteName && routeName}
-            {showControls && <>
-                {pacing}
-                {timing}
-            </>}
+            {showControls && (
+                <div className={styles['footer-inputs']}>
+                    {pacing}
+                    {timing}
+                </div>
+            )}
         </div>
     );
 

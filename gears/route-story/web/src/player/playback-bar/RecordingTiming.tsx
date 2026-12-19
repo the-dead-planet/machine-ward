@@ -1,13 +1,14 @@
 import { FC } from "react";
+import classNames from "classnames";
 import { useMultipleTranslations } from "@apparatus";
-import { Divider, Icon, NumberInput, Text, Tooltip } from "@web-ui";
+import { Divider, Icon, NumberInput, Panel, Text, Tooltip } from "@web-ui";
 import { FontType, Icons } from "@ui";
 import { getRecordingDurationInput, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import styles from './recording-timing.module.css';
 
-export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$">> = ({
-    gearId, translationKey, animatrix, displayedImageCount$,
+export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$"> & { compact: boolean }> = ({
+    gearId, translationKey, animatrix, displayedImageCount$, compact,
 }) => {
     const { animationControls, displayedImageCount } = useRecordingTiming(animatrix, displayedImageCount$);
     const [timingLabel, durationConfigurationLabel, routeDurationLabel, imagePauseLabel, increaseRoute, decreaseRoute, increasePause, decreasePause] = useMultipleTranslations([
@@ -22,7 +23,13 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
     ]);
 
     return (
-        <div className={styles['recording-timing']} role="group" aria-label={timingLabel}>
+        <Panel
+            className={classNames(styles['recording-timing'], !compact && styles['recording-timing-padded'])}
+            color="tertiary"
+            variant="inset"
+            role="group"
+            aria-label={timingLabel}
+        >
             <NumberInput
                 {...getRecordingDurationInput(animatrix, 'routePlaybackDuration', animationControls.routePlaybackDuration)}
                 prepend={
@@ -81,6 +88,6 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
                 stepTooltips={{ increase: increasePause, decrease: decreasePause }}
                 stepTooltipPlacement="top"
             />
-        </div>
+        </Panel>
     );
 };

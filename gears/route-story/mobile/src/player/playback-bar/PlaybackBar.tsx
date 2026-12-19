@@ -18,7 +18,13 @@ const styles = StyleSheet.create({
         justifyContent: "flex-end",
         alignItems: "center",
         gap: 6,
-        paddingHorizontal: 8,
+        paddingStart: 8,
+    },
+    footerInputs: {
+        flex: 1,
+        flexDirection: "row",
+        justifyContent: "flex-end",
+        alignItems: "center",
     },
     footerPacing: {
         flex: 1,
@@ -30,7 +36,7 @@ const styles = StyleSheet.create({
         flex: 0,
     },
     footerControlsCompact: {
-        paddingHorizontal: 0,
+        paddingStart: 0,
     },
 });
 
@@ -65,16 +71,19 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
             translationKey={translationKey}
             animatrix={animatrix}
             displayedImageCount$={displayedImageCount$}
+            compact={compact}
         />
     );
     const controls = (
         <View style={[styles.footerControls, compact && styles.footerControlsCompact]}>
             {showControls && !compact && <PlaybackLabel animatrix={animatrix} />}
             {inlineRouteName && routeName}
-            {showControls && <>
-                {pacing}
-                {timing}
-            </>}
+            {showControls && (
+                <View style={styles.footerInputs}>
+                    {pacing}
+                    {timing}
+                </View>
+            )}
         </View>
     );
 

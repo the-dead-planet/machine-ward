@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
-import { Divider, Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
+import { Divider, Icon, NumberInput, Panel, Text, Tooltip } from "@mobile-ui";
 import { FontType, Icons, useTheme } from "@ui";
 import { getRecordingDurationInput, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
@@ -16,6 +16,10 @@ const styles = StyleSheet.create({
     },
     timing: {
         alignSelf: "stretch",
+    },
+    timingPadded: {
+        paddingStart: 2,
+        paddingEnd: 8,
     },
     additionDivider: {
         flexDirection: "row",
@@ -37,8 +41,8 @@ const styles = StyleSheet.create({
     },
 });
 
-export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$">> = ({
-    gearId, translationKey, animatrix, displayedImageCount$,
+export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "animatrix" | "displayedImageCount$"> & { compact: boolean }> = ({
+    gearId, translationKey, animatrix, displayedImageCount$, compact,
 }) => {
     const additionAppearance = useTheme().resolveAppearance("fill", "tertiary");
     const { animationControls, displayedImageCount } = useRecordingTiming(animatrix, displayedImageCount$);
@@ -54,7 +58,7 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
     ]);
 
     return (
-        <View style={[styles.row, styles.timing]}>
+        <Panel color="tertiary" variant="inset" style={[styles.row, styles.timing, !compact && styles.timingPadded]}>
             <NumberInput
                 {...getRecordingDurationInput(animatrix, 'routePlaybackDuration', animationControls.routePlaybackDuration)}
                 prepend={(glyphColor) => (
@@ -112,6 +116,6 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 stepTooltips={{ increase: increasePause, decrease: decreasePause }}
                 stepTooltipPlacement="top"
             />
-        </View>
+        </Panel>
     );
 };

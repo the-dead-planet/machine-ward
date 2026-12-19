@@ -20,7 +20,7 @@ export const SpeedControl: FC<Pick<WebRouteStoryProps, "animatrix"> & { speed: P
     const speedIcon = !compact && (
         <Tooltip color="tertiary" content={speed?.hint} placement="top">
             <span className={styles['speed-icon']} tabIndex={speed ? 0 : undefined}>
-                <Icon src={Icons.NounProject.Speed} size="sm" color="tertiary" />
+                <Icon src={Icons.NounProject.Speed} size="sm" color={speed ? undefined : "tertiary"} />
             </span>
         </Tooltip>
     );

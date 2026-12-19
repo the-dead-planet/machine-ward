@@ -29,10 +29,10 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
         { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
     ]);
 
-    const speedIcon = !compact && (
+    const renderSpeedIcon = (glyphColor: string) => (
         <Tooltip color="tertiary" content={speed?.hint} placement="top">
             <View style={styles.speedIcon} accessible={!!speed} accessibilityRole="image" accessibilityLabel={speed?.hint}>
-                <Icon icon={Icons.NounProject.Speed} size="sm" color="tertiary" />
+                <Icon icon={Icons.NounProject.Speed} size="sm" color={glyphColor} />
             </View>
         </Tooltip>
     );
@@ -49,7 +49,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
                 {...playbackStepControlLayout}
                 stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
                 stepTooltipPlacement="top"
-                prepend={speedIcon}
+                prepend={compact ? undefined : renderSpeedIcon}
                 unit={speed.unit}
                 color="tertiary"
                 variant="ghost"
@@ -65,7 +65,7 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
         </View>
     ) : (
         <>
-            {speedIcon}
+            {!compact && renderSpeedIcon("tertiary")}
             <Text usage="label" color="tertiary">—</Text>
         </>
     );

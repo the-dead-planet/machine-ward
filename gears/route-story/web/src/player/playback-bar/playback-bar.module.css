@@ -10,7 +10,15 @@
     justify-content: flex-end;
     align-items: center;
     gap: 6px;
-    padding-inline: 8px;
+    padding-inline-start: 8px;
+}
+
+.footer-inputs {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+    align-items: center;
 }
 
 .footer-pacing {
@@ -21,7 +29,7 @@
 }
 
 .footer-controls-compact {
-    padding-inline: 0;
+    padding-inline-start: 0;
 }
 
 .footer-controls-compact .footer-pacing {
