@@ -404,7 +404,7 @@ describe("Route player alignment", () => {
                     expect(footer.querySelector('[class*="footer-label"]')).to.be.null;
                     expect(controls.getBoundingClientRect().height).to.equal(24);
                     const routeRow = footer.querySelector('[class*="route-footer"]')!;
-                    expect(getComputedStyle(routeRow).paddingInlineStart).to.equal('15px');
+                    expect(getComputedStyle(routeRow).paddingInlineStart).to.equal('8px');
                     expect(getComputedStyle(routeRow).paddingInlineEnd).to.equal('0px');
                     expect(routeRow.getBoundingClientRect().top).to.be.closeTo(timingBounds.bottom, 1);
                     expect(getComputedStyle(footer).backgroundColor).to.match(/^rgb\(/);
