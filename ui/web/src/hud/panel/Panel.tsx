@@ -54,6 +54,7 @@ export const Panel: FC<PanelProps & Props & ComponentProps<"div">> = ({
             {...interaction}
             ref={forwardRef ?? ref}
             variant={variant}
+            data-depth={variant === "inset" ? "inset" : undefined}
             color={color}
             highlightColor={highlightColor}
             interactive={interactive || !!onClick}

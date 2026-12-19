@@ -977,15 +977,16 @@ describe('Composed appearance rendering', () => {
 
     it('resets HUD appearance for every color and removes disabled keyboard activation', () => {
         for (const color of renderingColors) {
+            const props = {
+                color,
+                highlightColor: 'hazard' as const,
+                onClick: () => undefined,
+                highlighted: true,
+                disabled: true,
+                children: 'Telemetry',
+            };
             for (const Surface of [Panel, HexagonalPanel, NotchedPanel]) {
-                const markup = renderToStaticMarkup(createElement(Surface, {
-                    color,
-                    highlightColor: 'hazard',
-                    onClick: () => undefined,
-                    highlighted: true,
-                    disabled: true,
-                    children: 'Telemetry',
-                }));
+                const markup = renderToStaticMarkup(createElement<typeof props>(Surface, props));
                 expect(markup).to.include('data-appearance-variant="fill-inverse"');
                 expect(markup).to.include(`data-appearance-color="${color}"`);
                 expect(markup).to.include('data-appearance-highlight="hazard"');

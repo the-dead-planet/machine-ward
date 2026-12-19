@@ -9,7 +9,7 @@ import {
     ElevationLayer,
 } from "../../design-system/theme/model";
 
-export type PanelProps = AppearancePropsBase<FillVariant> & {
+export type PanelProps = AppearancePropsBase<FillVariant | "inset"> & {
     interactive?: boolean;
     activeGlow?: ActiveGlow;
     /** Overrides the width of borders present in the shared appearance policy. */

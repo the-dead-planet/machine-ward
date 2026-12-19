@@ -11,6 +11,7 @@ import {
     actionButtonVariants,
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
+    FillVariant,
     Theme,
     TileProps,
 } from "@ui";
@@ -71,7 +72,7 @@ const renderActionCells = (actions: ReactNode): ReactNode =>
     });
 
 interface Props extends TileProps {
-    panelProps?: ComponentProps<typeof Panel>;
+    panelProps?: ComponentProps<typeof Panel> & { variant?: FillVariant };
 }
 
 export const Tile: FC<Props> = ({

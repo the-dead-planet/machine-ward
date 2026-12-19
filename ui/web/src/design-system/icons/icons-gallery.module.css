@@ -21,6 +21,13 @@
     gap: 8px;
 }
 
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 20px;
+}
+
 .creators {
     border-spacing: 20px;
     text-align: left;

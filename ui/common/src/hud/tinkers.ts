@@ -5,6 +5,7 @@ import {
     DEFAULT_COLOR,
     fillVariantOptions,
 } from "../design-system/tinkers";
+import { FillVariant } from "../design-system/model";
 import { PanelProps } from "./panel/model";
 import { StoryControls } from "../storybook/model";
 
@@ -12,12 +13,11 @@ export const hudSurfaceStoryArgs: Pick<
     PanelProps,
     | "children"
     | "color"
-    | "variant"
     | "interactive"
     | "highlighted"
     | "disabled"
     | "activeGlow"
-> = {
+> & { variant?: FillVariant } = {
     children: "Preview",
     color: DEFAULT_COLOR,
     variant: DEFAULT_FILL_VARIANT,

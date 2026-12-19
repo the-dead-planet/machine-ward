@@ -4,9 +4,9 @@ import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { makeLiveEditStory } from "storybook-addon-code-editor";
 import {
     appearanceColorOptions,
-    fillVariantOptions,
     panelStoryArgs,
     panelStoryControls,
+    panelVariants,
 } from "@ui";
 import { Panel } from "./Panel";
 import { VariantGallery } from "../../storybook/VariantGallery";
@@ -34,7 +34,7 @@ export const Gallery: Story = {
     render: (args) => (
         <VariantGallery
             colors={appearanceColorOptions}
-            variants={fillVariantOptions}
+            variants={panelVariants}
             render={({ color, variant }) => (
                 <Panel
                     {...args}
