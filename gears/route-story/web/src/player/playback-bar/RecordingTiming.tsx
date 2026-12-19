@@ -11,15 +11,11 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
     gearId, translationKey, animatrix, displayedImageCount$, compact,
 }) => {
     const { animationControls, displayedImageCount } = useRecordingTiming(animatrix, displayedImageCount$);
-    const [timingLabel, durationConfigurationLabel, routeDurationLabel, imagePauseLabel, increaseRoute, decreaseRoute, increasePause, decreasePause] = useMultipleTranslations([
+    const [timingLabel, routeDurationTooltip, routeDurationLabel, imagePauseLabel] = useMultipleTranslations([
         { n: gearId, t: translationKey.Timing },
-        { n: gearId, t: translationKey.PlaybackDurationConfiguration },
+        { n: animatrix.namespace, t: animatrix.translationKey.RoutePlaybackDurationTooltip },
         { n: animatrix.namespace, t: animatrix.translationKey.RoutePlaybackDuration },
         { n: animatrix.namespace, t: animatrix.translationKey.ImagePauseDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.IncreaseRoutePlaybackDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.DecreaseRoutePlaybackDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.IncreaseImagePauseDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.DecreaseImagePauseDuration },
     ]);
 
     return (
@@ -33,8 +29,8 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
             <NumberInput
                 {...getRecordingDurationInput(animatrix, 'routePlaybackDuration', animationControls.routePlaybackDuration)}
                 prepend={
-                    <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
-                        <span className={styles['equation-term']} tabIndex={0} role="img" aria-label={durationConfigurationLabel}>
+                    <Tooltip color="tertiary" content={routeDurationTooltip} placement="top">
+                        <span className={styles['equation-term']} tabIndex={0} role="img" aria-label={routeDurationLabel}>
                             <Icon src={Icons.NounProject.RouteTime} size="sm" />
                         </span>
                     </Tooltip>
@@ -49,8 +45,6 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
                 fitContent
                 ariaLabel={routeDurationLabel}
                 {...playbackStepControlLayout}
-                stepTooltips={{ increase: increaseRoute, decrease: decreaseRoute }}
-                stepTooltipPlacement="top"
             />
             <div className={styles['addition-divider']}>
                 <Divider color="tertiary" orientation="vertical" aria-hidden="true" />
@@ -71,7 +65,7 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
                         <span className={styles['equation-term']} tabIndex={0}>
                             <Icon src={Icons.NounProject.ImageMarker} width={13} height={13} />
                             <Text as="span" usage="label" className={styles['image-count']} fontType={FontType.Numeric} tabular>
-                                {displayedImageCount ?? '–'} ×
+                                {displayedImageCount ?? '–'}×
                             </Text>
                         </span>
                     </Tooltip>
@@ -85,8 +79,6 @@ export const RecordingTiming: FC<Pick<WebRouteStoryProps, "gearId" | "translatio
                 fitContent
                 ariaLabel={imagePauseLabel}
                 {...playbackStepControlLayout}
-                stepTooltips={{ increase: increasePause, decrease: decreasePause }}
-                stepTooltipPlacement="top"
             />
         </Panel>
     );

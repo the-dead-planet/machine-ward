@@ -82,7 +82,6 @@ const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] 
     "hide-image-layer": 'Скрыть слой изображений',
     "markers": 'Маркеры',
     "timing": 'Время',
-    "playback-duration-configuration": 'Настройка длительности воспроизведения',
     "camera": 'Камера',
     'add-images': 'Добавить изображения',
     'acquire-target': 'Показать маршрут',

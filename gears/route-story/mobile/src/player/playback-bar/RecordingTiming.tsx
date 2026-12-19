@@ -14,6 +14,9 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: 4,
     },
+    imageCount: {
+        marginRight: 2,
+    },
     timing: {
         alignSelf: "stretch",
     },
@@ -46,15 +49,11 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
 }) => {
     const additionAppearance = useTheme().resolveAppearance("fill", "tertiary");
     const { animationControls, displayedImageCount } = useRecordingTiming(animatrix, displayedImageCount$);
-    const [durationConfigurationLabel, routeDurationLabel, imagesLabel, imagePauseLabel, increaseRoute, decreaseRoute, increasePause, decreasePause] = useMultipleTranslations([
-        { n: gearId, t: translationKey.PlaybackDurationConfiguration },
+    const [routeDurationTooltip, routeDurationLabel, imagesLabel, imagePauseLabel] = useMultipleTranslations([
+        { n: animatrix.namespace, t: animatrix.translationKey.RoutePlaybackDurationTooltip },
         { n: animatrix.namespace, t: animatrix.translationKey.RoutePlaybackDuration },
         { n: gearId, t: translationKey.Images },
         { n: animatrix.namespace, t: animatrix.translationKey.ImagePauseDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.IncreaseRoutePlaybackDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.DecreaseRoutePlaybackDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.IncreaseImagePauseDuration },
-        { n: animatrix.namespace, t: animatrix.translationKey.DecreaseImagePauseDuration },
     ]);
 
     return (
@@ -62,8 +61,8 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
             <NumberInput
                 {...getRecordingDurationInput(animatrix, 'routePlaybackDuration', animationControls.routePlaybackDuration)}
                 prepend={(glyphColor) => (
-                    <Tooltip color="tertiary" content={durationConfigurationLabel} placement="top">
-                        <View accessible accessibilityRole="image" accessibilityLabel={durationConfigurationLabel}>
+                    <Tooltip color="tertiary" content={routeDurationTooltip} placement="top">
+                        <View accessible accessibilityRole="image" accessibilityLabel={routeDurationLabel}>
                             <Icon icon={Icons.NounProject.RouteTime} color={glyphColor} size="sm" />
                         </View>
                     </Tooltip>
@@ -78,8 +77,6 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 fitContent
                 ariaLabel={routeDurationLabel}
                 {...playbackStepControlLayout}
-                stepTooltips={{ increase: increaseRoute, decrease: decreaseRoute }}
-                stepTooltipPlacement="top"
             />
             <View style={styles.additionDivider}>
                 <Divider color="tertiary" orientation="vertical" />
@@ -96,10 +93,10 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 {...getRecordingDurationInput(animatrix, 'displayImageDuration', animationControls.displayImageDuration)}
                 prepend={(glyphColor) => (
                     <Tooltip color="tertiary" content={imagePauseLabel} placement="top">
-                        <View style={styles.row} accessible accessibilityLabel={`${imagesLabel}: ${displayedImageCount ?? '–'}`}>
+                        <View style={[styles.row, styles.imageCount]} accessible accessibilityLabel={`${imagesLabel}: ${displayedImageCount ?? '–'}`}>
                             <Icon icon={Icons.NounProject.ImageMarker} color={glyphColor} width={13} height={13} />
                             <Text usage="label" style={{ color: glyphColor }} fontType={FontType.Numeric} tabular>
-                                {displayedImageCount ?? '–'} ×
+                                {displayedImageCount ?? '–'}×
                             </Text>
                         </View>
                     </Tooltip>
@@ -113,8 +110,6 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                 fitContent
                 ariaLabel={imagePauseLabel}
                 {...playbackStepControlLayout}
-                stepTooltips={{ increase: increasePause, decrease: decreasePause }}
-                stepTooltipPlacement="top"
             />
         </Panel>
     );

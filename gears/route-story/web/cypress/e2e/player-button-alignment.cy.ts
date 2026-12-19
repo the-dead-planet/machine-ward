@@ -190,25 +190,16 @@ describe("Route player alignment", () => {
             expect(getComputedStyle(icon).fill).to.equal(getComputedStyle($input).color);
         });
         cy.get(routeDuration).closest('[data-appearance-variant="ghost"]')
-            .find('[role="img"][aria-label="Playback duration configuration"]').focus();
-        cy.contains('[role="tooltip"]', /^Playback duration configuration$/).should('be.visible');
+            .find('[role="img"][aria-label="Route playback duration"]').focus();
+        cy.contains('[role="tooltip"]', 'How long the route animation takes, excluding pauses to show images.').should('be.visible');
         cy.get(imagePause).closest('[data-appearance-variant="ghost"]').contains('[tabindex="0"]', '×').focus();
         cy.contains('[role="tooltip"]', /^Image pause duration$/).should('be.visible');
-        cy.get('button[aria-label="Route playback duration (+)"]').focus();
-        cy.contains('[role="tooltip"]', 'Increase route playback duration by 1s').should('be.visible').should(($tooltip) => {
-            const buttonTop = Cypress.$('button[aria-label="Route playback duration (+)"]')[0].getBoundingClientRect().top;
-            expect(buttonTop - $tooltip[0].getBoundingClientRect().bottom).to.be.within(1, 16);
-        }).then(($increase) => {
-            const bottom = $increase[0].getBoundingClientRect().bottom;
-            cy.get('button[aria-label="Route playback duration (−)"]').focus();
-            cy.contains('[role="tooltip"]', 'Decrease route playback duration by 1s').should(($decrease) => {
-                expect($decrease[0].getBoundingClientRect().bottom).to.be.closeTo(bottom, 1);
+        cy.get(routeDuration).closest('[class*="footer-controls"]')
+            .find('button[aria-label$=" (+)"], button[aria-label$=" (−)"]').should('have.length', 6)
+            .each(($button) => {
+                cy.wrap($button).focus().should('be.focused');
+                cy.get('[role="tooltip"]').should('not.exist');
             });
-        });
-        cy.get('button[aria-label="Image pause duration (−)"]').focus();
-        cy.contains('[role="tooltip"]', 'Decrease image pause duration by 1s').should('be.visible');
-        cy.get('button[aria-label^="Estimated map speed"][aria-label$=" (+)"]').focus();
-        cy.contains('[role="tooltip"]', 'Increase playback speed').should('be.visible');
         const pacing = '[role="radiogroup"][aria-label="Playback pacing"]';
         cy.get(`[class*="component-header"] ${pacing}`).should('not.exist');
         const distance = `${pacing} [role="radio"][aria-label="Distance"]`;
@@ -225,7 +216,7 @@ describe("Route player alignment", () => {
         cy.contains('[role="tooltip"]', 'During playback and recording, the route marker follows the timing of the original trip').should('be.visible');
         cy.get(distance).should('have.attr', 'aria-checked', 'false');
         cy.get('[class*="speed-icon"][tabindex="0"]').focus();
-        cy.contains('[role="tooltip"]', /× recorded speed/).should('be.visible');
+        cy.contains('[role="tooltip"]', /Playback speed: .+× the recorded speed\. 1× matches the original timing; 2× plays the route twice as fast\./).should('be.visible');
         const timelineSpeed = 'input[aria-label$="× recorded speed."]';
         cy.get(timelineSpeed).click().type('2.4');
         cy.get(routeDuration).should('have.value', '42');

@@ -1,10 +1,8 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { useMultipleTranslations } from "@apparatus";
 import { Icons, useTheme } from "@ui";
 import { Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
 import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { MobileRouteStoryProps } from "../../model";
 
 const styles = StyleSheet.create({
     compact: {
@@ -18,19 +16,13 @@ const styles = StyleSheet.create({
     },
 });
 
-export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed: PlaybackSpeed; compact: boolean }> = ({
+export const SpeedControl: FC<{ speed: PlaybackSpeed; compact: boolean }> = ({
     speed,
-    animatrix,
     compact,
 }) => {
     const { border } = useTheme().resolveAppearance("outline", "tertiary");
-    const [increaseSpeed, decreaseSpeed] = useMultipleTranslations([
-        { n: animatrix.namespace, t: animatrix.translationKey.IncreasePlaybackSpeed },
-        { n: animatrix.namespace, t: animatrix.translationKey.DecreasePlaybackSpeed },
-    ]);
-
     const renderSpeedIcon = (glyphColor: string) => (
-        <Tooltip color="tertiary" content={speed?.hint} placement="top">
+        <Tooltip color="tertiary" content={speed?.tooltip} placement="top">
             <View style={styles.speedIcon} accessible={!!speed} accessibilityRole="image" accessibilityLabel={speed?.hint}>
                 <Icon icon={Icons.NounProject.Speed} size="sm" color={glyphColor} />
             </View>
@@ -47,8 +39,6 @@ export const SpeedControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { speed
                 onChange={speed.onChange}
                 ariaLabel={speed.hint}
                 {...playbackStepControlLayout}
-                stepTooltips={{ increase: increaseSpeed, decrease: decreaseSpeed }}
-                stepTooltipPlacement="top"
                 prepend={compact ? undefined : renderSpeedIcon}
                 unit={speed.unit}
                 color="tertiary"

@@ -82,7 +82,6 @@ const de: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['de'] 
     "hide-image-layer": 'Bildebene ausblenden',
     "markers": 'Markierungen',
     "timing": 'Zeit',
-    "playback-duration-configuration": 'Einstellungen zur Wiedergabedauer',
     "camera": 'Kamera',
     'add-images': 'Bilder hinzufügen',
     'acquire-target': 'Ziel erfassen',

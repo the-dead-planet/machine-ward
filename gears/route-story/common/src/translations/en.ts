@@ -97,7 +97,6 @@ const en: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['en'] 
     "hide-image-layer": 'Hide image layer',
     "markers": 'Markers',
     "timing": 'Timing',
-    "playback-duration-configuration": 'Playback duration configuration',
     "camera": 'Camera',
 };
 

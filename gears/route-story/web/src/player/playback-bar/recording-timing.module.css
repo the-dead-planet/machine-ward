@@ -16,6 +16,7 @@
 
 .equation-term > .image-count {
     color: inherit;
+    margin-right: 2px;
 }
 
 .addition-divider {
