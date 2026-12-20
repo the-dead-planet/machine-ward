@@ -22,21 +22,8 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-yarn
 
-      - name: Typecheck app and shared mobile UI
+      - name: Typecheck all mobile workspaces
         run: yarn typecheck:mobile:once
-
-      - name: Typecheck native apparatus tests
-        run: yarn exec tsc --noEmit -p apparatus/mobile
-
-      - name: Typecheck gear mobile packages
-        run: |
-          for dir in gears/*/mobile; do
-            if [ -d "$dir" ]; then
-              echo "Typechecking $dir..."
-              yarn exec tsc --noEmit -p "$dir"
-            fi
-          done
-        shell: bash
 
       - name: Run mobile platform tests
         run: yarn test:mobile:platform

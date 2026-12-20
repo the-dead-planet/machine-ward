@@ -11,7 +11,8 @@
         "typecheck:cypress": "yarn run -T tsc --noEmit -p cypress/tsconfig.json",
         "lint": "yarn run -T eslint .",
         "test": "yarn run -T mocha",
-        "test:e2e": "yarn typecheck:cypress && cypress run"
+        "test:e2e": "yarn typecheck:cypress && yarn test:e2e:browser",
+        "test:e2e:browser": "cypress run"
     },
     "dependencies": {
         "@the-dead-planet/machine-ward-tinker-chest": "*",

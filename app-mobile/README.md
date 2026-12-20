@@ -54,31 +54,27 @@ From the [root](/) folder in the repository run:
 yarn dev:mobile
 ```
 
-Leave Metro running while using the debug app or running instrumentation tests. This command does not build, install, or start an emulator.
+Leave Metro running while using the debug app or running instrumentation tests. This command does not build, install, or start an emulator. Run these commands from the repository root:
 
-With a device connected or emulator running, build and install the debug app without clearing its data:
+| Command | Purpose |
+| --- | --- |
+| `yarn dev:mobile:r` | Start Metro with its cache reset. |
+| `yarn dev:mobile:check` | Start Metro and the app's TypeScript watcher. |
+| `yarn devices:mobile` | List Android devices and their serials. |
+| `yarn install:mobile` | Build and install debug on all connected devices. |
+| `yarn install:mobile:device <serial>` | Build and install debug on one device without launching or clearing data. |
+| `yarn run:mobile:device <serial>` | Build, install, reverse the Metro port, and launch on one device. |
+| `yarn run:mobile` | Build, install, and launch with the React Native CLI's default device selection. |
+| `yarn reverse:mobile <serial>` | Reverse port 8081 for Metro on one device. |
+| `yarn logs:mobile <serial>` | Show React Native logcat output for one device. |
+| `yarn doctor:mobile` | Check the React Native development environment. |
+| `yarn build:mobile:debug` | Build the debug APK without installing it. |
+| `yarn build:mobile:release` | Build the release APK without installing it. |
+| `yarn clean:mobile` | Clean Android Gradle build outputs. |
+| `yarn typecheck:mobile` | Run mobile TypeScript checks in watch mode. |
+| `yarn check:mobile` | Check all mobile workspaces and run common and mobile unit tests. |
 
-```sh
-yarn install:mobile
-```
-
-To build, install, and launch on just one Android device, use its serial from `adb devices`:
-
-```sh
-yarn install:mobile:device <serial>
-```
-
-To restart metro server and clear cache
-
-```
-yarn dev:mobile:r
-```
-
-To run type check in watch mode:
-
-```
-yarn typecheck:mobile
-```
+After updating React Native or native dependencies, run `yarn install` and rebuild on the target device. Resetting Metro alone only refreshes JavaScript.
 
 ## Tests
 

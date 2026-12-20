@@ -13,6 +13,8 @@ The workspace root is `/`; `package.json` and Yarn commands live there.
 | `yarn dev:web` | Start web dev server (port 3000, HMR) |
 | `yarn build:web` | TypeScript check + production Rspack build |
 | `yarn test:all` | Run all unit tests (Mocha + Jest) |
+| `yarn check:all` | Lint, all typechecks and unit tests; excludes browser/device tests |
+| `yarn check:mobile` | All mobile typechecks plus common and mobile unit tests |
 | `yarn test:web` | Run web unit tests |
 | `yarn test:mobile` | Run mobile unit tests |
 | `yarn test:gear` | Test a specific gear (pass name) |
@@ -22,7 +24,7 @@ The workspace root is `/`; `package.json` and Yarn commands live there.
 | `yarn dev:mobile` | Start mobile dev (Android) |
 | `yarn typecheck:web` | TypeScript check for web packages (exits) |
 | `yarn typecheck:mobile` | Mobile TypeScript check in watch mode; stop after it reports zero errors |
-| `yarn typecheck:mobile:once` | One-shot mobile TypeScript check |
+| `yarn typecheck:mobile:once` | One-shot app, UI, apparatus and gear mobile checks |
 | `yarn typecheck:scripts` | Typecheck repository scripts, including CommonJS test helpers |
 | `yarn lint:cache` | Local ESLint check; errors block, warnings do not |
 | `yarn dev:ui:web` | Start Storybook for web UI |

@@ -7,7 +7,7 @@ const gearName = process.argv[2]?.toLowerCase();
 const root = join(__dirname, '../..');
 
 if (!gearName) {
-  console.error('Usage: yarn tsx ./scripts/test-gears.ts <gear-name>');
+  console.error('Usage: yarn test:gear <gear-name>');
   process.exit(1);
 }
 
