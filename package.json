@@ -68,7 +68,6 @@
         "test:ui:mobile": "yarn workspace @the-dead-planet/machine-ward-ui-mobile test",
         "test:ui:web": "yarn workspace @the-dead-planet/machine-ward-ui-web test",
         "test:e2e:local": "yarn workspaces foreach -A run test:e2e:browser --browser chrome && yarn workspace @the-dead-planet/machine-ward-ui-web test:e2e:browser --browser firefox",
-        "test:e2e:web": "yarn test:e2e:web:prod",
         "test:e2e:web:prod": "yarn workspace @the-dead-planet/machine-ward-app-web test:e2e:prod",
         "test:e2e:web:dev": "yarn workspace @the-dead-planet/machine-ward-app-web test:e2e",
         "test:e2e:ui:web": "yarn workspace @the-dead-planet/machine-ward-ui-web test:e2e",

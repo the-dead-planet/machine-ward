@@ -1,4 +1,3 @@
-import { ComponentProps, useState } from "react";
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { livePlayground } from "../../storybook/livePlayground";
 import {
@@ -11,21 +10,6 @@ import {
 } from "@ui";
 import { FileInput } from "./FileInput";
 import { VariantGallery } from "../../storybook/VariantGallery";
-
-const InteractiveFileInput = (args: Extract<ComponentProps<typeof FileInput>, { onPurge: () => void }>) => {
-    const [fileName, setFileName] = useState(args.fileName);
-    return (
-        <FileInput
-            {...args}
-            fileName={fileName}
-            onUpload={(files) =>
-                setFileName(files.map((file) => file.name).join(", "))
-            }
-            onPurge={() => setFileName(null)}
-            onRename={fileName ? setFileName : undefined}
-        />
-    );
-};
 
 const meta = {
     title: "Forms/FileInput",

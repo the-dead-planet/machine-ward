@@ -27,13 +27,6 @@ export const ThemeSelect: FC<ThemeSelectProps> = ({
             ...option,
             label: String(option.label),
             prepend: <ThemeColors size="xs" groups={groups} />,
-            selectedPrepend: (
-                <ThemeColors
-                    groups={groups}
-                    size="xs"
-                    selected
-                />
-            ),
         };
     });
 

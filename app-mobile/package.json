@@ -25,7 +25,6 @@
         "dev:typecheck": "yarn run -T concurrently -n METRO,TSC -c green,blue \"yarn dev\" \"yarn typecheck\"",
         "dev": "react-native start",
         "dev:r": "react-native start --reset-cache",
-        "start": "yarn dev:r",
         "test": "yarn test:native",
         "test:native": "jest --runInBand",
         "typecheck": "yarn run -T tsc --noEmit --watch",

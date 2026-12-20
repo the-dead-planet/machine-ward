@@ -19,7 +19,7 @@ Use existing helpers. Keep changes focused and documentation concise; link to th
 
 ## Delegation
 
-Handle quick questions, single searches and routine checks directly. For substantial independent work, delegate once to `explore` for research or `general` for bounded implementation using `opencode.json` defaults. Give scope, goal and checks; request brief findings with file references. Reuse the child for follow-ups. Keep architectural decisions, risky changes and final verification with the primary agent.
+Handle quick questions, single searches and routine checks directly. For substantial independent work, delegate once to `explore` for research or `general` for bounded implementation using the user's configured models. Give scope, goal and checks; request brief findings with file references. Reuse the child for follow-ups. Keep architectural decisions, risky changes and final verification with the primary agent.
 
 ## Verification
 

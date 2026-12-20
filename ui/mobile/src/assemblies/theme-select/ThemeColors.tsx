@@ -13,11 +13,9 @@ const styles = StyleSheet.create({
 export const ThemeColors: FC<{
     groups: ThemeSelectColorPreview[][];
     size?: ColorBoxProps['size'];
-    selected?: boolean;
 }> = ({
     groups,
     size = DEFAULT_SIZE,
-    selected,
 }) => (
         <View
             style={styles.row}

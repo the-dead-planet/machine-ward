@@ -1,4 +1,4 @@
-import { useObservableState, useSubjectState } from "@tinker-chest";
+import { useObservableState } from "@tinker-chest";
 import { ObservedToolPanel, ToolPanelPlacement } from "../../tools-station";
 import { ButtonProps, ColorVariant, TooltipPlacement } from "@ui";
 import { useMachineWard } from "../../useMachineWard";
