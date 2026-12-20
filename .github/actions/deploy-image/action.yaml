@@ -52,17 +52,10 @@ runs:
       env:
         IMAGE: ${{ inputs.image }}
         DEPLOY_OUTPUT: ${{ steps.activate.outputs.stdout }}
-      run: |
-        set -euo pipefail
-        repository=${IMAGE%@*}
-        previous=$(grep -E '^previous=(none|sha256:[a-f0-9]{64})$' <<< "$DEPLOY_OUTPUT")
-        if [[ "$previous" != previous=none ]]; then
-          docker buildx imagetools create --prefer-index=false -t "$repository:previous" "$repository@${previous#previous=}"
-        fi
-        docker buildx imagetools create --prefer-index=false -t "$repository:latest" "$IMAGE"
+      run: bash .github/actions/deploy-image/promote.sh
 
     - name: Retain the previous container or roll back
-      if: always() && steps.activate.outcome == 'success'
+      if: always() && steps.activate.outcome != 'skipped'
       uses: appleboy/ssh-action@v1
       env:
         IMAGE: ${{ inputs.image }}

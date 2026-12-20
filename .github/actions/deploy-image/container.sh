@@ -8,10 +8,16 @@ ready() {
 }
 
 rollback() {
-    docker rm -f "$DEPLOYMENT" || true
+    candidate=$(docker ps -aq --filter "name=^/$DEPLOYMENT$") || return 1
+    if [ -n "$candidate" ]; then
+        docker stop "$candidate" || return 1
+    fi
     if [ -n "$previous" ]; then
-        docker start "$previous"
-        ready
+        docker start "$previous" || return 1
+        ready || return 1
+    fi
+    if [ -n "$candidate" ]; then
+        docker rm "$candidate"
     fi
 }
 
@@ -37,7 +43,7 @@ case "$OPERATION" in
             fi
             docker update --restart=unless-stopped "$previous"
         fi
-        trap rollback EXIT
+        trap 'rollback || echo "Rollback failed on port $PORT." >&2' EXIT
         if [ -n "$previous" ]; then
             docker stop "$previous"
         fi
@@ -48,8 +54,11 @@ case "$OPERATION" in
         trap - EXIT
         ;;
     rollback)
-        previous=$(docker inspect -f '{{index .Config.Labels "ward.previous"}}' "$DEPLOYMENT")
-        rollback
+        candidate=$(docker ps -aq --filter "name=^/$DEPLOYMENT$")
+        if [ -n "$candidate" ]; then
+            previous=$(docker inspect -f '{{index .Config.Labels "ward.previous"}}' "$candidate")
+            rollback
+        fi
         ;;
     finish)
         previous=$(docker inspect -f '{{index .Config.Labels "ward.previous"}}' "$DEPLOYMENT")
