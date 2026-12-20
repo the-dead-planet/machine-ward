@@ -169,6 +169,14 @@ Standalone Cypress commands typecheck their suite. `yarn check:web` typechecks o
 
 Storybook tests that inspect theme paints must wait for a non-empty resolved appearance variable. A mounted control can appear before theme effects initialize; comparing two unresolved colors can otherwise produce a false pass.
 
+##### Web releases and rollback
+
+The [release workflow](../.github/workflows/publish-and-deploy.yaml) runs after web validation. `v*` tags publish versioned images only. On `main`, each site deploys a candidate digest to its existing host port. The SSH host needs Docker, access to pull from GHCR, and `curl`.
+
+The host checks HTTP readiness; the application also runs Cypress against production. A failed check restores the stopped container when one exists. After verification, `latest` points to the new digest and `previous` to the prior running digest. The host retains that stopped container for rollback.
+
+Weekly and manual [registry cleanup](../.github/workflows/cleanup-images.yaml) waits for two distinct deployment tags, then deletes other versions, including old release and candidate tags. Referenced platform manifests and attestations are retained. Cleanup and publication share a queue per package.
+
 #### UI library
 
 Own UI library is created with focus on semantics, accessibility and minimalism. Reusable components should be developed without including any business logic. 

@@ -1,0 +1,58 @@
+name: Publish and deploy
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        required: true
+        type: string
+      dockerfile:
+        required: true
+        type: string
+      port:
+        required: true
+        type: string
+      production-url:
+        required: true
+        type: string
+    secrets:
+      SSH_HOST:
+        required: true
+      SSH_USER:
+        required: true
+      SSH_KEY:
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ghcr-${{ inputs.package }}
+      queue: max
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Publish validated image
+        id: image
+        uses: ./.github/actions/build-image
+        with:
+          dockerfile: ${{ inputs.dockerfile }}
+          image: ghcr.io/the-dead-planet/${{ inputs.package }}
+          cache-scope: ${{ inputs.package }}
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy and verify
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/deploy-image
+        with:
+          image: ${{ steps.image.outputs.image-reference }}
+          port: ${{ inputs.port }}
+          production-url: ${{ inputs.production-url }}
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}

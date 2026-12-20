@@ -1,5 +1,5 @@
 name: Deploy image
-description: Replace the container on a host port with a published image.
+description: Verify a digest on the deployment host before promoting it in GHCR.
 inputs:
   image:
     description: Image reference to deploy.
@@ -7,6 +7,9 @@ inputs:
   port:
     description: Host port mapped to the container's HTTP port.
     required: true
+  production-url:
+    description: Run the application Cypress suite here when provided.
+    required: false
   host:
     description: Deployment SSH host.
     required: true
@@ -19,37 +22,56 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Deploy
+    - name: Switch containers and check HTTP readiness
+      id: activate
       uses: appleboy/ssh-action@v1
       env:
         IMAGE: ${{ inputs.image }}
         PORT: ${{ inputs.port }}
+        DEPLOYMENT: ward-${{ inputs.port }}-${{ github.run_id }}-${{ github.run_attempt }}
+        RUN_NUMBER: ${{ github.run_number }}
+        OPERATION: activate
       with:
         host: ${{ inputs.host }}
         username: ${{ inputs.username }}
         key: ${{ inputs.key }}
-        envs: IMAGE,PORT
-        script: |
-          set -e
+        envs: IMAGE,PORT,DEPLOYMENT,RUN_NUMBER,OPERATION
+        capture_stdout: true
+        script_path: .github/actions/deploy-image/container.sh
 
-          echo "Pulling new image $IMAGE..."
-          docker pull "$IMAGE"
+    - name: Verify the public application
+      if: inputs.production-url != ''
+      uses: ./.github/actions/cypress-e2e
+      with:
+        base-url: ${{ inputs.production-url }}
+        artifact-name: cypress-screenshots-prod
 
-          CONTAINER_ID=$(docker ps --filter "publish=$PORT" --format "{{.ID}}")
-          echo "Current container $CONTAINER_ID"
+    - name: Promote verified digests
+      id: promote
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        DEPLOY_OUTPUT: ${{ steps.activate.outputs.stdout }}
+      run: |
+        set -euo pipefail
+        repository=${IMAGE%@*}
+        previous=$(grep -E '^previous=(none|sha256:[a-f0-9]{64})$' <<< "$DEPLOY_OUTPUT")
+        if [[ "$previous" != previous=none ]]; then
+          docker buildx imagetools create --prefer-index=false -t "$repository:previous" "$repository@${previous#previous=}"
+        fi
+        docker buildx imagetools create --prefer-index=false -t "$repository:latest" "$IMAGE"
 
-          if [ -n "$CONTAINER_ID" ]; then
-            echo "Stopping container..."
-            docker stop "$CONTAINER_ID"
-          fi
-
-          echo "Starting new container..."
-          docker run -d --restart=always -p "$PORT:8080" "$IMAGE"
-
-          if [ -n "$CONTAINER_ID" ]; then
-            echo "Removing previous container..."
-            docker rm "$CONTAINER_ID"
-          fi
-
-          echo "Pruning images..."
-          docker image prune -f
+    - name: Retain the previous container or roll back
+      if: always() && steps.activate.outcome == 'success'
+      uses: appleboy/ssh-action@v1
+      env:
+        IMAGE: ${{ inputs.image }}
+        PORT: ${{ inputs.port }}
+        DEPLOYMENT: ward-${{ inputs.port }}-${{ github.run_id }}-${{ github.run_attempt }}
+        OPERATION: ${{ steps.promote.outcome == 'success' && 'finish' || 'rollback' }}
+      with:
+        host: ${{ inputs.host }}
+        username: ${{ inputs.username }}
+        key: ${{ inputs.key }}
+        envs: IMAGE,PORT,DEPLOYMENT,OPERATION
+        script_path: .github/actions/deploy-image/container.sh
