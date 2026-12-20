@@ -74,4 +74,4 @@ The only acceptable direct `translatron.translate(settings.language, registry, .
 ## Validation
 
 - `yarn typecheck:web` — proves the enum member exists and every language has the key.
-- `yarn lint` — zero warnings policy.
+- `yarn lint:cache` — errors block; warnings are advisory.

@@ -6,7 +6,7 @@ export default defineConfig({
         specPattern: 'cypress/e2e/**/*.cy.ts',
         setupNodeEvents(on) {
             on('before:browser:launch', (browser, launchOptions) => {
-                if (browser.family === 'chromium') {
+                if (browser.family === 'chromium' && browser.isHeadless) {
                     launchOptions.args.push(
                         '--enable-webgl',
                         '--use-gl=angle',

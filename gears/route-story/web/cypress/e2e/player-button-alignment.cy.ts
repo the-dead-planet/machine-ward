@@ -400,8 +400,17 @@ describe("Route player alignment", () => {
                     expect(increase.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
                     expect(decrease.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
                 });
+                const title = controls.querySelector('[class*="footer-label"]')!;
+                expect(title.textContent?.trim()).to.equal('');
+                const titleIcon = title.querySelector('[role="img"][aria-label="Playback"]')!;
+                const titleDivider = title.querySelector('hr')!;
+                const titleIconBounds = titleIcon.getBoundingClientRect();
+                expect(titleIcon).to.be.visible;
+                expect(titleIconBounds.left - footerBounds.left).to.be.closeTo(8, 1);
+                expect(titleDivider.getBoundingClientRect().left - titleIconBounds.right).to.be.closeTo(8, 1);
+                expect(title.previousElementSibling).to.equal(dividers[0]);
+                expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
                 if (compact) {
-                    expect(footer.querySelector('[class*="footer-label"]')).to.be.null;
                     expect(controls.getBoundingClientRect().height).to.equal(24);
                     const routeRow = footer.querySelector('[class*="route-footer"]')!;
                     expect(getComputedStyle(routeRow).paddingInlineStart).to.equal('8px');
@@ -412,15 +421,6 @@ describe("Route player alignment", () => {
                     const button = routeRow.querySelector('button[aria-label="Rename"]')!.getBoundingClientRect();
                     expect(button.top + button.height / 2).to.be.closeTo(row.top + row.height / 2, 1);
                 } else {
-                    const title = footer.querySelector('[class*="footer-label"]')!;
-                    expect(title.textContent?.trim()).to.equal('');
-                    const titleIcon = title.querySelector('[role="img"][aria-label="Playback"]')!;
-                    const titleDivider = title.querySelector('hr')!;
-                    const titleIconBounds = titleIcon.getBoundingClientRect();
-                    expect(titleIconBounds.left - footerBounds.left).to.be.closeTo(8, 1);
-                    expect(titleDivider.getBoundingClientRect().left - titleIconBounds.right).to.be.closeTo(8, 1);
-                    expect(title.previousElementSibling).to.equal(dividers[0]);
-                    expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
                     expect(pacingBounds.right).to.be.below(timingBounds.left);
                     if (width < 768) {
                         const routeRow = footer.querySelector('[class*="route-footer"]')!;
@@ -458,7 +458,7 @@ describe("Route player alignment", () => {
                 expect(timingBounds.right).to.be.closeTo(footerBounds.right, 1);
                 expect(getComputedStyle(timing).paddingInlineStart).to.equal(compact ? '0px' : '2px');
                 expect(getComputedStyle(timing).paddingInlineEnd).to.equal(compact ? '0px' : '8px');
-                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(compact ? 1 : 2);
+                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(2);
                 expect(timingBounds.left).to.be.closeTo(speedFrameBounds.right, 1);
                 expect(timingBounds.top).to.be.closeTo(speedFieldBounds.top, 1);
                 expect(timingBounds.height).to.equal(24);

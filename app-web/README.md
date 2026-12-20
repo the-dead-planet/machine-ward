@@ -36,17 +36,19 @@ From [root](/) folder in the repository run:
 
 ```
 yarn build:web
-yarn start:web
+yarn preview:web
 ```
 
 ### Preview localhost on a mobile device
 
-Assure the device has USB debugging on.
+Start `yarn dev:web`. With USB debugging authorized, run in another terminal:
 
 ```
-adb devices
- adb -s <device_id> reverse tcp:3000 tcp:3000
+yarn devices:mobile
+adb -s <serial> reverse tcp:3000 tcp:3000
 ```
+
+Open `http://localhost:3000` in the phone's browser.
 
 ### Production build and deployment
 
@@ -77,20 +79,14 @@ Run `yarn test:web` from the repository root for common and web workspace unit t
 
 Write application flow tests using Cypress in `cypress/e2e/**/*.cy.ts`. Shared UI tests belong in `ui/web/cypress/e2e`; see [web checks and CI parity](../docs/CONTRIBUTING.md#web-checks-and-ci-parity).
 
-Run: 
+Using localhost from the repository root:
 
 ```
-yarn test:e2e --browser chrome
-```
-
-Using localhost:
-
-```
-yarn test:e2e:dev --browser chrome
+yarn test:e2e:web:dev --browser chrome
 ```
 
 Using current production deployment:
 
 ```
-yarn test:e2e:prod --browser chrome
+yarn test:e2e:web:prod --browser chrome
 ```

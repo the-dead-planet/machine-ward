@@ -12,6 +12,14 @@ Work in progress.
 
 ## Development
 
+### TypeScript and linting
+
+`yarn tsc --version` reports the TypeScript 7 compiler used by builds and checks. The root `@typescript/native` alias supplies `tsc`; the `typescript` alias supplies the [TypeScript 6 compatibility API](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0) until [typescript-eslint supports the new API](https://github.com/typescript-eslint/typescript-eslint/issues/10940). Use `yarn run -T` for root binaries in workspace scripts so direct runs keep the workspace's working directory.
+
+Run `yarn lint` for a full check, `yarn lint:cache` for repeated checks, or `yarn lint:fix` to apply automatic fixes. Warnings are visible but only errors block the check.
+
+`yarn typecheck:all` checks scripts, web (including Cypress), and mobile. `yarn check:all` adds lint and all unit tests. Neither starts servers, runs browser or device tests, or builds Android.
+
 ### Languages and frameworks of choice
 
 #### Web frontend
@@ -131,7 +139,13 @@ Follow [test ownership and value rules](.agents/rules/testing.mdc) when adding o
 
 `yarn test:all` runs common tests once, then the web and mobile platform suites. Each standalone `yarn test:web` or `yarn test:mobile` still includes common tests. Mobile Jest is not device E2E coverage; CI runs mobile platform suites and a separate Android instrumentation job.
 
-`yarn test:ui:mobile` runs the UI workspace's Mocha unit tests and native Jest component tests. For a focused native suite, use `yarn workspace @the-dead-planet/machine-ward-ui-mobile test:native --runTestsByPath __tests__/forms/Fieldset.test.tsx`. Both `yarn typecheck:mobile` (watch) and `yarn typecheck:mobile:once` cover the app and UI workspace, including native tests.
+`yarn test:ui:mobile` runs the UI workspace's Mocha unit tests and native Jest component tests. For a focused native suite, use `yarn workspace @the-dead-planet/machine-ward-ui-mobile test:native --runTestsByPath __tests__/forms/Fieldset.test.tsx`.
+
+`yarn typecheck:mobile` watches the app and UI. `yarn typecheck:mobile:once` checks those plus apparatus and every mobile gear. `yarn check:mobile` adds common and mobile unit tests.
+
+##### CI change detection
+
+Both workflows use [the same path rules](../.github/actions/detect-changes/action.yaml). Documentation-only changes skip builds and tests. Web and mobile changes run their platform checks, plus repository lint and script checks. Shared or unknown paths, release tags and unavailable comparison bases run both platforms. A move across platforms counts for both.
 
 ##### Web checks and CI parity
 
@@ -148,12 +162,20 @@ Run commands from the workspace root. With the application on port 3000 and Stor
 Start `yarn dev:web` and `yarn dev:ui:web` in separate terminals for `yarn check:web`. To reproduce a CI failure, stop the relevant dev server and serve the same bundle as that job:
 
 - Application: `yarn build:web`, then `yarn preview:web`.
-- Route Story: `yarn workspace @the-dead-planet/machine-ward-app-web exec rspack --mode development --config rspack.config.development.ts`, then `yarn preview:web`. The development build includes debug recording controls.
+- Route Story: `yarn build:web:dev`, then `yarn preview:web`. The development build includes debug recording controls.
 - UI: `yarn build:ui:web`, then `yarn preview:ui:web`.
 
-Each Cypress runner typechecks its own suite before execution. Keep Cypress globals isolated in each workspace's `cypress/tsconfig.json`; do not add them to application or UI source TypeScript configs. CI runs every discovered spec. Use a focused `--spec` for debugging, not as the final pre-PR check: app layout changes can also break gear specs.
+Standalone Cypress commands typecheck their suite. `yarn check:web` typechecks once, then uses `yarn test:e2e:local` for browser execution only. CI also typechecks once and shares one Storybook build between Chrome and Firefox. `yarn test:e2e:web:prod` targets the live deployment. Keep Cypress globals isolated in each workspace's `cypress/tsconfig.json`. Use a focused `--spec` for debugging, not as the final pre-PR check: app layout changes can also break gear specs.
 
 Storybook tests that inspect theme paints must wait for a non-empty resolved appearance variable. A mounted control can appear before theme effects initialize; comparing two unresolved colors can otherwise produce a false pass.
+
+##### Web releases and rollback
+
+The [release workflow](../.github/workflows/publish-and-deploy.yaml) runs after web validation. `v*` tags publish versioned images only. On `main`, each site deploys a candidate digest to its existing host port. The SSH host needs Docker, access to pull from GHCR, and `curl`.
+
+The host checks HTTP readiness; the application also runs Cypress against production. A failed check restores the stopped container when one exists. After verification, `latest` points to the new digest and `previous` to the prior running digest. The host retains that stopped container for rollback.
+
+Weekly and manual [registry cleanup](../.github/workflows/cleanup-images.yaml) waits for two distinct deployment tags, then deletes other versions, including old release and candidate tags. Referenced platform manifests and attestations are retained. Cleanup and publication share a queue per package.
 
 #### UI library
 

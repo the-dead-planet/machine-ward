@@ -24,15 +24,15 @@ Name files after their components. Tiny private helpers may stay with their only
 Keep platform stories current. Public reusable components need `Playground with Live code editor` and `Gallery`; infer `argTypes` except non-inferable controls/mappings.
 Use `livePlayground` for a single component and show editable prop assignments that follow Controls by default. Write composed live examples as checked `.example.tsx` files and load them with `?raw` rather than embedding source strings in stories.
 
-Use shared gallery primitives for color/variant/size coverage, showing one selected size rather than looping over sizes. Add sections only for other dimensions, such as shape or orientation.
-
-All component Gallery stories must compose the platform's shared gallery primitives for color, variant, and size coverage instead of building a parallel matrix. Show one selected size at a time; never loop over sizes. Compose separate sections only for dimensions the shared gallery does not cover, such as shape or orientation.
+Use the platform's shared Gallery primitives for color, variant and size. Show one selected size, never a size loop. Add sections only for other dimensions such as shape or orientation.
 
 Reserve final layout dimensions before optional or asynchronous content appears; toggling content must not move surrounding UI.
 
 Buttons use square corners by default. Circle and hexagon buttons are icon-only and require an accessible label.
 
 ### Web
+- Storybook lives only in `ui/web`. Use `.agents/skills/storybook` for stories and shared changes affecting them, not mobile-only or app-only work. Use `component-docs` for existing components, `write-stories` for story edits and `ui-review` when asked to show stories. Read source when docs are incomplete.
+- Run Storybook CLI commands from the root via `yarn workspace @the-dead-planet/machine-ward-ui-web exec storybook <command>`, including commands printed by skills. Verify with Cypress against `yarn dev:ui:web` on port 6006; do not add a Vitest story runner.
 - Web recording captures only the MapLibre canvas. Visuals intended for recordings must render inside it; DOM overlays and separate canvases are not captured unless explicitly composited.
 - Apps and gears must use components from `@web-ui` when an appropriate component exists.
 - Inside `@web-ui`, use native semantic elements (`<hr>`, `<button>`, `<nav>`, `<label>`, etc.) instead of generic `<div>` elements.

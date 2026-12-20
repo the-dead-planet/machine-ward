@@ -49,7 +49,7 @@ export const LineStyleGroup: FC<Props> = ({
     const variantOptions: DropdownOption<'solid' | 'dashed'>[] = [
         { label: solidLabel, value: 'solid' as const },
         { label: dashedLabel, value: 'dashed' as const },
-    ].filter((option) => option.label != null);
+    ].filter((option) => option.label !== null && option.label !== undefined);
 
     const colorTransitionDisabled = showColorTransition && (!style.showRouteLine || style.lineStyle === 'dashed');
 

@@ -1,0 +1,47 @@
+name: Detect affected platforms
+description: Select checks from the complete change, including deleted and renamed paths.
+outputs:
+  web:
+    description: Run web checks
+    value: ${{ steps.paths.outputs.web }}
+  mobile:
+    description: Run mobile checks
+    value: ${{ steps.paths.outputs.mobile }}
+runs:
+  using: composite
+  steps:
+    - id: paths
+      shell: bash
+      env:
+        BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      run: |
+        set -euo pipefail
+        web=false
+        mobile=false
+        paths="$RUNNER_TEMP/changed-paths"
+        # A shallow checkout can lack the base of a multi-commit push.
+        if [[ "$GITHUB_REF" == refs/tags/* || -z "$BASE" ]] ||
+           ! git diff --no-renames --name-only -z "$BASE" HEAD -- > "$paths"; then
+          web=true
+          mobile=true
+        else
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              *.md|docs/agents/rules/*.mdc) continue ;;
+              app-web/*|ui/web/*|apparatus/web/*|tsconfig.web.json|tsconfig.cypress.json|gears/tsconfig.gears.web.json|docs/assets/*) web=true ;;
+              app-mobile/*|ui/mobile/*|apparatus/mobile/*|tsconfig.mobile.json|gears/tsconfig.gears.mobile.json) mobile=true ;;
+              *)
+                if [[ "$file" =~ ^gears/[^/]+/web/ ]]; then
+                  web=true
+                elif [[ "$file" =~ ^gears/[^/]+/mobile/ ]]; then
+                  mobile=true
+                else
+                  web=true
+                  mobile=true
+                fi ;;
+            esac
+            if $web && $mobile; then break; fi
+          done < "$paths"
+        fi
+        echo "web=$web" >> "$GITHUB_OUTPUT"
+        echo "mobile=$mobile" >> "$GITHUB_OUTPUT"

@@ -7,12 +7,26 @@ on:
     tags:
       - v*
   pull_request:
-env:
-  IMAGE_NAME: machine-ward
-  STORYBOOK_IMAGE_NAME: machine-ward-storybook
-  IMAGE_REGISTRY: ghcr.io/the-dead-planet
 jobs:
+  changes:
+    name: Detect web changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      web: ${{ steps.changes.outputs.web }}
+      mobile: ${{ steps.changes.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          sparse-checkout: .github/actions/detect-changes
+      - id: changes
+        uses: ./.github/actions/detect-changes
+
   test:
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.workflow }}-test-${{ github.event.pull_request.number || github.run_id }}
@@ -22,16 +36,30 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Test deployment rollback
+        if: needs.changes.outputs.web == 'true'
+        run: bash .github/actions/deploy-image/test.sh
+
       - name: Setup dependencies
         uses: ./.github/actions/setup-yarn
 
-      - name: Typecheck sources and both Cypress suites
+      - name: Lint all workspaces
+        run: yarn lint
+
+      - name: Typecheck repository scripts
+        run: yarn typecheck:scripts
+
+      - name: Typecheck sources and Cypress suites
+        if: needs.changes.outputs.web == 'true'
         run: yarn typecheck:web
 
       - name: Run unit tests
+        if: needs.changes.outputs.web == 'true'
         run: yarn test:web
 
   test-e2e:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     concurrency:
       group: ${{ github.workflow }}-test-e2e-${{ github.event.pull_request.number || github.run_id }}
@@ -46,10 +74,12 @@ jobs:
       - name: Cypress E2E tests
         uses: ./.github/actions/cypress-e2e
         with:
-          build: yarn build
+          build: yarn bundle
           start: yarn preview
 
   test-e2e-route-story:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
@@ -64,11 +94,33 @@ jobs:
         uses: ./.github/actions/cypress-e2e
         with:
           working-directory: gears/route-story/web
-          build: yarn workspace @the-dead-planet/machine-ward-app-web exec rspack --mode development --config rspack.config.development.ts
+          build: yarn build:web:dev
           start: yarn preview:web
           artifact-name: cypress-route-story
 
+  build-storybook:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    concurrency:
+      group: ${{ github.workflow }}-storybook-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      - run: yarn build:ui:web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          path: ui/web/storybook-static
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
   test-e2e-ui:
+    needs: build-storybook
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -84,106 +136,45 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+          path: ui/web/storybook-static
+
       - name: Cypress UI tests
         uses: ./.github/actions/cypress-e2e
         with:
           working-directory: ui/web
-          build: yarn build-storybook
           start: yarn preview
           base-url: http://localhost:6006
           browser: ${{ matrix.browser }}
           artifact-name: cypress-ui-${{ matrix.browser }}
 
-  build-and-push:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
-    outputs:
-      image-reference: ${{ steps.image.outputs.image-reference }}
+  publish:
+    needs: [changes, test, test-e2e, test-e2e-route-story, test-e2e-ui]
+    if: needs.changes.outputs.web == 'true' && github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: machine-ward
+            dockerfile: app-web/Dockerfile
+            port: '8084'
+            production-url: https://gauge.spookydoodle.com
+          - package: machine-ward-storybook
+            dockerfile: ui/web/Dockerfile
+            port: '8086'
+            production-url: ''
     permissions:
       packages: write
       contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Build and publish image
-        id: image
-        uses: ./.github/actions/build-image
-        with:
-          dockerfile: app-web/Dockerfile
-          image: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
-          cache-scope: web-app
-          registry-token: ${{ secrets.GITHUB_TOKEN }}
-
-  deploy:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    needs: [build-and-push, test, test-e2e, test-e2e-route-story, test-e2e-ui]
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Deploy
-        uses: ./.github/actions/deploy-image
-        with:
-          image: ${{ needs.build-and-push.outputs.image-reference }}
-          port: '8084'
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-
-  storybook-build-and-push:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
-    outputs:
-      image-reference: ${{ steps.image.outputs.image-reference }}
-    permissions:
-      packages: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Build and publish image
-        id: image
-        uses: ./.github/actions/build-image
-        with:
-          dockerfile: ui/web/Dockerfile
-          image: ${{ env.IMAGE_REGISTRY }}/${{ env.STORYBOOK_IMAGE_NAME }}
-          cache-scope: storybook
-          registry-token: ${{ secrets.GITHUB_TOKEN }}
-
-  storybook-deploy:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    needs: [storybook-build-and-push, test, test-e2e, test-e2e-route-story, test-e2e-ui]
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Deploy
-        uses: ./.github/actions/deploy-image
-        with:
-          image: ${{ needs.storybook-build-and-push.outputs.image-reference }}
-          port: '8086'
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-
-  test-e2e-prod:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    needs: deploy
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Cypress E2E tests (production)
-        uses: ./.github/actions/cypress-e2e
-        with:
-          browser: chrome
-          base-url: https://gauge.spookydoodle.com
-          artifact-name: cypress-screenshots-prod
+    uses: ./.github/workflows/publish-and-deploy.yaml
+    with:
+      package: ${{ matrix.package }}
+      dockerfile: ${{ matrix.dockerfile }}
+      port: ${{ matrix.port }}
+      production-url: ${{ matrix.production-url }}
+    secrets:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_KEY: ${{ secrets.SSH_KEY }}

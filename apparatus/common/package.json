@@ -5,9 +5,9 @@
     "main": "src/index.ts",
     "react-native": "src/index.ts",
     "scripts": {
-        "build": "tsc -b",
-        "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings -1",
-        "test": "mocha"
+        "build": "yarn run -T tsc -b",
+        "lint": "yarn run -T eslint .",
+        "test": "yarn run -T mocha"
     },
     "dependencies": {
         "@the-dead-planet/machine-ward-tinker-chest": "*",

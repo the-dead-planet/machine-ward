@@ -16,24 +16,27 @@ inputs:
   browser:
     description: Browser used to run Cypress tests.
     default: chrome
-  command:
-    description: Optional custom Cypress command, such as concurrent browser runs.
-    required: false
   artifact-name:
     description: Name of the uploaded Cypress screenshots artifact.
     default: cypress-screenshots
 runs:
   using: composite
   steps:
+    - name: Setup dependencies
+      uses: ./.github/actions/setup-yarn
+
+    - name: Resolve installed Cypress version
+      id: cypress
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: node -p "'version=' + require('cypress/package.json').version" >> "$GITHUB_OUTPUT"
+
     - name: Restore Cypress binary cache
       id: cache-cypress
       uses: actions/cache@v6
       with:
-        path: ~/.cache/Cypress
-        key: cypress-binary-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-
-    - name: Setup dependencies
-      uses: ./.github/actions/setup-yarn
+        path: ~/.cache/Cypress/${{ steps.cypress.outputs.version }}
+        key: cypress-binary-${{ runner.os }}-${{ runner.arch }}-${{ steps.cypress.outputs.version }}
 
     - name: Install Cypress binary
       if: steps.cache-cypress.outputs.cache-hit != 'true'
@@ -49,18 +52,13 @@ runs:
         build: ${{ inputs.build }}
         start: ${{ inputs.start }}
         wait-on: ${{ inputs.base-url }}
-        command: ${{ inputs.command || format('yarn test:e2e --browser {0} --config baseUrl={1}', inputs.browser, inputs.base-url) }}
+        command: yarn test:e2e:browser --browser ${{ inputs.browser }} --config baseUrl=${{ inputs.base-url }}
 
     - name: Upload Cypress screenshots
-      if: always()
+      if: failure()
       uses: actions/upload-artifact@v7
       with:
         name: ${{ inputs.artifact-name }}
         path: ${{ inputs.working-directory }}/cypress/screenshots/
+        if-no-files-found: ignore
         retention-days: 7
-
-    - name: Print artifact URL
-      if: always()
-      shell: bash
-      run: |
-        echo "Screenshots: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}#artifacts"

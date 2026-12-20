@@ -11,6 +11,7 @@ module.exports = [
     {
         ignores: [
             "**/dist/**",
+            "**/storybook-static/**",
             "**/build/**",
             "**/node_modules/**",
             "**/android/**",

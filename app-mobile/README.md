@@ -54,25 +54,27 @@ From the [root](/) folder in the repository run:
 yarn dev:mobile
 ```
 
-Leave Metro running while using the debug app or running instrumentation tests. This command does not build, install, or start an emulator.
+Leave Metro running while using the debug app or running instrumentation tests. This command does not build, install, or start an emulator. Run these commands from the repository root:
 
-With a device connected or emulator running, build and install the debug app without clearing its data:
+| Command | Purpose |
+| --- | --- |
+| `yarn dev:mobile:r` | Start Metro with its cache reset. |
+| `yarn dev:mobile:check` | Start Metro and the app's TypeScript watcher. |
+| `yarn devices:mobile` | List Android devices and their serials. |
+| `yarn install:mobile` | Build and install debug on all connected devices. |
+| `yarn install:mobile:device <serial>` | Build and install debug on one device without launching or clearing data. |
+| `yarn run:mobile:device <serial>` | Build, install, reverse the Metro port, and launch on one device. |
+| `yarn run:mobile` | Build, install, and launch with the React Native CLI's default device selection. |
+| `yarn reverse:mobile <serial>` | Reverse port 8081 for Metro on one device. |
+| `yarn logs:mobile <serial>` | Show React Native logcat output for one device. |
+| `yarn doctor:mobile` | Check the React Native development environment. |
+| `yarn build:mobile:debug` | Build the debug APK without installing it. |
+| `yarn build:mobile:release` | Build the release APK without installing it. |
+| `yarn clean:mobile` | Clean Android Gradle build outputs. |
+| `yarn typecheck:mobile` | Run mobile TypeScript checks in watch mode. |
+| `yarn check:mobile` | Check all mobile workspaces and run common and mobile unit tests. |
 
-```sh
-yarn install:mobile
-```
-
-To restart metro server and clear cache
-
-```
-yarn dev:mobile:r
-```
-
-To run type check in watch mode:
-
-```
-yarn typecheck:mobile
-```
+After updating React Native or native dependencies, run `yarn install` and rebuild on the target device. Resetting Metro alone only refreshes JavaScript.
 
 ## Tests
 
@@ -95,6 +97,8 @@ Gradle builds and installs the app and test APKs automatically on connected devi
 | Missing `jlink.exe` under a VS Code extension | Use a full Temurin JDK, not VS Code's bundled runtime. Set VS Code user settings `java.import.gradle.java.home` and `java.jdt.ls.java.home` to your JDK 25 directory. Keep daemon criteria restricted to Adoptium. Restart editors and stop old daemons with `yarn gradle:stop` from the repository root. |
 | JDK detection still selects the wrong installation | Create `%USERPROFILE%\.gradle\gradle.properties` if absent. Set `org.gradle.java.installations.auto-detect=false` and `org.gradle.java.installations.paths` to comma-separated full JDK 25 and 17 directories, using forward slashes. These machine-specific paths do not belong in the repository. |
 | No connected devices / device offline | Start the emulator and wait for its home screen. Check `adb devices` for status `device`; use Device Manager's **Cold Boot Now** if it remains offline. |
+| USB device `unauthorized` | Unlock the phone and accept **Allow USB debugging** for this computer. Reconnect USB if needed. Retry when `yarn devices:mobile` shows `device`. |
+| Map labels flash bright colors or photos flash white during playback or zoom on Android Emulator | Check `adb shell dumpsys SurfaceFlinger` for `SwiftShader` on the `GLES:` line. If present, stop the emulator, edit the virtual device in Device Manager, set **Graphics** to **Hardware**, then use **Cold Boot Now**. |
 | `INSTALL_FAILED_INSUFFICIENT_STORAGE` | Free space inside the emulator. Alternatively stop it and choose **Wipe Data**, which deletes all its apps and data. |
 | Could not load test results | Inspect the named XML file for the underlying installation/device error. |
 
@@ -102,4 +106,4 @@ See [testing conventions](../docs/agents/rules/testing.mdc) and [native gear int
 
 ### CI
 
-Android CI caches Gradle dependencies/task outputs and native C++ compilation, then builds both debug APKs before starting the emulator. The first run fills those caches; later runs report Gradle cache use and CCache statistics. Native test reports are uploaded even when assertions fail. Emulator snapshots and whole Android SDK directories are deliberately not cached.
+Android CI builds both debug APKs before running instrumentation. PRs reuse Gradle and C++ caches without saving them. `main` creates a clean emulator snapshot per runner image before installing the app; PRs without a matching snapshot cold-boot once. Native test reports are uploaded even when assertions fail.

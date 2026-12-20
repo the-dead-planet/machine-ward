@@ -151,17 +151,17 @@ More info in web app's [README](/app-web/README.md).
 
 Set up android environment following https://reactnative.dev/docs/set-up-your-environment
 
-To start metro service or start with clear cache:
+Start Metro (use `yarn dev:mobile:r` to reset its cache):
 
 ```
 yarn dev:mobile
-yarn dev:mobile:r 
 ```
 
-To run on the development device (emulator or connected real device):
+In a second terminal, select an emulator or USB device and launch the debug app:
 
 ```
-yarn dev:mobile
+yarn devices:mobile
+yarn run:mobile:device <serial>
 ```
 
 To run type check in watch mode:
@@ -170,7 +170,7 @@ To run type check in watch mode:
 yarn typecheck:mobile
 ```
 
-More info in mobile app's [README](/app-mobile/app/README.md).
+More info in mobile app's [README](/app-mobile/README.md).
 
 ## Generating
 

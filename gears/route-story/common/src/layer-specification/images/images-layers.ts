@@ -1,5 +1,5 @@
 import { FeatureStateProps } from "@apparatus";
-import { DRAGGED_IMAGE_ID, IMAGE_PROPERTY, IMAGE_THUMBNAIL_PROPERTY, ImageGroupPagination } from "./images-sources";
+import { DRAGGED_IMAGE_ID, IMAGE_PROPERTY, IMAGE_THUMBNAIL_PROPERTY } from "./images-sources";
 import {
     getImageIconSize,
     FULL_SIZE_IMAGE_SIZE,

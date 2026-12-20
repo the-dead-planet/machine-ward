@@ -12,6 +12,9 @@ permissions:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ghcr-${{ matrix.package }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:
@@ -20,7 +23,13 @@ jobs:
           - machine-ward-storybook
 
     steps:
-      - name: Delete old versions
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Keep the current and previous deployments
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: the-dead-planet
@@ -29,11 +38,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
-          CUTOFF=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
-
-          echo "Cleaning up package: $PACKAGE"
-          echo "Cutoff date: $CUTOFF"
 
           # Determine whether the package is organization- or
           # repository-scoped. Only fall back when the endpoint
@@ -68,21 +72,26 @@ jobs:
             exit 1
           fi
 
-          echo "Using endpoint: $ENDPOINT"
+          gh api --paginate "$ENDPOINT?per_page=100" | jq -s 'add' > versions.json
+          jq -r '.[] | select(any(.metadata.container.tags[]?; . == "latest" or . == "previous")) | .name' \
+            versions.json | sort -u > deployments.txt
+          if [[ $(wc -l < deployments.txt) -ne 2 ]] || grep -qvE '^sha256:[a-f0-9]{64}$' deployments.txt; then
+            echo "Waiting for two distinct verified deployments of $PACKAGE."
+            exit 0
+          fi
 
-          gh api --paginate "$ENDPOINT?per_page=100" \
-            | jq -s -r --arg cutoff "$CUTOFF" '
-                add
-                | sort_by(.created_at)
-                | reverse
-                | .[3:]
-                | .[]
-                | select(
-                    .created_at < $cutoff
-                    and ((.metadata.container.tags // []) | index("latest") | not)
-                  )
-                | .id
-              ' \
+          # GHCR lists platform manifests and attestations as separate untagged versions.
+          cp deployments.txt keep.txt
+          while read -r digest; do
+            docker buildx imagetools inspect --raw "ghcr.io/$OWNER/$PACKAGE@$digest" > manifest.json
+            jq -e '.schemaVersion == 2 and (has("manifests") or has("layers"))' manifest.json > /dev/null
+            jq -r '.manifests[]?.digest' manifest.json >> keep.txt
+          done < deployments.txt
+
+          jq -r --rawfile keep keep.txt '
+              ($keep | split("\n")) as $protected
+              | .[] | select(.name as $digest | $protected | index($digest) == null) | .id
+            ' versions.json \
             | while read -r id; do
                 [[ -n "$id" ]] || continue
 

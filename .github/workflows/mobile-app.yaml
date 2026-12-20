@@ -9,7 +9,24 @@ on:
   pull_request:
 
 jobs:
+  changes:
+    name: Detect mobile changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mobile: ${{ steps.changes.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          sparse-checkout: .github/actions/detect-changes
+      - id: changes
+        uses: ./.github/actions/detect-changes
+
   typecheck-mobile:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.workflow }}-typecheck-mobile-${{ github.event.pull_request.number || github.run_id }}
@@ -22,26 +39,15 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-yarn
 
-      - name: Typecheck app and shared mobile UI
+      - name: Typecheck all mobile workspaces
         run: yarn typecheck:mobile:once
-
-      - name: Typecheck native apparatus tests
-        run: yarn exec tsc --noEmit -p apparatus/mobile
-
-      - name: Typecheck gear mobile packages
-        run: |
-          for dir in gears/*/mobile; do
-            if [ -d "$dir" ]; then
-              echo "Typechecking $dir..."
-              yarn exec tsc --noEmit -p "$dir"
-            fi
-          done
-        shell: bash
 
       - name: Run mobile platform tests
         run: yarn test:mobile:platform
 
   android-instrumentation:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -69,13 +75,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
-          cache-read-only: false
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Cache native C++ compilation
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: ${{ runner.os }}-android-x86_64
           max-size: 1G
+          save: ${{ github.event_name != 'pull_request' }}
 
       - name: Accept Android SDK licenses
         run: |
@@ -88,15 +95,48 @@ jobs:
       - name: Enable hardware acceleration
         run: sudo chmod 666 /dev/kvm
 
+      - name: Identify runner image for snapshot compatibility
+        id: runner-image
+        run: echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: Restore emulator snapshot
+        id: avd-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.android/avd
+          key: avd-api35-x86_64-${{ steps.runner-image.outputs.version }}-v1
+
+      - name: Create clean emulator snapshot
+        if: github.ref == 'refs/heads/main' && steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Generated clean emulator snapshot."
+
+      - name: Save emulator snapshot
+        if: github.ref == 'refs/heads/main' && steps.avd-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.android/avd
+          key: ${{ steps.avd-cache.outputs.cache-primary-key }}
+
       - name: Start Metro for the debug test activity
-        working-directory: app-mobile
-        run: yarn start > "$RUNNER_TEMP/metro.log" 2>&1 &
+        run: |
+          yarn dev:mobile > "$RUNNER_TEMP/metro.log" 2>&1 &
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 --max-time 5 http://localhost:8081/status |
+            grep -q 'packager-status:running' || { tail -n 20 "$RUNNER_TEMP/metro.log"; exit 1; }
 
       - name: Run native gear instrumentation
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
             adb reverse tcp:8081 tcp:8081
