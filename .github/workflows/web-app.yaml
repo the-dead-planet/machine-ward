@@ -12,7 +12,25 @@ env:
   STORYBOOK_IMAGE_NAME: machine-ward-storybook
   IMAGE_REGISTRY: ghcr.io/the-dead-planet
 jobs:
+  changes:
+    name: Detect web changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      web: ${{ steps.changes.outputs.web }}
+      mobile: ${{ steps.changes.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          sparse-checkout: .github/actions/detect-changes
+      - id: changes
+        uses: ./.github/actions/detect-changes
+
   test:
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.workflow }}-test-${{ github.event.pull_request.number || github.run_id }}
@@ -32,12 +50,16 @@ jobs:
         run: yarn typecheck:scripts
 
       - name: Typecheck sources and Cypress suites
+        if: needs.changes.outputs.web == 'true'
         run: yarn typecheck:web
 
       - name: Run unit tests
+        if: needs.changes.outputs.web == 'true'
         run: yarn test:web
 
   test-e2e:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     concurrency:
       group: ${{ github.workflow }}-test-e2e-${{ github.event.pull_request.number || github.run_id }}
@@ -52,10 +74,12 @@ jobs:
       - name: Cypress E2E tests
         uses: ./.github/actions/cypress-e2e
         with:
-          build: yarn build
+          build: yarn bundle
           start: yarn preview
 
   test-e2e-route-story:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
@@ -70,11 +94,33 @@ jobs:
         uses: ./.github/actions/cypress-e2e
         with:
           working-directory: gears/route-story/web
-          build: yarn workspace @the-dead-planet/machine-ward-app-web exec rspack --mode development --config rspack.config.development.ts
+          build: yarn build:web:dev
           start: yarn preview:web
           artifact-name: cypress-route-story
 
+  build-storybook:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    concurrency:
+      group: ${{ github.workflow }}-storybook-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-yarn
+      - run: yarn build:ui:web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          path: ui/web/storybook-static
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
   test-e2e-ui:
+    needs: build-storybook
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -90,11 +136,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+          path: ui/web/storybook-static
+
       - name: Cypress UI tests
         uses: ./.github/actions/cypress-e2e
         with:
           working-directory: ui/web
-          build: yarn build-storybook
           start: yarn preview
           base-url: http://localhost:6006
           browser: ${{ matrix.browser }}
@@ -102,7 +152,8 @@ jobs:
 
   build-and-push:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: changes
+    if: needs.changes.outputs.web == 'true' && github.event_name == 'push'
     outputs:
       image-reference: ${{ steps.image.outputs.image-reference }}
     permissions:
@@ -140,7 +191,8 @@ jobs:
 
   storybook-build-and-push:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: changes
+    if: needs.changes.outputs.web == 'true' && github.event_name == 'push'
     outputs:
       image-reference: ${{ steps.image.outputs.image-reference }}
     permissions:

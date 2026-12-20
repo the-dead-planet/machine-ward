@@ -105,4 +105,4 @@ See [testing conventions](../docs/agents/rules/testing.mdc) and [native gear int
 
 ### CI
 
-Android CI caches Gradle dependencies/task outputs and native C++ compilation, then builds both debug APKs before starting the emulator. The first run fills those caches; later runs report Gradle cache use and CCache statistics. Native test reports are uploaded even when assertions fail. Emulator snapshots and whole Android SDK directories are deliberately not cached.
+Android CI builds both debug APKs before running instrumentation. PRs reuse Gradle and C++ caches without saving them. `main` creates a clean emulator snapshot per runner image before installing the app; PRs without a matching snapshot cold-boot once. Native test reports are uploaded even when assertions fail.

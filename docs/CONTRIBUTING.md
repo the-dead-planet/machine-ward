@@ -143,6 +143,10 @@ Follow [test ownership and value rules](.agents/rules/testing.mdc) when adding o
 
 `yarn typecheck:mobile` watches the app and UI. `yarn typecheck:mobile:once` checks those plus apparatus and every mobile gear. `yarn check:mobile` adds common and mobile unit tests.
 
+##### CI change detection
+
+Both workflows use [the same path rules](../.github/actions/detect-changes/action.yaml). Documentation-only changes skip builds and tests. Web and mobile changes run their platform checks, plus repository lint and script checks. Shared or unknown paths, release tags and unavailable comparison bases run both platforms. A move across platforms counts for both.
+
 ##### Web checks and CI parity
 
 Run commands from the workspace root. With the application on port 3000 and Storybook on port 6006, `yarn check:web` runs the source/type checks, unit tests, application and Route Story Chrome tests, and UI Chrome/Firefox tests. `yarn test:web` runs unit tests only.
@@ -161,7 +165,7 @@ Start `yarn dev:web` and `yarn dev:ui:web` in separate terminals for `yarn check
 - Route Story: `yarn build:web:dev`, then `yarn preview:web`. The development build includes debug recording controls.
 - UI: `yarn build:ui:web`, then `yarn preview:ui:web`.
 
-Standalone Cypress commands typecheck their suite. `yarn check:web` typechecks once, then uses `yarn test:e2e:local` for browser execution only. `yarn test:e2e:web:prod` targets the live deployment. Keep Cypress globals isolated in each workspace's `cypress/tsconfig.json`. Use a focused `--spec` for debugging, not as the final pre-PR check: app layout changes can also break gear specs.
+Standalone Cypress commands typecheck their suite. `yarn check:web` typechecks once, then uses `yarn test:e2e:local` for browser execution only. CI also typechecks once and shares one Storybook build between Chrome and Firefox. `yarn test:e2e:web:prod` targets the live deployment. Keep Cypress globals isolated in each workspace's `cypress/tsconfig.json`. Use a focused `--spec` for debugging, not as the final pre-PR check: app layout changes can also break gear specs.
 
 Storybook tests that inspect theme paints must wait for a non-empty resolved appearance variable. A mounted control can appear before theme effects initialize; comparing two unresolved colors can otherwise produce a false pass.
 
