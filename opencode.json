@@ -1,6 +1,14 @@
 {
     "$schema": "https://opencode.ai/config.json",
     "model": "opencode/deepseek-v4-flash",
+    "agents": {
+        "explore": {
+            "model": "openai/gpt-6-luna"
+        },
+        "general": {
+            "model": "openai/gpt-6.1-terra"
+        }
+    },
     "instructions": [
         "docs/agents/rules/*.mdc"
     ],

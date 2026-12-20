@@ -75,8 +75,12 @@ Keep documentation concise and scannable: one authoritative home per rule, links
 
 - Use `yarn lint:cache` for local lint checks, or `yarn lint` after changing lint rules, plugins or dependencies.
 - Before calling a web PR ready, run every affected browser suite without a `--spec` filter. Shared app layout changes affect both the app and gear suites; see [CI build modes](docs/CONTRIBUTING.md#web-checks-and-ci-parity) when reproducing failures.
-- Use subagents only for high-risk or explicitly requested reviews. Report discoveries, blockers, and major phase changes; stop when the task and checks are complete.
+- Report discoveries, blockers, and major phase changes; stop when the task and checks are complete.
 - Follow the VS Code formatting guidance in [the code style rules](docs/agents/rules/code-style.mdc); avoid reformatting untouched lines.
+
+## Delegation
+
+Handle quick questions, single searches, and routine checks directly. When a self-contained task would otherwise require substantial context, delegate it once to `explore` for read-only investigation or `general` for bounded implementation. Use the models in `opencode.json`. Give the goal, scope and checks; request a brief result with file references, not logs. Reuse the same child for follow-ups. Keep architectural decisions, risky changes and final verification with the primary agent.
 
 ## Other
 
