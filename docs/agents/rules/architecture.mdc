@@ -25,6 +25,14 @@ Higher-numbered layers may import lower-numbered layers, never the reverse. Plat
 
 Use package aliases across workspaces and relative imports within a workspace.
 
+Gears implement `Gear` from `@the-dead-planet/machine-ward-apparatus-common`. 
+Each has `web/`, `mobile/`, or both; `common/` is optional. 
+Scaffold with `yarn generate:gear <name>` and add dependencies with `yarn add:gear <name> <platform> <pkg>`.
+
+Use `useWebMachineWard()` from `@web-apparatus` in web apps and gears, `useMobileMachineWard()` from `@mobile-apparatus` in mobile apps and gears, and only `useMachineWard()` in `apparatus/common`.
+
+For native autolinking, put native mobile dependencies in `app-mobile` runtime dependencies and in both peer and dev dependencies of every other importing workspace.
+
 Keep reusable logic and state in the lowest package that owns them. 
 Share code only when behavior is genuinely platform-neutral; duplicate it rather than create an incorrect abstraction. 
 Keep apps focused on composition, wiring, and platform concerns.
