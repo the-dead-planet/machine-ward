@@ -217,7 +217,7 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
         <div
             ref={setContainerRef}
             className={classNames(styles["container"], {
-                [styles["blinking"]]: blinkingState!!,
+                [styles["blinking"]]: Boolean(blinkingState),
             })}
             style={{
                 '--blink-border-color': `var(--color-${blinkingState?.color || 'glitch'})`

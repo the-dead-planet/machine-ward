@@ -60,6 +60,8 @@
         "generate:gear": "yarn tsx ./scripts/app/generate-gear.ts",
         "add:gear": "yarn tsx ./scripts/app/add-to-gear.ts",
         "icons": "yarn tsx ./ui/common/src/design-system/icons/svg/noun-project/process-icons.ts",
+        "typecheck:scripts": "tsc --noEmit -p scripts",
+        "agent:check": "log=$(node scripts/app/check-log.mts \"$@\") && echo \"$0 log: $log\" && (\"$@\" 2>&1) > \"$log\"",
         "lint": "eslint . --no-warn-ignored",
         "lint:fix": "yarn lint --fix",
         "lint:cache": "yarn lint --cache --cache-strategy content"

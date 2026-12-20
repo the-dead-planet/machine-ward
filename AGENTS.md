@@ -23,7 +23,8 @@ The workspace root is `/`; `package.json` and Yarn commands live there.
 | `yarn typecheck:web` | TypeScript check for web packages (exits) |
 | `yarn typecheck:mobile` | Mobile TypeScript check in watch mode; stop after it reports zero errors |
 | `yarn typecheck:mobile:once` | One-shot mobile TypeScript check |
-| `yarn lint` | ESLint check (zero warnings) |
+| `yarn typecheck:scripts` | Typecheck repository scripts, including CommonJS test helpers |
+| `yarn lint:cache` | Local ESLint check; errors block, warnings do not |
 | `yarn dev:ui:web` | Start Storybook for web UI |
 | `yarn generate:gear <name>` | Scaffold a new gear from `.templates/` |
 | `yarn add:gear <name> <platform> <pkg>` | Add a dependency to a gear package |
@@ -52,6 +53,13 @@ Keep documentation concise and scannable: one authoritative home per rule, links
 - For state ownership or derived state, follow the [state management rules](docs/agents/rules/state-management.mdc).
 - Before changing Noun Project icons, follow the [icon generation rules](docs/agents/rules/noun-project-icons.mdc).
 
+## Check output and agent context
+
+- Run verbose commands through `yarn agent:check <command> [args...]`, e.g. `yarn agent:check yarn lint:cache` or `yarn agent:check yarn test:mobile`. It prints the temporary log path and returns the command's exit code. Repeating the same invocation overwrites the log.
+- On success, stop. Do not read the log or investigate warnings unless requested. On failure, search the saved log for the first relevant error, limiting matches and line length. Read only the failing block. Never load a full log, passing test list, or generated bundle.
+- For GitHub Actions, list failed job and step names first. Save only the relevant job's failed steps with `yarn agent:check gh run view <run> --job <job> --log-failed`. Do not stream `--log` or download all artifacts.
+- Run each necessary check once after related edits. Use the narrowest script that covers the change; skip checks already covered by an aggregate. Repeat only failed or newly affected checks. Report failures and missing verification briefly.
+
 ## Workflow and verification
 
 - Read relevant code and guidance; reuse context instead of rereading unchanged files or revisiting settled decisions. Ask only about genuine behavioral ambiguity.
@@ -65,7 +73,7 @@ Keep documentation concise and scannable: one authoritative home per rule, links
 | Types or mechanical renames | Affected typechecks, `yarn lint`, and `git diff --check`; tests when runtime behavior may be affected |
 | Documentation or agent instructions | Relevant parsing/compilation and `git diff --check` |
 
-- Run checks after the focused edits; repeat only failed checks or checks affected by subsequent changes. Log verbose output outside the repo and inspect it on failure.
+- Use `yarn lint:cache` for local lint checks, or `yarn lint` after changing lint rules, plugins or dependencies.
 - Before calling a web PR ready, run every affected browser suite without a `--spec` filter. Shared app layout changes affect both the app and gear suites; see [CI build modes](docs/CONTRIBUTING.md#web-checks-and-ci-parity) when reproducing failures.
 - Use subagents only for high-risk or explicitly requested reviews. Report discoveries, blockers, and major phase changes; stop when the task and checks are complete.
 - Follow the VS Code formatting guidance in [the code style rules](docs/agents/rules/code-style.mdc); avoid reformatting untouched lines.

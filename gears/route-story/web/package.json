@@ -4,9 +4,9 @@
     "private": true,
     "main": "src/index.ts",
     "scripts": {
-        "build": "tsc -b",
-        "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings -1",
-        "test": "mocha",
+        "build": "yarn run -T tsc -b",
+        "lint": "yarn run -T eslint .",
+        "test": "yarn run -T mocha",
         "typecheck:cypress": "yarn run -T tsc --noEmit -p cypress/tsconfig.json",
         "test:e2e": "yarn typecheck:cypress && cypress run"
     },

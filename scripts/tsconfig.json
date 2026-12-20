@@ -1,0 +1,14 @@
+{
+    "extends": "../gears/tsconfig.gears.common.json",
+    "compilerOptions": {
+        "allowJs": true,
+        "checkJs": true,
+        "lib": ["ESNext", "DOM"],
+        "types": ["node"]
+    },
+    "include": [
+        "**/*",
+        "../ui/web/types/assets.d.ts",
+        "../types/**/*"
+    ]
+}

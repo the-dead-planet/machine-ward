@@ -25,7 +25,13 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-yarn
 
-      - name: Typecheck sources and both Cypress suites
+      - name: Lint all workspaces
+        run: yarn lint
+
+      - name: Typecheck repository scripts
+        run: yarn typecheck:scripts
+
+      - name: Typecheck sources and Cypress suites
         run: yarn typecheck:web
 
       - name: Run unit tests

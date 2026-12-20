@@ -14,15 +14,15 @@
         "build": "react-native build-android",
         "install:device": "react-native run-android --device",
         "ios": "react-native run-ios",
-        "lint": "eslint . --max-warnings -1",
-        "dev:typecheck": "concurrently -n METRO,TSC -c green,blue \"react-native start\" \"yarn typecheck\"",
+        "lint": "yarn run -T eslint .",
+        "dev:typecheck": "yarn run -T concurrently -n METRO,TSC -c green,blue \"yarn dev\" \"yarn typecheck\"",
         "dev": "react-native start",
-        "dev:r": "concurrently -n METRO,TSC -c green,blue \"react-native start --reset-cache\" \"yarn typecheck\"",
+        "dev:r": "yarn run -T concurrently -n METRO,TSC -c green,blue \"yarn start\" \"yarn typecheck\"",
         "start": "react-native start --reset-cache",
         "test": "yarn test:native",
         "test:native": "jest --runInBand",
-        "typecheck": "tsc --noEmit --watch",
-        "typecheck:once": "tsc --noEmit"
+        "typecheck": "yarn run -T tsc --noEmit --watch",
+        "typecheck:once": "yarn run -T tsc --noEmit"
     },
     "dependencies": {
         "@bam.tech/react-native-image-resizer": "^3.0.11",

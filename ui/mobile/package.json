@@ -6,7 +6,7 @@
     "react-native": "src/index.ts",
     "scripts": {
         "build": "tsc -b",
-        "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings -1",
+        "lint": "yarn run -T eslint .",
         "test": "yarn test:unit && yarn test:native",
         "test:unit": "mocha",
         "test:native": "jest --runInBand",

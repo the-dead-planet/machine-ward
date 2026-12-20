@@ -12,6 +12,12 @@ Work in progress.
 
 ## Development
 
+### TypeScript and linting
+
+`yarn tsc --version` reports the TypeScript 7 compiler used by builds and checks. The root `@typescript/native` alias supplies `tsc`; the `typescript` alias supplies the [TypeScript 6 compatibility API](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0) until [typescript-eslint supports the new API](https://github.com/typescript-eslint/typescript-eslint/issues/10940). Use `yarn run -T` for root binaries in workspace scripts so direct runs keep the workspace's working directory.
+
+Run `yarn lint` for a full check, `yarn lint:cache` for repeated checks, or `yarn lint:fix` to apply automatic fixes. Warnings are visible but only errors block the check.
+
 ### Languages and frameworks of choice
 
 #### Web frontend
