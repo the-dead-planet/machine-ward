@@ -12,7 +12,8 @@
         "types": [
             "react",
             "react-native",
-            "jest"
+            "jest",
+            "geojson"
         ]
     },
     "include": [

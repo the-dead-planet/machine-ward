@@ -1,7 +1,7 @@
 {
     "extends": "../../tsconfig.mobile.json",
     "compilerOptions": {
-        "types": ["react", "react-native", "jest", "node"]
+        "types": ["react", "react-native", "jest", "node", "geojson"]
     },
     "include": [
         "src/**/*.ts",
