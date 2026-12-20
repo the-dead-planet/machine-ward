@@ -12,6 +12,7 @@
     },
     "scripts": {
         "build": "react-native build-android",
+        "install:device": "react-native run-android --device",
         "ios": "react-native run-ios",
         "lint": "eslint . --max-warnings -1",
         "dev:typecheck": "concurrently -n METRO,TSC -c green,blue \"react-native start\" \"yarn typecheck\"",

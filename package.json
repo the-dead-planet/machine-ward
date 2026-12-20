@@ -25,6 +25,7 @@
         "build:mobile": "yarn workspace @the-dead-planet/machine-ward-app-mobile build",
         "gradle:stop": "yarn tsx ./scripts/app/gradle.ts --stop",
         "install:mobile": "yarn tsx ./scripts/app/gradle.ts :app:installDebug",
+        "install:mobile:device": "yarn workspace @the-dead-planet/machine-ward-app-mobile install:device",
         "build:ui:web": "yarn workspace @the-dead-planet/machine-ward-ui-web build-storybook",
         "typecheck:web": "yarn workspace @the-dead-planet/machine-ward-app-web typecheck && yarn typecheck:e2e:web",
         "typecheck:e2e:web": "yarn workspace @the-dead-planet/machine-ward-app-web typecheck:cypress && yarn workspace @the-dead-planet/machine-ward-ui-web typecheck:cypress && yarn workspace @the-dead-planet/machine-ward-gears-route-story-web typecheck:cypress",
@@ -59,7 +60,9 @@
         "generate:gear": "yarn tsx ./scripts/app/generate-gear.ts",
         "add:gear": "yarn tsx ./scripts/app/add-to-gear.ts",
         "icons": "yarn tsx ./ui/common/src/design-system/icons/svg/noun-project/process-icons.ts",
-        "lint": "npx eslint . --no-warn-ignored"
+        "lint": "eslint . --no-warn-ignored",
+        "lint:fix": "yarn lint --fix",
+        "lint:cache": "yarn lint --cache --cache-strategy content"
     },
     "dependencies": {
         "@maplibre/maplibre-gl-style-spec": "^27.2.0",
@@ -84,14 +87,17 @@
         "@types/react": "^19.3.3",
         "@typescript-eslint/eslint-plugin": "^8.75.0",
         "@typescript-eslint/parser": "^8.75.0",
+        "@typescript/native": "npm:typescript@^7.0.2",
         "chai": "^6.3.0",
         "concurrently": "^10.1.0",
         "eslint": "^10.17.0",
+        "eslint-config-prettier": "^8.10.2",
+        "eslint-plugin-react-hooks": "^7.1.1",
         "mocha": "^12.0.3",
         "path": "^0.12.7",
         "test-renderer": "^1.3.3",
         "tsx": "^4.23.16",
-        "typescript": "^7.0.2"
+        "typescript": "npm:@typescript/typescript6@^6.0.2"
     },
     "resolutions": {
         "@vitest/mocker": "^4.1.11",

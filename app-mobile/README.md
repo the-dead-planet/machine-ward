@@ -62,6 +62,12 @@ With a device connected or emulator running, build and install the debug app wit
 yarn install:mobile
 ```
 
+To build, install, and launch on just one Android device, use its serial from `adb devices`:
+
+```sh
+yarn install:mobile:device <serial>
+```
+
 To restart metro server and clear cache
 
 ```
@@ -95,6 +101,7 @@ Gradle builds and installs the app and test APKs automatically on connected devi
 | Missing `jlink.exe` under a VS Code extension | Use a full Temurin JDK, not VS Code's bundled runtime. Set VS Code user settings `java.import.gradle.java.home` and `java.jdt.ls.java.home` to your JDK 25 directory. Keep daemon criteria restricted to Adoptium. Restart editors and stop old daemons with `yarn gradle:stop` from the repository root. |
 | JDK detection still selects the wrong installation | Create `%USERPROFILE%\.gradle\gradle.properties` if absent. Set `org.gradle.java.installations.auto-detect=false` and `org.gradle.java.installations.paths` to comma-separated full JDK 25 and 17 directories, using forward slashes. These machine-specific paths do not belong in the repository. |
 | No connected devices / device offline | Start the emulator and wait for its home screen. Check `adb devices` for status `device`; use Device Manager's **Cold Boot Now** if it remains offline. |
+| Map labels flash bright colors or photos flash white during playback or zoom on Android Emulator | Check `adb shell dumpsys SurfaceFlinger` for `SwiftShader` on the `GLES:` line. If present, stop the emulator, edit the virtual device in Device Manager, set **Graphics** to **Hardware**, then use **Cold Boot Now**. |
 | `INSTALL_FAILED_INSUFFICIENT_STORAGE` | Free space inside the emulator. Alternatively stop it and choose **Wipe Data**, which deletes all its apps and data. |
 | Could not load test results | Inspect the named XML file for the underlying installation/device error. |
 
