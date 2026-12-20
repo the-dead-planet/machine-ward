@@ -458,7 +458,7 @@ describe("Route player alignment", () => {
                 expect(timingBounds.right).to.be.closeTo(footerBounds.right, 1);
                 expect(getComputedStyle(timing).paddingInlineStart).to.equal(compact ? '0px' : '2px');
                 expect(getComputedStyle(timing).paddingInlineEnd).to.equal(compact ? '0px' : '8px');
-                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(compact ? 1 : 2);
+                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(2);
                 expect(timingBounds.left).to.be.closeTo(speedFrameBounds.right, 1);
                 expect(timingBounds.top).to.be.closeTo(speedFieldBounds.top, 1);
                 expect(timingBounds.height).to.equal(24);
