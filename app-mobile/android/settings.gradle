@@ -3,7 +3,10 @@ plugins {
     id("com.facebook.react.settings")
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
-extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+    // Use the same workspace CLI as app/build.gradle; npx can resolve outside node_modules on Windows.
+    ex.autolinkLibrariesFromCommand(["node", file("../../node_modules/react-native/cli.js").absolutePath, "config"])
+}
 rootProject.name = 'App'
 include ':app'
 includeBuild('../../node_modules/@react-native/gradle-plugin')

@@ -41,12 +41,14 @@ yarn preview:web
 
 ### Preview localhost on a mobile device
 
-Assure the device has USB debugging on.
+Start `yarn dev:web`. With USB debugging authorized, run in another terminal:
 
 ```
-adb devices
- adb -s <device_id> reverse tcp:3000 tcp:3000
+yarn devices:mobile
+adb -s <serial> reverse tcp:3000 tcp:3000
 ```
+
+Open `http://localhost:3000` in the phone's browser.
 
 ### Production build and deployment
 
