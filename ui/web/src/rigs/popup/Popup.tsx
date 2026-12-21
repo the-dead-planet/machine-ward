@@ -38,33 +38,32 @@ export const Popup: FC<Props> = ({
     actions,
     ...props
 }) => {
-    const interfaceVisible = useInterfaceVisibility();
-    const effectiveVisible = visible && interfaceVisible;
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     const [{ isLessThanSm }] = useSubjectState(useTheme().media$);
     const topAligned = compactPlacement === 'top' && isLessThanSm;
     const { containerRef, popupPosition } = usePopupPosition({
-        visible: effectiveVisible,
+        visible: effectiveInterfaceVisible,
         anchor,
         position,
         triggerAnchor,
         popupAnchor,
     });
     useOverlayDismiss({
-        visible: effectiveVisible,
+        visible: effectiveInterfaceVisible,
         anchor,
         containerRef,
         dismissOnClickAway,
         onClose,
     });
     useEffect(() => {
-        if (effectiveVisible && initialFocus) {
+        if (effectiveInterfaceVisible && initialFocus) {
             const panel = containerRef.current;
             const target = typeof initialFocus === 'string'
                 ? panel?.querySelector<HTMLElement>(initialFocus) ?? panel
                 : panel;
             target?.focus({ preventScroll: true });
         }
-    }, [effectiveVisible, initialFocus, containerRef]);
+    }, [effectiveInterfaceVisible, initialFocus, containerRef]);
 
     if (!visible) {
         return null;
@@ -73,7 +72,7 @@ export const Popup: FC<Props> = ({
     return createPortal(
         <div className={classNames({
             [styles.overlay]: true,
-            [styles.hidden]: !interfaceVisible,
+            [styles.hidden]: !effectiveInterfaceVisible,
         }, overlayClassName)}>
             <Transition
                 slide={topAligned ? 'to-bottom' : slide}

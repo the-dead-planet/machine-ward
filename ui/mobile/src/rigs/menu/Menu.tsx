@@ -59,7 +59,6 @@ export const Menu: FC<MobileMenuProps> = ({
     triggerStyle,
     children,
 }) => {
-    const interfaceVisible = useInterfaceVisibility();
     const { icon: triggerAnchor, menu: popupAnchor } = getIconAndMenuAnchors(placement);
 
     const {
@@ -72,7 +71,7 @@ export const Menu: FC<MobileMenuProps> = ({
         close,
     } = useMenu({ disabled, triggerAnchor, popupAnchor });
 
-    const effectiveVisible = visible && interfaceVisible;
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
 
     return (
         <View style={styles.container}>
@@ -97,7 +96,7 @@ export const Menu: FC<MobileMenuProps> = ({
             </View>
             <Modal
                 transparent
-                visible={effectiveVisible}
+                visible={effectiveInterfaceVisible}
                 animationType="fade"
                 onRequestClose={close}
             >

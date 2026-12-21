@@ -70,7 +70,7 @@ export const Popup: FC<Props> = ({
     borderWidth,
 }) => {
     const theme = useTheme();
-    const interfaceVisible = useInterfaceVisibility();
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     const [{ isLessThanSm }] = useSubjectState(theme.media$);
     const insets = useContext(SafeAreaInsetsContext);
     const topAligned = compactPlacement === 'top' && isLessThanSm;
@@ -141,8 +141,8 @@ export const Popup: FC<Props> = ({
         return visible ? (
             <View
                 ref={overlayRef}
-                pointerEvents={interfaceVisible ? "box-none" : "none"}
-                style={[overlayStyles, !interfaceVisible && styles.hidden]}
+                pointerEvents={effectiveInterfaceVisible ? "box-none" : "none"}
+                style={[overlayStyles, !effectiveInterfaceVisible && styles.hidden]}
             >
                 {popup}
             </View>
@@ -151,7 +151,7 @@ export const Popup: FC<Props> = ({
 
     return (
         <Modal
-            visible={visible && interfaceVisible}
+            visible={effectiveInterfaceVisible}
             transparent
             animationType="none"
             onRequestClose={onClose}

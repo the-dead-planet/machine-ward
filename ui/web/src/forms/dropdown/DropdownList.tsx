@@ -40,13 +40,13 @@ export function DropdownList<T = string>({
         DropdownProps<T>,
         "value" | "options" | "color" | "highlightColor" | "size" | "onChange" | "iconOnly"
     >) {
-    const interfaceVisible = useInterfaceVisibility();
+    const { interfaceVisible } = useInterfaceVisibility();
     const { select, onKeyDown, setActiveIndex } = useDropdownList({
         value,
         options,
         onChange,
         listRef,
-        visible: interfaceVisible && positionStyle.visibility === "visible",
+        visible: positionStyle.visibility === "visible",
         onClose,
     });
 

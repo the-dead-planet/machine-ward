@@ -10,7 +10,6 @@ import {
     FontType,
     TransitionProps,
     useTheme,
-    useInterfaceVisibility,
 } from '@ui';
 import { useSubjectState } from '@tinker-chest';
 import { HudSurface } from '../../hud/HudSurface';
@@ -41,8 +40,7 @@ export const Dialog: FC<Props> = ({
     children,
     ...props
 }) => {
-    const interfaceVisible = useInterfaceVisibility();
-    const { render, close, dialogRef, onKeyDown } = useDialog(Boolean(headerEnd), interfaceVisible);
+    const { render, close, dialogRef, onKeyDown, interfaceVisible } = useDialog(Boolean(headerEnd));
     const headerId = useId();
     const theme = useTheme();
     const [media] = useSubjectState(theme.media$);

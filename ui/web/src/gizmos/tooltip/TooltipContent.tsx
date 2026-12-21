@@ -6,14 +6,12 @@ import {
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
     TooltipProps,
-    useInterfaceVisibility,
 } from "@ui";
 import { Panel } from "../../hud/panel";
 import { useTooltip } from "./useTooltip";
 import styles from "./tooltip.module.css";
 
 export const TooltipContent: FC<TooltipProps<Element>> = (props) => {
-    const interfaceVisible = useInterfaceVisibility();
     const {
         content,
         color = DEFAULT_COLOR,
@@ -24,20 +22,18 @@ export const TooltipContent: FC<TooltipProps<Element>> = (props) => {
 
     const {
         trigger,
-        visible,
+        effectiveInterfaceVisible,
         tooltipRef,
         tooltipId,
         position,
         effectivePlacement,
         connectionLine,
-    } = useTooltip(props, interfaceVisible);
-
-    const effectiveVisible = visible && interfaceVisible;
+    } = useTooltip(props);
 
     return (
         <>
             {trigger}
-            {effectiveVisible &&
+            {effectiveInterfaceVisible &&
                 content !== null &&
                 content !== undefined &&
                 content !== false &&

@@ -1,18 +1,20 @@
 import { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { restoreFocus } from '../../tinkers';
 import { useOverlayDismiss } from '../useOverlayDismiss';
+import { useInterfaceVisibility } from '@ui';
 
 const focusableSelector =
     'button:not(:disabled), [href], input:not(:disabled):not([type="radio"][name]:not(:checked)), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
 
-export const useDialog = (focusDialogOnOpen = false, interfaceVisible = true) => {
+export const useDialog = (focusDialogOnOpen = false) => {
     const [render, setRender] = useState(true);
+    const { interfaceVisible, effectiveInterfaceVisible } = useInterfaceVisibility(render);
     const dialogRef = useRef<HTMLDivElement>(null);
     const visibilityRef = useRef(interfaceVisible);
     visibilityRef.current = interfaceVisible;
     const close = () => setRender(false);
     useOverlayDismiss({
-        visible: render && interfaceVisible,
+        visible: effectiveInterfaceVisible,
         containerRef: dialogRef,
         dismissOnClickAway: false,
         onClose: close,
@@ -54,5 +56,5 @@ export const useDialog = (focusDialogOnOpen = false, interfaceVisible = true) =>
             first?.focus();
         }
     };
-    return { render, close, dialogRef, onKeyDown };
+    return { render, close, dialogRef, onKeyDown, interfaceVisible };
 };

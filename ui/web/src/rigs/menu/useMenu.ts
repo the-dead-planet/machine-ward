@@ -1,5 +1,5 @@
 import { KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { MenuAnchor } from '@ui';
+import { MenuAnchor, useInterfaceVisibility } from '@ui';
 import { restoreFocus } from '../../tinkers';
 import { useOverlayDismiss } from '../useOverlayDismiss';
 import { usePopupPosition } from '../popup/usePopupPosition';
@@ -8,19 +8,17 @@ export const useMenu = ({
     disabled,
     triggerAnchor,
     popupAnchor,
-    interfaceVisible,
 }: {
     disabled: boolean;
     triggerAnchor: MenuAnchor;
     popupAnchor: MenuAnchor;
-    interfaceVisible: boolean;
 }) => {
     const [open, setOpen] = useState(false);
     const visible = open && !disabled;
     const triggerRef = useRef<HTMLButtonElement>(null);
-    const effectiveVisible = visible && interfaceVisible;
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     const { containerRef, popupPosition } = usePopupPosition({
-        visible: effectiveVisible,
+        visible: effectiveInterfaceVisible,
         anchor: triggerRef,
         triggerAnchor,
         popupAnchor,
@@ -31,7 +29,7 @@ export const useMenu = ({
     };
 
     useOverlayDismiss({
-        visible: effectiveVisible,
+        visible: effectiveInterfaceVisible,
         anchor: triggerRef,
         containerRef,
         onClose: close,
@@ -44,14 +42,14 @@ export const useMenu = ({
     }, [disabled]);
 
     useEffect(() => {
-        if (effectiveVisible) {
+        if (effectiveInterfaceVisible) {
             containerRef.current
                 ?.querySelector<HTMLElement>(
                     '[role^="menuitem"]:not([aria-disabled="true"])',
                 )
                 ?.focus();
         }
-    }, [effectiveVisible]);
+    }, [effectiveInterfaceVisible]);
 
     const onMenuKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
@@ -98,6 +96,7 @@ export const useMenu = ({
 
     return {
         visible,
+        effectiveInterfaceVisible,
         toggle: () => setOpen((current) => !current),
         close,
         triggerRef,

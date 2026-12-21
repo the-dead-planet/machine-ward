@@ -10,7 +10,7 @@ import {
     useRef,
     useState,
 } from "react";
-import { getAutoTooltipPlacement, TooltipPlacement, TooltipProps } from "@ui";
+import { getAutoTooltipPlacement, TooltipPlacement, TooltipProps, useInterfaceVisibility } from "@ui";
 import { isRestoringFocus } from "../../tinkers";
 
 interface ChildProps {
@@ -152,12 +152,12 @@ export const useTooltip = ({
     placement = "auto",
     anchorRef,
     showConnection = false,
-}: TooltipProps<Element>, interfaceVisible = true) => {
+}: TooltipProps<Element>) => {
     const tooltipId = useId();
     const childRef = useRef<Element>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
     const [visible, setVisible] = useState(false);
-    const effectiveVisible = visible && interfaceVisible;
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     const [position, setPosition] = useState({ top: -9999, left: -9999 });
     const [effectivePlacement, setEffectivePlacement] =
         useState<TooltipPlacement>(placement === "auto" ? "bottom" : placement);
@@ -188,7 +188,7 @@ export const useTooltip = ({
     };
 
     useEffect(() => {
-        if (!effectiveVisible) {
+        if (!effectiveInterfaceVisible) {
             return;
         }
 
@@ -257,7 +257,7 @@ export const useTooltip = ({
             visualViewport?.removeEventListener("scroll", recalculatePosition);
             visualViewport?.removeEventListener("resize", recalculatePosition);
         };
-    }, [effectiveVisible, placement, anchorRef, showConnection]);
+    }, [effectiveInterfaceVisible, placement, anchorRef, showConnection]);
 
     useEffect(() => clearLongPress, []);
 
@@ -267,7 +267,7 @@ export const useTooltip = ({
     const isPopupTrigger = popupType === "menu" || popupType === "dialog";
 
     const trigger = cloneElement(child, {
-        "aria-describedby": effectiveVisible
+        "aria-describedby": effectiveInterfaceVisible
             ? [childProps["aria-describedby"], tooltipId]
                 .filter(Boolean)
                 .join(" ")
@@ -377,6 +377,7 @@ export const useTooltip = ({
     return {
         trigger,
         visible,
+        effectiveInterfaceVisible,
         tooltipRef,
         tooltipId,
         position,

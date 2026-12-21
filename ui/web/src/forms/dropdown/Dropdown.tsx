@@ -8,7 +8,6 @@ import {
     DropdownOption,
     Icons,
     useTheme,
-    useInterfaceVisibility,
 } from "@ui";
 import { Icon } from "../../design-system/icons";
 import { Tooltip } from "../../gizmos/tooltip";
@@ -47,7 +46,6 @@ export function Dropdown<T = string>({
     ...props
 }: DropdownProps<T> & Props & Omit<ComponentProps<"div">, "onChange">) {
     const theme = useTheme();
-    const interfaceVisible = useInterfaceVisibility();
     const {
         isOpen,
         listId,
@@ -57,7 +55,7 @@ export function Dropdown<T = string>({
         close,
         onTriggerKeyDown,
         toggle,
-    } = useDropdown(disabled, interfaceVisible);
+    } = useDropdown(disabled);
     const selectedOption = options.find((option) => option.value === value);
     const iconSize = theme.sizes.control[size].iconSize;
     const appearanceOverrides = {

@@ -24,7 +24,6 @@ const styles = StyleSheet.create({
 });
 
 export const TooltipContent: FC<TooltipProps<ViewInstance>> = (props) => {
-    const interfaceVisible = useInterfaceVisibility();
     const {
         content,
         color = DEFAULT_COLOR,
@@ -49,6 +48,7 @@ export const TooltipContent: FC<TooltipProps<ViewInstance>> = (props) => {
         position,
         connectionLine,
     } = useTooltip(props);
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     return (
         <>
             {trigger}
@@ -60,7 +60,7 @@ export const TooltipContent: FC<TooltipProps<ViewInstance>> = (props) => {
                 <Modal
                     transparent
                     animationType="fade"
-                    visible={interfaceVisible}
+                    visible={effectiveInterfaceVisible}
                     onRequestClose={dismiss}
                     statusBarTranslucent
                 >

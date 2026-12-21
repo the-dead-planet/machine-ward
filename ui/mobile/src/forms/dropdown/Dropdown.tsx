@@ -57,7 +57,6 @@ export function Dropdown<T>({
     fitOptions?: boolean;
     accessibilityLabel?: string;
 }) {
-    const interfaceVisible = useInterfaceVisibility();
     const {
         visible: isOpen,
         triggerRef,
@@ -77,7 +76,7 @@ export function Dropdown<T>({
         size,
         variant,
     };
-    const effectiveVisible = isOpen && interfaceVisible;
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(isOpen);
 
     return (
         <View style={fitTriggerToOptions ? styles.fitTrigger : undefined}>
@@ -124,7 +123,7 @@ export function Dropdown<T>({
                 />
             </View>
             <Modal
-                visible={effectiveVisible}
+                visible={effectiveInterfaceVisible}
                 transparent
                 animationType="fade"
                 onRequestClose={close}

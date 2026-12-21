@@ -115,7 +115,7 @@ export const Dialog: FC<Props> = ({
         overlayOpacity,
     } = useDialogTransition();
     const theme = useTheme();
-    const interfaceVisible = useInterfaceVisibility();
+    const { interfaceVisible } = useInterfaceVisibility();
     const insets = useSafeAreaInsets();
     const [media] = useSubjectState(theme.media$);
     const isWide = !media.isLessThanSm;
