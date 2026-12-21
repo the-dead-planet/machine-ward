@@ -49,6 +49,7 @@ export const Menu: FC<Props & ComponentProps<"button">> = ({
         getIconAndMenuAnchors(placement);
     const {
         visible,
+        effectiveInterfaceVisible,
         toggle,
         close,
         triggerRef,
@@ -89,10 +90,10 @@ export const Menu: FC<Props & ComponentProps<"button">> = ({
                         ref={containerRef}
                         color={color}
                         size={size}
-                        className={classNames(
-                            styles["action-menu"],
-                            menuListClassName,
-                        )}
+                        className={classNames({
+                            [styles["action-menu"]]: true,
+                            [styles.hidden]: !effectiveInterfaceVisible,
+                        }, menuListClassName)}
                         style={popupPosition}
                         role="menu"
                         data-popup-trigger-id={triggerId}

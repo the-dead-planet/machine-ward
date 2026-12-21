@@ -18,10 +18,27 @@
     box-sizing: border-box;
 }
 
-.machine > * {
+.machine > *,
+.canvas-interface > * {
     z-index: 0;
     max-width: 100dvw;
     box-sizing: border-box;
+}
+
+.canvas-interface {
+    display: contents;
+}
+
+.canvas-interface-hidden,
+.canvas-interface-hidden * {
+    visibility: hidden;
+}
+
+.machine > .attribution-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
 }
 
 .icons {

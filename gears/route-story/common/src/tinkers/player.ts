@@ -1,7 +1,7 @@
 import { clampZeroOne, formatTimeMsAsStandard, GeoJson, LngLat } from "@tinker-chest";
 import { PlaybackPacing } from "../animatrix";
 import { RoutePositionReadoutValues, RouteTimes } from "../model";
-import { getRouteLngLatAtDistanceFraction, getRoutePlacement, RouteGeometryData, RoutePlacement } from "./source-layers";
+import { getRouteLngLatAtDistanceFraction, getRoutePlacement, getRouteSplitIndex, RouteGeometryData, RoutePlacement } from "./source-layers";
 
 export const getPlayerSliderStep = (playbackPacing: PlaybackPacing): number => playbackPacing === 'distance' ? 1 : 1000;
 
@@ -26,8 +26,8 @@ export const getRouteDistanceFraction = (
         return 0;
     }
     const currentTime = routeTimes.startTimeEpoch + progressMs;
-    const followingIndex = geojson.features.findIndex((feature) => new Date(feature.properties.time).valueOf() > currentTime);
-    if (followingIndex < 0) {
+    const followingIndex = getRouteSplitIndex(geojson, currentTime);
+    if (followingIndex === geojson.features.length) {
         return 1;
     }
     if (followingIndex === 0) {

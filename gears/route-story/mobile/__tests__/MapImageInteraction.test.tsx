@@ -72,6 +72,7 @@ test("claims cached hits only after animation, leaves the pager active, and pres
     ]);
     const geojson: GeoJson = { type: "FeatureCollection", features: [] };
     const geometry: RouteGeometryData = {
+        coordinates: [],
         spline: {
             type: "Feature",
             geometry: { type: "LineString", coordinates: [] },

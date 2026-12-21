@@ -1,5 +1,5 @@
 import { KeyboardEvent, RefObject, useEffect, useState } from "react";
-import { DropdownProps } from "@ui";
+import { DropdownProps, useInterfaceVisibility } from "@ui";
 
 interface Props<T> extends Pick<
     DropdownProps<T>,
@@ -25,9 +25,10 @@ export function useDropdownList<T>({
         ),
     );
     const focusedIndex = Math.max(0, Math.min(activeIndex, options.length - 1));
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
 
     useEffect(() => {
-        if (!visible) {
+        if (!effectiveInterfaceVisible) {
             return;
         }
         const option = listRef.current?.children[focusedIndex];
@@ -37,7 +38,7 @@ export function useDropdownList<T>({
         } else {
             listRef.current?.focus();
         }
-    }, [focusedIndex, listRef, visible]);
+    }, [focusedIndex, listRef, effectiveInterfaceVisible]);
 
     const select = (index: number) => {
         const option = options[index];

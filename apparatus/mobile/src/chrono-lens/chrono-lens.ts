@@ -1,13 +1,17 @@
 import RNFS from 'react-native-fs';
 import { viewDocument } from '@react-native-documents/viewer'
 import { ViewRecorder } from "react-native-view-recorder";
-import { ChronoLens, glitchmitter, Individuator, SignaliumBureau } from "@apparatus";
+import { Platform } from "react-native";
+import { BehaviorSubject } from "rxjs";
+import { CanvasInterfaceVisibility, ChronoLens, glitchmitter, Individuator, SignaliumBureau, SurveillanceState } from "@apparatus";
 
 export class MobileChronoLens extends ChronoLens {
     public viewRecorder: ViewRecorder | null = null;
     public fileType = "mp4";
+    private isRecording = false;
+    private recording: Promise<string | null> | null = null;
 
-    public constructor(individuator: Individuator) {
+    public constructor(individuator: Individuator, private readonly canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility>) {
         super(individuator);
         this.setUpFolder();
     }
@@ -17,32 +21,69 @@ export class MobileChronoLens extends ChronoLens {
         onError: (stage: string, error: Error) => void,
         abortSignal: AbortSignal,
     ) => {
+        const fail = (stage: string, error: Error) => {
+            onError(stage, error);
+            this.surveillanceState$.next(SurveillanceState.Stopped);
+        };
+        // Let synchronous start handlers finish before publishing a setup failure.
+        if (this.isRecording) {
+            await Promise.resolve();
+            fail("setup", new Error("A recording is still finishing."));
+            return;
+        }
         if (!this.viewRecorder) {
-            onError("setup", new Error("No view recorder attached."));
+            await Promise.resolve();
+            fail("setup", new Error("No view recorder attached."));
             return;
         }
         this.isPlaying$.next(true);
         this.updateWorkingFileName();
 
-        this.viewRecorder.record({
+        this.isRecording = true;
+        const previousVisibility = this.canvasInterfaceVisibility$.value;
+        this.canvasInterfaceVisibility$.next('hidden');
+        this.recording = this.viewRecorder.record({
             output: this.getWorkingFilePath(),
             fps: this.fps$.value,
             quality: 1,
             signal: abortSignal,
-        }).catch((err) => onError("recording", err as Error));
-    };
-
-    public stopRecording = async (signaliumBureau: SignaliumBureau) => {
-        this.viewRecorder?.stop();
-
-        this.download(signaliumBureau).then(() => {
-            this.destroyRecording();
+        }).catch((err) => {
+            fail("recording", err as Error);
+            return null;
+        }).finally(() => {
+            this.isRecording = false;
+            this.canvasInterfaceVisibility$.next(previousVisibility);
         });
     };
 
-    public download = async (signaliumBureau: SignaliumBureau) => {
+    public stopRecording = async (signaliumBureau: SignaliumBureau) => {
+        const recording = this.recording;
+        this.recording = null;
+        if (!recording) {
+            return;
+        }
+        this.viewRecorder?.stop();
+        const path = await recording;
+        if (!path) {
+            return;
+        }
+        if (Platform.OS === "android") {
+            await RNFS.scanFile(path).catch((err) => {
+                signaliumBureau.addNotice({
+                    id: this.noticeId,
+                    type: 'glitch',
+                    error: err as Error,
+                    text: `Cannot add the recording video to the gallery.`
+                });
+            });
+        }
+        await this.download(signaliumBureau, path);
+        this.destroyRecording();
+    };
+
+    public download = async (signaliumBureau: SignaliumBureau, path = this.getWorkingFilePath()) => {
         await viewDocument({
-            uri: "file://" + this.getWorkingFilePath(),
+            uri: "file://" + path,
             mimeType: 'video/mp4',
         }).catch((err) => {
             signaliumBureau.addNotice({

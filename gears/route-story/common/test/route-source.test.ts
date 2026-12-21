@@ -40,6 +40,50 @@ describe("Route story gear", () => {
             expectValidLines(0);
         });
 
+        it("interpolates late frames and backward seeks without scanning the track for every timestamp", () => {
+            let timeReads = 0;
+            let coordinateReads = 0;
+            const track: GeoJson = {
+                type: "FeatureCollection",
+                features: Array.from({ length: 4096 }, (_, index) => ({
+                    type: "Feature",
+                    geometry: {
+                        type: "Point",
+                        get coordinates() {
+                            coordinateReads++;
+                            return [index / 10000, 0];
+                        },
+                    },
+                    properties: {
+                        id: index,
+                        get time() {
+                            timeReads++;
+                            return new Date(startTimeEpoch + index * 1000).toISOString();
+                        },
+                    },
+                })),
+            };
+            const geometry = getRouteGeometryData(track);
+            timeReads = 0;
+            coordinateReads = 0;
+            for (const seconds of [4095, 4000.25, 4000.5, 10]) {
+                const frame = getRouteSourceData(state, track, startTimeEpoch, seconds * 1000, geometry);
+                expect(frame.currentPoint.geometry.coordinates[0]).to.be.closeTo(seconds / 10000, 1e-9);
+                expect(getRouteDistanceFraction(seconds * 1000, track, routeTimes, geometry)).to.be.closeTo(seconds / 4095, 1e-9);
+            }
+            expect(timeReads).to.be.lessThan(200);
+            expect(coordinateReads).to.be.lessThan(30);
+        });
+
+        it("advances past equal timestamps and equal distances at a stop", () => {
+            const stop = { ...route, features: [...route.features.slice(0, 2), ...route.features.slice(1)] };
+            const geometry = getRouteGeometryData(stop);
+            const frame = getRouteSourceData(state, stop, startTimeEpoch, 60_000, geometry);
+            expect(frame.splitIndex).to.equal(3);
+            expect(frame.fraction).to.equal(0);
+            expect(getRouteTimelinePositionForDistanceFraction(stop, geometry, startTimeEpoch, frame.routeDistanceFraction)).to.equal(60_000);
+        });
+
         it("should produce two valid lines mid-route", () => {
             const { line, splitIndex } = getRouteSourceData(state, route, startTimeEpoch, 90_000, routeGeometryData);
             const lineStrings = (line as GeoJSON.FeatureCollection).features
@@ -48,6 +92,32 @@ describe("Route story gear", () => {
             expect(lineStrings[0].geometry.coordinates.length).to.be.greaterThan(1);
             expect(lineStrings[1].geometry.coordinates.length).to.be.greaterThan(1);
             expect(splitIndex).to.equal(2);
+        });
+
+        it("preserves both halves and their interpolated boundary across seeks and hidden styles", () => {
+            const hidden = {
+                ...state,
+                routeStyleActive: { ...state.routeStyleActive, showRouteLine: false, showRoutePoints: false },
+            };
+            for (const progress of [90_000, 30_000, 120_000, 0]) {
+                const frame = getRouteSourceData(hidden, route, startTimeEpoch, progress, routeGeometryData);
+                const features = (frame.line as GeoJSON.FeatureCollection<GeoJSON.LineString>).features;
+                const before = features.find((feature) => feature.properties?.status === 'before');
+                const after = features.find((feature) => feature.properties?.status === 'after');
+                if (before) {
+                    expect(before.geometry.coordinates).to.deep.equal([
+                        ...route.features.slice(0, frame.splitIndex).map((feature) => feature.geometry.coordinates),
+                        frame.currentPoint.geometry.coordinates,
+                    ]);
+                }
+                if (after) {
+                    expect(after.geometry.coordinates).to.deep.equal([
+                        frame.currentPoint.geometry.coordinates,
+                        ...route.features.slice(frame.splitIndex).map((feature) => feature.geometry.coordinates),
+                    ]);
+                }
+                expect(features.length).to.equal(progress === 120_000 ? 1 : 2);
+            }
         });
 
         it("converts route distance progress to timeline progress", () => {

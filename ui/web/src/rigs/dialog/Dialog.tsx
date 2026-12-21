@@ -40,7 +40,7 @@ export const Dialog: FC<Props> = ({
     children,
     ...props
 }) => {
-    const { render, close, dialogRef, onKeyDown } = useDialog(Boolean(headerEnd));
+    const { render, close, dialogRef, onKeyDown, interfaceVisible } = useDialog(Boolean(headerEnd));
     const headerId = useId();
     const theme = useTheme();
     const [media] = useSubjectState(theme.media$);
@@ -58,7 +58,10 @@ export const Dialog: FC<Props> = ({
             aria-modal="true"
             aria-labelledby={headerId}
             tabIndex={headerEnd ? -1 : undefined}
-            className={styles['overlay']}
+            className={classNames({
+                [styles.overlay]: true,
+                [styles.hidden]: !interfaceVisible,
+            })}
             data-appearance-mode={theme.mode}
             data-backdrop={(backdrop && render) || undefined}
             onKeyDown={onKeyDown}

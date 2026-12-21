@@ -5,6 +5,10 @@
     box-sizing: border-box;
 }
 
+.hidden {
+    display: none;
+}
+
 .fit-trigger {
     width: max-content;
     max-width: 100%;

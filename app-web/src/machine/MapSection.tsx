@@ -1,21 +1,24 @@
 import type * as maplibregl from "maplibre-gl";
 import { FC, useEffect, useState } from "react";
+import classNames from "classnames";
 import { useMapSection, useSelectedStyleTheme } from "@apparatus";
 import { useWebMachineWard } from "@web-apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { MapCanvas } from "./map-canvas/MapCanvas";
 import { MapToolsGridAreas } from "./map-tools-grid/MapToolsGridAreas";
-import { NoticesTopToolbar } from "./notices/NoticesTopToolbar";
 import { Popups } from "./Popups";
 import { createMap } from "./map";
-import { ErrorBoundary, ThemeContext } from "@ui";
+import { ErrorBoundary, ThemeContext, VisibilityContext } from "@ui";
+import { Attributions } from "../attributions/Attributions";
 import styles from './machine.module.css';
 
 export const MapSection: FC = () => {
     const [map, setMap] = useState<maplibregl.Map>();
-    const { cartomancer } = useWebMachineWard();
+    const { cartomancer, canvasInterfaceVisibility$ } = useWebMachineWard();
     const selectedStyleTheme = useSelectedStyleTheme(cartomancer);
     const [overlays] = useSubjectState(cartomancer.overlays$);
+    const [canvasInterfaceVisibility] = useSubjectState(canvasInterfaceVisibility$);
+    const hideInterface = canvasInterfaceVisibility === 'hidden';
     const { handleError } = useMapSection();
 
     useEffect(() => {
@@ -32,7 +35,6 @@ export const MapSection: FC = () => {
 
     return (
         <div className={styles.machine}>
-            <NoticesTopToolbar />
             {map ? (
                 <ErrorBoundary onError={handleError}>
                     <ThemeContext.Provider value={selectedStyleTheme}>
@@ -43,13 +45,31 @@ export const MapSection: FC = () => {
                                 </ErrorBoundary>
                             ))}
                         </MapCanvas>
+                    </ThemeContext.Provider>
+                </ErrorBoundary>
+            ) : null}
+            <VisibilityContext.Provider value={canvasInterfaceVisibility}>
+                <div
+                    data-testid="canvas-interface"
+                    className={classNames(styles['canvas-interface'], {
+                        [styles['canvas-interface-hidden']]: hideInterface,
+                    })}
+                    inert={hideInterface}
+                    aria-hidden={hideInterface}
+                >
+                    <ThemeContext.Provider value={selectedStyleTheme}>
                         <ErrorBoundary onError={handleError}>
                             <Popups map={map} />
                         </ErrorBoundary>
                     </ThemeContext.Provider>
-                </ErrorBoundary>
-            ) : null}
-            <MapToolsGridAreas map={map} selectedStyleTheme={selectedStyleTheme} />
+                    <MapToolsGridAreas map={map} selectedStyleTheme={selectedStyleTheme} />
+                </div>
+            </VisibilityContext.Provider>
+            <ThemeContext.Provider value={selectedStyleTheme}>
+                <div className={styles['attribution-layer']}>
+                    <Attributions />
+                </div>
+            </ThemeContext.Provider>
         </div>
     );
 };

@@ -3,9 +3,13 @@ import { describe, it } from 'mocha';
 import { isValidElement } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { Orientation } from '@ui';
-import { ChronoLens, MachineWard, MachineWardComponents } from '../../src';
+import { CanvasInterfaceVisibility, ChronoLens, Individuator, MachineWard, MachineWardComponents } from '../../src';
 
 class TestChronoLens extends ChronoLens {
+    public constructor(individuator: Individuator, public readonly canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility>) {
+        super(individuator);
+    }
+
     public fileType = 'test';
     public startRecording = async () => { };
     public stopRecording = async () => { };
@@ -13,7 +17,7 @@ class TestChronoLens extends ChronoLens {
     public destroyRecording = () => { };
 }
 
-class TestMachineWard extends MachineWard {
+class TestMachineWard extends MachineWard<unknown, TestChronoLens> {
     public components: MachineWardComponents = {
         errorFallbackComponent: () => null,
         layoutComponent: () => null,
@@ -44,13 +48,28 @@ const createStartup = () => {
         removeItem: () => { },
     });
     const element = machineWard.render();
-    if (!isValidElement<{ onMount: () => Promise<void>; isReady$: BehaviorSubject<boolean> }>(element)) {
+    if (!isValidElement<{ onMount: () => Promise<void>; isReady$: BehaviorSubject<boolean>; canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility> }>(element)) {
         throw new Error('Expected the application root.');
     }
     return { machineWard, pendingReads, writes, ...element.props };
 };
 
 describe('Startup settings restoration', () => {
+    it('shares interface visibility with the recorder and application root', () => {
+        const startup = createStartup();
+        try {
+            startup.machineWard.chronoLens.canvasInterfaceVisibility$.next('hidden');
+            expect(startup.machineWard.canvasInterfaceVisibility$.value).to.equal('hidden');
+            expect(startup.canvasInterfaceVisibility$.value).to.equal('hidden');
+
+            startup.machineWard.canvasInterfaceVisibility$.next('visible');
+            expect(startup.machineWard.chronoLens.canvasInterfaceVisibility$.value).to.equal('visible');
+            expect(startup.canvasInterfaceVisibility$.value).to.equal('visible');
+        } finally {
+            startup.machineWard.unmount();
+        }
+    });
+
     it('waits for settings and every saved map preference before becoming ready', async () => {
         const startup = createStartup();
         const mounted = startup.onMount();

@@ -12,6 +12,24 @@ import { RouteStoryState } from "../model";
 import { PlaybackPacing } from "../animatrix";
 import { getNearestRouteSegment } from './nearest-route-segment';
 
+// Skip all samples equal to the target, including repeated timestamps and stationary points.
+const firstAfter = <T>(samples: T[], target: number, value: (sample: T) => number): number => {
+    let start = 0;
+    let end = samples.length;
+    while (start < end) {
+        const middle = Math.floor((start + end) / 2);
+        if (value(samples[middle]) > target) {
+            end = middle;
+        } else {
+            start = middle + 1;
+        }
+    }
+    return start;
+};
+
+export const getRouteSplitIndex = (geojson: GeoJson, currentTime: number): number =>
+    firstAfter(geojson.features, currentTime, (feature) => Date.parse(feature.properties.time));
+
 export const getRouteSourceData = (
     { routeStyleActive, routeStyleInactive }: RouteStoryState,
     geojson: GeoJson,
@@ -20,10 +38,7 @@ export const getRouteSourceData = (
     routeGeometryData: RouteGeometryData,
 ): CurrentPointData & { routeDistanceFraction: number } => {
     const currentTime = startTimeEpoch + progressMs;
-    const followingIndex = geojson.features.findIndex((f) =>
-        new Date(f.properties.time).valueOf() > new Date(currentTime).valueOf()
-    );
-    const splitIndex = followingIndex < 0 ? geojson.features.length : followingIndex;
+    const splitIndex = getRouteSplitIndex(geojson, currentTime);
     const { currentPoint, fraction } = getCurrentPoint(geojson, splitIndex, currentTime);
     const heading = getSplineHeading(routeGeometryData, splitIndex, fraction);
     const routeDistanceFraction = getRouteDistanceFraction(routeGeometryData, splitIndex, fraction);
@@ -32,6 +47,17 @@ export const getRouteSourceData = (
     const anyVisible =
         routeStyleActive.showRouteLine || routeStyleActive.showRoutePoints ||
         routeStyleInactive.showRouteLine || routeStyleInactive.showRoutePoints;
+    const { coordinates } = routeGeometryData;
+    const beforeCoordinates = anyVisible ? coordinates.slice(0, splitIndex + 1) : [];
+    const afterCoordinates = anyVisible ? coordinates.slice(Math.max(0, splitIndex - 1)) : [];
+    if (anyVisible) {
+        beforeCoordinates[splitIndex] = currentPoint.geometry.coordinates;
+        if (splitIndex === 0) {
+            afterCoordinates.unshift(currentPoint.geometry.coordinates);
+        } else {
+            afterCoordinates[0] = currentPoint.geometry.coordinates;
+        }
+    }
 
     return {
         splitIndex,
@@ -47,17 +73,18 @@ export const getRouteSourceData = (
                         type: 'Feature',
                         geometry: {
                             type: 'LineString',
-                            coordinates: geojson.features.slice(0, splitIndex).map((f) => f.geometry.coordinates).concat([currentPoint.geometry.coordinates])
+                            coordinates: beforeCoordinates
                         },
                         properties: {
                             status: 'before',
+                            lengthMeters: routeDistanceFraction * routeGeometryData.totalDistanceMeters,
                         }
                     },
                     {
                         type: 'Feature',
                         geometry: {
                             type: 'LineString',
-                            coordinates: [currentPoint.geometry.coordinates].concat(geojson.features.slice(splitIndex).map((f) => f.geometry.coordinates))
+                            coordinates: afterCoordinates
                         },
                         properties: {
                             status: 'after',
@@ -101,6 +128,7 @@ const getCurrentPoint = (
 };
 
 export interface RouteGeometryData {
+    coordinates: GeoJSON.Position[];
     spline: GeoJSON.Feature<GeoJSON.LineString>;
     lookup: Array<{ t: number; lineProgress: number }>;
     splinePoints: GeoJSON.Position[];
@@ -109,20 +137,21 @@ export interface RouteGeometryData {
 
 export const getRouteGeometryData = (geojson: GeoJson): RouteGeometryData => {
     const features = geojson.features;
+    const coordinates = features.map((feature) => feature.geometry.coordinates);
     const spline = bezierSpline({
         type: 'Feature',
         geometry: {
             type: 'LineString',
-            coordinates: features.map((f) => f.geometry.coordinates)
+            coordinates
         },
         properties: {}
     }, { resolution: 500 });
     const splinePoints = spline.geometry.coordinates;
-    const totalDistanceMeters = turfLength(turfLine(features.map((feature) => feature.geometry.coordinates)), { units: 'meters' });
+    const totalDistanceMeters = turfLength(turfLine(coordinates), { units: 'meters' });
 
     const lookup = buildSplineLookup(features, splinePoints);
 
-    return { spline, lookup, splinePoints, totalDistanceMeters };
+    return { coordinates, spline, lookup, splinePoints, totalDistanceMeters };
 };
 
 const buildSplineLookup = (
@@ -176,8 +205,8 @@ export const getRouteTimelinePositionForDistanceFraction = (
     routeDistanceFraction: number,
 ): number => {
     const clampedDistanceFraction = Math.max(0, Math.min(1, routeDistanceFraction));
-    const endIndex = routeGeometryData.lookup.findIndex(({ lineProgress }) => lineProgress > clampedDistanceFraction);
-    if (endIndex < 0) {
+    const endIndex = firstAfter(routeGeometryData.lookup, clampedDistanceFraction, (sample) => sample.lineProgress);
+    if (endIndex === routeGeometryData.lookup.length) {
         return new Date(geojson.features.at(-1)!.properties.time).valueOf() - startTimeEpoch;
     }
     if (endIndex === 0) {

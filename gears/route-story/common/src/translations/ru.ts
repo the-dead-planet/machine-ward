@@ -5,6 +5,7 @@ const ru: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['ru'] 
     "playback-preset": 'Предустановка камеры',
     "preset-fixed": 'Неподвижная камера',
     "recording-camera-configuration": 'Настройки камеры записи',
+    "recording-frame-rate": 'Частота кадров записи',
     "custom-preset": 'Своя настройка',
     "preset-classic": 'Классика',
     "rename": 'Переименовать',

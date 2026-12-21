@@ -2,7 +2,7 @@ import { FC } from "react";
 import { Animated, Pressable } from "react-native";
 import { MobileRouteStoryProps } from "../model";
 import { Chip, useBlinkingPulse } from "@mobile-ui";
-import { useMultipleTranslations } from "@apparatus";
+import { SurveillanceState, useMultipleTranslations } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { useMobileMachineWard } from "@mobile-apparatus";
 
@@ -21,6 +21,10 @@ export const RecChip: FC<MobileRouteStoryProps> = ({
         { n: gearId, t: translationKey.StopRecording },
     ]);
 
+    if (surveillanceState === SurveillanceState.Stopped) {
+        return null;
+    }
+
     return (
         <Animated.View style={{ opacity }}>
             <Pressable
@@ -30,7 +34,7 @@ export const RecChip: FC<MobileRouteStoryProps> = ({
             >
                 <Chip
                     variant="fill"
-                    size="md"
+                    size="sm"
                     color={playerOperator.getBlinkingColor(surveillanceState)}
                     tooltip={stopRecordingLabel}
                 >

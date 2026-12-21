@@ -2,7 +2,17 @@ diff --git a/android/src/main/java/com/reactnativeviewrecorder/ViewRecorderModul
 index 911aa0aaa18354acecac5b5d7267d38126d778ec..c424ecec6efbc0dab9c95591c6728d90846535ed 100644
 --- a/android/src/main/java/com/reactnativeviewrecorder/ViewRecorderModule.kt
 +++ b/android/src/main/java/com/reactnativeviewrecorder/ViewRecorderModule.kt
-@@ -359,7 +359,7 @@ class ViewRecorderModule(
+@@ -74,3 +74,4 @@
+   ) {
++    val startedNs = System.nanoTime()
+     scope.launch {
+       var encoder: MediaCodec? = null
+@@ -287,3 +288,4 @@
+           EncoderSession(
++            startedNs = startedNs,
+             sessionId = sessionId,
+             encoder = encoder!!,
+@@ -359,7 +361,7 @@ class ViewRecorderModule(
        return
      }
  
@@ -11,7 +21,25 @@ index 911aa0aaa18354acecac5b5d7267d38126d778ec..c424ecec6efbc0dab9c95591c6728d90
      if (activity == null) {
        promise.reject("NO_ACTIVITY", "No current activity available")
        return
-@@ -462,7 +462,7 @@ class ViewRecorderModule(
+@@ -408,7 +410,3 @@
+             session.eglHandler.post {
+-              session.egl.drawBitmap(session.bitmap)
+-              session.egl.setPresentationTime(session.ptsUs * 1000)
+-              session.ptsUs += session.deltaUs
+-              session.egl.swapBuffers()
+-              session.frameIndex++
++              session.encodeFrame()
+               promise.resolve(null)
+@@ -429,7 +427,3 @@
+         session.eglHandler.post {
+-          session.egl.drawBitmap(bitmap)
+-          session.egl.setPresentationTime(session.ptsUs * 1000)
+-          session.ptsUs += session.deltaUs
+-          session.egl.swapBuffers()
+-          session.frameIndex++
++          session.encodeFrame()
+           promise.resolve(null)
+@@ -462,7 +456,7 @@ class ViewRecorderModule(
        return
      }
  
@@ -20,3 +48,34 @@ index 911aa0aaa18354acecac5b5d7267d38126d778ec..c424ecec6efbc0dab9c95591c6728d90
      if (activity == null) {
        promise.reject("NO_ACTIVITY", "No current activity available")
        return
+@@ -907,2 +901,3 @@
+ private class EncoderSession(
++  val startedNs: Long,
+   val sessionId: String,
+@@ -934,1 +929,17 @@
+   @Volatile var frameIndex = 0L
++
++  fun encodeFrame() {
++    // Playback advances in real time, even when PixelCopy misses a frame.
++    val target = ((System.nanoTime() - startedNs) * fps + 500_000_000L) / 1_000_000_000L
++    if (target < frameIndex) return
++    // Reuse the last texture for short gaps. Never queue a backlog after a stall.
++    if (frameIndex > 0) frameIndex = maxOf(frameIndex, target - 3)
++    while (frameIndex <= target) {
++      if (frameIndex == target || frameIndex == 0L) egl.drawBitmap(bitmap)
++      else egl.drawTexture()
++      egl.setPresentationTime(frameIndex * 1_000_000_000L / fps)
++      egl.swapBuffers()
++      frameIndex = maxOf(frameIndex + 1, target - 3)
++    }
++    ptsUs = frameIndex * 1_000_000L / fps
++  }
+diff --git a/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt b/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
+--- a/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
++++ b/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
+@@ -181,1 +181,5 @@
+     GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
++    drawTexture()
++  }
++
++  fun drawTexture() {

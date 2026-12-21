@@ -11,15 +11,26 @@ interface TestToolsStation {
     activeBottomSecondaryPanelToolId$: { next(id: string): void };
 }
 
+interface TestCanvasInterfaceVisibility {
+    value: 'visible' | 'hidden';
+    next(visibility: 'visible' | 'hidden'): void;
+}
+
+interface TestApp {
+    toolsStation: TestToolsStation;
+    canvasInterfaceVisibility$: TestCanvasInterfaceVisibility;
+}
+
 const baseUrl = Cypress.config('baseUrl');
 export const hasTestTools = baseUrl && new URL(baseUrl).hostname === 'localhost';
 
-export const visitWithTestTools = (configure: (toolsStation: TestToolsStation) => void) => {
+export const visitWithTestTools = (configure: (toolsStation: TestToolsStation, canvasInterfaceVisibility$: TestCanvasInterfaceVisibility) => void) => {
     cy.visit('/', {
         onBeforeLoad(window) {
             window.localStorage.clear();
             window.addEventListener('machine-ward:test-tools', (event) => {
-                configure((event as CustomEvent<TestToolsStation>).detail);
+                const { toolsStation, canvasInterfaceVisibility$ } = (event as CustomEvent<TestApp>).detail;
+                configure(toolsStation, canvasInterfaceVisibility$);
             }, { once: true });
         },
     });

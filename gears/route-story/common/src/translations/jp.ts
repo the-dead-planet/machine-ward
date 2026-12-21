@@ -5,6 +5,7 @@ const jp: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['jp'] 
     "playback-preset": 'カメラプリセット',
     "preset-fixed": '固定カメラ',
     "recording-camera-configuration": '録画カメラの設定',
+    "recording-frame-rate": '録画フレームレート',
     "custom-preset": 'カスタム',
     "preset-classic": 'クラシック',
     "rename": '名前を変更',

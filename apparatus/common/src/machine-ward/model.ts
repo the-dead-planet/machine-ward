@@ -3,6 +3,8 @@ import { ErrorBoundaryProps } from "@ui";
 import { ChronoLens } from "..";
 import { Gear, GearApparatus } from "./gears";
 
+export type CanvasInterfaceVisibility = 'visible' | 'hidden';
+
 export interface MachineWardLayoutProps {
     children?: ReactNode;
 }

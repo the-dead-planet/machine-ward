@@ -32,17 +32,43 @@ docker() {
         *) echo "Unexpected Docker arguments: $*" >&2; return 1 ;;
     esac
 }
-curl() { :; }
-export -f docker curl
+curl() {
+    if [[ -f "$STATE/restored" && ! -f "$STATE/reset" ]]; then
+        touch "$STATE/reset"
+        return 56
+    fi
+    if [[ ! -f "$STATE/empty" ]]; then
+        touch "$STATE/empty"
+        return 52
+    fi
+    if [[ ! -f "$STATE/restored" && ${FAIL_READY:-} == yes ]]; then
+        return 22
+    fi
+    touch "$STATE/ready"
+}
+sleep() { :; }
+export -f docker curl sleep
 export repository
 
 # The remote activation completed, but its caller received no success acknowledgment.
 OPERATION=activate bash container.sh > /dev/null
 test -f "$STATE/candidate"
+test -f "$STATE/ready"
+rm "$STATE/ready"
 OPERATION=rollback bash container.sh
 test -f "$STATE/restored"
+test -f "$STATE/ready"
 test ! -f "$STATE/candidate"
 OPERATION=rollback bash container.sh
+
+rm "$STATE/restored" "$STATE/ready"
+if FAIL_READY=yes OPERATION=activate bash container.sh; then
+    echo "Expected an unhealthy deployment to fail." >&2
+    exit 1
+fi
+test -f "$STATE/restored"
+test -f "$STATE/ready"
+test ! -f "$STATE/candidate"
 
 if FAIL_TAG=latest bash promote.sh; then
     echo "Expected latest promotion to fail." >&2

@@ -1,5 +1,5 @@
 import { KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { MenuAnchor } from '@ui';
+import { MenuAnchor, useInterfaceVisibility } from '@ui';
 import { restoreFocus } from '../../tinkers';
 import { useOverlayDismiss } from '../useOverlayDismiss';
 import { usePopupPosition } from '../popup/usePopupPosition';
@@ -16,8 +16,9 @@ export const useMenu = ({
     const [open, setOpen] = useState(false);
     const visible = open && !disabled;
     const triggerRef = useRef<HTMLButtonElement>(null);
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     const { containerRef, popupPosition } = usePopupPosition({
-        visible,
+        visible: effectiveInterfaceVisible,
         anchor: triggerRef,
         triggerAnchor,
         popupAnchor,
@@ -26,26 +27,29 @@ export const useMenu = ({
         setOpen(false);
         restoreFocus(triggerRef.current);
     };
+
     useOverlayDismiss({
-        visible,
+        visible: effectiveInterfaceVisible,
         anchor: triggerRef,
         containerRef,
         onClose: close,
     });
+
     useEffect(() => {
         if (disabled) {
             setOpen(false);
         }
     }, [disabled]);
+
     useEffect(() => {
-        if (visible) {
+        if (effectiveInterfaceVisible) {
             containerRef.current
                 ?.querySelector<HTMLElement>(
                     '[role^="menuitem"]:not([aria-disabled="true"])',
                 )
                 ?.focus();
         }
-    }, [visible]);
+    }, [effectiveInterfaceVisible]);
 
     const onMenuKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
@@ -92,6 +96,7 @@ export const useMenu = ({
 
     return {
         visible,
+        effectiveInterfaceVisible,
         toggle: () => setOpen((current) => !current),
         close,
         triggerRef,

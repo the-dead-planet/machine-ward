@@ -10,7 +10,7 @@ import {
     useRef,
     useState,
 } from "react";
-import { getAutoTooltipPlacement, TooltipPlacement, TooltipProps } from "@ui";
+import { getAutoTooltipPlacement, TooltipPlacement, TooltipProps, useInterfaceVisibility } from "@ui";
 import { isRestoringFocus } from "../../tinkers";
 
 interface ChildProps {
@@ -157,6 +157,7 @@ export const useTooltip = ({
     const childRef = useRef<Element>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
     const [visible, setVisible] = useState(false);
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     const [position, setPosition] = useState({ top: -9999, left: -9999 });
     const [effectivePlacement, setEffectivePlacement] =
         useState<TooltipPlacement>(placement === "auto" ? "bottom" : placement);
@@ -187,7 +188,7 @@ export const useTooltip = ({
     };
 
     useEffect(() => {
-        if (!visible) {
+        if (!effectiveInterfaceVisible) {
             return;
         }
 
@@ -202,19 +203,19 @@ export const useTooltip = ({
             const effective =
                 placement === "auto"
                     ? getAutoTooltipPlacement(
-                          {
-                              x: triggerRect.left,
-                              y: triggerRect.top,
-                              width: triggerRect.width,
-                              height: triggerRect.height,
-                          },
-                          {
-                              width: tooltipRect?.width ?? 0,
-                              height: tooltipRect?.height ?? 0,
-                          },
-                          viewport.width,
-                          viewport.height,
-                      )
+                        {
+                            x: triggerRect.left,
+                            y: triggerRect.top,
+                            width: triggerRect.width,
+                            height: triggerRect.height,
+                        },
+                        {
+                            width: tooltipRect?.width ?? 0,
+                            height: tooltipRect?.height ?? 0,
+                        },
+                        viewport.width,
+                        viewport.height,
+                    )
                     : placement;
             const nextPosition = clampPosition(
                 getPosition(triggerRect, effective),
@@ -228,10 +229,10 @@ export const useTooltip = ({
             setConnectionLine(
                 showConnection && tooltipRect
                     ? getConnectionLineGeom(
-                          triggerRect,
-                          nextPosition,
-                          effective,
-                      )
+                        triggerRect,
+                        nextPosition,
+                        effective,
+                    )
                     : null,
             );
         };
@@ -256,7 +257,7 @@ export const useTooltip = ({
             visualViewport?.removeEventListener("scroll", recalculatePosition);
             visualViewport?.removeEventListener("resize", recalculatePosition);
         };
-    }, [visible, placement, anchorRef, showConnection]);
+    }, [effectiveInterfaceVisible, placement, anchorRef, showConnection]);
 
     useEffect(() => clearLongPress, []);
 
@@ -266,10 +267,10 @@ export const useTooltip = ({
     const isPopupTrigger = popupType === "menu" || popupType === "dialog";
 
     const trigger = cloneElement(child, {
-        "aria-describedby": visible
+        "aria-describedby": effectiveInterfaceVisible
             ? [childProps["aria-describedby"], tooltipId]
-                  .filter(Boolean)
-                  .join(" ")
+                .filter(Boolean)
+                .join(" ")
             : childProps["aria-describedby"],
         ref: (node: Element | null) => {
             childRef.current = node;
@@ -340,7 +341,7 @@ export const useTooltip = ({
             if (
                 origin &&
                 Math.hypot(event.clientX - origin.x, event.clientY - origin.y) >
-                    LONG_PRESS_MOVE_TOLERANCE
+                LONG_PRESS_MOVE_TOLERANCE
             ) {
                 clearLongPress();
                 setVisible(false);
@@ -376,6 +377,7 @@ export const useTooltip = ({
     return {
         trigger,
         visible,
+        effectiveInterfaceVisible,
         tooltipRef,
         tooltipId,
         position,

@@ -8,6 +8,10 @@
     z-index: var(--layer-dialog-z-index);
 }
 
+.overlay.hidden {
+    display: none;
+}
+
 .overlay[data-backdrop='true'] {
     background-color: color-mix(
         in srgb,

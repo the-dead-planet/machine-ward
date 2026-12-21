@@ -5,6 +5,7 @@ import {
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
     DropdownProps,
+    useInterfaceVisibility,
 } from "@ui";
 import { SvgProps } from "react-native-svg";
 import { MenuList } from "../../rigs/menu/MenuList";
@@ -75,6 +76,7 @@ export function Dropdown<T>({
         size,
         variant,
     };
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(isOpen);
 
     return (
         <View style={fitTriggerToOptions ? styles.fitTrigger : undefined}>
@@ -121,7 +123,7 @@ export function Dropdown<T>({
                 />
             </View>
             <Modal
-                visible={isOpen}
+                visible={effectiveInterfaceVisible}
                 transparent
                 animationType="fade"
                 onRequestClose={close}

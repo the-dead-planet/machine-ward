@@ -6,7 +6,7 @@ import { Individuator } from "./individuator";
 import { StorageKeeper } from "./storage-keeper";
 import { MachineWardContext } from "./MachineWardContext";
 import { useSubjectState } from "@tinker-chest";
-import { MachineTranslationKey, MachineWardComponents } from "./model";
+import { CanvasInterfaceVisibility, MachineTranslationKey, MachineWardComponents } from "./model";
 import { Keysmith } from "./keysmith";
 
 interface MachineWardProps<TMap, TChronoLens extends ChronoLens, TNavigationPath extends string> {
@@ -28,6 +28,7 @@ interface MachineWardProps<TMap, TChronoLens extends ChronoLens, TNavigationPath
     engine: Engine<TMap, TChronoLens>
     components: MachineWardComponents<TNavigationPath>;
     isReady$: BehaviorSubject<boolean>;
+    canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility>;
     onMount: () => Promise<void>;
     onUnmount: () => void;
     onNavigate: (path: TNavigationPath) => void;
@@ -53,6 +54,7 @@ export function MachineWardApp<TMap, TChronoLens extends ChronoLens, TNavigation
     engine,
     components,
     isReady$,
+    canvasInterfaceVisibility$,
     onMount,
     onUnmount,
     onNavigate,
@@ -100,6 +102,7 @@ export function MachineWardApp<TMap, TChronoLens extends ChronoLens, TNavigation
                         signaliumBureau,
                         translatron,
                         engine: engine as unknown as Engine<unknown, ChronoLens>,
+                        canvasInterfaceVisibility$,
                     }}>
                         <components.layoutComponent>
                             {components.loadingComponent && !isReady ? (

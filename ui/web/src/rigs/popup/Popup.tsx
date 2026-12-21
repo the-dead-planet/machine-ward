@@ -1,7 +1,7 @@
 import { ComponentProps, FC, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
-import { DEFAULT_FILL_VARIANT, PopupProps, useTheme } from '@ui';
+import { DEFAULT_FILL_VARIANT, PopupProps, useTheme, useInterfaceVisibility } from '@ui';
 import { useSubjectState } from '@tinker-chest';
 import { Transition } from '../../motion/transition';
 import { Panel } from '../../hud';
@@ -38,38 +38,42 @@ export const Popup: FC<Props> = ({
     actions,
     ...props
 }) => {
+    const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     const [{ isLessThanSm }] = useSubjectState(useTheme().media$);
     const topAligned = compactPlacement === 'top' && isLessThanSm;
     const { containerRef, popupPosition } = usePopupPosition({
-        visible,
+        visible: effectiveInterfaceVisible,
         anchor,
         position,
         triggerAnchor,
         popupAnchor,
     });
     useOverlayDismiss({
-        visible,
+        visible: effectiveInterfaceVisible,
         anchor,
         containerRef,
         dismissOnClickAway,
         onClose,
     });
     useEffect(() => {
-        if (visible && initialFocus) {
+        if (effectiveInterfaceVisible && initialFocus) {
             const panel = containerRef.current;
             const target = typeof initialFocus === 'string'
                 ? panel?.querySelector<HTMLElement>(initialFocus) ?? panel
                 : panel;
             target?.focus({ preventScroll: true });
         }
-    }, [visible, initialFocus, containerRef]);
+    }, [effectiveInterfaceVisible, initialFocus, containerRef]);
 
     if (!visible) {
         return null;
     }
 
     return createPortal(
-        <div className={classNames(styles.overlay, overlayClassName)}>
+        <div className={classNames({
+            [styles.overlay]: true,
+            [styles.hidden]: !effectiveInterfaceVisible,
+        }, overlayClassName)}>
             <Transition
                 slide={topAligned ? 'to-bottom' : slide}
                 render

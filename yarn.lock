@@ -15698,7 +15698,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-fs@npm:^2.20.0":
+"react-native-fs@npm:2.20.0":
   version: 2.20.0
   resolution: "react-native-fs@npm:2.20.0"
   dependencies:
@@ -15711,6 +15711,22 @@ __metadata:
     react-native-windows:
       optional: true
   checksum: 10/372e59f55d5e544e87093d832896fa3d56ba9802ca140c17b4b8903afe047714e022d3b1a2ddf18d744cb7f4f973593c8083641db9ae0768688b1390078d67a2
+  languageName: node
+  linkType: hard
+
+"react-native-fs@patch:react-native-fs@npm%3A2.20.0#~/.yarn/patches/react-native-fs-android-scan.patch":
+  version: 2.20.0
+  resolution: "react-native-fs@patch:react-native-fs@npm%3A2.20.0#~/.yarn/patches/react-native-fs-android-scan.patch::version=2.20.0&hash=270834"
+  dependencies:
+    base-64: "npm:^0.1.0"
+    utf8: "npm:^3.0.0"
+  peerDependencies:
+    react-native: "*"
+    react-native-windows: "*"
+  peerDependenciesMeta:
+    react-native-windows:
+      optional: true
+  checksum: 10/d805ce3e99934a1ac9e446bc3dd0e7966d4e6009b00241e6bdddb90fa036d673509dc16d0716975499ce1cff2fde485c0d4c0835d60f6c6863ed44665be21657
   languageName: node
   linkType: hard
 
@@ -15791,7 +15807,7 @@ __metadata:
 
 "react-native-view-recorder@patch:react-native-view-recorder@npm%3A0.4.1#~/.yarn/patches/react-native-view-recorder-npm-0.4.1-f65f857d14.patch":
   version: 0.4.1
-  resolution: "react-native-view-recorder@patch:react-native-view-recorder@npm%3A0.4.1#~/.yarn/patches/react-native-view-recorder-npm-0.4.1-f65f857d14.patch::version=0.4.1&hash=e1118c"
+  resolution: "react-native-view-recorder@patch:react-native-view-recorder@npm%3A0.4.1#~/.yarn/patches/react-native-view-recorder-npm-0.4.1-f65f857d14.patch::version=0.4.1&hash=221e69"
   peerDependencies:
     expo: ">=54.0.0"
     react: ">=18"
@@ -15799,7 +15815,7 @@ __metadata:
   peerDependenciesMeta:
     expo:
       optional: true
-  checksum: 10/899b0fe6763e4c6182d9b6c66337675f3eb395e59d189e49377bb349555e53afdd8c8a9883a00c21e9e1be5c9a52e6fa25bc91a3a77e631b95201807e3b0bbf3
+  checksum: 10/06dcab8bca9196f990270760152a07882ac4834717e4af0d9e80b9c57dc8523f8ef7537064dd83806b51c2c36a7c7d4283288be6102627c423a8b538ebdcf1b8
   languageName: node
   linkType: hard
 

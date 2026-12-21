@@ -155,7 +155,8 @@ export class WebChronoLens extends ChronoLens {
         a.download = this.getDownloadFileName();
         a.click();
 
-        URL.revokeObjectURL(url);
+        // Let the browser's download manager consume the URL before releasing it.
+        setTimeout(() => URL.revokeObjectURL(url), 40_000);
         document.body.removeChild(a);
     };
 

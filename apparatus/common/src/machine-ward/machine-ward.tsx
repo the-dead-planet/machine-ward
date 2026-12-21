@@ -7,7 +7,7 @@ import { AttributionVault, Cartomancer, getActiveShortcutHints, glitchmitter, Si
 import { Engine } from "./engine";
 import { Gear } from "./gears";
 import { StorageKeeper } from "./storage-keeper";
-import { MachineGear, MachineTranslationKey, MachineWardComponents } from "./model";
+import { CanvasInterfaceVisibility, MachineGear, MachineTranslationKey, MachineWardComponents } from "./model";
 import { TranslationTable } from "./translatron";
 import { MediaSubscriptionDefinition } from "@ui";
 import { Keysmith } from "./keysmith";
@@ -38,6 +38,10 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
     public readonly chronoLens: TChronoLens;
     public readonly toolsStation = new ToolsStation<TMap>();
     public readonly keysmith = new Keysmith();
+    /**
+     * Hides main-area controls, not canvas content, attribution labels or the application top bar.
+     */
+    public readonly canvasInterfaceVisibility$ = new BehaviorSubject<CanvasInterfaceVisibility>('visible');
 
     private attributionVaultSubscription: Subscription | null = null;
     private readonly supportsBackdropBlur: boolean;
@@ -46,7 +50,7 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
 
     public constructor(
         gears: MachineGear<TMap, TChronoLens>[],
-        chronoLens: new (individuator: Individuator) => TChronoLens,
+        chronoLens: new (individuator: Individuator, canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility>) => TChronoLens,
         storage: StorageLike,
         isDev: boolean,
         protected media: MediaSubscriptionDefinition,
@@ -59,7 +63,7 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
         this.storageKeeper = new StorageKeeper(storage);
         this.individuator = new Individuator(isDev);
         this.cartomancer = new Cartomancer();
-        this.chronoLens = new chronoLens(this.individuator);
+        this.chronoLens = new chronoLens(this.individuator, this.canvasInterfaceVisibility$);
 
         this.engine.addGears(
             gears.reduce<Gear<TMap, TChronoLens>[]>((acc, Gear) => {
@@ -74,6 +78,7 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
                         toolsStation: this.toolsStation,
                         keysmith: this.keysmith,
                         translatron: this.translatron,
+                        canvasInterfaceVisibility$: this.canvasInterfaceVisibility$,
                     }));
                 }
                 return acc;
@@ -194,6 +199,7 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
                 keysmith={this.keysmith}
                 translatron={this.translatron}
                 engine={this.engine}
+                canvasInterfaceVisibility$={this.canvasInterfaceVisibility$}
                 components={this.components}
                 isReady$={this.isReady$}
                 onMount={this.mount}

@@ -1,0 +1,12 @@
+diff --git a/android/src/main/java/com/rnfs/RNFSManager.java b/android/src/main/java/com/rnfs/RNFSManager.java
+--- a/android/src/main/java/com/rnfs/RNFSManager.java
++++ b/android/src/main/java/com/rnfs/RNFSManager.java
+@@ -949,3 +949,7 @@
+         public void onScanCompleted(String path, Uri uri) {
+-          promise.resolve(path);
++          if (uri == null) {
++            promise.reject("E_MEDIA_SCAN", "MediaStore did not index the file");
++          } else {
++            promise.resolve(path);
++          }
+         }

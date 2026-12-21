@@ -20,6 +20,7 @@ const en: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['en'] 
     'stitch-unavailable': 'These tracks cannot be stitched because their times overlap or their shared endpoint differs.',
     "preset-fixed": 'Fixed camera',
     "recording-camera-configuration": 'Recording camera configuration',
+    "recording-frame-rate": 'Recording frame rate',
     "custom-preset": 'Custom',
     "preset-classic": 'Classic',
     "rename": 'Rename',
