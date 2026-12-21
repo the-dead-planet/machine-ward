@@ -14,8 +14,10 @@ import {
     themeSpecifications,
     actionButtonVariants,
     useTheme,
+    VisibilityContext,
 } from '@ui';
 import { Dialog } from '../../src/rigs/dialog';
+import { Popup } from '../../src/rigs/popup';
 import { Button } from '../../src/gizmos/button';
 import { Text } from '../../src/design-system/typography';
 import { FileInput } from '../../src/forms/file-input';
@@ -32,6 +34,7 @@ jest.mock(
 
 jest.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 48, left: 0 }),
+    SafeAreaInsetsContext: jest.requireActual<typeof import('react')>('react').createContext(null),
 }));
 
 jest.mock('@react-native-documents/picker', () => ({ pick: jest.fn() }));
@@ -72,6 +75,50 @@ describe('Mobile rig content', () => {
     });
 
     afterEach(() => jest.restoreAllMocks());
+
+    it('temporarily hides an open menu without closing it', async () => {
+        const theme = new Theme(themeSpecifications[ThemeName.Default].light, media);
+        const content = (visibility: 'visible' | 'hidden') => (
+            <ThemeContext.Provider value={theme}>
+                <VisibilityContext.Provider value={visibility}>
+                    <Menu triggerAccessibilityLabel="Open menu">
+                        <MenuItem onPress={() => undefined}>Row action</MenuItem>
+                    </Menu>
+                </VisibilityContext.Provider>
+            </ThemeContext.Provider>
+        );
+        const screen = await render(content('visible'));
+        await fireEvent.press(screen.getByRole('button', { name: 'Open menu' }));
+        expect(screen.getByRole('button', { name: 'Row action' })).toBeVisible();
+        await screen.rerender(content('hidden'));
+        expect(screen.queryByRole('button', { name: 'Row action' })).toBeNull();
+        await screen.rerender(content('visible'));
+        expect(screen.getByRole('button', { name: 'Row action' })).toBeVisible();
+        await screen.unmount();
+        theme.destroy();
+    });
+
+    it('hides non-modal popups without unmounting their content', async () => {
+        const theme = new Theme(themeSpecifications[ThemeName.Default].light, media);
+        const content = (visibility: 'visible' | 'hidden') => (
+            <ThemeContext.Provider value={theme}>
+                <VisibilityContext.Provider value={visibility}>
+                    <Popup visible modal={false} onClose={() => undefined}>
+                        <Text>Inline popup</Text>
+                    </Popup>
+                </VisibilityContext.Provider>
+            </ThemeContext.Provider>
+        );
+        const screen = await render(content('visible'));
+        const original = screen.getByText('Inline popup');
+        await screen.rerender(content('hidden'));
+        expect(screen.queryByText('Inline popup')).toBeNull();
+        expect(screen.getByText('Inline popup', { includeHiddenElements: true })).toBe(original);
+        await screen.rerender(content('visible'));
+        expect(screen.getByText('Inline popup')).toBe(original);
+        await screen.unmount();
+        theme.destroy();
+    });
 
     it('matches a ghost filename to its icons in the map theme and preserves default filenames', async () => {
         const theme = new Theme(themeSpecifications[ThemeName.Default].light, media);

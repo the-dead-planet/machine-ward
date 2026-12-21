@@ -16,6 +16,7 @@ import {
     FontType,
     TransitionProps,
     useTheme,
+    useInterfaceVisibility,
 } from '@ui';
 import { useSubjectState } from '@tinker-chest';
 import { Panel } from '../../hud';
@@ -114,6 +115,7 @@ export const Dialog: FC<Props> = ({
         overlayOpacity,
     } = useDialogTransition();
     const theme = useTheme();
+    const interfaceVisible = useInterfaceVisibility();
     const insets = useSafeAreaInsets();
     const [media] = useSubjectState(theme.media$);
     const isWide = !media.isLessThanSm;
@@ -125,7 +127,7 @@ export const Dialog: FC<Props> = ({
 
     return (
         <Modal
-            visible
+            visible={interfaceVisible}
             transparent
             statusBarTranslucent
             navigationBarTranslucent

@@ -10,6 +10,7 @@ import {
     FontType,
     TransitionProps,
     useTheme,
+    useInterfaceVisibility,
 } from '@ui';
 import { useSubjectState } from '@tinker-chest';
 import { HudSurface } from '../../hud/HudSurface';
@@ -40,7 +41,8 @@ export const Dialog: FC<Props> = ({
     children,
     ...props
 }) => {
-    const { render, close, dialogRef, onKeyDown } = useDialog(Boolean(headerEnd));
+    const interfaceVisible = useInterfaceVisibility();
+    const { render, close, dialogRef, onKeyDown } = useDialog(Boolean(headerEnd), interfaceVisible);
     const headerId = useId();
     const theme = useTheme();
     const [media] = useSubjectState(theme.media$);
@@ -58,7 +60,10 @@ export const Dialog: FC<Props> = ({
             aria-modal="true"
             aria-labelledby={headerId}
             tabIndex={headerEnd ? -1 : undefined}
-            className={styles['overlay']}
+            className={classNames({
+                [styles.overlay]: true,
+                [styles.hidden]: !interfaceVisible,
+            })}
             data-appearance-mode={theme.mode}
             data-backdrop={(backdrop && render) || undefined}
             onKeyDown={onKeyDown}

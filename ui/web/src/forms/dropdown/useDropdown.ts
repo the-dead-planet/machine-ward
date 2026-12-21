@@ -9,14 +9,15 @@ import {
 import { useOverlayDismiss } from "../../rigs/useOverlayDismiss";
 import { usePopupPosition } from "../../rigs/popup/usePopupPosition";
 
-export function useDropdown(disabled: boolean) {
+export function useDropdown(disabled: boolean, interfaceVisible: boolean) {
     const [open, setOpen] = useState(false);
     const listId = useId();
     const triggerRef = useRef<HTMLButtonElement>(null);
     const isOpen = open && !disabled;
+    const effectiveVisible = isOpen && interfaceVisible;
     const { containerRef: listRef, popupPosition } =
         usePopupPosition<HTMLUListElement>({
-            visible: isOpen,
+            visible: effectiveVisible,
             anchor: triggerRef,
             triggerAnchor: "bottom-left",
             popupAnchor: "top-left",
@@ -30,7 +31,7 @@ export function useDropdown(disabled: boolean) {
     }, [disabled]);
 
     useEffect(() => {
-        if (!isOpen) {
+        if (!effectiveVisible) {
             return;
         }
         const trigger = triggerRef.current;
@@ -43,14 +44,14 @@ export function useDropdown(disabled: boolean) {
         const observer = new ResizeObserver(updateWidth);
         observer.observe(trigger);
         return () => observer.disconnect();
-    }, [isOpen]);
+    }, [effectiveVisible]);
 
     const close = () => {
         setOpen(false);
         triggerRef.current?.focus();
     };
     useOverlayDismiss({
-        visible: isOpen,
+        visible: effectiveVisible,
         anchor: triggerRef,
         containerRef: listRef,
         onClose: close,

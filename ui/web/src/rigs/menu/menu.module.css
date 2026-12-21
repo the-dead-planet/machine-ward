@@ -19,6 +19,10 @@
     box-sizing: border-box;
 }
 
+.action-menu.hidden {
+    display: none;
+}
+
 .menu-item {
     gap: var(--size-control-gap);
     min-height: var(--size-control-height);

@@ -8,16 +8,19 @@ export const useMenu = ({
     disabled,
     triggerAnchor,
     popupAnchor,
+    interfaceVisible,
 }: {
     disabled: boolean;
     triggerAnchor: MenuAnchor;
     popupAnchor: MenuAnchor;
+    interfaceVisible: boolean;
 }) => {
     const [open, setOpen] = useState(false);
     const visible = open && !disabled;
     const triggerRef = useRef<HTMLButtonElement>(null);
+    const effectiveVisible = visible && interfaceVisible;
     const { containerRef, popupPosition } = usePopupPosition({
-        visible,
+        visible: effectiveVisible,
         anchor: triggerRef,
         triggerAnchor,
         popupAnchor,
@@ -26,26 +29,29 @@ export const useMenu = ({
         setOpen(false);
         restoreFocus(triggerRef.current);
     };
+
     useOverlayDismiss({
-        visible,
+        visible: effectiveVisible,
         anchor: triggerRef,
         containerRef,
         onClose: close,
     });
+
     useEffect(() => {
         if (disabled) {
             setOpen(false);
         }
     }, [disabled]);
+
     useEffect(() => {
-        if (visible) {
+        if (effectiveVisible) {
             containerRef.current
                 ?.querySelector<HTMLElement>(
                     '[role^="menuitem"]:not([aria-disabled="true"])',
                 )
                 ?.focus();
         }
-    }, [visible]);
+    }, [effectiveVisible]);
 
     const onMenuKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {

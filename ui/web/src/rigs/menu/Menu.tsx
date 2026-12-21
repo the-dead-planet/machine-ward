@@ -9,6 +9,7 @@ import {
     Icons,
     MenuContext,
     MenuProps,
+    useInterfaceVisibility,
 } from "@ui";
 import { Button } from "../../gizmos/button";
 import { Transition } from "../../motion/transition";
@@ -43,6 +44,7 @@ export const Menu: FC<Props & ComponentProps<"button">> = ({
     children,
     ...props
 }) => {
+    const interfaceVisible = useInterfaceVisibility();
     const generatedId = useId();
     const triggerId = id ?? generatedId;
     const { icon: triggerAnchor, menu: popupAnchor } =
@@ -55,7 +57,7 @@ export const Menu: FC<Props & ComponentProps<"button">> = ({
         containerRef,
         popupPosition,
         onMenuKeyDown,
-    } = useMenu({ disabled, triggerAnchor, popupAnchor });
+    } = useMenu({ disabled, triggerAnchor, popupAnchor, interfaceVisible });
 
     return (
         <>
@@ -89,10 +91,10 @@ export const Menu: FC<Props & ComponentProps<"button">> = ({
                         ref={containerRef}
                         color={color}
                         size={size}
-                        className={classNames(
-                            styles["action-menu"],
-                            menuListClassName,
-                        )}
+                        className={classNames({
+                            [styles["action-menu"]]: true,
+                            [styles.hidden]: !interfaceVisible,
+                        }, menuListClassName)}
                         style={popupPosition}
                         role="menu"
                         data-popup-trigger-id={triggerId}

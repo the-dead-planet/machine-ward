@@ -5,6 +5,10 @@
     pointer-events: none;
 }
 
+.overlay.hidden {
+    display: none;
+}
+
 .popup {
     position: absolute;
     pointer-events: auto;

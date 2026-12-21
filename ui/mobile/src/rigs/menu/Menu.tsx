@@ -14,6 +14,7 @@ import {
     Icons,
     MenuContext,
     MenuProps,
+    useInterfaceVisibility,
 } from "@ui";
 import { Button } from "../../gizmos/button";
 import { useMenu } from "./useMenu";
@@ -58,8 +59,9 @@ export const Menu: FC<MobileMenuProps> = ({
     triggerStyle,
     children,
 }) => {
-    const { icon: triggerAnchor, menu: popupAnchor } =
-        getIconAndMenuAnchors(placement);
+    const interfaceVisible = useInterfaceVisibility();
+    const { icon: triggerAnchor, menu: popupAnchor } = getIconAndMenuAnchors(placement);
+
     const {
         visible,
         triggerRef,
@@ -69,6 +71,8 @@ export const Menu: FC<MobileMenuProps> = ({
         toggle,
         close,
     } = useMenu({ disabled, triggerAnchor, popupAnchor });
+
+    const effectiveVisible = visible && interfaceVisible;
 
     return (
         <View style={styles.container}>
@@ -93,7 +97,7 @@ export const Menu: FC<MobileMenuProps> = ({
             </View>
             <Modal
                 transparent
-                visible={visible}
+                visible={effectiveVisible}
                 animationType="fade"
                 onRequestClose={close}
             >

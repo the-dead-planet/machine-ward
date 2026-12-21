@@ -9,7 +9,7 @@ import {
     StyleProp,
     ViewStyle,
 } from 'react-native';
-import { DEFAULT_COLOR, DEFAULT_FILL_VARIANT, PopupProps, useTheme } from '@ui';
+import { DEFAULT_COLOR, DEFAULT_FILL_VARIANT, PopupProps, useTheme, useInterfaceVisibility } from '@ui';
 import { useSubjectState } from '@tinker-chest';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { HudContent } from '../../hud/HudContent';
@@ -35,6 +35,9 @@ const styles = StyleSheet.create({
     footer: {
         flexDirection: 'row',
         justifyContent: 'flex-end',
+    },
+    hidden: {
+        display: 'none',
     },
 });
 
@@ -67,6 +70,7 @@ export const Popup: FC<Props> = ({
     borderWidth,
 }) => {
     const theme = useTheme();
+    const interfaceVisible = useInterfaceVisibility();
     const [{ isLessThanSm }] = useSubjectState(theme.media$);
     const insets = useContext(SafeAreaInsetsContext);
     const topAligned = compactPlacement === 'top' && isLessThanSm;
@@ -137,8 +141,8 @@ export const Popup: FC<Props> = ({
         return visible ? (
             <View
                 ref={overlayRef}
-                pointerEvents="box-none"
-                style={overlayStyles}
+                pointerEvents={interfaceVisible ? "box-none" : "none"}
+                style={[overlayStyles, !interfaceVisible && styles.hidden]}
             >
                 {popup}
             </View>
@@ -147,7 +151,7 @@ export const Popup: FC<Props> = ({
 
     return (
         <Modal
-            visible={visible}
+            visible={visible && interfaceVisible}
             transparent
             animationType="none"
             onRequestClose={onClose}

@@ -7,6 +7,7 @@ import {
     Theme,
     TooltipProps,
     useTheme,
+    useInterfaceVisibility,
 } from "@ui";
 import { Text } from "../../design-system/typography";
 import { resolveLayerStyle } from "../../design-system/theme";
@@ -23,6 +24,7 @@ const styles = StyleSheet.create({
 });
 
 export const TooltipContent: FC<TooltipProps<ViewInstance>> = (props) => {
+    const interfaceVisible = useInterfaceVisibility();
     const {
         content,
         color = DEFAULT_COLOR,
@@ -58,7 +60,7 @@ export const TooltipContent: FC<TooltipProps<ViewInstance>> = (props) => {
                 <Modal
                     transparent
                     animationType="fade"
-                    visible
+                    visible={interfaceVisible}
                     onRequestClose={dismiss}
                     statusBarTranslucent
                 >

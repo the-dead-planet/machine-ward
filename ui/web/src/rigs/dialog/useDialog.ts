@@ -5,17 +5,22 @@ import { useOverlayDismiss } from '../useOverlayDismiss';
 const focusableSelector =
     'button:not(:disabled), [href], input:not(:disabled):not([type="radio"][name]:not(:checked)), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
 
-export const useDialog = (focusDialogOnOpen = false) => {
+export const useDialog = (focusDialogOnOpen = false, interfaceVisible = true) => {
     const [render, setRender] = useState(true);
     const dialogRef = useRef<HTMLDivElement>(null);
+    const visibilityRef = useRef(interfaceVisible);
+    visibilityRef.current = interfaceVisible;
     const close = () => setRender(false);
     useOverlayDismiss({
-        visible: render,
+        visible: render && interfaceVisible,
         containerRef: dialogRef,
         dismissOnClickAway: false,
         onClose: close,
     });
     useEffect(() => {
+        if (!interfaceVisible) {
+            return;
+        }
         const previousFocus = document.activeElement;
         const initialControl = focusDialogOnOpen
             ? dialogRef.current
@@ -23,11 +28,11 @@ export const useDialog = (focusDialogOnOpen = false) => {
         initialControl?.focus({ preventScroll: true });
 
         return () => {
-            if (previousFocus instanceof HTMLElement) {
+            if (visibilityRef.current && previousFocus instanceof HTMLElement) {
                 restoreFocus(previousFocus);
             }
         };
-    }, []);
+    }, [interfaceVisible]);
 
     const onKeyDown = (event: KeyboardEvent) => {
         if (

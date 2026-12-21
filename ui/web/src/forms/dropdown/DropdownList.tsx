@@ -1,6 +1,7 @@
 import { CSSProperties, RefObject } from "react";
 import { createPortal } from "react-dom";
-import { DropdownProps, DEFAULT_COLOR, DEFAULT_SIZE } from "@ui";
+import { DropdownProps, DEFAULT_COLOR, DEFAULT_SIZE, useInterfaceVisibility } from "@ui";
+import classNames from "classnames";
 import { Icon } from "../../design-system/icons";
 import { HudSurface } from "../../hud/HudSurface";
 import { MenuList } from "../../rigs/menu/MenuList";
@@ -39,12 +40,13 @@ export function DropdownList<T = string>({
         DropdownProps<T>,
         "value" | "options" | "color" | "highlightColor" | "size" | "onChange" | "iconOnly"
     >) {
+    const interfaceVisible = useInterfaceVisibility();
     const { select, onKeyDown, setActiveIndex } = useDropdownList({
         value,
         options,
         onChange,
         listRef,
-        visible: positionStyle.visibility === "visible",
+        visible: interfaceVisible && positionStyle.visibility === "visible",
         onClose,
     });
 
@@ -57,7 +59,9 @@ export function DropdownList<T = string>({
             ref={listRef}
             role="listbox"
             tabIndex={-1}
-            className={className}
+            className={classNames({
+                [styles.hidden]: !interfaceVisible,
+            }, className)}
             style={positionStyle}
             data-popup-trigger-id={triggerRef.current?.id || undefined}
             onKeyDown={onKeyDown}
