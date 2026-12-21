@@ -17,6 +17,7 @@ const makeRoute = (coordinates: GeoJSON.Position[], milliseconds = coordinates.m
         })),
     };
     const geometry: RouteGeometryData = {
+        coordinates,
         spline: {
             type: "Feature",
             geometry: { type: "LineString", coordinates },

@@ -255,6 +255,7 @@ export enum RouteStoryTranslationKey {
     Markers = 'markers',
     Timing = 'timing',
     RecordingCameraConfiguration = 'recording-camera-configuration',
+    RecordingFrameRate = 'recording-frame-rate',
     Camera = 'camera',
     PurgeStoryText = 'purge-story-text',
     PlaybackPreset = 'playback-preset',

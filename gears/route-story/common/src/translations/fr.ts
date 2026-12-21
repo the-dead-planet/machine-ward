@@ -5,6 +5,7 @@ const fr: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['fr'] 
     "playback-preset": 'Préréglage de caméra',
     "preset-fixed": 'Caméra fixe',
     "recording-camera-configuration": 'Configuration de la caméra d’enregistrement',
+    "recording-frame-rate": 'Fréquence d’images de l’enregistrement',
     "custom-preset": 'Personnalisé',
     "preset-classic": 'Classique',
     "rename": 'Renommer',

@@ -3,8 +3,13 @@ set -eu
 
 repository=${IMAGE%@*}
 ready() {
-    curl -fsS --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 \
-        "http://127.0.0.1:$PORT/index.html" -o /dev/null
+    # Docker can accept connections before the HTTP server can answer them.
+    retries=10
+    until curl -fsS --max-time 5 "http://127.0.0.1:$PORT/index.html" -o /dev/null; do
+        [ "$retries" -gt 0 ] || return 1
+        retries=$((retries - 1))
+        sleep 1
+    done
 }
 
 rollback() {

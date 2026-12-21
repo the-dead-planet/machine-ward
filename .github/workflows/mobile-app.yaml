@@ -77,6 +77,13 @@ jobs:
           cache-provider: basic
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
+      - name: Use the installed JDKs in both Android builds
+        run: |
+          # The app and React Native's included build otherwise resolve Foojay just to provision JDKs.
+          sed -i '/id("org\.gradle\.toolchains\.foojay-resolver-convention")/d' \
+            app-mobile/android/settings.gradle node_modules/@react-native/gradle-plugin/settings.gradle.kts
+          printf '\norg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_25_X64\n' >> app-mobile/android/gradle.properties
+
       - name: Cache native C++ compilation
         uses: hendrikmuhs/ccache-action@v1.2
         with:

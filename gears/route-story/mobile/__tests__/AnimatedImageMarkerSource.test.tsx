@@ -185,6 +185,7 @@ test("commits a drag release immediately when placement animation is disabled, w
 test("shrinks the dropped marker in place without fading it", async () => {
     jest.useFakeTimers();
     const route: RouteGeometryData = {
+        coordinates: [],
         spline: { type: "Feature", geometry: { type: "LineString", coordinates: [] }, properties: {} },
         lookup: [],
         splinePoints: [],

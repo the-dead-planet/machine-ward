@@ -47,6 +47,17 @@ export const getRouteSourceData = (
     const anyVisible =
         routeStyleActive.showRouteLine || routeStyleActive.showRoutePoints ||
         routeStyleInactive.showRouteLine || routeStyleInactive.showRoutePoints;
+    const { coordinates } = routeGeometryData;
+    const beforeCoordinates = anyVisible ? coordinates.slice(0, splitIndex + 1) : [];
+    const afterCoordinates = anyVisible ? coordinates.slice(Math.max(0, splitIndex - 1)) : [];
+    if (anyVisible) {
+        beforeCoordinates[splitIndex] = currentPoint.geometry.coordinates;
+        if (splitIndex === 0) {
+            afterCoordinates.unshift(currentPoint.geometry.coordinates);
+        } else {
+            afterCoordinates[0] = currentPoint.geometry.coordinates;
+        }
+    }
 
     return {
         splitIndex,
@@ -62,7 +73,7 @@ export const getRouteSourceData = (
                         type: 'Feature',
                         geometry: {
                             type: 'LineString',
-                            coordinates: geojson.features.slice(0, splitIndex).map((f) => f.geometry.coordinates).concat([currentPoint.geometry.coordinates])
+                            coordinates: beforeCoordinates
                         },
                         properties: {
                             status: 'before',
@@ -73,7 +84,7 @@ export const getRouteSourceData = (
                         type: 'Feature',
                         geometry: {
                             type: 'LineString',
-                            coordinates: [currentPoint.geometry.coordinates].concat(geojson.features.slice(splitIndex).map((f) => f.geometry.coordinates))
+                            coordinates: afterCoordinates
                         },
                         properties: {
                             status: 'after',
@@ -117,6 +128,7 @@ const getCurrentPoint = (
 };
 
 export interface RouteGeometryData {
+    coordinates: GeoJSON.Position[];
     spline: GeoJSON.Feature<GeoJSON.LineString>;
     lookup: Array<{ t: number; lineProgress: number }>;
     splinePoints: GeoJSON.Position[];
@@ -125,20 +137,21 @@ export interface RouteGeometryData {
 
 export const getRouteGeometryData = (geojson: GeoJson): RouteGeometryData => {
     const features = geojson.features;
+    const coordinates = features.map((feature) => feature.geometry.coordinates);
     const spline = bezierSpline({
         type: 'Feature',
         geometry: {
             type: 'LineString',
-            coordinates: features.map((f) => f.geometry.coordinates)
+            coordinates
         },
         properties: {}
     }, { resolution: 500 });
     const splinePoints = spline.geometry.coordinates;
-    const totalDistanceMeters = turfLength(turfLine(features.map((feature) => feature.geometry.coordinates)), { units: 'meters' });
+    const totalDistanceMeters = turfLength(turfLine(coordinates), { units: 'meters' });
 
     const lookup = buildSplineLookup(features, splinePoints);
 
-    return { spline, lookup, splinePoints, totalDistanceMeters };
+    return { coordinates, spline, lookup, splinePoints, totalDistanceMeters };
 };
 
 const buildSplineLookup = (

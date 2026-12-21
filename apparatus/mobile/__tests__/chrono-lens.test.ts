@@ -17,7 +17,7 @@ jest.mock("@react-native-documents/viewer", () => ({
 jest.mock("@apparatus", () => ({
     ChronoLens: class {
         public isPlaying$ = { next: jest.fn() };
-        public fps$ = { value: 60 };
+        public fps$ = new (jest.requireActual("rxjs").BehaviorSubject)(60);
         public surveillanceState$ = new (jest.requireActual("rxjs").BehaviorSubject)("stopped");
         protected noticeId = "recording";
         protected getDownloadFileName = () => "video.mp4";
@@ -37,17 +37,18 @@ afterAll(() => {
     Platform.OS = originalPlatform;
 });
 
-test("indexes and opens the finalized video, not the unfinished recording", async () => {
+test.each<30 | 60>([30, 60])("records at %i FPS and indexes and opens only the finalized video", async (fps) => {
     let finish: (path: string) => void = () => {};
     const record = jest.fn(() => new Promise<string>((resolve) => { finish = resolve; }));
     const stop = jest.fn();
     const canvasInterfaceVisibility$ = new BehaviorSubject<CanvasInterfaceVisibility>('visible');
     const lens = new MobileChronoLens({} as Individuator, canvasInterfaceVisibility$);
+    lens.fps$.next(fps);
     lens.viewRecorder = { record, stop } as unknown as ViewRecorder;
     const bureau = { addNotice: jest.fn() } as unknown as SignaliumBureau;
 
     await lens.startRecording(bureau, jest.fn(), new AbortController().signal);
-    expect(record).toHaveBeenCalledWith(expect.objectContaining({ fps: 60 }));
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ fps }));
     expect(canvasInterfaceVisibility$.value).toBe('hidden');
     const stopping = lens.stopRecording(bureau);
     expect(stop).toHaveBeenCalled();

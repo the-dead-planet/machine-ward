@@ -1,4 +1,4 @@
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, first } from "rxjs";
 import { SurveillanceState, LoadedImageData, ChronoLens } from "@apparatus";
 import { getRouteSourceData, getRouteTimelinePositionForDistanceFraction } from "./tinkers";
 import { getImageIconSize, FULL_SIZE_IMAGE_SIZE, THUMBNAIL_IMAGE_SIZE } from "./tinkers/images";
@@ -40,10 +40,15 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
     public onStart = () => {
         this.resetIfAtEnd();
         const nextState = SurveillanceState.InProgress;
-        this.gear.apparatus.chronoLens.surveillanceState$.next(nextState);
-        this.gear.apparatus.chronoLens.isPlaying$.next(true);
-        this.gear.apparatus.cartomancer.blinkingState$.next({ color: this.getBlinkingColor(nextState) });
-        this.gear.apparatus.toolsStation.addTopBarTool(this.gear.recTopBarToolId, this.gear.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, {}>(this.gear.topBarChipComponent, this.gear.getProps()));
+        const { chronoLens, cartomancer, toolsStation } = this.gear.apparatus;
+        chronoLens.isPlaying$.next(true);
+        chronoLens.surveillanceState$.next(nextState);
+        cartomancer.blinkingState$.next({ color: this.getBlinkingColor(nextState) });
+        toolsStation.addTopBarTool(this.gear.recTopBarToolId, this.gear.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, {}>(this.gear.topBarChipComponent, this.gear.getProps()));
+        chronoLens.surveillanceState$.pipe(first((state) => state === SurveillanceState.Stopped)).subscribe(() => {
+            cartomancer.blinkingState$.next(null);
+            toolsStation.removeTopBarTool(this.gear.recTopBarToolId);
+        });
     };
 
     private resetIfAtEnd = () => {
@@ -60,8 +65,6 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
         if (chronoLens.surveillanceState$.value !== SurveillanceState.Stopped) {
             chronoLens.surveillanceState$.next(SurveillanceState.Stopped);
         }
-        this.gear.apparatus.cartomancer.blinkingState$.next(null);
-        this.gear.apparatus.toolsStation.removeTopBarTool(this.gear.recTopBarToolId);
     };
 
     public onPause = () => {
