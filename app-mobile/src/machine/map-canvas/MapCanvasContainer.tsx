@@ -11,9 +11,8 @@ const styles = StyleSheet.create({
     recordingView: {
         flex: 1,
     },
-    onTopBorder: {
+    recordingBorder: {
         borderWidth: 2,
-        zIndex: 2,
     },
 });
 
@@ -73,7 +72,7 @@ export const MapCanvasContainer: FC<Props> = ({
             style={[
                 StyleSheet.absoluteFill,
                 surveillanceState === SurveillanceState.InProgress
-                    ? [styles.onTopBorder, { borderColor }]
+                    ? [styles.recordingBorder, { borderColor }]
                     : undefined,
             ].flat(1)}
         >
