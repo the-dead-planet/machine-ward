@@ -34,40 +34,42 @@ export const MapSection: FC = () => {
     }, []);
 
     return (
-        <ThemeContext.Provider value={selectedStyleTheme}>
-            <div className={styles.machine}>
-                {map ? (
-                    <ErrorBoundary onError={handleError}>
-                        <ThemeContext.Provider value={selectedStyleTheme}>
-                            <MapCanvas map={map}>
-                                {[...overlays.entries()].map(([id, OverlayComponent]) => (
-                                    <ErrorBoundary key={id} onError={handleError}>
-                                        <OverlayComponent key={id} map={map} />
-                                    </ErrorBoundary>
-                                ))}
-                            </MapCanvas>
-                        </ThemeContext.Provider>
-                    </ErrorBoundary>
-                ) : null}
-                <VisibilityContext.Provider value={canvasInterfaceVisibility}>
-                    <div
-                        data-testid="canvas-interface"
-                        className={classNames(styles['canvas-interface'], {
-                            [styles['canvas-interface-hidden']]: hideInterface,
-                        })}
-                        inert={hideInterface}
-                        aria-hidden={hideInterface}
-                    >
+        <div className={styles.machine}>
+            {map ? (
+                <ErrorBoundary onError={handleError}>
+                    <ThemeContext.Provider value={selectedStyleTheme}>
+                        <MapCanvas map={map}>
+                            {[...overlays.entries()].map(([id, OverlayComponent]) => (
+                                <ErrorBoundary key={id} onError={handleError}>
+                                    <OverlayComponent key={id} map={map} />
+                                </ErrorBoundary>
+                            ))}
+                        </MapCanvas>
+                    </ThemeContext.Provider>
+                </ErrorBoundary>
+            ) : null}
+            <VisibilityContext.Provider value={canvasInterfaceVisibility}>
+                <div
+                    data-testid="canvas-interface"
+                    className={classNames(styles['canvas-interface'], {
+                        [styles['canvas-interface-hidden']]: hideInterface,
+                    })}
+                    inert={hideInterface}
+                    aria-hidden={hideInterface}
+                >
+                    <ThemeContext.Provider value={selectedStyleTheme}>
                         <ErrorBoundary onError={handleError}>
                             <Popups map={map} />
                         </ErrorBoundary>
-                        <MapToolsGridAreas map={map} selectedStyleTheme={selectedStyleTheme} />
-                    </div>
-                </VisibilityContext.Provider>
+                    </ThemeContext.Provider>
+                    <MapToolsGridAreas map={map} selectedStyleTheme={selectedStyleTheme} />
+                </div>
+            </VisibilityContext.Provider>
+            <ThemeContext.Provider value={selectedStyleTheme}>
                 <div className={styles['attribution-layer']}>
                     <Attributions />
                 </div>
-            </div>
-        </ThemeContext.Provider>
+            </ThemeContext.Provider>
+        </div>
     );
 };

@@ -65,9 +65,9 @@ export const MapSection: FC = () => {
     }, []);
 
     return (
-        <ThemeContext.Provider value={selectedStyleTheme}>
-            <View style={styles.container}>
-                <ErrorBoundary onError={handleError}>
+        <View style={styles.container}>
+            <ErrorBoundary onError={handleError}>
+                <ThemeContext.Provider value={selectedStyleTheme}>
                     <MapCanvas map={map}>
                         {[...overlays.entries()].map(([id, OverlayComponent]) => (
                             <ErrorBoundary key={id} onError={handleError}>
@@ -80,14 +80,14 @@ export const MapSection: FC = () => {
                             <Popups map={map} />
                         </VisibilityContext.Provider>
                     </ErrorBoundary>
-                </ErrorBoundary>
-                {/* Keep playback and panel state alive while the interface is hidden. */}
-                <VisibilityContext.Provider value={canvasInterfaceVisibility}>
-                    <View style={styles.mapView} pointerEvents="box-none">
-                        <MapToolsGridAreas map={map} selectedStyleTheme={selectedStyleTheme} hideInterface={hideInterface} />
-                    </View>
-                </VisibilityContext.Provider>
-            </View>
-        </ThemeContext.Provider>
+                </ThemeContext.Provider>
+            </ErrorBoundary>
+            {/* Keep playback and panel state alive while the interface is hidden. */}
+            <VisibilityContext.Provider value={canvasInterfaceVisibility}>
+                <View style={styles.mapView} pointerEvents="box-none">
+                    <MapToolsGridAreas map={map} selectedStyleTheme={selectedStyleTheme} hideInterface={hideInterface} />
+                </View>
+            </VisibilityContext.Provider>
+        </View>
     );
 };
