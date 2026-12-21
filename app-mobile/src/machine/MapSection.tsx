@@ -7,7 +7,6 @@ import { useMobileMachineWard } from "@mobile-apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { MobileMap } from "@mobile-apparatus";
 import { MapToolsGridAreas } from "./map-tools-grid/MapToolsGridAreas";
-import { NoticesTopToolbar } from "./notices/NoticesTopToolbar";
 import { Popups } from "./Popups";
 import {
     MapCanvas,
@@ -20,7 +19,7 @@ import {
     onPanResponderMoveHandlers$,
     onPanResponderEndHandlers$
 } from "./map-canvas/MapCanvas";
-import { ErrorBoundary, ThemeContext } from "@ui";
+import { ErrorBoundary, ThemeContext, VisibilityContext } from "@ui";
 
 const styles = StyleSheet.create({
     container: {
@@ -50,9 +49,11 @@ const map: MobileMap = {
 };
 
 export const MapSection: FC = () => {
-    const { cartomancer } = useMobileMachineWard();
+    const { cartomancer, canvasInterfaceVisibility$ } = useMobileMachineWard();
     const selectedStyleTheme = useSelectedStyleTheme(cartomancer);
     const [overlays] = useSubjectState(cartomancer.overlays$);
+    const [canvasInterfaceVisibility] = useSubjectState(canvasInterfaceVisibility$);
+    const hideInterface = canvasInterfaceVisibility === 'hidden';
     const { handleError } = useMapSection();
 
     useEffect(() => {
@@ -64,9 +65,9 @@ export const MapSection: FC = () => {
     }, []);
 
     return (
-        <View style={styles.container}>
-            <ErrorBoundary onError={handleError}>
-                <ThemeContext.Provider value={selectedStyleTheme}>
+        <ThemeContext.Provider value={selectedStyleTheme}>
+            <View style={styles.container}>
+                <ErrorBoundary onError={handleError}>
                     <MapCanvas map={map}>
                         {[...overlays.entries()].map(([id, OverlayComponent]) => (
                             <ErrorBoundary key={id} onError={handleError}>
@@ -75,12 +76,18 @@ export const MapSection: FC = () => {
                         ))}
                     </MapCanvas>
                     <ErrorBoundary onError={handleError}>
-                        <Popups map={map} />
+                        <VisibilityContext.Provider value={canvasInterfaceVisibility}>
+                            <Popups map={map} />
+                        </VisibilityContext.Provider>
                     </ErrorBoundary>
-                </ThemeContext.Provider>
-            </ErrorBoundary>
-            <NoticesTopToolbar />
-            <MapToolsGridAreas map={map} selectedStyleTheme={selectedStyleTheme} />
-        </View>
+                </ErrorBoundary>
+                {/* Keep playback and panel state alive while the interface is hidden. */}
+                <VisibilityContext.Provider value={canvasInterfaceVisibility}>
+                    <View style={styles.mapView} pointerEvents="box-none">
+                        <MapToolsGridAreas map={map} selectedStyleTheme={selectedStyleTheme} hideInterface={hideInterface} />
+                    </View>
+                </VisibilityContext.Provider>
+            </View>
+        </ThemeContext.Provider>
     );
 };

@@ -4,6 +4,7 @@ import { act, render } from '@testing-library/react-native';
 import { BehaviorSubject } from 'rxjs';
 import { useSubjectState } from '@tinker-chest';
 import { Orientation, useTheme } from '@ui';
+import type { CanvasInterfaceVisibility } from '@apparatus';
 import { MachineWardApp } from '../../apparatus/common/src/machine-ward/MachineWardApp';
 import { useMachineWard } from '../../apparatus/common/src/machine-ward/useMachineWard';
 import { Individuator } from '../../apparatus/common/src/machine-ward/individuator/individuator';
@@ -46,6 +47,7 @@ const createProps = () => {
         individuator,
         translatron,
         isReady$: new BehaviorSubject(false),
+        canvasInterfaceVisibility$: new BehaviorSubject<CanvasInterfaceVisibility>('visible'),
         media: {
             initial: () => ({ windowWidth: 400, windowHeight: 800, orientation: Orientation.Portrait }),
             subscribe: () => ({ unsubscribe: () => { } }),

@@ -40,6 +40,41 @@ describe("Route story gear", () => {
             expectValidLines(0);
         });
 
+        it("interpolates late frames and backward seeks without scanning the track for every timestamp", () => {
+            let timeReads = 0;
+            const track: GeoJson = {
+                type: "FeatureCollection",
+                features: Array.from({ length: 4096 }, (_, index) => ({
+                    type: "Feature",
+                    geometry: { type: "Point", coordinates: [index / 10000, 0] },
+                    properties: {
+                        id: index,
+                        get time() {
+                            timeReads++;
+                            return new Date(startTimeEpoch + index * 1000).toISOString();
+                        },
+                    },
+                })),
+            };
+            const geometry = getRouteGeometryData(track);
+            timeReads = 0;
+            for (const seconds of [4095, 4000.25, 4000.5, 10]) {
+                const frame = getRouteSourceData(state, track, startTimeEpoch, seconds * 1000, geometry);
+                expect(frame.currentPoint.geometry.coordinates[0]).to.be.closeTo(seconds / 10000, 1e-9);
+                expect(getRouteDistanceFraction(seconds * 1000, track, routeTimes, geometry)).to.be.closeTo(seconds / 4095, 1e-9);
+            }
+            expect(timeReads).to.be.lessThan(200);
+        });
+
+        it("advances past equal timestamps and equal distances at a stop", () => {
+            const stop = { ...route, features: [...route.features.slice(0, 2), ...route.features.slice(1)] };
+            const geometry = getRouteGeometryData(stop);
+            const frame = getRouteSourceData(state, stop, startTimeEpoch, 60_000, geometry);
+            expect(frame.splitIndex).to.equal(3);
+            expect(frame.fraction).to.equal(0);
+            expect(getRouteTimelinePositionForDistanceFraction(stop, geometry, startTimeEpoch, frame.routeDistanceFraction)).to.equal(60_000);
+        });
+
         it("should produce two valid lines mid-route", () => {
             const { line, splitIndex } = getRouteSourceData(state, route, startTimeEpoch, 90_000, routeGeometryData);
             const lineStrings = (line as GeoJSON.FeatureCollection).features

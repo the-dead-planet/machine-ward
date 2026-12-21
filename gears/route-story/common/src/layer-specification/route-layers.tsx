@@ -263,7 +263,9 @@ export const getColorTransitionLengthPercent = (
     if (!activeLine || !lastCoordinate) {
         return 0;
     }
-    const activeLengthMeters = turfLength(activeLine, { units: 'meters' });
+    const activeLengthMeters = typeof activeLine.properties?.lengthMeters === 'number'
+        ? activeLine.properties.lengthMeters
+        : turfLength(activeLine, { units: 'meters' });
     if (activeLengthMeters === 0) {
         return 0;
     }

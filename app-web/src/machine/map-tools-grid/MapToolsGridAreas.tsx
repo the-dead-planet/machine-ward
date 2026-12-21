@@ -11,6 +11,7 @@ import { PlaceholderToolPanel } from "../tool-panels/PlaceholderToolPanel";
 import { SecondaryBottomToolPanel } from "../tool-panels/bottom-panels/secondary-bottom-panel/SecondaryBottomToolPanel";
 import { BottomToolPanel } from "../tool-panels/bottom-panels/primary-bottom-panel/BottomToolPanel";
 import { Theme, ThemeContext } from "@ui";
+import { NoticesTopToolbar } from "../notices/NoticesTopToolbar";
 
 interface Props {
     map?: maplibregl.Map;
@@ -30,6 +31,7 @@ export const MapToolsGridAreas: FC<Props> = ({
 
     return (
         <>
+            <NoticesTopToolbar />
             {groupSidePanelsInBottomSecondaryToolbar
                 ? <PlaceholderToolPanel placement="left" />
                 : (

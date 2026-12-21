@@ -12,6 +12,24 @@ import { RouteStoryState } from "../model";
 import { PlaybackPacing } from "../animatrix";
 import { getNearestRouteSegment } from './nearest-route-segment';
 
+// Skip all samples equal to the target, including repeated timestamps and stationary points.
+const firstAfter = <T>(samples: T[], target: number, value: (sample: T) => number): number => {
+    let start = 0;
+    let end = samples.length;
+    while (start < end) {
+        const middle = Math.floor((start + end) / 2);
+        if (value(samples[middle]) > target) {
+            end = middle;
+        } else {
+            start = middle + 1;
+        }
+    }
+    return start;
+};
+
+export const getRouteSplitIndex = (geojson: GeoJson, currentTime: number): number =>
+    firstAfter(geojson.features, currentTime, (feature) => Date.parse(feature.properties.time));
+
 export const getRouteSourceData = (
     { routeStyleActive, routeStyleInactive }: RouteStoryState,
     geojson: GeoJson,
@@ -20,10 +38,7 @@ export const getRouteSourceData = (
     routeGeometryData: RouteGeometryData,
 ): CurrentPointData & { routeDistanceFraction: number } => {
     const currentTime = startTimeEpoch + progressMs;
-    const followingIndex = geojson.features.findIndex((f) =>
-        new Date(f.properties.time).valueOf() > new Date(currentTime).valueOf()
-    );
-    const splitIndex = followingIndex < 0 ? geojson.features.length : followingIndex;
+    const splitIndex = getRouteSplitIndex(geojson, currentTime);
     const { currentPoint, fraction } = getCurrentPoint(geojson, splitIndex, currentTime);
     const heading = getSplineHeading(routeGeometryData, splitIndex, fraction);
     const routeDistanceFraction = getRouteDistanceFraction(routeGeometryData, splitIndex, fraction);
@@ -51,6 +66,7 @@ export const getRouteSourceData = (
                         },
                         properties: {
                             status: 'before',
+                            lengthMeters: routeDistanceFraction * routeGeometryData.totalDistanceMeters,
                         }
                     },
                     {
@@ -176,8 +192,8 @@ export const getRouteTimelinePositionForDistanceFraction = (
     routeDistanceFraction: number,
 ): number => {
     const clampedDistanceFraction = Math.max(0, Math.min(1, routeDistanceFraction));
-    const endIndex = routeGeometryData.lookup.findIndex(({ lineProgress }) => lineProgress > clampedDistanceFraction);
-    if (endIndex < 0) {
+    const endIndex = firstAfter(routeGeometryData.lookup, clampedDistanceFraction, (sample) => sample.lineProgress);
+    if (endIndex === routeGeometryData.lookup.length) {
         return new Date(geojson.features.at(-1)!.properties.time).valueOf() - startTimeEpoch;
     }
     if (endIndex === 0) {

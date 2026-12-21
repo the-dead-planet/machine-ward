@@ -2,7 +2,6 @@ import type * as maplibregl from "maplibre-gl";
 import { FC } from "react";
 import { useWebMachineWard } from "@web-apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { Attributions } from "../../attributions/Attributions";
 import styles from '../machine.module.css';
 
 interface Props {
@@ -18,7 +17,6 @@ export const TopToolsGridArea: FC<Props> = ({
     return (
         <div className={styles['top-tools']}>
             {map ? Array.from(topTools).map(([id, Component]) => <Component key={id} map={map} />) : null}
-            <Attributions />
         </div>
     );
 };
