@@ -1,8 +1,10 @@
 import { createContext, } from "react";
+import { BehaviorSubject } from "rxjs";
 import { StorageKeeper } from "./storage-keeper";
 import { Individuator } from "./individuator";
 import { Keysmith } from "./keysmith";
 import { AttributionVault, Cartomancer, ChronoLens, Engine, MachineTranslationKey, SignaliumBureau, ToolsStation, Translatron } from "..";
+import { CanvasInterfaceVisibility } from "./model";
 
 export interface MachineWardContextValue<TMap = unknown, TChronoLens extends ChronoLens = ChronoLens> {
     isDev: boolean;
@@ -18,6 +20,7 @@ export interface MachineWardContextValue<TMap = unknown, TChronoLens extends Chr
     signaliumBureau: SignaliumBureau;
     translatron: Translatron;
     engine: Engine<TMap, TChronoLens>
+    canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility>;
 }
 
 export const MachineWardContext = createContext<MachineWardContextValue | null>(null);
