@@ -23,7 +23,7 @@ export const IconRotateControlRow: FC<IconRotateControlRowProps> = ({
     <div
         className={classNames(
             styles.row,
-            showNumberInput && styles[numberInputPlacement],
+            showNumberInput && numberInputPlacement !== "end" && styles[numberInputPlacement],
         )}
     >
         {showStepControls ? (

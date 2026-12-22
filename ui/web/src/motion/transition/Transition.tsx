@@ -45,13 +45,13 @@ const TransitionBase: FC<TransitionProps> = ({
             return cloneElement(child, {
                 key: child.key || i,
                 style: { ...(child.props.style ?? {}), '--duration': `${durationMs}ms` } as CSSProperties,
-                className: classNames({
-                    [child.props.className ?? '']: !!child.props.className,
-                    [styles['slide']]: !!slide,
-                    [styles[slide ?? '']]: !!slide,
-                    [styles['fade']]: !!fade,
-                    [styles['out']]: !render,
-                }),
+                className: classNames(
+                    child.props.className,
+                    slide && styles.slide,
+                    slide && styles[slide],
+                    fade && styles.fade,
+                    !render && styles.out,
+                ),
             });
         } else {
             return child;

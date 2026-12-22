@@ -160,7 +160,7 @@ export const useTooltip = ({
     const { effectiveInterfaceVisible } = useInterfaceVisibility(visible);
     const [position, setPosition] = useState({ top: -9999, left: -9999 });
     const [effectivePlacement, setEffectivePlacement] =
-        useState<TooltipPlacement>(placement === "auto" ? "bottom" : placement);
+        useState<Exclude<TooltipPlacement, "auto">>(placement === "auto" ? "bottom" : placement);
     const [connectionLine, setConnectionLine] = useState<{
         top: number;
         left: number;

@@ -103,9 +103,7 @@ export const SideToolPanel: FC<Props> = ({
                                     </div>
                                 ) : null}
                                 <div className={styles["component"]}>
-                                    <div
-                                        className={styles["component-content"]}
-                                    >
+                                    <div>
                                         <toolPanel.contentComponent
                                             map={map}
                                             placement={toolPanel.placement}
