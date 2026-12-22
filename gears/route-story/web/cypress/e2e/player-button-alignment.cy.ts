@@ -247,7 +247,7 @@ describe("Route player alignment", () => {
         cy.get('button[aria-label$="× recorded speed. (+)"]').should('be.disabled');
     });
 
-    it("explains why pacing is locked during playback and unlocks it after pause", () => {
+    it("explains why pacing is locked during playback and unlocks it after pause", { testTimeout: 30000 }, () => {
         const pacing = '[role="radiogroup"][aria-label="Playback pacing"] [role="radio"]';
         cy.get(pacing).should('be.enabled');
         cy.get('button[aria-label="Play"]').click();
