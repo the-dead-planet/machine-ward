@@ -16198,7 +16198,7 @@ __metadata:
 
 "react-native-view-recorder@patch:react-native-view-recorder@npm%3A0.4.1#~/.yarn/patches/react-native-view-recorder-npm-0.4.1-f65f857d14.patch":
   version: 0.4.1
-  resolution: "react-native-view-recorder@patch:react-native-view-recorder@npm%3A0.4.1#~/.yarn/patches/react-native-view-recorder-npm-0.4.1-f65f857d14.patch::version=0.4.1&hash=221e69"
+  resolution: "react-native-view-recorder@patch:react-native-view-recorder@npm%3A0.4.1#~/.yarn/patches/react-native-view-recorder-npm-0.4.1-f65f857d14.patch::version=0.4.1&hash=56a603"
   peerDependencies:
     expo: ">=54.0.0"
     react: ">=18"
@@ -16206,7 +16206,7 @@ __metadata:
   peerDependenciesMeta:
     expo:
       optional: true
-  checksum: 10/06dcab8bca9196f990270760152a07882ac4834717e4af0d9e80b9c57dc8523f8ef7537064dd83806b51c2c36a7c7d4283288be6102627c423a8b538ebdcf1b8
+  checksum: 10/071b4f0a53c9228e50a74dd6b9464dfa647e4b3b6ca63cb853b59501452b32e78e39f81a78fb4c09a0c6413a6797a2278db1cbddcd6f977d42409ce2ca323ae2
   languageName: node
   linkType: hard
 
