@@ -1,63 +1,275 @@
+diff --git a/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt b/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
+index 3b15f4d0761919378e2fb9d82b74277f1d0e1600..dba871d9cf91091b4f36a21c5f468b84aa77993f 100644
+--- a/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
++++ b/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
+@@ -181,2 +181,6 @@ internal class EglWrapper(
+     GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
++    drawTexture()
++  }
++
++  fun drawTexture() {
+
 diff --git a/android/src/main/java/com/reactnativeviewrecorder/ViewRecorderModule.kt b/android/src/main/java/com/reactnativeviewrecorder/ViewRecorderModule.kt
-index 911aa0aaa18354acecac5b5d7267d38126d778ec..c424ecec6efbc0dab9c95591c6728d90846535ed 100644
+index 911aa0aaa18354acecac5b5d7267d38126d778ec..91ce587d5f7bafe2df2ad4dd72536e523f0eaba8 100644
 --- a/android/src/main/java/com/reactnativeviewrecorder/ViewRecorderModule.kt
 +++ b/android/src/main/java/com/reactnativeviewrecorder/ViewRecorderModule.kt
-@@ -74,3 +74,4 @@
+@@ -9,3 +9,5 @@ import android.os.Handler
+ import android.os.HandlerThread
++import android.os.Looper
+ import android.util.Log
++import android.view.Choreographer
+ import android.view.PixelCopy
+@@ -41,2 +43,4 @@ class ViewRecorderModule(
+   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
++  private val mainHandler = Handler(Looper.getMainLooper())
++  private val continuousCaptures = mutableMapOf<EncoderSession, ContinuousCapture>()
+
+@@ -61,5 +65,6 @@ class ViewRecorderModule(
+     for (session in sessions.values) {
+-      releaseSession(session)
++      if (sessions.remove(session.sessionId, session)) {
++        afterCapture(session) { releaseSession(session) }
++      }
+     }
+-    sessions.clear()
+     scope.cancel()
+@@ -74,2 +79,3 @@ class ViewRecorderModule(
    ) {
 +    val startedNs = System.nanoTime()
      scope.launch {
-       var encoder: MediaCodec? = null
-@@ -287,3 +288,4 @@
+@@ -287,2 +293,3 @@ class ViewRecorderModule(
            EncoderSession(
 +            startedNs = startedNs,
              sessionId = sessionId,
-             encoder = encoder!!,
-@@ -359,7 +361,7 @@ class ViewRecorderModule(
-       return
+@@ -300,2 +307,3 @@ class ViewRecorderModule(
+             fps = fps,
++            continuousCapture = options.hasKey("continuousCapture") && options.getBoolean("continuousCapture"),
+             width = width,
+@@ -355,11 +363,27 @@ class ViewRecorderModule(
+   ) {
+-    val session = sessions[sessionId]
+-    if (session == null) {
+-      promise.reject("SESSION_NOT_FOUND", "No session found for sessionId: $sessionId")
+-      return
++    mainHandler.post {
++      val session = sessions[sessionId]
++      if (session == null) {
++        promise.reject("SESSION_NOT_FOUND", "No session found for sessionId: $sessionId")
++      } else if (session in continuousCaptures) {
++        promise.reject("CAPTURE_IN_PROGRESS", "Continuous capture is already running")
++      } else if (session.continuousCapture) {
++        val capture = ContinuousCapture(session, promise)
++        continuousCaptures[session] = capture
++        capture.start()
++      } else {
++        copyFrame(session, null, { promise.resolve(null) }, { code, message -> promise.reject(code, message) })
++      }
      }
- 
++  }
+
 -    val activity = currentActivity
++  private fun copyFrame(
++    session: EncoderSession,
++    targetFrame: Long?,
++    onCaptured: () -> Unit,
++    onError: (String, String?) -> Unit,
++  ) {
 +    val activity = getCurrentActivity()
      if (activity == null) {
-       promise.reject("NO_ACTIVITY", "No current activity available")
+-      promise.reject("NO_ACTIVITY", "No current activity available")
++      onError("NO_ACTIVITY", "No current activity available")
        return
-@@ -408,7 +410,3 @@
-             session.eglHandler.post {
+@@ -367,5 +391,5 @@ class ViewRecorderModule(
+
+-    val view = RecordingViewNative.registry[sessionId]?.get()
++    val view = RecordingViewNative.registry[session.sessionId]?.get()
+     if (view == null) {
+-      promise.reject("VIEW_NOT_FOUND", "RecordingView detached for sessionId: $sessionId")
++      onError("VIEW_NOT_FOUND", "RecordingView detached for sessionId: ${session.sessionId}")
+       return
+@@ -373,17 +397,26 @@ class ViewRecorderModule(
+
+-    activity.runOnUiThread {
+-      if (view.width <= 0 || view.height <= 0) {
+-        promise.reject("VIEW_NOT_VISIBLE", "RecordingView has zero dimensions")
+-        return@runOnUiThread
+-      }
++    if (view.width <= 0 || view.height <= 0) {
++      onError("VIEW_NOT_VISIBLE", "RecordingView has zero dimensions")
++      return
++    }
+
+-      val location = IntArray(2)
+-      view.getLocationInWindow(location)
++    fun encode() {
++      try {
++        if (targetFrame == null) session.encodeFrame() else session.encodeFrame(targetFrame)
++      } catch (error: Exception) {
++        onError("ENCODE_FRAME_FAILED", error.message)
++        return
++      }
++      onCaptured()
++    }
+
+-      val fitsInWindow =
+-        location[0] >= 0 &&
+-          location[1] >= 0 &&
+-          location[0] + view.width <= activity.window.decorView.width &&
+-          location[1] + view.height <= activity.window.decorView.height
++    val location = IntArray(2)
++    view.getLocationInWindow(location)
++    val fitsInWindow =
++      location[0] >= 0 &&
++        location[1] >= 0 &&
++        location[0] + view.width <= activity.window.decorView.width &&
++        location[1] + view.height <= activity.window.decorView.height
+
++    try {
+       if (fitsInWindow) {
+@@ -402,14 +435,6 @@ class ViewRecorderModule(
+           { result ->
+-            if (result != PixelCopy.SUCCESS) {
+-              promise.reject("PIXEL_COPY_FAILED", "PixelCopy failed with result: $result")
+-              return@request
+-            }
+-
+-            session.eglHandler.post {
 -              session.egl.drawBitmap(session.bitmap)
 -              session.egl.setPresentationTime(session.ptsUs * 1000)
 -              session.ptsUs += session.deltaUs
 -              session.egl.swapBuffers()
 -              session.frameIndex++
-+              session.encodeFrame()
-               promise.resolve(null)
-@@ -429,7 +427,3 @@
-         session.eglHandler.post {
+-              promise.resolve(null)
++            if (result == PixelCopy.SUCCESS) {
++              encode()
++            } else {
++              onError("PIXEL_COPY_FAILED", "PixelCopy failed with result: $result")
+             }
+@@ -428,10 +453,82 @@ class ViewRecorderModule(
+
+-        session.eglHandler.post {
 -          session.egl.drawBitmap(bitmap)
 -          session.egl.setPresentationTime(session.ptsUs * 1000)
 -          session.ptsUs += session.deltaUs
 -          session.egl.swapBuffers()
 -          session.frameIndex++
-+          session.encodeFrame()
-           promise.resolve(null)
-@@ -462,7 +456,7 @@ class ViewRecorderModule(
-       return
-     }
- 
+-          promise.resolve(null)
+-        }
++        session.eglHandler.post { encode() }
++      }
++    } catch (error: Exception) {
++      onError("CAPTURE_FRAME_FAILED", error.message)
++    }
++  }
++
++  // The main thread owns scheduling; the EGL thread owns the single capture bitmap until submission finishes.
++  private inner class ContinuousCapture(
++    private val session: EncoderSession,
++    private val promise: Promise,
++  ) : Choreographer.FrameCallback {
++    private val choreographer = Choreographer.getInstance()
++    private var firstFrameNs: Long? = null
++    private var nextFrame = 0L
++    private var capturedFrames = 0L
++    private var inFlight = false
++    private var onStopped: (() -> Unit)? = null
++
++    fun start() = choreographer.postFrameCallback(this)
++
++    override fun doFrame(frameTimeNs: Long) {
++      val origin = firstFrameNs ?: frameTimeNs
++      // Allow a little vsync jitter without selecting the preceding refresh on high-refresh screens.
++      val target = (frameTimeNs - origin + 2_000_000L) * session.fps / 1_000_000_000L
++      choreographer.postFrameCallback(this)
++      if (inFlight || target < nextFrame) return
++
++      inFlight = true
++      copyFrame(
++        session,
++        target,
++        {
++          mainHandler.post {
++            firstFrameNs = origin
++            nextFrame = target + 1
++            capturedFrames++
++            inFlight = false
++            completeStop()
++          }
++        },
++        { code, message ->
++          mainHandler.post {
++            choreographer.removeFrameCallback(this)
++            inFlight = false
++            promise.reject(code, message)
++            completeStop()
++          }
++        },
++      )
++    }
++
++    fun stop(callback: () -> Unit) {
++      onStopped = callback
++      choreographer.removeFrameCallback(this)
++      completeStop()
++    }
++
++    private fun completeStop() {
++      val callback = onStopped ?: return
++      if (!inFlight) {
++        onStopped = null
++        Log.d(TAG, "Continuous capture ${session.sessionId}: $capturedFrames captures by frame slot $nextFrame")
++        promise.resolve(null)
++        callback()
++      }
++    }
++  }
++
++  private fun afterCapture(session: EncoderSession, callback: () -> Unit) {
++    if (!session.continuousCapture) {
++      callback()
++      return
++    }
++    mainHandler.post {
++      val capture = continuousCaptures.remove(session)
++      if (capture == null) {
++        callback()
++      } else {
++        capture.stop(callback)
+       }
+@@ -464,3 +561,3 @@ class ViewRecorderModule(
+
 -    val activity = currentActivity
 +    val activity = getCurrentActivity()
      if (activity == null) {
-       promise.reject("NO_ACTIVITY", "No current activity available")
-       return
-@@ -907,2 +901,3 @@
+@@ -571,2 +668,6 @@ class ViewRecorderModule(
+       try {
++        suspendCancellableCoroutine<Unit> { continuation ->
++          afterCapture(session) { continuation.resume(Unit) }
++        }
++        check(!session.continuousCapture || session.frameIndex > 0) { "No frames were captured" }
+         Log.d(TAG, "Finishing session $sessionId (${session.frameIndex} frames)")
+@@ -614,2 +715,3 @@ class ViewRecorderModule(
+         releaseSession(session)
++        if (session.continuousCapture && session.frameIndex == 0L) File(session.output).delete()
+         promise.reject("FINISH_SESSION_ERROR", t.message, t)
+@@ -632,2 +734,5 @@ class ViewRecorderModule(
+     scope.launch {
++      suspendCancellableCoroutine<Unit> { continuation ->
++        afterCapture(session) { continuation.resume(Unit) }
++      }
+       Log.d(TAG, "Cancelling session $sessionId")
+@@ -907,2 +1012,3 @@ private fun drainAudioEncoder(
  private class EncoderSession(
 +  val startedNs: Long,
    val sessionId: String,
-@@ -934,1 +929,17 @@
-   @Volatile var frameIndex = 0L
-+
-+  fun encodeFrame() {
+@@ -920,2 +1026,3 @@ private class EncoderSession(
+   val fps: Int,
++  val continuousCapture: Boolean,
+   val width: Int,
+@@ -935,2 +1042,17 @@ private class EncoderSession(
+
++  fun encodeFrame(target: Long = ((System.nanoTime() - startedNs) * fps + 500_000_000L) / 1_000_000_000L) {
 +    // Playback advances in real time, even when PixelCopy misses a frame.
-+    val target = ((System.nanoTime() - startedNs) * fps + 500_000_000L) / 1_000_000_000L
 +    if (target < frameIndex) return
 +    // Reuse the last texture for short gaps. Never queue a backlog after a stall.
 +    if (frameIndex > 0) frameIndex = maxOf(frameIndex, target - 3)
@@ -70,12 +282,70 @@ index 911aa0aaa18354acecac5b5d7267d38126d778ec..c424ecec6efbc0dab9c95591c6728d90
 +    }
 +    ptsUs = frameIndex * 1_000_000L / fps
 +  }
-diff --git a/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt b/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
---- a/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
-+++ b/android/src/main/java/com/reactnativeviewrecorder/EglWrapper.kt
-@@ -181,1 +181,5 @@
-     GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
-+    drawTexture()
-+  }
 +
-+  fun drawTexture() {
+   @Volatile var audioStopped = false
+diff --git a/src/NativeViewRecorder.ts b/src/NativeViewRecorder.ts
+index 290f2612ef3850ff15e2986dcf1fd2d51af572c1..94102c95dae633f528472025dfd59282e3c86f03 100644
+--- a/src/NativeViewRecorder.ts
++++ b/src/NativeViewRecorder.ts
+@@ -12,2 +12,3 @@ type SessionOptions = {
+   quality?: number;
++  continuousCapture?: boolean;
+   keyFrameInterval?: number;
+diff --git a/src/RecordingView.tsx b/src/RecordingView.tsx
+index 14690ae22e8854c641930d992632b7e38e47a02a..9944ed27f2b88a44cb13ceeb1f076d8df7ada3b3 100644
+--- a/src/RecordingView.tsx
++++ b/src/RecordingView.tsx
+@@ -1,2 +1,3 @@
+ import { useCallback, useMemo, useRef } from "react";
++import { Platform } from "react-native";
+
+@@ -383,2 +384,3 @@ export function useViewRecorder(): ViewRecorder {
+   const stopRef = useRef(false);
++  const stopContinuousRef = useRef<(() => void) | null>(null);
+
+@@ -386,2 +388,3 @@ export function useViewRecorder(): ViewRecorder {
+     stopRef.current = true;
++    stopContinuousRef.current?.();
+   }, []);
+@@ -420,3 +423,5 @@ export function useViewRecorder(): ViewRecorder {
+
+-    const nativeOptions = { ...restOptions, ...nativeAudioOptions };
++    const continuousCapture = Platform.OS === "android" && totalFrames === undefined &&
++      !onFrame && !onProgress && !mixAudio && !audioFile;
++    const nativeOptions = { ...restOptions, ...nativeAudioOptions, continuousCapture };
+
+@@ -425,2 +430,29 @@ export function useViewRecorder(): ViewRecorder {
+
++      if (continuousCapture) {
++        await new Promise<void>((resolve, reject) => {
++          const stopCapture = () => {
++            signal?.removeEventListener("abort", stopCapture);
++            resolve();
++          };
++          stopContinuousRef.current = stopCapture;
++          signal?.addEventListener("abort", stopCapture);
++          NativeViewRecorder!.captureFrame(sessionId)
++            .then(() => {
++              if (!stopRef.current && !signal?.aborted) {
++                throw new Error("Continuous capture ended early. Rebuild the Android app.");
++              }
++            })
++            .catch((error) => {
++              signal?.removeEventListener("abort", stopCapture);
++              reject(error);
++            });
++          if (stopRef.current || signal?.aborted) stopCapture();
++        });
++        if (signal?.aborted) {
++          await NativeViewRecorder.cancelSession(sessionId);
++          throw new AbortError();
++        }
++        return await NativeViewRecorder.finishSession(sessionId);
++      }
++
+       const audioMixInfo =
+@@ -454,2 +486,3 @@ export function useViewRecorder(): ViewRecorder {
+       stopRef.current = false;
++      stopContinuousRef.current = null;
+     }
