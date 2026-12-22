@@ -4597,25 +4597,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@maplibre/maplibre-gl-style-spec@npm:^27.0.0":
-  version: 27.1.0
-  resolution: "@maplibre/maplibre-gl-style-spec@npm:27.1.0"
-  dependencies:
-    "@mapbox/jsonlint-lines-primitives": "npm:^2.0.3"
-    "@mapbox/unitbezier": "npm:^1.0.0"
-    json-stringify-pretty-compact: "npm:^4.0.0"
-    minimist: "npm:^1.2.8"
-    quickselect: "npm:^3.0.0"
-    tinyqueue: "npm:^3.0.0"
-  bin:
-    gl-style-format: dist/gl-style-format.mjs
-    gl-style-migrate: dist/gl-style-migrate.mjs
-    gl-style-validate: dist/gl-style-validate.mjs
-  checksum: 10/08a213598b0232e395bae98da559312bdeca4283667912c666eaf80c4a846b33ced392af98975c106ff96ec7b36f032b3489bc59dfb0faf2889a88bd90d10742
-  languageName: node
-  linkType: hard
-
-"@maplibre/maplibre-gl-style-spec@npm:^27.6.0":
+"@maplibre/maplibre-gl-style-spec@npm:^27.0.0, @maplibre/maplibre-gl-style-spec@npm:^27.6.0":
   version: 27.6.0
   resolution: "@maplibre/maplibre-gl-style-spec@npm:27.6.0"
   dependencies:
