@@ -22,6 +22,26 @@ See [ARCHITECTURES](/docs/ARCHITECTURES.md).
 
 ## Development
 
+### CSS Module type checking in VS Code
+
+`yarn typecheck:web` catches typos in `.module.css` class names. To see the same errors in VS Code, install Microsoft's [TypeScript 7 extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview):
+
+```shell
+code --install-extension TypeScriptTeam.native-preview
+```
+
+Open the repository root in VS Code. In the Command Palette, open **Preferences: Open Workspace Settings (JSON)** and add:
+
+```json
+{
+    "js/ts.experimental.useTsgo": true,
+    "js/ts.tsdk.path": "./app-web/node_modules/typescript",
+    "js/ts.contentMappers.enabled": true
+}
+```
+
+Use the web workspace's TypeScript 7 package at that path; the root `node_modules/typescript` is TypeScript 6. Run **Developer: Reload Window**, then allow the CSS content mapper if VS Code prompts you in this trusted workspace.
+
 ### Start development build
 
 From [root](/) folder in the repository run:
