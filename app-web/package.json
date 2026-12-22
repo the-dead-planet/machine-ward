@@ -14,15 +14,14 @@
         "url": "https://github.com/the-dead-planet/machine-ward/issues"
     },
     "scripts": {
-        "analyze": "tsc --noEmit && ANALYZE=true rspack --mode production --config rspack.config.production.ts",
+        "analyze": "yarn typecheck && ANALYZE=true rspack --mode production --config rspack.config.production.ts",
         "dev": "rspack serve --mode development --config rspack.config.development.ts",
         "start": "rspack serve --mode production --config rspack.config.production.ts",
         "preview": "rspack preview dist --port 3000",
-        "build": "tsc --noEmit && yarn bundle",
+        "build": "yarn typecheck && yarn bundle",
         "bundle": "rspack --mode production --config rspack.config.production.ts",
         "build:dev": "rspack --mode development --config rspack.config.development.ts",
-        "typecheck": "tsc --noEmit",
-        "typecheck:css-modules": "tsc --noEmit --runExternalCode -p tsconfig.css-modules.json",
+        "typecheck": "tsc --noEmit --runExternalCode",
         "typecheck:cypress": "yarn run -T tsc --noEmit -p cypress/tsconfig.json",
         "lint": "yarn run -T eslint .",
         "test:e2e": "yarn typecheck:cypress && yarn test:e2e:browser",

@@ -10,7 +10,6 @@ import {
 import { HudSurface } from "../HudSurface";
 import { useHudInteraction } from "../useHudInteraction";
 import { OctagonalSurface } from "../octagonal-panel/OctagonalSurface";
-import octagonal from "../octagonal-panel/octagonal-panel.module.css";
 import styles from "./octagon.module.css";
 
 export const Octagon: FC<OctagonProps & ComponentProps<"div">> = ({
@@ -65,7 +64,7 @@ export const Octagon: FC<OctagonProps & ComponentProps<"div">> = ({
             disabled={disabled}
             activeGlow={activeGlow}
             data-glyphs-glow={appearance.effects.glyphsGlow || undefined}
-            className={classNames(styles.octagon, octagonal.root, className)}
+            className={classNames(styles.octagon, className)}
             style={
                 {
                     ...style,

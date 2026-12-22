@@ -63,11 +63,7 @@ export const Panel: FC<PanelProps & Props & ComponentProps<"div">> = ({
             activeGlow={activeGlow}
             rectangle
             className={classNames(
-                surface[
-                    elevationLayer
-                        ? `layer-${elevationLayer}`
-                        : `elevation-${elevation}`
-                ],
+                elevationLayer ? surface[`layer-${elevationLayer}`] : surface[`elevation-${elevation}`],
                 className,
             )}
             style={

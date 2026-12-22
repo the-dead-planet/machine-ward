@@ -39,7 +39,7 @@ export const ClockControlRow: FC<ClockControlRowProps> = ({
         <div
             className={classNames(
                 styles["control-row"],
-                showNumberInput &&
+                showNumberInput && numberInputPlacement !== "end" &&
                     styles[`number-input-${numberInputPlacement}`],
             )}
         >

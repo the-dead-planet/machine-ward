@@ -39,7 +39,6 @@ export const BottomToolPanel: FC<Props> = ({
             <div
                 className={classNames(
                     styles['content'],
-                    { [styles['with-header']]: showHeader },
                     { [styles['expanded']]: toolPanel !== undefined },
                 )}
             >
@@ -58,7 +57,7 @@ export const BottomToolPanel: FC<Props> = ({
                                     <visibleToolPanel.headerComponent map={map} placement={visibleToolPanel.placement} />
                                 </div>
                             ) : null}
-                            <div className={styles['component-content']}>
+                            <div>
                                 <visibleToolPanel.contentComponent map={map} placement={visibleToolPanel.placement} />
                             </div>
                         </div>

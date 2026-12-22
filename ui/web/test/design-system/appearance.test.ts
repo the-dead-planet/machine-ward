@@ -502,7 +502,7 @@ describe('Composed appearance rendering', () => {
                     expect(marker).to.include(`points="${hexagonGeometry['flat-top'].points}"`);
                 } else {
                     expect(marker).to.equal('');
-                    expect(markup).to.include(`corners-${corners}`);
+                    expect(markup).to.include(corners === 'square' ? 'class="box"' : `corners-${corners}`);
                 }
             }
         }
@@ -523,7 +523,7 @@ describe('Composed appearance rendering', () => {
                 }));
                 expect([...markup.matchAll(/<input\b/g)]).to.have.length(1);
                 expect([...markup.matchAll(/data-appearance-variant=/g)]).to.have.length(2);
-                expect(markup).to.include(`corners-${corners}`);
+                expect(markup).to.include(corners === 'square' ? 'class="box"' : `corners-${corners}`);
                 expect(markup).to.include('checked=""');
                 expect(markup).to.include('disabled=""');
                 expect(markup).not.to.include('data-interactive="true"');

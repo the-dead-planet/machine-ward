@@ -45,12 +45,11 @@ export const SecondaryBottomToolPanel: FC<Props> = ({
                     styles['toolbar'],
                     styles['bottom-secondary'],
                     { [styles['dragging']]: isDragging },
-                    { [styles['collapsed']]: isCollapsed },
                     { [styles['expanded']]: !isCollapsed },
                 )}
                 style={{ height: effectiveHeight }}
             >
-                <div className={classNames(styles['content'], styles['with-header'])}>
+                <div className={styles['content']}>
                     <ToolPanelHeader
                         placement="bottom"
                         activeId={activeId}
@@ -61,7 +60,7 @@ export const SecondaryBottomToolPanel: FC<Props> = ({
                     />
                     {toolPanel ? (
                         <div className={styles['component']} data-appearance-color="secondary">
-                            <div className={styles['component-content']}>
+                            <div>
                                 <toolPanel.contentComponent map={map} placement={toolPanel.placement} />
                             </div>
                         </div>

@@ -87,7 +87,7 @@ export const Checkbox: FC<
                 aria-labelledby={labelledBy ?? ariaLabelledBy}
             />
             <span
-                className={classNames(styles.box, styles[`corners-${corners}`])}
+                className={classNames(styles.box, corners !== "square" && styles[`corners-${corners}`])}
                 data-appearance-variant={variant}
                 aria-hidden="true"
             >
