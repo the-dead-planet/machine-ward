@@ -16,6 +16,9 @@ inputs:
   browser:
     description: Browser used to run Cypress tests.
     default: chrome
+  test-args:
+    description: Optional additional arguments for the Cypress command.
+    required: false
   artifact-name:
     description: Name of the uploaded Cypress screenshots artifact.
     default: cypress-screenshots
@@ -52,7 +55,7 @@ runs:
         build: ${{ inputs.build }}
         start: ${{ inputs.start }}
         wait-on: ${{ inputs.base-url }}
-        command: yarn test:e2e:browser --browser ${{ inputs.browser }} --config baseUrl=${{ inputs.base-url }}
+        command: yarn test:e2e:browser --browser ${{ inputs.browser }} --config baseUrl=${{ inputs.base-url }} ${{ inputs.test-args }}
 
     - name: Upload Cypress screenshots
       if: failure()
