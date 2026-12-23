@@ -1,15 +1,31 @@
-describe("Route player alignment", () => {
-    beforeEach(() => {
-        cy.visit("/", {
-            onBeforeLoad: (window) => {
-                window.localStorage.clear();
-                window.localStorage.setItem("cartomancer:map-style", JSON.stringify({ id: "background" }));
-            },
-        });
-        cy.get('button[aria-label="Play"]', { timeout: 20000 }).should("be.visible");
-        cy.get('button[aria-label="Replace file with GPS tracks"]', { timeout: 20000 }).should("be.enabled");
-    });
+const playerGroups = ["story-actions", "controls", "layout", "image-markers"] as const;
+const selectedGroup: unknown = Cypress.expose("routePlayerGroup");
+if (selectedGroup !== undefined && !playerGroups.some((group) => group === selectedGroup)) {
+    throw new Error(`Unknown route player group: ${String(selectedGroup)}`);
+}
 
+function describePlayerGroup(group: typeof playerGroups[number], cases: () => void) {
+    if (selectedGroup !== undefined && selectedGroup !== group) {
+        return;
+    }
+
+    describe(`Route player: ${group}`, () => {
+        beforeEach(() => {
+            cy.visit("/", {
+                onBeforeLoad: (window) => {
+                    window.localStorage.clear();
+                    window.localStorage.setItem("cartomancer:map-style", JSON.stringify({ id: "background" }));
+                },
+            });
+            cy.get('button[aria-label="Play"]', { timeout: 20000 }).should("be.visible");
+            cy.get('button[aria-label="Replace file with GPS tracks"]', { timeout: 20000 }).should("be.enabled");
+        });
+
+        cases();
+    });
+}
+
+describePlayerGroup("story-actions", () => {
     it("keeps the route and images on cancel and clears both on confirmed purge", () => {
         const purge = 'button[aria-label="Purge story"]';
         const markers = 'span[role="button"][aria-label*="Image"]';
@@ -112,7 +128,9 @@ describe("Route player alignment", () => {
         cy.get(rename).should('be.visible').and('not.be.focused');
         cy.contains('Evening walk').should('be.visible');
     });
+});
 
+describePlayerGroup("controls", () => {
     it("shrinks the left map-tool cluster below 480px and keeps the right cluster at medium", () => {
         for (const width of [599, 480, 479]) {
             cy.viewport(width, 800);
@@ -283,7 +301,9 @@ describe("Route player alignment", () => {
         cy.tick(1000);
         cy.get(routeDuration).should('have.value', '33');
     });
+});
 
+describePlayerGroup("layout", () => {
     it("keeps the last marker readout inside the player without horizontal scrolling", () => {
         cy.viewport(320, 640);
         cy.get('span[role="button"][aria-label*="Image"]', { timeout: 20000 }).last()
@@ -551,7 +571,9 @@ describe("Route player alignment", () => {
         cy.get('span[role="button"][aria-label*="Image"]').first().should("have.attr", "aria-pressed", "false");
         cy.get('[class*="drag-readout"]').should("not.exist");
     });
+});
 
+describePlayerGroup("image-markers", () => {
     it("releases focus on pointer deselection but keeps it on keyboard deselection", () => {
         cy.get('span[role="button"][aria-label*="Image"]', { timeout: 20000 }).first().then(($marker) => {
             cy.stub($marker[0], "setPointerCapture");

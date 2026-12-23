@@ -82,8 +82,12 @@ jobs:
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [story-actions, controls, layout, image-markers]
     concurrency:
-      group: ${{ github.workflow }}-test-e2e-route-story-${{ github.event.pull_request.number || github.run_id }}
+      group: ${{ github.workflow }}-test-e2e-route-story-${{ matrix.group }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
     permissions:
       contents: read
@@ -96,7 +100,11 @@ jobs:
           working-directory: gears/route-story/web
           build: yarn build:web:dev
           start: yarn preview:web
-          artifact-name: cypress-route-story
+          # Keep the default spec discovery on one shard so new specs run automatically.
+          test-args: >-
+            --expose routePlayerGroup=${{ matrix.group }}
+            ${{ matrix.group != 'story-actions' && '--spec cypress/e2e/player-button-alignment.cy.ts' || '' }}
+          artifact-name: cypress-route-story-${{ matrix.group }}
 
   build-storybook:
     needs: changes
