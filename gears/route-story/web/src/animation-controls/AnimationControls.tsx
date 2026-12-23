@@ -55,7 +55,7 @@ export const AnimationControls: FC<
         <div className={styles.panel}>
             {/* <AnimationControlsSearch {...props} /> */}
             <div className={styles["controls-grid"]}>
-            {/*
+                {/*
                     <Checkbox
                          color={color}
                         id="animation-controls-pan-to-whole-route-at-end"
@@ -84,12 +84,12 @@ export const AnimationControls: FC<
                     />
                     {followCurrentPoint && (
                         <div className={`${styles.field} ${styles.zoom}`}>
-                             <Label color={color} htmlFor="animation-controls-zoom">
+                            <Label color={color} htmlFor="animation-controls-zoom">
                                 {zoomLabel}
                             </Label>
-                             <Slider
-                                 color={color}
-                                 id="animation-controls-zoom"
+                            <Slider
+                                color={color}
+                                id="animation-controls-zoom"
                                 value={cameraZoom}
                                 step={0.1}
                                 min={Animatrix.zoomRange[0]}
@@ -107,13 +107,13 @@ export const AnimationControls: FC<
                                     }
                                 }}
                                 showNumberInput
-                                 showStepControls
-                             />
-                         </div>
+                                showStepControls
+                            />
+                        </div>
                     )}
                 </div>
-                    {followCurrentPoint && <>
-                     {/*
+                {followCurrentPoint && <>
+                    {/*
                         <div className={styles.field}>
                              <Label color={color} htmlFor="animation-controls-ease-duration">
                                 {easeDurationLabel}
@@ -139,30 +139,30 @@ export const AnimationControls: FC<
                             />
                         </div>
                     */}
-                             <Checkbox
-                                 color={color}
-                                id="animation-controls-auto-rotate"
-                                checked={autoRotate}
-                                onChange={() =>
-                                    setAnimationControls((prev) => ({
-                                        ...prev,
-                                        autoRotate: !prev.autoRotate,
-                                    }))
-                                }
-                            >
-                                {autoRotateLabel}
-                            </Checkbox>
+                    <Checkbox
+                        color={color}
+                        id="animation-controls-auto-rotate"
+                        checked={autoRotate}
+                        onChange={() =>
+                            setAnimationControls((prev) => ({
+                                ...prev,
+                                autoRotate: !prev.autoRotate,
+                            }))
+                        }
+                    >
+                        {autoRotateLabel}
+                    </Checkbox>
                     <div className={styles.orientation}>
                         <div className={styles.field}>
-                             <Label color={color} htmlFor="animation-controls-pitch">
+                            <Label color={color} htmlFor="animation-controls-pitch">
                                 {pitchLabel}
                             </Label>
-                             <ClockSliceInput
-                                 color={color}
-                                 id="animation-controls-pitch"
-                                 numberInputPlacement="below"
-                                 ariaLabel={pitchLabel}
-                                 numberInputUnit="°"
+                            <ClockSliceInput
+                                color={color}
+                                id="animation-controls-pitch"
+                                numberInputPlacement="below"
+                                ariaLabel={pitchLabel}
+                                numberInputUnit="°"
                                 thumbIcon={Icons.NounProject.CameraVideoSide}
                                 showNumberInput
                                 value={cameraTilt}
@@ -209,14 +209,14 @@ export const AnimationControls: FC<
                             />
                         </div>
                         <div className={styles.field}>
-                             <Label color={color} htmlFor="animation-controls-camera-roll">
+                            <Label color={color} htmlFor="animation-controls-camera-roll">
                                 {cameraRollLabel}
                             </Label>
-                             <IconRotateInput
-                                 color={color}
-                                  id="animation-controls-camera-roll"
-                                 ariaLabel={cameraRollLabel}
-                                 numberInputPlacement="below"
+                            <IconRotateInput
+                                color={color}
+                                id="animation-controls-camera-roll"
+                                ariaLabel={cameraRollLabel}
+                                numberInputPlacement="below"
                                 showNumberInput
                                 icon={Icons.NounProject.CameraVideoFront}
                                 value={cameraRoll}
@@ -234,11 +234,11 @@ export const AnimationControls: FC<
                                         map.setRoll(value);
                                     }
                                 }}
-                                // formatValue={(angle) => `${angle}°`}
+                            // formatValue={(angle) => `${angle}°`}
                             />
                         </div>
                     </div>
-                    </>}
+                </>}
             </div>
         </div>
     );
