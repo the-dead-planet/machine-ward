@@ -81,39 +81,39 @@ export const AnimationControls: FC<
                         </Checkbox>
                     </AnimationControlRow>
             */}
-                <View style={styles.orientation}>
-                     <AnimationControlRow color={color} label={followCurrentPointLabel}>
-                         <ToggleSwitch
-                             color={color}
-                            ariaLabel={followCurrentPointLabel}
-                            checked={followCurrentPoint}
-                            onChange={() =>
-                                setAnimationControls((previous) => ({
-                                    ...previous,
-                                    followCurrentPoint:
-                                        !previous.followCurrentPoint,
-                                }))
-                            }
+            <View style={styles.orientation}>
+                <AnimationControlRow color={color} label={followCurrentPointLabel}>
+                    <ToggleSwitch
+                        color={color}
+                        ariaLabel={followCurrentPointLabel}
+                        checked={followCurrentPoint}
+                        onChange={() =>
+                            setAnimationControls((previous) => ({
+                                ...previous,
+                                followCurrentPoint:
+                                    !previous.followCurrentPoint,
+                            }))
+                        }
+                    />
+                </AnimationControlRow>
+                {followCurrentPoint && (
+                    <AnimationControlRow color={color} label={zoomLabel} style={styles.orientationField}>
+                        <Slider
+                            color={color}
+                            ariaLabel={zoomLabel}
+                            value={cameraZoom}
+                            step={0.1}
+                            min={Animatrix.zoomRange[0]}
+                            max={Animatrix.zoomRange[1]}
+                            onChange={changeZoom}
+                            showNumberInput
+                            showStepControls
                         />
                     </AnimationControlRow>
-                     {followCurrentPoint && (
-                         <AnimationControlRow color={color} label={zoomLabel} style={styles.orientationField}>
-                             <Slider
-                                 color={color}
-                                 ariaLabel={zoomLabel}
-                                value={cameraZoom}
-                                step={0.1}
-                                min={Animatrix.zoomRange[0]}
-                                max={Animatrix.zoomRange[1]}
-                                onChange={changeZoom}
-                                showNumberInput
-                                 showStepControls
-                             />
-                         </AnimationControlRow>
-                     )}
-                </View>
-                     {followCurrentPoint && <>
-                     {/*
+                )}
+            </View>
+            {followCurrentPoint && <>
+                {/*
                          <AnimationControlRow color={color} label={easeDurationLabel}>
                              <Slider
                                  color={color}
@@ -136,72 +136,72 @@ export const AnimationControls: FC<
                             />
                         </AnimationControlRow>
                     */}
-                         <AnimationControlRow color={color}>
-                             <Checkbox
-                                 color={color}
-                                checked={autoRotate}
-                                onChange={() =>
-                                    setAnimationControls((previous) => ({
-                                        ...previous,
-                                        autoRotate: !previous.autoRotate,
-                                    }))
-                                }
-                            >
-                                {autoRotateLabel}
-                            </Checkbox>
-                        </AnimationControlRow>
-                    <View style={styles.orientation}>
-                         <AnimationControlRow color={color} label={pitchLabel} style={styles.orientationField}>
-                            <ClockSliceInput
-                                color={color}
-                                numberInputPlacement="below"
-                                ariaLabel={pitchLabel}
-                                numberInputUnit="°"
-                                showNumberInput
-                                value={cameraTilt}
-                                min={Animatrix.cameraTiltRange[0]}
-                                max={Animatrix.cameraTiltRange[1]}
-                                onChange={changePitch}
-                                formatValue={(angle) => `${angle}°`}
-                            />
-                        </AnimationControlRow>
-                          <AnimationControlRow color={color} label={cameraAngleLabel} style={styles.orientationField}>
-                             <IconRotateInput
-                                 color={color}
-                                 numberInputPlacement="below"
-                                ariaLabel={cameraAngleLabel}
-                                showNumberInput
-                                valueAdjustment={-90}
-                                icon={Icons.NounProject.CameraVideoSide}
-                                value={cameraAngle}
-                                min={Animatrix.cameraAngleRange[0]}
-                                max={Animatrix.cameraAngleRange[1]}
-                                onChange={(value) =>
-                                    setAnimationControls((previous) => ({
-                                        ...previous,
-                                        cameraAngle: clamp(
-                                            value,
-                                            Animatrix.cameraAngleRange,
-                                        ),
-                                    }))
-                                }
-                            />
-                        </AnimationControlRow>
-                          <AnimationControlRow color={color} label={cameraRollLabel} style={styles.orientationField}>
-                             <IconRotateInput
-                                 color={color}
-                                 numberInputPlacement="below"
-                                ariaLabel={cameraRollLabel}
-                                showNumberInput
-                                icon={Icons.NounProject.CameraVideoFront}
-                                value={cameraRoll}
-                                min={Animatrix.cameraRollRange[0]}
-                                max={Animatrix.cameraRollRange[1]}
-                                disabled
-                            />
-                        </AnimationControlRow>
-                    </View>
-                    </>}
+                <AnimationControlRow color={color}>
+                    <Checkbox
+                        color={color}
+                        checked={autoRotate}
+                        onChange={() =>
+                            setAnimationControls((previous) => ({
+                                ...previous,
+                                autoRotate: !previous.autoRotate,
+                            }))
+                        }
+                    >
+                        {autoRotateLabel}
+                    </Checkbox>
+                </AnimationControlRow>
+                <View style={styles.orientation}>
+                    <AnimationControlRow color={color} label={pitchLabel} style={styles.orientationField}>
+                        <ClockSliceInput
+                            color={color}
+                            numberInputPlacement="below"
+                            ariaLabel={pitchLabel}
+                            numberInputUnit="°"
+                            showNumberInput
+                            value={cameraTilt}
+                            min={Animatrix.cameraTiltRange[0]}
+                            max={Animatrix.cameraTiltRange[1]}
+                            onChange={changePitch}
+                            formatValue={(angle) => `${angle}°`}
+                        />
+                    </AnimationControlRow>
+                    <AnimationControlRow color={color} label={cameraAngleLabel} style={styles.orientationField}>
+                        <IconRotateInput
+                            color={color}
+                            numberInputPlacement="below"
+                            ariaLabel={cameraAngleLabel}
+                            showNumberInput
+                            valueAdjustment={-90}
+                            icon={Icons.NounProject.CameraVideoSide}
+                            value={cameraAngle}
+                            min={Animatrix.cameraAngleRange[0]}
+                            max={Animatrix.cameraAngleRange[1]}
+                            onChange={(value) =>
+                                setAnimationControls((previous) => ({
+                                    ...previous,
+                                    cameraAngle: clamp(
+                                        value,
+                                        Animatrix.cameraAngleRange,
+                                    ),
+                                }))
+                            }
+                        />
+                    </AnimationControlRow>
+                    <AnimationControlRow color={color} label={cameraRollLabel} style={styles.orientationField}>
+                        <IconRotateInput
+                            color={color}
+                            numberInputPlacement="below"
+                            ariaLabel={cameraRollLabel}
+                            showNumberInput
+                            icon={Icons.NounProject.CameraVideoFront}
+                            value={cameraRoll}
+                            min={Animatrix.cameraRollRange[0]}
+                            max={Animatrix.cameraRollRange[1]}
+                            disabled
+                        />
+                    </AnimationControlRow>
+                </View>
+            </>}
         </View>
     );
 };
