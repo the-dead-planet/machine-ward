@@ -1,8 +1,9 @@
 import type { Map } from "maplibre-gl";
 import { FC } from "react";
-import { ToolPopupProps, useMultipleTranslations } from "@apparatus";
+import { FrameRate, ToolPopupProps, useMultipleTranslations } from "@apparatus";
+import { useWebMachineWard } from "@the-dead-planet/machine-ward-apparatus-web";
 import { useObservableState, useSubjectState } from "@tinker-chest";
-import { Popup, Tabstrip } from "@web-ui";
+import { Popup, Tabstrip, Dropdown } from "@web-ui";
 import { DEFAULT_PRESETS_DISABLED, RouteStoryLayerStylingPopupProps } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../model";
 import { PresetPicker } from "../PresetPicker";
@@ -13,13 +14,16 @@ export const CameraPopup: FC<ToolPopupProps<Map> & RouteStoryLayerStylingPopupPr
     gearId, translationKey, toolIcon, map, animatrix, playbackPresets, onClose,
 }) => {
     const [anchor] = useSubjectState(toolIcon.anchorRef$);
+    const { chronoLens } = useWebMachineWard();
+    const [frameRate, setFrameRate] = useSubjectState(chronoLens.fps$);
     const preset = useObservableState(playbackPresets.selected$, undefined);
     const disabled = useObservableState(playbackPresets.disabled$, DEFAULT_PRESETS_DISABLED);
-    const [title, camera, close, restore] = useMultipleTranslations([
+    const [title, camera, close, restore, frameRateLabel] = useMultipleTranslations([
         { n: gearId, t: translationKey.RecordingCameraConfiguration },
         { n: gearId, t: translationKey.Camera },
         { n: gearId, t: translationKey.Close },
         { n: gearId, t: translationKey.RestoreDefaults },
+        { n: gearId, t: translationKey.RecordingFrameRate },
     ]);
 
     if (!map || !anchor?.current) {
@@ -45,7 +49,7 @@ export const CameraPopup: FC<ToolPopupProps<Map> & RouteStoryLayerStylingPopupPr
                 color="primary"
                 variant="fill-inverse"
                 value="camera"
-                onChange={() => {}}
+                onChange={() => { }}
                 options={[{ value: 'camera', label: camera }]}
                 overflowAccessibilityLabel={title}
                 headerEnd={<PresetPicker {...{ gearId, translationKey, preset, disabled }} color="primary" applyPreset={playbackPresets.apply} />}
@@ -61,6 +65,20 @@ export const CameraPopup: FC<ToolPopupProps<Map> & RouteStoryLayerStylingPopupPr
                 }}
             >
                 <AnimationControls map={map} animatrix={animatrix} color="primary" />
+                <div className={styles["follow-row"]}>
+                    <Dropdown<FrameRate>
+                        ariaLabel={frameRateLabel}
+                        value={frameRate}
+                        disabled={disabled}
+                        color="primary"
+                        size="sm"
+                        options={[
+                            { value: 30, label: "30 FPS" },
+                            { value: 60, label: "60 FPS" },
+                        ]}
+                        onChange={setFrameRate}
+                    />
+                </div>
             </Tabstrip>
         </Popup>
     );
