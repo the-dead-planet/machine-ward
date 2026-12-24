@@ -8,7 +8,9 @@ export interface DropdownOption<T> extends Option<T> {
     icon?: string;
 }
 
-interface DropdownBaseProps<T> extends AppearanceProps<FillVariant> {
+export type DropdownVariant = FillVariant | "outline";
+
+interface DropdownBaseProps<T> extends AppearanceProps<DropdownVariant> {
     value: T;
     onChange?: (value: T) => void;
     placeholder?: string;

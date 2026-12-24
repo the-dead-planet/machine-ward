@@ -2,7 +2,7 @@ import { FC } from "react";
 import classNames from "classnames";
 import { Icon, NumberInput, Text, Tooltip } from "@web-ui";
 import { Icons } from "@ui";
-import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import styles from './speed-control.module.css';
 
 export const SpeedControl: FC<{ speed: PlaybackSpeed; compact: boolean }> = ({
@@ -35,6 +35,7 @@ export const SpeedControl: FC<{ speed: PlaybackSpeed; compact: boolean }> = ({
                 unit={speed.unit}
                 color="tertiary"
                 variant="ghost"
+                size={PLAYBACK_CONTROL_SIZE}
                 textAlign="right"
                 autoSelect
                 commitOnBlur

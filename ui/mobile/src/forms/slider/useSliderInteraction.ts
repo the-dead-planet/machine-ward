@@ -10,9 +10,11 @@ export const useSliderInteraction = ({
     disabled,
     highlighted,
     onChange,
+    orientation,
 }: SliderProps, trackInset: number) => {
-    const [containerWidth, setContainerWidth] = useState(0);
-    const width = Math.max(0, containerWidth - trackInset * 2);
+    const vertical = orientation === "vertical";
+    const [containerLength, setContainerLength] = useState(0);
+    const length = Math.max(0, containerLength - trackInset * 2);
     const [dragging, setDragging] = useState(false);
     const [focused, setFocused] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -23,12 +25,13 @@ export const useSliderInteraction = ({
         step,
         disabled,
         onChange,
-        width,
+        length,
         trackInset,
+        vertical,
     });
-    context.current = { value, min, max, step, disabled, onChange, width, trackInset };
+    context.current = { value, min, max, step, disabled, onChange, length, trackInset, vertical };
     const startPosition = useRef(0);
-    const startPageX = useRef(0);
+    const startPagePosition = useRef(0);
 
     useEffect(() => {
         if (disabled) {
@@ -41,10 +44,10 @@ export const useSliderInteraction = ({
     const [panResponder] = useState(() => {
         const updateValue = (position: number) => {
             const current = context.current;
-            if (current.disabled || current.width <= 0) {
+            if (current.disabled || current.length <= 0) {
                 return;
             }
-            const ratio = Math.max(0, Math.min(1, position / current.width));
+            const ratio = Math.max(0, Math.min(1, position / current.length));
             const nextValue = snapSliderValue(
                 current.min + ratio * (current.max - current.min),
                 current.min,
@@ -59,20 +62,22 @@ export const useSliderInteraction = ({
             onStartShouldSetPanResponder: () => !context.current.disabled,
             onMoveShouldSetPanResponder: () => !context.current.disabled,
             onPanResponderGrant: (event) => {
-                if (context.current.disabled) {
+                const current = context.current;
+                if (current.disabled) {
                     return;
                 }
                 setDragging(true);
-                startPosition.current = event.nativeEvent.locationX - context.current.trackInset;
-                startPageX.current = event.nativeEvent.pageX;
+                const { locationX, locationY, pageX, pageY } = event.nativeEvent;
+                startPosition.current = current.vertical
+                    ? current.length - locationY + current.trackInset
+                    : locationX - current.trackInset;
+                startPagePosition.current = current.vertical ? -pageY : pageX;
                 updateValue(startPosition.current);
             },
             onPanResponderMove: (event) => {
-                updateValue(
-                    startPosition.current +
-                    event.nativeEvent.pageX -
-                    startPageX.current,
-                );
+                const { pageX, pageY } = event.nativeEvent;
+                const pagePosition = context.current.vertical ? -pageY : pageX;
+                updateValue(startPosition.current + pagePosition - startPagePosition.current);
             },
             onPanResponderRelease: () => setDragging(false),
             onPanResponderTerminate: () => setDragging(false),
@@ -97,10 +102,10 @@ export const useSliderInteraction = ({
     return {
         state,
         focused: focused && !disabled,
-        width,
+        length,
         interaction: {
             ...panResponder.panHandlers,
-            onLayout: (event: LayoutChangeEvent) => setContainerWidth(event.nativeEvent.layout.width),
+            onLayout: ({ nativeEvent: { layout } }: LayoutChangeEvent) => setContainerLength(vertical ? layout.height : layout.width),
             onFocus: () => setFocused(true),
             onBlur: () => setFocused(false),
             onPointerEnter: () => setHovered(true),

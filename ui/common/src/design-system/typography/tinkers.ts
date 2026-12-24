@@ -164,6 +164,13 @@ export const controlTextSpecifications: Record<SizeVariant, { fontSize: number; 
     },
 };
 
+export const captionSizeSpecifications: Record<SizeVariant, { fontSize: number; lineHeight: number }> = {
+    xs: { fontSize: 8, lineHeight: 10 },
+    sm: { fontSize: 9, lineHeight: 11 },
+    md: { fontSize: 9, lineHeight: 11 },
+    lg: { fontSize: 10, lineHeight: 12 },
+};
+
 export const resolveTypographyFontWeight = (
     fontWeight?: FontWeight,
     bold = false,

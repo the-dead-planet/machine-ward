@@ -108,12 +108,19 @@ describePlayerGroup("story-actions", () => {
     });
 
     it("renames the route on Enter without resetting the slider and discards canceled edits", () => {
+        cy.viewport(390, 844);
         const rename = 'button[aria-label="Rename"]';
         const editor = 'input[aria-label="Rename"]';
         const slider = 'input[aria-label="Slider"]';
         cy.get(slider).focus().type('{rightarrow}').invoke('val').then((progress) => {
             cy.get(rename).click();
             cy.get(rename).should('not.exist');
+            cy.get(editor).should(($editor) => {
+                const inputBox = $editor[0].closest('[class*="rename-input"]')!;
+                const row = inputBox.closest('[class*="route-controls"]')!.getBoundingClientRect();
+                expect(inputBox.getBoundingClientRect().right).to.be.closeTo(row.right, 1);
+                expect(getComputedStyle($editor[0].closest('[class*="route-file"]')!).paddingLeft).to.equal('0px');
+            });
             cy.get(editor).should('be.focused').clear().type('Evening walk{enter}');
             cy.get(rename).should('be.focused');
             cy.get(slider).should('have.value', progress);
@@ -127,6 +134,16 @@ describePlayerGroup("story-actions", () => {
         cy.get(editor).should('not.exist');
         cy.get(rename).should('be.visible').and('not.be.focused');
         cy.contains('Evening walk').should('be.visible');
+        cy.get(rename).click();
+        cy.get(editor).clear().type('An extraordinarily long route name that should never widen the bottom panel{enter}');
+        cy.get('[class*="machine-module---bottom---"]').should(($toolbar) => {
+            const panel = $toolbar[0].querySelector<HTMLElement>('[class*="machine-module---component---"]')!;
+            const name = panel.querySelector('[class*="route-file"] [title]')!;
+            const button = panel.querySelector('button[aria-label="Rename"]')!;
+            expect(panel.scrollWidth).to.equal(panel.clientWidth);
+            expect(getComputedStyle(name).textOverflow).to.equal('ellipsis');
+            expect(button.getBoundingClientRect().right).to.be.at.most(panel.getBoundingClientRect().right);
+        });
     });
 });
 
@@ -376,7 +393,7 @@ describePlayerGroup("layout", () => {
 
     it("keeps the playback footer legible on narrow and wide layouts", () => {
         cy.document().then((document) => document.fonts.ready);
-        for (const width of [320, 599, 767, 768, 1100]) {
+        for (const width of [320, 599, 600, 767, 768, 1100]) {
             cy.viewport(width, 800);
             cy.get('[role="radiogroup"][aria-label="Playback pacing"]').should(($pacing) => {
                 const controls = $pacing[0].closest('[class*="footer-controls"]')!;
@@ -386,6 +403,19 @@ describePlayerGroup("layout", () => {
                 const footerBounds = footer.getBoundingClientRect();
                 const timing = controls.querySelector('[role="group"][aria-label="Timing"]')!;
                 const timingBounds = timing.getBoundingClientRect();
+                const frameRate = footer.querySelector('button[aria-label="Recording frame rate"]')!;
+                const routeName = footer.querySelector('[class*="route-file"]')!;
+                expect(frameRate.getAttribute('data-appearance-color')).to.equal('tertiary');
+                expect(frameRate.getAttribute('data-appearance-variant')).to.equal('outline');
+                expect(frameRate.getBoundingClientRect().height).to.be.closeTo(pacingBounds.height, 1);
+                expect(routeName.getBoundingClientRect().left).to.be.closeTo(frameRate.getBoundingClientRect().right, 1);
+                expect(getComputedStyle(routeName).paddingLeft).to.equal('6px');
+                expect(getComputedStyle(routeName).paddingRight).to.equal('6px');
+                const routeTitle = routeName.querySelector('[title]')!;
+                expect(getComputedStyle(routeTitle).maxWidth).to.equal('none');
+                expect(getComputedStyle(routeTitle).flexGrow).to.equal('0');
+                const renameButton = routeName.querySelector('button[aria-label="Rename"]')!;
+                expect(renameButton.getBoundingClientRect().left - routeTitle.getBoundingClientRect().right).to.be.closeTo(6, 1);
                 const speed = controls.querySelector('input[aria-label^="Estimated map speed"]')!;
                 const speedField = speed.closest('[data-appearance-variant="ghost"]')!.firstElementChild!;
                 const speedFrame = speed.closest('[data-appearance-variant="outline"][data-appearance-color="tertiary"]')!;
@@ -395,6 +425,11 @@ describePlayerGroup("layout", () => {
                 const topDivider = dividers[0].getBoundingClientRect();
                 expect(topDivider.top).to.be.closeTo(pacingBounds.top, 0.1);
                 expect(topDivider.height).to.equal(1);
+                if (width >= 768) {
+                    const routeControls = frameRate.closest('[class*="route-controls"]')!;
+                    expect(Number(getComputedStyle(routeControls).zIndex))
+                        .to.be.greaterThan(Number(getComputedStyle(dividers[0]).zIndex));
+                }
                 if (width < 768) {
                     const bottomDivider = dividers[1].getBoundingClientRect();
                     expect(bottomDivider.bottom).to.be.closeTo(pacingBounds.bottom, 0.1);
@@ -420,20 +455,14 @@ describePlayerGroup("layout", () => {
                     expect(increase.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
                     expect(decrease.querySelector('svg')?.getBoundingClientRect().width).to.be.closeTo(10, 0.1);
                 });
-                const title = controls.querySelector('[class*="footer-label"]')!;
-                expect(title.textContent?.trim()).to.equal('');
-                const titleIcon = title.querySelector('[role="img"][aria-label="Playback"]')!;
-                const titleDivider = title.querySelector('hr')!;
-                const titleIconBounds = titleIcon.getBoundingClientRect();
-                expect(titleIcon).to.be.visible;
-                expect(titleIconBounds.left - footerBounds.left).to.be.closeTo(8, 1);
-                expect(titleDivider.getBoundingClientRect().left - titleIconBounds.right).to.be.closeTo(8, 1);
-                expect(title.previousElementSibling).to.equal(dividers[0]);
-                expect(title.getBoundingClientRect().right).to.be.below(pacingBounds.left);
+                expect(controls.querySelector('[role="img"][aria-label="Playback"]')).to.be.null;
+                expect(frameRate.getBoundingClientRect().left).to.be.closeTo(footerBounds.left, 1);
+                expect(frameRate.closest('[class*="route-controls"]')!.getBoundingClientRect().height).to.equal(24);
+                expect(speedFrame.getBoundingClientRect().right).to.be.closeTo(timingBounds.left, 1);
+                expect(controls.getBoundingClientRect().height).to.equal(24);
                 if (compact) {
-                    expect(controls.getBoundingClientRect().height).to.equal(24);
                     const routeRow = footer.querySelector('[class*="route-footer"]')!;
-                    expect(getComputedStyle(routeRow).paddingInlineStart).to.equal('8px');
+                    expect(getComputedStyle(routeRow).paddingInlineStart).to.equal('0px');
                     expect(getComputedStyle(routeRow).paddingInlineEnd).to.equal('0px');
                     expect(routeRow.getBoundingClientRect().top).to.be.closeTo(timingBounds.bottom, 1);
                     expect(getComputedStyle(footer).backgroundColor).to.match(/^rgb\(/);
@@ -448,7 +477,7 @@ describePlayerGroup("layout", () => {
                     } else {
                         const routeName = controls.querySelector('[class*="route-inline"]')!;
                         const rename = routeName.querySelector('button[aria-label="Rename"]')!.getBoundingClientRect();
-                        expect(rename.left).to.be.at.least(title.getBoundingClientRect().right);
+                        expect(rename.left).to.be.at.least(frameRate.getBoundingClientRect().right);
                         expect(rename.right).to.be.at.most(pacingBounds.left);
                     }
                 }
@@ -478,7 +507,7 @@ describePlayerGroup("layout", () => {
                 expect(timingBounds.right).to.be.closeTo(footerBounds.right, 1);
                 expect(getComputedStyle(timing).paddingInlineStart).to.equal(compact ? '0px' : '2px');
                 expect(getComputedStyle(timing).paddingInlineEnd).to.equal(compact ? '0px' : '8px');
-                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(2);
+                expect(footer.querySelectorAll('hr[aria-orientation="vertical"]')).to.have.length(1);
                 expect(timingBounds.left).to.be.closeTo(speedFrameBounds.right, 1);
                 expect(timingBounds.top).to.be.closeTo(speedFieldBounds.top, 1);
                 expect(timingBounds.height).to.equal(24);

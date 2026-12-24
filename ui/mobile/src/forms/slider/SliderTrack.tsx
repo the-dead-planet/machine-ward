@@ -7,6 +7,7 @@ import {
     getSliderRatio,
     SliderProps,
     useTheme,
+    VERTICAL_SLIDER_TRACK_HEIGHT_IN_CONTROLS,
 } from "@ui";
 import { useSliderInteraction } from "./useSliderInteraction";
 import { useActiveGlow } from "../../motion/useActiveGlow";
@@ -21,8 +22,15 @@ const styles = StyleSheet.create({
     hitArea: {
         justifyContent: "center",
     },
+    vertical: {
+        flex: 0,
+    },
     track: {
         position: "relative",
+    },
+    verticalTrack: {
+        position: "absolute",
+        transform: [{ rotate: "-90deg" }],
     },
     trackCap: {
         position: "absolute",
@@ -53,6 +61,7 @@ type Props = Pick<
     | "disabled"
     | "ariaLabel"
     | "ranges"
+    | "orientation"
 >;
 
 export const SliderTrack: FC<Props> = ({
@@ -70,12 +79,17 @@ export const SliderTrack: FC<Props> = ({
     highlighted = false,
     disabled = false,
     ariaLabel = "Slider",
+    orientation,
 }) => {
     const theme = useTheme();
     const controlSize = theme.sizes.control[size];
     const { thumbSize, trackThickness } = controlSize;
     const thumbRadius = thumbSize / Math.SQRT2;
-    const { state, focused, width, interaction, adjustValue } =
+    const vertical = orientation === "vertical";
+    const height = vertical
+        ? controlSize.height * VERTICAL_SLIDER_TRACK_HEIGHT_IN_CONTROLS
+        : controlSize.height;
+    const { state, focused, length, interaction, adjustValue } =
         useSliderInteraction({
             value,
             min,
@@ -84,6 +98,7 @@ export const SliderTrack: FC<Props> = ({
             disabled,
             highlighted,
             onChange,
+            orientation,
         }, thumbRadius);
     const appearance = theme.resolveAppearance(
         variant,
@@ -112,10 +127,13 @@ export const SliderTrack: FC<Props> = ({
         height: trackCapSize,
         top: (trackThickness - trackCapSize) / 2,
     };
-    const fillWidth = width * getSliderRatio(value, min, max);
+    const fillWidth = length * getSliderRatio(value, min, max);
 
     return (
-        <View pointerEvents="box-none" style={[styles.slider, { height: controlSize.height }]}>
+        <View
+            pointerEvents="box-none"
+            style={[styles.slider, { height }, vertical && styles.vertical, vertical && { width: controlSize.height }]}
+        >
             <View
                 {...interaction}
                 accessible
@@ -138,9 +156,9 @@ export const SliderTrack: FC<Props> = ({
                 style={[
                     styles.hitArea,
                     {
-                        height: controlSize.height,
+                        height,
                         // Expand the touch bounds without moving the track endpoints.
-                        marginHorizontal: thumbSize / 2 - thumbRadius,
+                        [vertical ? "marginVertical" : "marginHorizontal"]: thumbSize / 2 - thumbRadius,
                         outlineStyle: "solid",
                         outlineWidth: focused ? 2 : 0,
                         outlineOffset: 2,
@@ -152,10 +170,17 @@ export const SliderTrack: FC<Props> = ({
                     pointerEvents="none"
                     style={[
                         styles.track,
-                        {
-                            height: trackThickness,
-                            marginHorizontal: thumbRadius,
-                        },
+                        { height: trackThickness },
+                        vertical
+                            ? [
+                                styles.verticalTrack,
+                                {
+                                    width: length,
+                                    left: (controlSize.height - length) / 2,
+                                    top: (height - trackThickness) / 2,
+                                },
+                            ]
+                            : { marginHorizontal: thumbRadius },
                     ]}
                 >
                     <SliderRangeTrack
@@ -163,7 +188,7 @@ export const SliderTrack: FC<Props> = ({
                         color={color}
                         min={min}
                         max={max}
-                        width={width}
+                        width={length}
                         trackThickness={trackThickness}
                     />
                     <View style={[StyleSheet.absoluteFill, { backgroundColor: unfilledTrackColor }]} />

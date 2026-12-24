@@ -1,9 +1,11 @@
 import { ReactNode } from "react";
+import { LayoutOrientation } from "../../chassis/model";
 import {
     ActiveGlow,
     AppearanceProps,
     FillVariant,
 } from "../../design-system/model";
+import { NumberInputProps } from "../number-input/model";
 
 export interface SliderRange {
     start: number;
@@ -20,7 +22,13 @@ export interface SliderProps extends AppearanceProps<FillVariant> {
     onChange?: (value: number) => void;
     id?: string;
     label?: ReactNode;
+    orientation?: LayoutOrientation;
     showNumberInput?: boolean;
+    /**
+     * Appearance and formatting overrides for the optional number field
+     */
+    numberInputProps?: Omit<AppearanceProps<NonNullable<NumberInputProps["variant"]>>, "disabled">
+        & Pick<NumberInputProps, "unit" | "textAlign">;
     showStepControls?: boolean;
     /** Appearance overrides for the optional step buttons. */
     stepControlsProps?: AppearanceProps;

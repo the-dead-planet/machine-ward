@@ -8,8 +8,7 @@ import { MobileMap } from "@mobile-apparatus";
 import { MobileRouteStoryProps } from "../model";
 import { PlaybackBar } from "./playback-bar/PlaybackBar";
 import { RecordingButtons } from "./RecordingButtons";
-import { InlineRouteName } from "./InlineRouteName";
-import { RouteNameFooter } from "./RouteNameFooter";
+import { RouteName } from "./RouteName";
 import { RouteUploads } from "./RouteUploads";
 import { PlayButton } from "./player-slider/PlayButton";
 import { SliderWithMarkers } from "./player-slider/SliderWithMarkers";
@@ -70,6 +69,7 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
     playerOperator,
     imageMarkerOperator,
     animatrix,
+    playbackPresets,
     displayedImageCount$,
     fitBoundsHandler,
     fileOperator,
@@ -135,13 +135,11 @@ export const Player: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryProps
                 </View>
             )}
             <PlaybackBar
-                {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$ }}
+                {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$, playbackPresets }}
                 compact={isLessThanSm}
                 showControls={!!geojson}
                 inlineRouteName={!isLessThanMd}
-                routeName={isLessThanMd
-                    ? <RouteNameFooter {...routeNameProps} compact={isLessThanSm} />
-                    : <InlineRouteName {...routeNameProps} />}
+                routeName={<RouteName {...routeNameProps} />}
             />
         </View>
     );

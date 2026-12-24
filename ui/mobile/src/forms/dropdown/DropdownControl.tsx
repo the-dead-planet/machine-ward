@@ -1,7 +1,7 @@
 import { ComponentType, ReactNode } from "react";
 import { Pressable, PressableProps, StyleSheet } from "react-native";
 import { SvgProps } from "react-native-svg";
-import { AppearanceProps, FillVariant, Icons, Theme, useTheme } from "@ui";
+import { AppearanceProps, DropdownVariant, Icons, Theme, useTheme } from "@ui";
 import { Icon } from "../../design-system/icons";
 import { Text } from "../../design-system/typography";
 import { useHudInteraction } from "../../hud/useHudInteraction";
@@ -21,9 +21,9 @@ const styles = StyleSheet.create({
 
 interface Props
     extends
-        Omit<AppearanceProps<FillVariant>, "color" | "variant" | "size">,
+        Omit<AppearanceProps<DropdownVariant>, "color" | "variant" | "size">,
         Required<
-            Pick<AppearanceProps<FillVariant>, "color" | "variant" | "size">
+            Pick<AppearanceProps<DropdownVariant>, "color" | "variant" | "size">
         > {
     label: string;
     hideLabel?: boolean;

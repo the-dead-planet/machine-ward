@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { AppearanceProps, ActiveGlow, SurfaceVariant, CornerVariant } from "../../design-system/model";
 import { TooltipProps } from "../tooltip";
-import { FontType } from "../../design-system/typography";
+import { CaptionProps, FontType } from "../../design-system/typography";
 
 export type IconMotion = 'spin';
 
@@ -11,6 +11,8 @@ export interface ButtonProps extends AppearanceProps<SurfaceVariant> {
     caption?: string;
     /** Keeps the caption on one line instead of reserving two lines. */
     captionNowrap?: boolean;
+    /** Typography overrides for the caption, independent of the button's size and appearance. */
+    captionProps?: Pick<CaptionProps, "size" | "fontType" | "fontWeight" | "align" | "nowrap" | "uppercase" | "tabular">;
     activeGlow?: ActiveGlow;
     /**
      * Defaults to `square`; circle and hexagon are icon-only.

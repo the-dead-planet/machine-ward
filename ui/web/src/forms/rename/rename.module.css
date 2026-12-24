@@ -6,15 +6,20 @@
     max-width: 100%;
 }
 
+.display-padding {
+    padding: 0 var(--size-control-gap);
+}
+
 .name {
+    flex: 0 1 auto;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-    max-width: 20ch;
 }
 
 .rename-input {
+    flex-grow: 1;
     width: 20ch;
     min-width: 0;
 }

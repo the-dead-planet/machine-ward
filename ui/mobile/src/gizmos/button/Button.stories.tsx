@@ -79,6 +79,7 @@ const story = {
         "children",
         "caption",
         "captionNowrap",
+        "captionProps",
         "fontType",
         "icon",
         "glyphsShade",

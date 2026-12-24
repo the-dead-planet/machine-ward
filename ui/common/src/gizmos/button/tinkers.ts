@@ -8,7 +8,6 @@ import {
     sizeOptions,
     surfaceVariantOptions,
     typographyStoryControls,
-    typographyUsageSpecifications,
 } from '../../design-system';
 import { StoryControls } from '../../storybook';
 import { TooltipPlacement } from '../tooltip';
@@ -17,7 +16,6 @@ export const buttonCorners: CornerVariant[] = ['square', 'circle', 'hexagon'];
 export const buttonTooltipPlacements: TooltipPlacement[] = ['auto', 'top', 'right', 'bottom', 'left'];
 
 export const buttonCaptionLayout = {
-    minHeight: typographyUsageSpecifications.caption.lineHeight * 2,
     width: 48,
     gap: 2,
     iconCaptionOffset: {
@@ -57,6 +55,9 @@ export const buttonStoryControls: StoryControls<ButtonProps> = {
     },
     captionNowrap: {
         control: 'boolean',
+    },
+    captionProps: {
+        control: 'object',
     },
     color: {
         control: 'select',

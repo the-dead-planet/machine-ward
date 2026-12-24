@@ -11,7 +11,28 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 6px;
+}
+
+.route-controls {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.route-controls > :last-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.footer-controls > .route-controls,
+.footer-pacing {
+    position: relative;
+    z-index: 2;
+}
+
+.footer-controls > .route-controls {
+    flex: 1;
+    min-width: 0;
 }
 
 .footer-inputs {
@@ -22,9 +43,13 @@
     align-items: center;
 }
 
+@media (min-width: 768px) {
+    .footer-controls > .footer-inputs {
+        flex: 0 1 auto;
+    }
+}
+
 .footer-pacing {
-    position: relative;
-    z-index: 2;
     display: flex;
     flex: 1;
     flex-wrap: wrap;
