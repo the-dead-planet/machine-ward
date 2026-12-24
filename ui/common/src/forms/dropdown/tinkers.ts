@@ -6,7 +6,9 @@ import {
 } from "../../design-system";
 import { buttonStoryControls } from "../../gizmos/button";
 import { StoryControls } from "../../storybook";
-import { DropdownProps } from "./model";
+import { DropdownProps, DropdownVariant } from "./model";
+
+export const dropdownVariantOptions: DropdownVariant[] = [...fillVariantOptions, "outline"];
 
 export const dropdownStoryArgs: Omit<DropdownProps<string>, "options"> = {
     value: "brass",
@@ -26,7 +28,7 @@ export const dropdownStoryControls: StoryControls<DropdownProps<string>> = {
     size: buttonStoryControls.size,
     variant: {
         control: "select",
-        options: fillVariantOptions,
+        options: dropdownVariantOptions,
     },
     highlighted: buttonStoryControls.highlighted,
     disabled: buttonStoryControls.disabled,

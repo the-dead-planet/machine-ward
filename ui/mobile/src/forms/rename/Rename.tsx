@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
         width: 160,
         minWidth: 0,
         flexShrink: 1,
+        flexGrow: 1,
     },
 });
 
@@ -43,9 +44,11 @@ export const Rename: FC<RenameProps & Pick<ViewProps, 'style'>> = ({
     style,
 }) => {
     const rename = useRename({ name, onRename });
+    const controlGap = themeSizes.control[size].gap;
+    const editing = onRename && rename.draft !== null;
     
     return (
-        <View style={[styles.container, { gap: themeSizes.control[size].gap }, style]}>
+        <View style={[styles.container, { gap: controlGap }, !editing && { paddingHorizontal: controlGap }, style]}>
             {onRename && rename.draft !== null ? (
                 <View style={styles.renameInput}>
                     <TextInput

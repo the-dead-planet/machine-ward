@@ -27,9 +27,10 @@ export const Rename: FC<RenameProps & { className?: string }> = ({
 }) => {
     const rename = useRename({ name, onRename });
     const renameButtonRef = useRef<HTMLButtonElement>(null);
+    const editing = onRename && rename.draft !== null;
 
     return (
-        <div className={classNames(styles.container, className)} data-size={size}>
+        <div className={classNames(styles.container, !editing && styles['display-padding'], className)} data-size={size}>
             {onRename && rename.draft !== null ? (
                 <TextInput
                     autoFocus

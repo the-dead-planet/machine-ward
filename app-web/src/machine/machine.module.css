@@ -216,9 +216,11 @@
 
 .toolbar.bottom .content {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 0fr;
     transition: grid-template-rows 0.25s ease;
     box-shadow: var(--elevation-raised-up-shadow);
+    max-width: 100%;
 }
 
 .toolbar.bottom .content.expanded {
@@ -274,12 +276,14 @@
 }
 
 .toolbar.bottom .slide-clip {
+    min-width: 0;
     min-height: 0;
     overflow: clip;
 }
 
 .toolbar.bottom .component {
     /* Let the full player fit on phones without taking over very short viewports. */
+    min-width: 0;
     max-height: 50svh;
     overflow: auto;
 }

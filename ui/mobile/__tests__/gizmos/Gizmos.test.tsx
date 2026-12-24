@@ -103,6 +103,22 @@ describe("Gizmo interaction ownership", () => {
         },
     );
 
+    test("button caption follows the control size unless its typography is overridden", async () => {
+        const theme = new Theme(themeSpecifications[ThemeName.Default].light, media);
+        const screen = await render(
+            <ThemeContext.Provider value={theme}>
+                <Button size="md" caption="Record" />
+                <Button size="md" caption="Pause" captionProps={{ size: "lg", uppercase: false }} />
+            </ThemeContext.Provider>,
+        );
+        expect(screen.getByText("Record")).toHaveStyle({ fontSize: 9, textTransform: "uppercase" });
+        expect(screen.getByText("Pause")).toHaveStyle({ fontSize: 10 });
+        expect(screen.getByText("Pause")).not.toHaveStyle({ textTransform: "uppercase" });
+        expect(screen.getByRole("button", { name: "Pause" })).toBeVisible();
+        await screen.unmount();
+        theme.destroy();
+    });
+
     test("keycap uses caption typography and the selected appearance state", async () => {
         const theme = new Theme(
             themeSpecifications[ThemeName.Default].light,

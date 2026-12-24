@@ -46,10 +46,17 @@ describe("Button icon and caption alignment", () => {
             cy.get('button').should('not.exist');
             cy.get('polygon').should('exist');
             cy.contains('span', 'Record')
-                .should('have.css', 'font-size', '10px')
+                .should('have.css', 'font-size', '9px')
                 .and('have.css', 'text-transform', 'uppercase');
             cy.get('[data-appearance-glyph]').should('exist');
         });
+        cy.window().its('__STORYBOOK_PREVIEW__.channel').invoke('emit', 'updateStoryArgs', {
+            storyId: 'gizmos-button--hexagon-caption',
+            updatedArgs: { captionProps: { size: 'lg', uppercase: false } },
+        });
+        cy.contains('button[aria-label="Record"] span', 'Record')
+            .should('have.css', 'font-size', '10px')
+            .and('have.css', 'text-transform', 'none');
         cy.get('button[aria-label="Record"]').focus().should('be.focused');
     });
 
