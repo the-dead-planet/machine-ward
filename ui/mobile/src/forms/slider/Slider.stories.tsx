@@ -1,4 +1,5 @@
 import { ComponentProps } from "react";
+import { StyleSheet } from "react-native";
 import {
     appearanceColorOptions,
     fillVariantOptions,
@@ -8,6 +9,12 @@ import {
 import { Slider } from "./Slider";
 import { VariantGallery } from "../../storybook/VariantGallery";
 import { MobileStoryDefinition } from "../../storybook/model";
+
+const styles = StyleSheet.create({
+    horizontalPreview: {
+        alignSelf: "stretch",
+    },
+});
 
 const story: MobileStoryDefinition<ComponentProps<typeof Slider>> = {
     args: sliderStoryArgs,
@@ -25,11 +32,19 @@ const story: MobileStoryDefinition<ComponentProps<typeof Slider>> = {
         "activeGlow",
         "highlighted",
         "disabled",
+        "orientation",
         "showNumberInput",
+        "numberInputProps",
         "showStepControls",
         "stepControlsProps",
     ],
-    renderPlayground: (args, updateArgs) => <Slider {...args} onChange={(value) => updateArgs({ value })} />,
+    renderPlayground: (args, updateArgs) => (
+        <Slider
+            {...args}
+            style={args.orientation === "vertical" ? undefined : styles.horizontalPreview}
+            onChange={(value) => updateArgs({ value })}
+        />
+    ),
     renderGallery: (args, updateArgs) => (
         <VariantGallery
             size={args.size}

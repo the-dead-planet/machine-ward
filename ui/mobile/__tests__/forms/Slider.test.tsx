@@ -104,6 +104,46 @@ test("the full endpoint diamonds stay inside the touch area and can start drags 
     }
 });
 
+test("dragging upward increases a vertical slider and its step buttons bracket the track", async () => {
+    const theme = new Theme(themeSpecifications[ThemeName.Default].light, media, false);
+    const create = jest.spyOn(PanResponder, "create");
+    const onChange = jest.fn();
+    try {
+        const screen = await render(
+            <ThemeContext.Provider value={theme}>
+                <Slider
+                    label="Tilt"
+                    orientation="vertical"
+                    value={50}
+                    onChange={onChange}
+                    showStepControls
+                    showNumberInput
+                    numberInputProps={{ variant: "ghost" }}
+                />
+            </ThemeContext.Provider>,
+        );
+        const control = screen.getByRole("adjustable", { name: "Tilt" });
+        expect(screen.getAllByRole("button").map((button) => button.props.accessibilityLabel))
+            .toEqual(["Tilt (+)", "Tilt (−)"]);
+        expect(screen.getByLabelText("Tilt (#)")).toHaveDisplayValue("50");
+        const radius = theme.sizes.control.sm.thumbSize / Math.SQRT2;
+        await fireEvent(control, "layout", { nativeEvent: { layout: { height: 100 + 2 * radius } } });
+        const handlers = create.mock.calls.at(-1)![0];
+        const gesture = {} as Parameters<NonNullable<typeof handlers.onPanResponderGrant>>[1];
+        const touch = (pageY: number) => ({
+            nativeEvent: { locationY: 50 + radius, pageY },
+        }) as GestureResponderEvent;
+        await act(() => handlers.onPanResponderGrant?.(touch(200), gesture));
+        expect(onChange).not.toHaveBeenCalled();
+        await act(() => handlers.onPanResponderMove?.(touch(175), gesture));
+        expect(onChange).toHaveBeenLastCalledWith(75);
+        await screen.unmount();
+    } finally {
+        create.mockRestore();
+        theme.destroy();
+    }
+});
+
 test("native slider labels stay independent while the thumb animates once and number controls update values", async () => {
     const theme = new Theme(
         themeSpecifications[ThemeName.Default].light,

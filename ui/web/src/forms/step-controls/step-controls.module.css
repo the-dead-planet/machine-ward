@@ -9,3 +9,11 @@
     flex: 1;
     min-width: 0;
 }
+
+.vertical {
+    flex-direction: column;
+
+    & .control {
+        flex: none;
+    }
+}

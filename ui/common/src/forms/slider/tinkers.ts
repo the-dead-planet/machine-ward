@@ -22,6 +22,10 @@ export const getSliderRatio = (
 
 export const SLIDER_RANGE_EXTRA_THICKNESS = 2;
 
+export const DEFAULT_SLIDER_ORIENTATION = "horizontal";
+
+export const VERTICAL_SLIDER_TRACK_HEIGHT_IN_CONTROLS = 4;
+
 export const SLIDER_RANGE_SHADE: ColorShade = 500;
 
 export const getSliderRanges = (
@@ -90,6 +94,7 @@ export const sliderStoryArgs: SliderProps = {
     activeGlow: "none",
     highlighted: false,
     disabled: false,
+    orientation: DEFAULT_SLIDER_ORIENTATION,
     showNumberInput: false,
     showStepControls: false,
     stepControlsProps: undefined,
@@ -153,7 +158,9 @@ export const sliderStoryControls: StoryControls<SliderProps> = {
     label: { control: "text" },
     highlighted: { control: "boolean" },
     disabled: { control: "boolean" },
+    orientation: { control: "select", options: ["horizontal", "vertical"] },
     showNumberInput: { control: "boolean" },
+    numberInputProps: { control: "object" },
     showStepControls: { control: "boolean" },
     stepControlsProps: stepControlsPropsStoryControl,
 };

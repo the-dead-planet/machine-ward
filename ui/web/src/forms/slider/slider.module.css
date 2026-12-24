@@ -22,6 +22,18 @@
     min-height: var(--size-control-height);
 }
 
+.vertical-controls {
+    flex-direction: column;
+}
+
+:where(.vertical-controls input[type="number"]) {
+    text-align: center;
+}
+
+.container:has(.vertical-controls) .label {
+    justify-content: center;
+}
+
 .slider-wrapper {
     position: relative;
     flex: 1;
@@ -133,6 +145,67 @@
 
 .slider::-moz-range-track {
     background: transparent;
+}
+
+.vertical-track {
+    flex: none;
+    width: var(--size-control-height);
+    height: calc(var(--size-control-height) * var(--slider-track-height-in-controls));
+
+    & .slider {
+        writing-mode: vertical-lr;
+        direction: rtl;
+    }
+
+    & :is(.track, .range-tracks) {
+        inset: calc(var(--size-control-thumb-size) / 2) auto;
+        left: 50%;
+        height: auto;
+        transform: translateX(-50%);
+    }
+
+    & .track {
+        width: var(--size-control-track-thickness);
+    }
+
+    & .range-tracks {
+        width: calc(var(--size-control-track-thickness) + var(--range-extra-thickness));
+    }
+
+    & .range-track {
+        left: 0;
+        bottom: var(--range-start);
+        width: 100%;
+        height: var(--range-width);
+        clip-path: polygon(50% 100%, 0 calc(100% - var(--range-cap)), 0 var(--range-cap), 50% 0, 100% var(--range-cap), 100% calc(100% - var(--range-cap)));
+    }
+
+    & .progress {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: var(--track-complete);
+    }
+
+    & .thumb,
+    & .progress::before,
+    & .track::after {
+        left: 50%;
+        top: auto;
+        transform: translate(-50%, 50%) rotate(45deg);
+    }
+
+    & .progress::before {
+        bottom: 0;
+    }
+
+    & .track::after {
+        bottom: 100%;
+    }
+
+    & .thumb {
+        bottom: var(--track-complete);
+    }
 }
 
 .container:not([data-disabled]):not([data-highlighted]):not(

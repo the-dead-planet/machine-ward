@@ -1,4 +1,5 @@
 import { FC } from "react";
+import classNames from "classnames";
 import {
     addDecimalStep,
     DEFAULT_COLOR,
@@ -25,11 +26,10 @@ export const StepControls: FC<StepControlsProps> = ({
     min,
     max,
     step = 1,
+    orientation = "horizontal",
     disabled = false,
     ariaLabel,
 }) => {
-    const decrement = addDecimalStep(value, -step);
-    const increment = addDecimalStep(value, step);
     const getStepButtonProps = useStepRepeatButton({
         value,
         onChange,
@@ -47,43 +47,38 @@ export const StepControls: FC<StepControlsProps> = ({
             ? Icons.NounProject.PlusOutlined
             : Icons.NounProject.Plus;
 
+    const renderButton = (direction: -1 | 1) => {
+        const increasing = direction === 1;
+        const nextValue = addDecimalStep(value, direction * step);
+        const outsideBounds = increasing
+            ? max !== undefined && nextValue > max
+            : min !== undefined && nextValue < min;
+        const symbol = increasing ? "+" : "−";
+
+        return (
+            <Button
+                {...getStepButtonProps(direction)}
+                icon={increasing ? plusIcon : minusIcon}
+                color={color}
+                variant={variant}
+                highlightColor={highlightColor}
+                glyphsShade={glyphsShade}
+                highlightGlyphsShade={highlightGlyphsShade}
+                highlighted={highlighted}
+                size={size}
+                disabled={disabled || !onChange || outsideBounds}
+                aria-label={ariaLabel ? `${ariaLabel} (${symbol})` : symbol}
+            />
+        );
+    };
+
+    const vertical = orientation === "vertical";
+    
     return (
-        <div className={styles.container}>
-            <Button
-                {...getStepButtonProps(-1)}
-                icon={minusIcon}
-                color={color}
-                variant={variant}
-                highlightColor={highlightColor}
-                glyphsShade={glyphsShade}
-                highlightGlyphsShade={highlightGlyphsShade}
-                highlighted={highlighted}
-                size={size}
-                disabled={
-                    disabled ||
-                    !onChange ||
-                    (min !== undefined && decrement < min)
-                }
-                aria-label={ariaLabel ? `${ariaLabel} (−)` : "−"}
-            />
+        <div className={classNames(styles.container, vertical && styles.vertical)}>
+            {renderButton(vertical ? 1 : -1)}
             <div className={styles.control}>{children}</div>
-            <Button
-                {...getStepButtonProps(1)}
-                icon={plusIcon}
-                color={color}
-                variant={variant}
-                highlightColor={highlightColor}
-                glyphsShade={glyphsShade}
-                highlightGlyphsShade={highlightGlyphsShade}
-                highlighted={highlighted}
-                size={size}
-                disabled={
-                    disabled ||
-                    !onChange ||
-                    (max !== undefined && increment > max)
-                }
-                aria-label={ariaLabel ? `${ariaLabel} (+)` : "+"}
-            />
+            {renderButton(vertical ? -1 : 1)}
         </div>
     );
 };

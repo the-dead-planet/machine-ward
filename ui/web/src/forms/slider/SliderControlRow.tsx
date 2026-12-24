@@ -1,4 +1,5 @@
 import { FC } from "react";
+import classNames from "classnames";
 import { SliderControlRowProps } from "@ui";
 import { CompanionNumberInput } from "../number-input/CompanionNumberInput";
 import { StepControls } from "../step-controls";
@@ -11,14 +12,16 @@ export const SliderControlRow: FC<SliderControlRowProps> = ({
     max,
     step,
     ariaLabel,
+    orientation,
     showNumberInput = false,
+    numberInputProps,
     showStepControls = false,
     stepControlsProps,
     variant,
     children,
     ...appearanceProps
 }) => (
-    <div className={styles["control-row"]}>
+    <div className={classNames(styles["control-row"], orientation === "vertical" && styles["vertical-controls"])}>
         {showStepControls ? (
             <StepControls
                 {...appearanceProps}
@@ -28,6 +31,7 @@ export const SliderControlRow: FC<SliderControlRowProps> = ({
                 min={min}
                 max={max}
                 step={step}
+                orientation={orientation}
                 disabled={
                     appearanceProps.disabled || stepControlsProps?.disabled
                 }
@@ -41,14 +45,15 @@ export const SliderControlRow: FC<SliderControlRowProps> = ({
         {showNumberInput ? (
             <CompanionNumberInput
                 {...appearanceProps}
-                variant={variant}
+                {...numberInputProps}
+                variant={numberInputProps?.variant ?? variant}
                 value={value}
                 onChange={(nextValue) => onChange?.(nextValue)}
                 min={min}
                 max={max}
                 step={step}
                 disabled={appearanceProps.disabled || !onChange}
-                showStepControls
+                showStepControls={orientation !== "vertical"}
                 ariaLabel={`${ariaLabel ?? "Slider"} (#)`}
             />
         ) : null}
