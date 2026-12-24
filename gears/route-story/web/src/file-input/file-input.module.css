@@ -1,14 +1,7 @@
 .route-footer {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 8px;
-}
-
-.route-footer-compact {
-    padding-inline-end: 0;
+    min-width: 0;
 }
 
 .route-file {
@@ -19,8 +12,8 @@
 
 .route-inline {
     display: flex;
+    flex: 1;
     min-width: 0;
-    margin-inline-end: auto;
 }
 
 .upload-actions {

@@ -1,59 +1,58 @@
 import { FC, ReactNode } from "react";
-import { StyleSheet, View, type ViewStyle } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTheme } from "@ui";
 import { useMobileMachineWard } from "@mobile-apparatus";
 import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { Divider } from "@mobile-ui";
 import { MobileRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
-import { PlaybackLabel } from "./PlaybackLabel";
+import { RecordingFrameRate } from "./RecordingFrameRate";
 import { RecordingTiming } from "./RecordingTiming";
-
-const footerControlGap = 6;
-const controlsDivider: ViewStyle = {
-    position: "absolute",
-    start: 0,
-    zIndex: 1,
-    pointerEvents: "none",
-};
 
 const styles = StyleSheet.create({
     footer: {
         minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
     },
     footerControls: {
-        position: "relative",
         flexDirection: "row",
         justifyContent: "flex-end",
         alignItems: "center",
-        gap: footerControlGap,
-        paddingStart: 8,
+        minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
+        zIndex: 1,
     },
-    footerPacing: {
-        flex: 1,
+    routeControls: {
         flexDirection: "row",
-        flexWrap: "wrap",
         alignItems: "center",
-        marginEnd: -footerControlGap,
-        zIndex: 2,
+        minHeight: PLAYBACK_CONTROL_ROW_HEIGHT,
+        minWidth: 0,
     },
-    footerPacingCompact: {
-        flex: 0,
+    inlineRouteControls: {
+        flex: 1,
     },
-    footerControlsCompact: {
-        paddingStart: 0,
+    routeName: {
+        flex: 1,
+        minWidth: 0,
+    },
+    footerInputs: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginStart: "auto",
     },
     controlsDividerStart: {
-        ...controlsDivider,
+        position: "absolute",
+        start: 0,
         top: 0,
+        pointerEvents: "none",
     },
     controlsDividerEnd: {
-        ...controlsDivider,
+        position: "absolute",
+        start: 0,
         bottom: 0,
+        pointerEvents: "none",
     },
 });
 
-export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "data$" | "routeTimes$" | "animatrix" | "displayedImageCount$"> & {
+export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translationKey" | "data$" | "routeTimes$" | "animatrix" | "displayedImageCount$" | "playbackPresets"> & {
     compact: boolean;
     showControls: boolean;
     inlineRouteName: boolean;
@@ -65,6 +64,7 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
     routeTimes$,
     animatrix,
     displayedImageCount$,
+    playbackPresets,
     compact,
     showControls,
     inlineRouteName,
@@ -73,44 +73,32 @@ export const PlaybackBar: FC<Pick<MobileRouteStoryProps, "gearId" | "translation
     const theme = useTheme();
     const { cartomancer } = useMobileMachineWard();
     const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
-    const pacing = (
-        <View style={[styles.footerPacing, compact && styles.footerPacingCompact]}>
-            <PacingControls animatrix={animatrix} speed={speed} compact={compact} />
-        </View>
-    );
-    const timing = (
-        <RecordingTiming
-            gearId={gearId}
-            translationKey={translationKey}
-            animatrix={animatrix}
-            displayedImageCount$={displayedImageCount$}
-            compact={compact}
-        />
-    );
-    const controls = (
-        <View style={[styles.footerControls, compact && styles.footerControlsCompact]}>
-            {showControls && (
-                <Divider color="tertiary" style={styles.controlsDividerStart} />
-            )}
-            {showControls && <PlaybackLabel animatrix={animatrix} />}
-            {inlineRouteName && routeName}
-            {showControls && (
-                <>
-                    {pacing}
-                    {timing}
-                </>
-            )}
-            {!inlineRouteName && showControls && (
-                <Divider color="tertiary" style={styles.controlsDividerEnd} />
-            )}
+    const routeControls = (
+        <View style={[
+            styles.routeControls,
+            showControls && inlineRouteName && styles.inlineRouteControls,
+        ]}>
+            {showControls && <RecordingFrameRate {...{ gearId, translationKey, playbackPresets }} />}
+            <View style={styles.routeName}>
+                {routeName}
+            </View>
         </View>
     );
 
     return (
         <View style={[styles.footer, { backgroundColor: theme.resolveAppearance().surface }]}>
-            {!showControls && <Divider color="tertiary" />}
-            {controls}
-            {!inlineRouteName && routeName}
+            <Divider color="tertiary" style={styles.controlsDividerStart} />
+            {showControls && (
+                <View style={styles.footerControls}>
+                    {!inlineRouteName && <Divider color="tertiary" style={styles.controlsDividerEnd} />}
+                    {inlineRouteName && routeControls}
+                    <View style={styles.footerInputs}>
+                        <PacingControls {...{ animatrix, speed, compact }} />
+                        <RecordingTiming {...{ gearId, translationKey, animatrix, displayedImageCount$, compact }} />
+                    </View>
+                </View>
+            )}
+            {(!showControls || !inlineRouteName) && routeControls}
         </View>
     );
 };

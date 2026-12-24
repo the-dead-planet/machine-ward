@@ -4,11 +4,11 @@ import { useWebMachineWard } from "@web-apparatus";
 import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
-import { PlaybackLabel } from "./PlaybackLabel";
+import { RecordingFrameRate } from "./RecordingFrameRate";
 import { RecordingTiming } from "./RecordingTiming";
 import styles from './playback-bar.module.css';
 
-export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "data$" | "routeTimes$" | "animatrix" | "displayedImageCount$"> & {
+export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "data$" | "routeTimes$" | "animatrix" | "displayedImageCount$" | "playbackPresets"> & {
     compact: boolean;
     showControls: boolean;
     inlineRouteName: boolean;
@@ -20,6 +20,7 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
     routeTimes$,
     animatrix,
     displayedImageCount$,
+    playbackPresets,
     compact,
     showControls,
     inlineRouteName,
@@ -27,6 +28,12 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
 }) => {
     const { cartomancer } = useWebMachineWard();
     const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
+    const routeControls = (
+        <div className={styles['route-controls']}>
+            {showControls && <RecordingFrameRate {...{ gearId, translationKey, playbackPresets }} />}
+            {routeName}
+        </div>
+    );
     const pacing = (
         <div className={styles['footer-pacing']}>
             <PacingControls animatrix={animatrix} speed={speed} compact={compact} />
@@ -44,8 +51,7 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
     const controls = (
         <div className={styles['footer-controls']}>
             {showControls && <Divider className={styles['controls-divider-start']} color="tertiary" aria-hidden="true" />}
-            {showControls && <PlaybackLabel animatrix={animatrix} />}
-            {inlineRouteName && routeName}
+            {inlineRouteName && routeControls}
             {showControls && (
                 <div className={styles['footer-inputs']}>
                     {pacing}
@@ -67,7 +73,7 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
         >
             {!showControls && <Divider color="tertiary" aria-hidden="true" />}
             {controls}
-            {!inlineRouteName && routeName}
+            {!inlineRouteName && routeControls}
         </div>
     );
 };

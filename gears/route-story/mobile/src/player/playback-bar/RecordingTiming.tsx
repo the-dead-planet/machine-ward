@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Panel, Text, Tooltip } from "@mobile-ui";
 import { FontType, Icons, useTheme } from "@ui";
-import { getRecordingDurationInput, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getRecordingDurationInput, PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
 const additionDiameter = 10;
@@ -68,7 +68,7 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                     </Tooltip>
                 )}
                 clampToBounds
-                size="xs"
+                size={PLAYBACK_CONTROL_SIZE}
                 color="tertiary"
                 variant="ghost"
                 unit="s"
@@ -101,7 +101,7 @@ export const RecordingTiming: FC<Pick<MobileRouteStoryProps, "gearId" | "transla
                         </View>
                     </Tooltip>
                 )}
-                size="xs"
+                size={PLAYBACK_CONTROL_SIZE}
                 color="tertiary"
                 variant="ghost"
                 unit="s"

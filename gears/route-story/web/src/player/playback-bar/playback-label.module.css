@@ -1,7 +1,0 @@
-.footer-label {
-    height: var(--playback-control-row-height);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-left: 8px;
-}
