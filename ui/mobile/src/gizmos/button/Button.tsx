@@ -9,6 +9,7 @@ import {
 import {
     ButtonProps,
     buttonCaptionLayout,
+    captionSizeSpecifications,
     DEFAULT_COLOR,
     DEFAULT_SIZE,
     DEFAULT_SURFACE_VARIANT,
@@ -38,12 +39,7 @@ const styles = StyleSheet.create({
         width: buttonCaptionLayout.width,
         flexShrink: 0,
     },
-    caption: {
-        minHeight: buttonCaptionLayout.minHeight,
-        textAlign: "center",
-    },
     singleLineCaption: {
-        minHeight: typographyUsageSpecifications.caption.lineHeight,
         maxWidth: "100%",
     },
 });
@@ -61,6 +57,7 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
     fontType,
     caption,
     captionNowrap = false,
+    captionProps,
     glyphsShade,
     highlightColor = color,
     highlightGlyphsShade,
@@ -97,6 +94,9 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
     ...props
 }) => {
     const theme = useTheme();
+    const captionSize = captionProps?.size ?? size;
+    const singleLineCaption = captionProps?.nowrap ?? captionNowrap;
+    const captionHeight = captionSizeSpecifications[captionSize].lineHeight * (singleLineCaption ? 1 : 2);
     const { state, interaction, focused } = useHudInteraction({
         disabled,
         highlighted,
@@ -286,16 +286,18 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
                     </View>
                     <Caption
                         uppercase
-                        nowrap={captionNowrap}
+                        align="center"
                         fontType={fontType}
                         fontWeight={typographyUsageSpecifications.caption.fontWeight}
+                        {...captionProps}
+                        size={captionSize}
+                        nowrap={singleLineCaption}
                         style={[
-                            styles.caption,
-                            captionNowrap && styles.singleLineCaption,
+                            singleLineCaption && styles.singleLineCaption,
                             icon && labelChildren.length === 0 && {
                                 transform: [{ translateY: buttonCaptionLayout.iconCaptionOffset[size] }],
                             },
-                            { color: textColor },
+                            { color: textColor, minHeight: captionHeight },
                         ]}
                     >
                         {caption}

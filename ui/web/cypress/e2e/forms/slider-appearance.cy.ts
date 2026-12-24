@@ -244,4 +244,29 @@ describe("Slider appearance", () => {
         cy.get("@slider").find('input[type="number"]').should("have.value", "25");
         cy.get("@slider").find('input[type="range"]').should("have.value", "25");
     });
+
+    it("places vertical controls in value order and responds to arrow keys", () => {
+        cy.visit("/iframe.html?id=forms-slider--vertical&viewMode=story");
+        cy.window().its("__STORYBOOK_PREVIEW__.currentRender.phase").should("equal", "finished");
+        cy.get('input[aria-label="Tilt"]')
+            .should("have.attr", "aria-orientation", "vertical")
+            .and("have.value", "50")
+            .as("verticalSlider");
+        cy.get('input[aria-label="Tilt (#)"]').closest('[data-appearance-variant]')
+            .should("have.attr", "data-appearance-variant", "ghost");
+        cy.get("@verticalSlider").then(([slider]) => {
+            const document = slider.ownerDocument;
+            const increase = document.querySelector('button[aria-label="Tilt (+)"]')!;
+            const decrease = document.querySelector('button[aria-label="Tilt (−)"]')!;
+            const number = document.querySelector('input[aria-label="Tilt (#)"]')!;
+            expect(increase.getBoundingClientRect().bottom).to.be.at.most(slider.getBoundingClientRect().top);
+            expect(slider.getBoundingClientRect().bottom).to.be.at.most(decrease.getBoundingClientRect().top);
+            expect(decrease.getBoundingClientRect().bottom).to.be.at.most(number.getBoundingClientRect().top);
+        });
+        cy.get("@verticalSlider").focus().should("be.focused");
+        cy.press(Cypress.Keyboard.Keys.UP);
+        cy.get('input[aria-label="Tilt (#)"]').should("have.value", "51");
+        cy.press(Cypress.Keyboard.Keys.DOWN);
+        cy.get("@verticalSlider").should("have.value", "50");
+    });
 });

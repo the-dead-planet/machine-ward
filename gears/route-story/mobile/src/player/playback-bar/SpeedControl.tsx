@@ -2,7 +2,7 @@ import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icons, useTheme } from "@ui";
 import { Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
-import { playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 
 const styles = StyleSheet.create({
     compact: {
@@ -43,6 +43,7 @@ export const SpeedControl: FC<{ speed: PlaybackSpeed; compact: boolean }> = ({
                 unit={speed.unit}
                 color="tertiary"
                 variant="ghost"
+                size={PLAYBACK_CONTROL_SIZE}
                 textAlign="right"
                 autoSelect
                 commitOnBlur
@@ -50,7 +51,7 @@ export const SpeedControl: FC<{ speed: PlaybackSpeed; compact: boolean }> = ({
             />
             <View
                 pointerEvents="none"
-                style={[StyleSheet.absoluteFill, styles.border, { borderColor: border.color, borderWidth: border.width }]}
+                style={[StyleSheet.absoluteFill, { borderColor: border.color, borderWidth: border.width }, styles.border]}
             />
         </View>
     ) : (

@@ -8,7 +8,7 @@ import {
     appearanceColorOptions,
     dropdownStoryArgs,
     dropdownStoryControls,
-    fillVariantOptions,
+    dropdownVariantOptions,
     Icons,
     Theme,
 } from "@ui";
@@ -75,7 +75,7 @@ export const Gallery: Story = {
         <VariantGallery
             size={args.size}
             colors={appearanceColorOptions}
-            variants={fillVariantOptions}
+            variants={dropdownVariantOptions}
             render={(appearance) => <StoryDropdown {...args} {...appearance} />}
         />
     ),

@@ -3,6 +3,7 @@ import classNames from "classnames";
 import {
     ButtonProps,
     buttonCaptionLayout,
+    captionSizeSpecifications,
     DEFAULT_COLOR,
     DEFAULT_HEXAGON_SHAPE,
     DEFAULT_SIZE,
@@ -28,6 +29,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
     fontType,
     caption,
     captionNowrap = false,
+    captionProps,
     glyphsShade,
     highlightColor,
     highlightGlyphsShade,
@@ -154,6 +156,9 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
             )}
         </HudSurface>
     );
+    const captionSize = captionProps?.size ?? size;
+    const singleLineCaption = captionProps?.nowrap ?? captionNowrap;
+    const captionHeight = captionSizeSpecifications[captionSize].lineHeight * (singleLineCaption ? 1 : 2);
     const captionedButton = caption ? (
         <HudSurface
             as="button"
@@ -169,7 +174,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
             className={styles['captioned-button']}
             style={{
                 ...appearanceOverrides,
-                '--caption-min-height': `${captionNowrap ? typographyUsageSpecifications.caption.lineHeight : buttonCaptionLayout.minHeight}px`,
+                '--caption-min-height': `${captionHeight}px`,
                 '--caption-width': `${buttonCaptionLayout.width}px`,
                 '--caption-gap': `${buttonCaptionLayout.gap}px`,
                 '--caption-offset': icon && !hasLabel ? `${buttonCaptionLayout.iconCaptionOffset[size]}px` : undefined,
@@ -177,11 +182,15 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
         >
             {shapedButton}
             <Caption
-                nowrap={captionNowrap}
+                uppercase
+                align="center"
                 fontType={fontType}
                 fontWeight={typographyUsageSpecifications.caption.fontWeight}
+                {...captionProps}
+                size={captionSize}
+                nowrap={singleLineCaption}
                 className={classNames(styles.caption, {
-                    [styles['caption-nowrap']]: captionNowrap,
+                    [styles['caption-nowrap']]: singleLineCaption,
                 })}
             >
                 {caption}

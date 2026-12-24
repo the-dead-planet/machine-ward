@@ -1,4 +1,4 @@
-import { AppearancePropsBase, ColorShade, SpacingVariant } from "../model";
+import { AppearancePropsBase, ColorShade, SizeVariant, SpacingVariant } from "../model";
 
 /**
  * Fonts available for typography components. Usage and role:
@@ -33,6 +33,10 @@ export type FontWeight = NumericFontWeight | `${NumericFontWeight}` | 'normal' |
 export interface TypographyStoryProps extends TypographyProps {
     usage?: TextUsage;
     children: string;
+}
+
+export interface CaptionProps extends TypographyProps {
+    size?: SizeVariant;
 }
 
 export interface TypographyProps extends AppearancePropsBase {

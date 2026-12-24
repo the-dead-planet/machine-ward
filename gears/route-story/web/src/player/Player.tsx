@@ -31,6 +31,7 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
     fitBoundsHandler,
     animatrix,
     displayedImageCount$,
+    playbackPresets,
     fileOperator,
     renameRoute,
 }) => {
@@ -97,12 +98,12 @@ export const Player: FC<ToolPanelProps<maplibregl.Map> & WebRouteStoryProps> = (
                 </div>
             )}
             <PlaybackBar
-                {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$ }}
+                {...{ gearId, translationKey, data$, routeTimes$, animatrix, displayedImageCount$, playbackPresets }}
                 compact={isLessThanSm}
                 showControls={!!geojson}
                 inlineRouteName={!isLessThanMd}
                 routeName={isLessThanMd
-                    ? <RouteNameFooter {...routeNameProps} compact={isLessThanSm} />
+                    ? <RouteNameFooter {...routeNameProps} />
                     : <InlineRouteName {...routeNameProps} />}
             />
         </div>

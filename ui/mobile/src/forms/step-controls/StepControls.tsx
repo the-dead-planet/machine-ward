@@ -21,6 +21,9 @@ const styles = StyleSheet.create({
         flex: 1,
         minWidth: 0,
     },
+    vertical: {
+        flexDirection: "column",
+    },
 });
 
 export const StepControls: FC<StepControlsProps> = ({
@@ -37,11 +40,10 @@ export const StepControls: FC<StepControlsProps> = ({
     min,
     max,
     step = 1,
+    orientation = "horizontal",
     disabled = false,
     ariaLabel,
 }) => {
-    const decrement = addDecimalStep(value, -step);
-    const increment = addDecimalStep(value, step);
     const stepRepeat = useStepRepeat({
         value,
         onChange,
@@ -59,45 +61,39 @@ export const StepControls: FC<StepControlsProps> = ({
             ? Icons.NounProject.PlusOutlined
             : Icons.NounProject.Plus;
 
+    const renderButton = (direction: -1 | 1) => {
+        const increasing = direction === 1;
+        const nextValue = addDecimalStep(value, direction * step);
+        const outsideBounds = increasing
+            ? max !== undefined && nextValue > max
+            : min !== undefined && nextValue < min;
+        const symbol = increasing ? "+" : "−";
+
+        return (
+            <Button
+                icon={increasing ? plusIcon : minusIcon}
+                color={color}
+                variant={variant}
+                highlightColor={highlightColor}
+                glyphsShade={glyphsShade}
+                highlightGlyphsShade={highlightGlyphsShade}
+                highlighted={highlighted}
+                size={size}
+                disabled={disabled || !onChange || outsideBounds}
+                onPressIn={() => stepRepeat.start(direction)}
+                onPressOut={stepRepeat.stop}
+                accessibilityLabel={ariaLabel ? `${ariaLabel} (${symbol})` : symbol}
+            />
+        );
+    };
+
+    const vertical = orientation === "vertical";
+    
     return (
-        <View style={styles.container}>
-            <Button
-                icon={minusIcon}
-                color={color}
-                variant={variant}
-                highlightColor={highlightColor}
-                glyphsShade={glyphsShade}
-                highlightGlyphsShade={highlightGlyphsShade}
-                highlighted={highlighted}
-                size={size}
-                disabled={
-                    disabled ||
-                    !onChange ||
-                    (min !== undefined && decrement < min)
-                }
-                onPressIn={() => stepRepeat.start(-1)}
-                onPressOut={stepRepeat.stop}
-                accessibilityLabel={ariaLabel ? `${ariaLabel} (−)` : "−"}
-            />
-            <View style={styles.control}>{children}</View>
-            <Button
-                icon={plusIcon}
-                color={color}
-                variant={variant}
-                highlightColor={highlightColor}
-                glyphsShade={glyphsShade}
-                highlightGlyphsShade={highlightGlyphsShade}
-                highlighted={highlighted}
-                size={size}
-                disabled={
-                    disabled ||
-                    !onChange ||
-                    (max !== undefined && increment > max)
-                }
-                onPressIn={() => stepRepeat.start(1)}
-                onPressOut={stepRepeat.stop}
-                accessibilityLabel={ariaLabel ? `${ariaLabel} (+)` : "+"}
-            />
+        <View style={[styles.container, vertical && styles.vertical]}>
+            {renderButton(vertical ? 1 : -1)}
+            <View style={vertical ? undefined : styles.control}>{children}</View>
+            {renderButton(vertical ? -1 : 1)}
         </View>
     );
 };

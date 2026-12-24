@@ -7,9 +7,16 @@ import * as SliderStories from "./Slider.stories";
 
 ## Track and ranges
 
-Tracks use diamond endpoint caps from the shared <a href="./?path=/docs/design-system-sizing--docs" target={"\_top"} style={{ textDecoration: 'underline' }}>Sizing policy</a>. The left cap follows the filled segment; the right follows the unfilled segment.
+Tracks use diamond endpoint caps from the shared <a href="./?path=/docs/design-system-sizing--docs" target={"\_top"} style={{ textDecoration: 'underline' }}>Sizing policy</a>. The minimum-value cap follows the filled segment; the maximum-value cap follows the unfilled segment.
 
-Optional, non-interactive range underlays sit behind the track, extending 1 px above and below it, with matching diamond caps and the Slider's color.
+Optional, non-interactive range underlays extend 1 px on each side of the track, with matching diamond caps and the Slider's color.
+
+`orientation` defaults to `"horizontal"`.
+In `"vertical"` mode, the minimum is at the bottom and Arrow Up increases the value.
+`showStepControls` places the plus and minus buttons above and below the track, respectively.
+`showNumberInput` places an editable value beneath them without its own step buttons.
+Use `numberInputProps={{ variant: "ghost" }}` to style the field separately.
+Slider still owns its value, bounds, step, and disabled state.
 
 ## Variant guidelines
 

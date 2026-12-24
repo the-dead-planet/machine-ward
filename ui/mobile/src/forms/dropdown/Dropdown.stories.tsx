@@ -3,7 +3,7 @@ import {
     appearanceColorOptions,
     dropdownStoryArgs,
     dropdownStoryControls,
-    fillVariantOptions,
+    dropdownVariantOptions,
     Icons,
     Theme,
 } from "@ui";
@@ -46,7 +46,7 @@ const story: MobileStoryDefinition<Props> = {
     renderGallery: (args) => (
         <VariantGallery
             colors={appearanceColorOptions}
-            variants={fillVariantOptions}
+            variants={dropdownVariantOptions}
             render={(appearance) => <StoryDropdown {...args} {...appearance} />}
         />
     ),

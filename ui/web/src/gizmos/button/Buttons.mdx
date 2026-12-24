@@ -11,7 +11,7 @@ Circle and hexagon buttons are reserved for icon-only actions. Always provide an
 
 Use `fitContent` for a square button that needs to wrap its text, icon, or both without padding. Circle and hexagon buttons keep their standard dimensions. Keep standard sizing when a larger touch target is needed.
 
-Use `caption` for an always-visible, short action label below the shape, especially for unfamiliar icons on touch screens. The caption is part of the clickable control; it uses uppercase, regular-weight 10px text and reserves two lines. Store translations in their natural case; the renderer applies uppercase. Keep the full accessible label and tooltip when a shorter caption needs more context.
+Use `caption` for an always-visible, short action label below the shape, especially for unfamiliar icons on touch screens. The caption is part of the clickable control and reserves two lines. Its default uppercase, regular-weight text is 8 px at `xs`, 9 px at `sm` and `md`, and 10 px at `lg`. Use `captionProps` to adjust the typography independently of the button, for example `captionProps={{ size: "lg", uppercase: false }}`. Keep the full accessible label and tooltip when a shorter caption needs more context.
 
 In mixed rows, use top alignment (`align-items: flex-start` on web, `alignItems: "flex-start"` on mobile) so captioned and uncaptioned icons stay on the same horizontal line.
 

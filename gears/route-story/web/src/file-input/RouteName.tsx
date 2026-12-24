@@ -2,6 +2,7 @@ import { FC } from "react";
 import { useMultipleTranslations } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { Rename } from "@web-ui";
+import { PLAYBACK_CONTROL_SIZE } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../model";
 import styles from "./file-input.module.css";
 
@@ -19,7 +20,7 @@ export const RouteName: FC<RouteNameProps> = ({ gearId, translationKey, data$, f
     return (
         <Rename
             className={styles['route-file']}
-            size="xs"
+            size={PLAYBACK_CONTROL_SIZE}
             disabled={busy || !!pending}
             name={routeName}
             nameProps={{ variant: 'ghost' }}

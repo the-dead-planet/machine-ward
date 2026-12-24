@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
+import { expect, waitFor } from "storybook/test";
 import { livePlayground } from "../../storybook/livePlayground";
 import { useArgs } from "storybook/preview-api";
 import { ComponentProps, useState } from "react";
@@ -8,6 +8,7 @@ import {
     sliderStoryArgs,
     sliderStoryControls,
 } from "@ui";
+import preview from "../../../.storybook/preview";
 import { Slider } from "./Slider";
 import { VariantGallery } from "../../storybook/VariantGallery";
 
@@ -30,7 +31,7 @@ const StorySlider = (props: ComponentProps<typeof Slider>) => {
     );
 };
 
-const meta = {
+const meta = preview.meta({
     title: "Forms/Slider",
     component: Slider,
     decorators: [
@@ -44,18 +45,15 @@ const meta = {
         ...sliderStoryControls,
         onChange: { control: false },
     },
-} satisfies Meta<typeof Slider>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
     name: "Playground with Live code editor",
-};
+});
 
-livePlayground(Playground, { Slider: StorySlider }, meta);
+livePlayground(Playground, { Slider: StorySlider }, meta.input);
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
     argTypes: {
         color: { table: { disable: true } },
         variant: { table: { disable: true } },
@@ -75,4 +73,23 @@ export const Gallery: Story = {
             )}
         />
     ),
-};
+});
+
+export const Vertical = meta.story({
+    args: {
+        label: "Tilt",
+        orientation: "vertical",
+        showStepControls: true,
+        showNumberInput: true,
+        numberInputProps: { variant: "ghost" },
+    },
+    play: async ({ canvas, userEvent, args }) => {
+        const slider = canvas.getByRole("slider", { name: "Tilt" });
+        const number = canvas.getByRole("spinbutton", { name: "Tilt (#)" });
+        await expect(slider).toHaveAttribute("aria-orientation", "vertical");
+        await userEvent.click(canvas.getByRole("button", { name: "Tilt (+)" }));
+        await waitFor(() => expect(number).toHaveValue(args.value + 1));
+        await userEvent.click(canvas.getByRole("button", { name: "Tilt (−)" }));
+        await waitFor(() => expect(number).toHaveValue(args.value));
+    },
+});

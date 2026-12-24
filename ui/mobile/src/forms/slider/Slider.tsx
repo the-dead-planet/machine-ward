@@ -4,6 +4,7 @@ import {
     DEFAULT_COLOR,
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
+    DEFAULT_SLIDER_ORIENTATION,
     SliderProps,
 } from "@ui";
 import { Label } from "../../design-system/typography";
@@ -38,7 +39,9 @@ export const Slider = forwardRef<
             highlighted = false,
             disabled = false,
             label,
+            orientation = DEFAULT_SLIDER_ORIENTATION,
             showNumberInput = false,
+            numberInputProps,
             showStepControls = false,
             stepControlsProps,
             ariaLabel,
@@ -83,7 +86,9 @@ export const Slider = forwardRef<
                     max={max}
                     step={step}
                     ariaLabel={accessibleLabel}
+                    orientation={orientation}
                     showNumberInput={showNumberInput}
+                    numberInputProps={numberInputProps}
                     showStepControls={showStepControls}
                     stepControlsProps={stepControlsProps}
                 >
@@ -102,6 +107,7 @@ export const Slider = forwardRef<
                         max={max}
                         step={step}
                         ariaLabel={accessibleLabel}
+                        orientation={orientation}
                     />
                 </SliderControlRow>
             </View>

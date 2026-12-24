@@ -3,6 +3,7 @@ import {
     DEFAULT_COLOR,
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
+    DEFAULT_SLIDER_ORIENTATION,
     SliderProps,
     useTheme,
 } from "@ui";
@@ -31,7 +32,9 @@ export const Slider: FC<
     disabled = false,
     id,
     label,
+    orientation = DEFAULT_SLIDER_ORIENTATION,
     showNumberInput = false,
+    numberInputProps,
     showStepControls = false,
     stepControlsProps,
     ariaLabel,
@@ -92,7 +95,9 @@ export const Slider: FC<
                 max={max}
                 step={step}
                 ariaLabel={accessibleLabel}
+                orientation={orientation}
                 showNumberInput={showNumberInput}
+                numberInputProps={numberInputProps}
                 showStepControls={showStepControls}
                 stepControlsProps={stepControlsProps}
             >
@@ -108,6 +113,7 @@ export const Slider: FC<
                     step={step}
                     disabled={disabled}
                     ariaLabel={accessibleLabel}
+                    orientation={orientation}
                 />
             </SliderControlRow>
         </div>
