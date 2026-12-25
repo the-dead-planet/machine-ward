@@ -287,6 +287,24 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "follow-point",
+    "title": "follow point",
+    "creator": "newstudiodesign10",
+    "creatorUrl": "https://thenounproject.com/creator/newstudiodesign10/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/right-3119727/",
+    "license": "Royalty-Free"
+  },
+  {
+    "id": "follow-point-hidden",
+    "title": "follow point hidden",
+    "creator": "newstudiodesign10",
+    "creatorUrl": "https://thenounproject.com/creator/newstudiodesign10/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/right-3119727/",
+    "license": "Royalty-Free"
+  },
+  {
     "id": "gear",
     "title": "gear",
     "creator": "MUHAMAD KHOTIBUL UMAM",
@@ -299,6 +317,15 @@
     "creator": "gravisio",
     "source": "The Noun Project",
     "license": "CC BY 3.0"
+  },
+  {
+    "id": "globe",
+    "title": "globe",
+    "creator": "Kasanah",
+    "creatorUrl": "https://thenounproject.com/creator/kasanah887/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/globe-8379641/",
+    "license": "Royalty-Free"
   },
   {
     "id": "go-to",
@@ -399,6 +426,15 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "magnifying-glass",
+    "title": "magnifying glass",
+    "creator": "Nesi Ratna Nilasari",
+    "creatorUrl": "https://thenounproject.com/creator/alex40purnama/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/magnifying-glass-1860730/",
+    "license": "Royalty-Free"
+  },
+  {
     "id": "map-layout",
     "title": "map layout",
     "creator": "khoiriyah",
@@ -474,6 +510,15 @@
     "creator": "dinnerchief",
     "source": "The Noun Project",
     "license": "CC BY 3.0"
+  },
+  {
+    "id": "planet",
+    "title": "planet",
+    "creator": "Pandu Bramantyo",
+    "creatorUrl": "https://thenounproject.com/creator/pandubramantyo/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/planet-7104207/",
+    "license": "Royalty-Free"
   },
   {
     "id": "playback-video",
@@ -566,6 +611,24 @@
     "creator": "Zulyadin Fahmi",
     "source": "The Noun Project",
     "license": "CC BY 3.0"
+  },
+  {
+    "id": "rotate",
+    "title": "rotate",
+    "creator": "Rikas Dzihab",
+    "creatorUrl": "https://thenounproject.com/creator/rikassdzihab/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/rotate-8386586/",
+    "license": "Royalty-Free"
+  },
+  {
+    "id": "rotate-hidden",
+    "title": "rotate hidden",
+    "creator": "Rikas Dzihab",
+    "creatorUrl": "https://thenounproject.com/creator/rikassdzihab/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/rotate-8386586/",
+    "license": "Royalty-Free"
   },
   {
     "id": "route-distance",
