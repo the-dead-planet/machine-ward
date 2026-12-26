@@ -114,8 +114,9 @@ describe("Playback at the route endpoint", () => {
                 player.animateRoute(
                     images,
                     () => {},
-                    (position) => {
-                        expect(position).to.deep.equal([1, 0]);
+                    (position, bearing) => {
+                        expect(position).to.deep.equal(events.length === 0 ? [1, 0] : undefined);
+                        expect(bearing).to.be.closeTo(90, 0.001);
                         events.push("camera");
                     },
                 );
@@ -124,6 +125,10 @@ describe("Playback at the route endpoint", () => {
                 expect(events).to.deep.equal(["camera"]);
                 mock.timers.tick(25);
                 expect(events).to.deep.equal(["camera", "image-1"]);
+                animatrix.controls$.next({
+                    ...animatrix.controls$.value,
+                    followCurrentPointPosition: false,
+                });
                 mock.timers.tick(50);
                 runFrame();
                 expect(events).to.deep.equal(["camera", "image-1", "camera"]);

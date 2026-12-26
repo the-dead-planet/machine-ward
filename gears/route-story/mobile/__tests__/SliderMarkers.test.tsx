@@ -50,6 +50,7 @@ jest.mock("@apparatus", () => {
     const { BehaviorSubject } = jest.requireActual<typeof import("rxjs")>("rxjs");
     const settings$ = new BehaviorSubject({ distanceUnit: "metric", locale: "en" });
     return {
+        Cartomancer: { maxPitch: 80 },
         useMultipleTranslations: (keys: { t: string }[]) => keys.map(({ t }) => t),
         useMachineWard: () => ({
             individuator: {

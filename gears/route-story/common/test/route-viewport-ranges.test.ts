@@ -95,7 +95,7 @@ it("shares viewport ranges lazily and stops calculation for hidden players and u
         gear.animatrix.controls$.next({ ...gear.animatrix.controls$.value, playbackPacing: "distance" });
         expect(values.at(-1)![0].end).to.be.closeTo(geometry.totalDistanceMeters / 2, 0.001);
         const emissionCount = values.length;
-        gear.animatrix.controls$.next({ ...gear.animatrix.controls$.value, cameraAngle: 90 });
+        gear.animatrix.controls$.next({ ...gear.animatrix.controls$.value, cameraBearing: 90 });
         expect(values).to.have.length(emissionCount);
         toolsStation.activeBottomPanelToolId$.next(null);
         expect(values.at(-1)).to.deep.equal([]);

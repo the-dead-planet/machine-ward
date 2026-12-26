@@ -130,7 +130,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
     private cameraToolIconId = 'recording-camera';
     private markerLayerToolIconId = 'route-story-image-layer';
     public abstract layerStylingComponent: ComponentType<ToolPopupProps<TMap> & RouteStoryLayerStylingPopupProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
-    public abstract cameraComponent: typeof this.layerStylingComponent;
+    public cameraComponent?: typeof this.layerStylingComponent;
 
     private readonly playerToolId = 'player';
     public abstract playerComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
@@ -216,15 +216,17 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
             { n: this.id, t: this.internalTranslationKey.OpenLayerAestheticOptions },
         );
         stateSubscriptions.add(this.registerMarkerLayerTool());
-        this.addPopupTool(
-            this.cameraToolIconId,
-            Icons.NounProject.CameraRecording as unknown as string,
-            { n: this.id, t: this.internalTranslationKey.RecordingCameraConfiguration },
-            this.cameraComponent,
-            undefined,
-            'right',
-            6,
-        );
+        if (this.cameraComponent) {
+            this.addPopupTool(
+                this.cameraToolIconId,
+                Icons.NounProject.CameraRecording as unknown as string,
+                { n: this.id, t: this.internalTranslationKey.RecordingCameraConfiguration },
+                this.cameraComponent,
+                undefined,
+                'right',
+                6,
+            );
+        }
 
         this.apparatus.toolsStation.addToolPanel(
             this.playerToolId,

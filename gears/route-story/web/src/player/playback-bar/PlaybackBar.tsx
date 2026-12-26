@@ -1,6 +1,5 @@
 import { CSSProperties, FC, ReactNode } from "react";
 import { Divider } from "@web-ui";
-import { useWebMachineWard } from "@web-apparatus";
 import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
@@ -26,8 +25,7 @@ export const PlaybackBar: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey
     inlineRouteName,
     routeName,
 }) => {
-    const { cartomancer } = useWebMachineWard();
-    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$, cartomancer.zoom$);
+    const speed = usePlaybackSpeed(animatrix, data$, routeTimes$);
     const routeControls = (
         <div className={styles['route-controls']}>
             {showControls && <RecordingFrameRate {...{ gearId, translationKey, playbackPresets }} />}

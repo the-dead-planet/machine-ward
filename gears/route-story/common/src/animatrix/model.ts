@@ -13,27 +13,22 @@ export interface AnimationControlsType {
 
     /**
      * Whether the camera should move to keep current point in the center of the map.
-     * When set to `true`, `zoom` will be applied according to the user setting.
-     * When set to `false`, zoom will be chosen automatically to fit the whole route on the map.
      */
-    followCurrentPoint: boolean;
-    /**
-     * Only applicable if `followCurrentPoint` is set to `true`.
-     */
+    followCurrentPointPosition: boolean;
     cameraZoom: number;
     /**
-     * Camera angle (map bearing) From which side should the camera look at current point on the route. Map beaering.
-     * If `autoRotate` is enabled, will be offset by the current point bearing.
+     * Map bearing in degrees, or an offset from the route heading when followCurrentPointBearing is enabled.
      */
-    cameraAngle: number;
+    cameraBearing: number;
     /**
-     * Camera tilt (map pitch) to keep during recording. Value between 0 and 85.
+     * Camera pitch during recording, in degrees.
      */
-    cameraTilt: number;
+    cameraPitch: number;
     /**
-     * Camera roll (map rotate) in degrees
+     * Camera roll around its viewing axis, in degrees.
      */
     cameraRoll: number;
+    showRollDial: boolean;
     /**
      * Easing duration in milliseconds given to animation function.
      */
@@ -42,7 +37,7 @@ export interface AnimationControlsType {
     /**
      * If set to `true`, will apply rotation according to the direction where current point is heading to.
      */
-    autoRotate: boolean;
+    followCurrentPointBearing: boolean;
 
     /**
      * If set to `true`, when the route animation runs to the end it will pan the camera to fit the
@@ -55,9 +50,21 @@ export type PlaybackPacing = 'timeline' | 'distance';
 
 export enum AnimatrixTranslationKey {
     FollowCurrentPoint = 'follow-current-point',
+    CameraTracking = 'camera-tracking',
+    EnableCameraTracking = 'enable-camera-tracking',
+    DisableCameraTracking = 'disable-camera-tracking',
+    CameraTrackingHint = 'camera-tracking-hint',
     AutoRotate = 'auto-rotate',
+    EnableAutoRotate = 'enable-auto-rotate',
+    DisableAutoRotate = 'disable-auto-rotate',
     CameraAngle = 'camera-angle',
+    CameraBearing = 'camera-bearing',
+    CameraBearingHint = 'camera-bearing-hint',
+    CameraZoom = 'camera-zoom',
+    RollDial = 'roll-dial',
     CameraRoll = 'camera-roll',
+    ShowRollDial = 'show-roll-dial',
+    HideRollDial = 'hide-roll-dial',
     Pitch = 'pitch',
     Zoom = 'zoom',
     ImagePauseDuration = 'image-pause-duration',

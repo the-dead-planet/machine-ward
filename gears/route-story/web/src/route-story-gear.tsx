@@ -11,7 +11,7 @@ import { parseImage, WebMarkerImageData } from './images/image-parser';
 import { WebChronoLens } from '@web-apparatus';
 import { RecChip } from './top-bar/RecChip';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
-import { CameraPopup } from './animation-controls/CameraPopup';
+import { CameraMastControl } from './animation-controls/CameraMastControl';
 import { registerImageMarkerShortcuts } from './images/tinkers';
 import { StoryActionHeader } from './player/StoryActionButton';
 
@@ -32,7 +32,6 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
-   public cameraComponent = CameraPopup;
    private unregisterImageMarkerShortcuts?: () => void;
 
    public override cleanup(): void {
@@ -137,13 +136,15 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
    public engageRouteStory = () => {
       this.confirmBeforeLeaveSubscription = this.subscribeConfirmBeforeLeave();
       this.unregisterImageMarkerShortcuts?.();
-      const { keysmith, cartomancer } = this.apparatus;
+      const { keysmith, cartomancer, toolsStation } = this.apparatus;
+      toolsStation.addTopTool('route-story-camera', this.wrapProps(CameraMastControl, this.getProps()));
       this.unregisterImageMarkerShortcuts = registerImageMarkerShortcuts(
          this.id, this, keysmith, this.playerActive$, cartomancer.isStyleLoaded$,
       );
    };
 
    public disengageRouteStory = () => {
+      this.apparatus.toolsStation.removeTopTool('route-story-camera');
       this.unregisterImageMarkerShortcuts?.();
       this.unregisterImageMarkerShortcuts = undefined;
       this.confirmBeforeLeaveSubscription?.unsubscribe();
