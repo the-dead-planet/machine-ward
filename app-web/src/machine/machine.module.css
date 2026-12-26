@@ -3,14 +3,12 @@
     position: relative;
     display: grid;
     grid-template-columns: max-content max-content minmax(0, 1fr) max-content max-content;
-    grid-template-rows: max-content max-content minmax(
-            0,
-            1fr
-        ) max-content max-content;
+    grid-template-rows: max-content repeat(3, minmax(0, 1fr)) max-content max-content;
     grid-template-areas:
         "top-toolbar top-toolbar top-toolbar top-toolbar top-toolbar"
-        "left-toolbar left-icons top-tools right-icons right-toolbar"
+        "left-toolbar left-icons top-tools top-tools right-toolbar"
         "left-toolbar left-icons . right-icons right-toolbar"
+        "left-toolbar bottom-tools bottom-tools right-icons right-toolbar"
         "bottom-toolbar bottom-toolbar bottom-toolbar bottom-toolbar bottom-toolbar"
         "bottom-secondary-toolbar bottom-secondary-toolbar bottom-secondary-toolbar bottom-secondary-toolbar bottom-secondary-toolbar";
     overflow: hidden;
@@ -34,9 +32,10 @@
     visibility: hidden;
 }
 
-.machine > .attribution-layer {
-    position: absolute;
-    inset: 0;
+.machine > .bottom-tools {
+    position: relative;
+    grid-area: bottom-tools;
+    padding-left: 4px;
     z-index: 3;
     pointer-events: none;
 }
@@ -366,9 +365,12 @@
     grid-area: top-tools;
     z-index: 1;
     pointer-events: none;
-    min-width: 160px;
+    min-width: 0;
     display: flex;
     align-items: flex-start;
+    justify-content: flex-end;
+    padding-top: 6px;
+    padding-right: 4px;
 }
 
 
