@@ -296,12 +296,12 @@
     "license": "Royalty-Free"
   },
   {
-    "id": "follow-point-hidden",
-    "title": "follow point hidden",
-    "creator": "newstudiodesign10",
-    "creatorUrl": "https://thenounproject.com/creator/newstudiodesign10/",
+    "id": "footsteps",
+    "title": "footsteps",
+    "creator": "Alina Oleynik",
+    "creatorUrl": "https://thenounproject.com/creator/dorxela/",
     "source": "The Noun Project",
-    "url": "https://thenounproject.com/icon/right-3119727/",
+    "url": "https://thenounproject.com/icon/paw-print-957043/",
     "license": "Royalty-Free"
   },
   {
@@ -590,6 +590,15 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "restore",
+    "title": "restore",
+    "creator": "SUBAIDA",
+    "creatorUrl": "https://thenounproject.com/creator/subaida/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/restore-7547470/",
+    "license": "Royalty-Free"
+  },
+  {
     "id": "restore-settings",
     "title": "restore settings",
     "creator": "konte91",
@@ -611,24 +620,6 @@
     "creator": "Zulyadin Fahmi",
     "source": "The Noun Project",
     "license": "CC BY 3.0"
-  },
-  {
-    "id": "rotate",
-    "title": "rotate",
-    "creator": "Rikas Dzihab",
-    "creatorUrl": "https://thenounproject.com/creator/rikassdzihab/",
-    "source": "The Noun Project",
-    "url": "https://thenounproject.com/icon/rotate-8386586/",
-    "license": "Royalty-Free"
-  },
-  {
-    "id": "rotate-hidden",
-    "title": "rotate hidden",
-    "creator": "Rikas Dzihab",
-    "creatorUrl": "https://thenounproject.com/creator/rikassdzihab/",
-    "source": "The Noun Project",
-    "url": "https://thenounproject.com/icon/rotate-8386586/",
-    "license": "Royalty-Free"
   },
   {
     "id": "route-distance",
