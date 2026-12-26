@@ -1,5 +1,6 @@
 import { FC, useEffect, useMemo } from "react";
 import * as maplibregl from "maplibre-gl";
+import { CAMERA_ROLL_ENABLED } from "../animation-controls/tinkers";
 import { OverlayComponentProps } from "@apparatus";
 import { useWebMachineWard } from "@web-apparatus";
 import { getRouteSourceData } from "@the-dead-planet/machine-ward-gears-route-story-common";
@@ -31,8 +32,6 @@ export const RouteLayer: FC<OverlayComponentProps<maplibregl.Map> & WebRouteStor
     const [settings] = useSubjectState(individuator.settings$);
     const [state] = useSubjectState(state$);
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
-    const [animationControls] = useSubjectState(animatrix.controls$);
-    const { cameraTilt, cameraZoom, cameraRoll, easeDuration } = animationControls;
 
     const loadedImages = useLoadedWebImages(images);
 
@@ -54,29 +53,35 @@ export const RouteLayer: FC<OverlayComponentProps<maplibregl.Map> & WebRouteStor
         if (!isPlaying || !geojson || !routeTimes) {
             return;
         }
+        const scrollEnabled = map.scrollZoom.isEnabled();
+        map.scrollZoom.disable();
         playerOperator.animateRoute(loadedImages,
             (currentPoint, lines) => {
                 updateRouteLayer(map, lines, currentPoint, state);
             },
             (position, bearing) => {
+                const { cameraPitch, cameraZoom, cameraRoll, easeDuration } = animatrix.controls$.value;
                 map.easeTo({
                     easeId: 'follow-current-point',
                     animate: true,
-                    center: new maplibregl.LngLat(position[0], position[1]),
+                    center: position ? new maplibregl.LngLat(position[0], position[1]) : undefined,
                     essential: true,
                     duration: easeDuration,
                     zoom: cameraZoom,
-                    pitch: cameraTilt,
+                    pitch: cameraPitch,
                     bearing,
-                    roll: cameraRoll,
+                    roll: CAMERA_ROLL_ENABLED ? cameraRoll : 0,
                 });
             },
         );
 
         return () => {
             playerOperator.cleanupAnimateRoute();
+            if (scrollEnabled) {
+                map.scrollZoom.enable();
+            }
         };
-    }, [isPlaying, loadedImages, easeDuration, cameraZoom, cameraTilt, cameraRoll, state.routeStyleActive, state.routeStyleInactive, state.currentPoint]);
+    }, [isPlaying, loadedImages, state.routeStyleActive, state.routeStyleInactive, state.currentPoint]);
 
     return (
         <>

@@ -41,24 +41,25 @@ export const usePlaybackSpeed = (
     animatrix: Animatrix,
     data$: BehaviorSubject<ParsingResultWithError>,
     routeTimes$: BehaviorSubject<RouteTimes | null>,
-    zoom$: BehaviorSubject<number>,
+    zoom$?: BehaviorSubject<number>,
 ) => {
     const [{ geojson }] = useSubjectState(data$);
     const [routeTimes] = useSubjectState(routeTimes$);
     const playback$ = useMemo(() => animatrix.controls$.pipe(
-        switchMap(({ playbackPacing, routePlaybackDuration, followCurrentPoint, cameraZoom }) => {
-            const zoomSource$ = playbackPacing === 'distance' && !followCurrentPoint ? zoom$ : of(cameraZoom);
+        switchMap(({ playbackPacing, routePlaybackDuration, followCurrentPointPosition, cameraZoom }) => {
+            const zoomSource$ = zoom$ && playbackPacing === 'distance' && !followCurrentPointPosition ? zoom$ : of(cameraZoom);
             return zoomSource$.pipe(map((playbackZoom) => ({ playbackPacing, routePlaybackDuration, playbackZoom })));
         }),
     ), [animatrix, zoom$]);
     const playback = useObservableState(playback$, undefined);
     const translate = useTranslate();
+    const isDistancePaced = playback?.playbackPacing === 'distance';
+    const projectedRouteLength = useMemo(() => geojson && isDistancePaced ? getProjectedRouteLength(geojson) : 0, [geojson, isDistancePaced]);
     if (!playback || !geojson || !routeTimes || playback.routePlaybackDuration <= 0) {
         return undefined;
     }
     const { playbackPacing, routePlaybackDuration, playbackZoom } = playback;
     const isTimeline = playbackPacing === 'timeline';
-    const projectedRouteLength = isTimeline ? 0 : getProjectedRouteLength(geojson);
     const speedAtOneSecond = getPlaybackSpeed(playbackPacing, 1_000, routeTimes.duration, projectedRouteLength, playbackZoom);
     if (!Number.isFinite(speedAtOneSecond) || speedAtOneSecond <= 0) {
         return undefined;

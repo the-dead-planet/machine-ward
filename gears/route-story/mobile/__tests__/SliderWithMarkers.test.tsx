@@ -16,7 +16,7 @@ import { MobileMarkerImageData } from "../src/images/image-parser";
 import { MobilePlayerOperator } from "../src/model";
 import { ImageMarkerOperator } from "../../common/src/image-marker-operator";
 
-jest.mock("@apparatus", () => ({}));
+jest.mock("@apparatus", () => ({ Cartomancer: { maxPitch: 80 } }));
 jest.mock("@mobile-apparatus", () => ({}));
 jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
     ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/animatrix"),

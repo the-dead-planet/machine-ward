@@ -14,7 +14,7 @@ type Props = Pick<
     SliderProps,
     "value" | "onChange" | "min" | "max" | "step" | "ariaLabel" | "ranges" | "color" | "orientation"
 > &
-    Omit<ComponentProps<"input">, "onChange" | "size">;
+    Omit<ComponentProps<"input">, "onChange" | "size"> & { thumbLabel?: string };
 
 export const SliderTrack: FC<Props> = ({
     value,
@@ -26,6 +26,7 @@ export const SliderTrack: FC<Props> = ({
     ranges,
     color = DEFAULT_COLOR,
     orientation,
+    thumbLabel,
     className,
     ...props
 }) => (
@@ -41,7 +42,7 @@ export const SliderTrack: FC<Props> = ({
     >
         <div className={styles.track} aria-hidden="true">
             <div className={styles.progress} />
-            <div className={styles.thumb} />
+            <div className={styles.thumb}>{thumbLabel && <span>{thumbLabel}</span>}</div>
         </div>
         <div className={styles["range-tracks"]}>
             <SliderRangeTrack ranges={ranges} color={color} min={min} max={max} />

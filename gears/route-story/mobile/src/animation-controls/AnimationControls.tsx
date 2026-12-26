@@ -51,11 +51,11 @@ export const AnimationControls: FC<
         changePitch,
     } = useMobileAnimationControls(animatrix, map);
     const {
-        followCurrentPoint,
-        autoRotate,
-        cameraAngle,
+        followCurrentPointPosition,
+        followCurrentPointBearing,
+        cameraBearing,
         cameraRoll,
-        cameraTilt,
+        cameraPitch,
         cameraZoom,
         // easeDuration,
         // panToWholeRouteAtEnd,
@@ -86,17 +86,17 @@ export const AnimationControls: FC<
                     <ToggleSwitch
                         color={color}
                         ariaLabel={followCurrentPointLabel}
-                        checked={followCurrentPoint}
+                        checked={followCurrentPointPosition}
                         onChange={() =>
                             setAnimationControls((previous) => ({
                                 ...previous,
-                                followCurrentPoint:
-                                    !previous.followCurrentPoint,
+                                followCurrentPointPosition:
+                                    !previous.followCurrentPointPosition,
                             }))
                         }
                     />
                 </AnimationControlRow>
-                {followCurrentPoint && (
+                {followCurrentPointPosition && (
                     <AnimationControlRow color={color} label={zoomLabel} style={styles.orientationField}>
                         <Slider
                             color={color}
@@ -112,7 +112,7 @@ export const AnimationControls: FC<
                     </AnimationControlRow>
                 )}
             </View>
-            {followCurrentPoint && <>
+            {followCurrentPointPosition && <>
                 {/*
                          <AnimationControlRow color={color} label={easeDurationLabel}>
                              <Slider
@@ -139,11 +139,11 @@ export const AnimationControls: FC<
                 <AnimationControlRow color={color}>
                     <Checkbox
                         color={color}
-                        checked={autoRotate}
+                        checked={followCurrentPointBearing}
                         onChange={() =>
                             setAnimationControls((previous) => ({
                                 ...previous,
-                                autoRotate: !previous.autoRotate,
+                                followCurrentPointBearing: !previous.followCurrentPointBearing,
                             }))
                         }
                     >
@@ -158,9 +158,9 @@ export const AnimationControls: FC<
                             ariaLabel={pitchLabel}
                             numberInputUnit="°"
                             showNumberInput
-                            value={cameraTilt}
-                            min={Animatrix.cameraTiltRange[0]}
-                            max={Animatrix.cameraTiltRange[1]}
+                            value={cameraPitch}
+                            min={Animatrix.cameraPitchRange[0]}
+                            max={Animatrix.cameraPitchRange[1]}
                             onChange={changePitch}
                             formatValue={(angle) => `${angle}°`}
                         />
@@ -173,15 +173,15 @@ export const AnimationControls: FC<
                             showNumberInput
                             valueAdjustment={-90}
                             icon={Icons.NounProject.CameraVideoSide}
-                            value={cameraAngle}
-                            min={Animatrix.cameraAngleRange[0]}
-                            max={Animatrix.cameraAngleRange[1]}
+                            value={cameraBearing}
+                            min={Animatrix.cameraBearingRange[0]}
+                            max={Animatrix.cameraBearingRange[1]}
                             onChange={(value) =>
                                 setAnimationControls((previous) => ({
                                     ...previous,
-                                    cameraAngle: clamp(
+                                        cameraBearing: clamp(
                                         value,
-                                        Animatrix.cameraAngleRange,
+                                            Animatrix.cameraBearingRange,
                                     ),
                                 }))
                             }

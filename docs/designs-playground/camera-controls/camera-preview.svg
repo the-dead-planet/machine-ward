@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="880" viewBox="0 0 760 880" font-family="Segoe UI, sans-serif" text-anchor="middle" fill="#e1e6ea">
+  <title>Camera mast — bearing, pitch, roll</title>
+  <desc>North is upper left. At zero pitch the lens points down. The gold pitch diamond tracks the extension of the rear camera axis.</desc>
+  <defs>
+    <g id="ring">
+      <ellipse rx="31" ry="18.6" stroke="#52c2bd" stroke-width="4" stroke-dasharray="3.6 1.5" opacity=".72" fill="none"/>
+      <path d="M-32.5 -5.3l-1.35 -.36M-8.7 -20.96l-.35 -1.35M8.7 -20.96l.35 -1.35M32.5 -5.3l1.35 -.36M32.5 5.3l1.35 .36M8.7 20.96l.35 1.35M-8.7 20.96l-.35 1.35M-32.5 5.3l-1.35 .36" stroke="#afdfdc" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+    </g>
+    <g id="labels" dominant-baseline="central" font-size="8">
+      <g fill="#b9dddc" font-family="Arial, sans-serif" font-size="6" font-weight="500">
+        <text x="-12" y="-26">30</text><text x="12" y="-26">60</text>
+        <text x="41" y="-7">120</text><text x="41" y="7">150</text>
+        <text x="12" y="26">210</text><text x="-12" y="26">240</text>
+        <text x="-41" y="7">300</text><text x="-41" y="-7">330</text>
+      </g>
+      <g font-weight="700">
+        <text x="-29" y="-19">N</text><text x="29" y="-19">E</text>
+        <text x="29" y="19">S</text><text x="-29" y="19">W</text>
+      </g>
+    </g>
+    <path id="bearing" d="M-28 -9.48L-23.9 -15.15L-15.84 -16.76L-19.94 -11.15Z" fill="#b9fffa" stroke="#163739" stroke-width=".7"/>
+    <path id="pitch" d="M0 -24C11 -17.4 20.17 -2.38 21.13 10.59" stroke="#ffda67" stroke-dasharray="2 2" stroke-width="1" fill="none"/>
+    <path id="grip" d="M-5 0L0 -2L5 0L0 2Z" fill="#ffda67" stroke="#4a3711" stroke-width=".45"/>
+  <g id="base-zero">
+    <use href="#ring"/>
+    <use href="#bearing"/><use href="#pitch"/>
+    <g transform="scale(1.5)">
+    <g stroke="#f6f7f5" stroke-width=".8" stroke-linejoin="round">
+      <path d="M-3.62 -2.6L.79 -5.26L3.62 -3.56L6.01 2.36L-.36 6.17L-6.01 2.78Z" fill="#77838a"/>
+      <path d="M-3.62 -2.6L-.79 -.9L-.36 6.17L-6.01 2.78Z" fill="#444e53"/>
+      <path d="M-.79 -.9L3.62 -3.56L6.01 2.36L-.36 6.17Z" fill="#59646a"/>
+      <path d="M-3.62 -2.6L.79 -5.26L3.62 -3.56L-.79 -.9Z" fill="#bbc3c6"/>
+    </g>
+    <path d="M0 -3.08V-28.27" stroke="#503c59" stroke-width="1.25" stroke-linecap="round"/>
+    <path d="M0 -3.08V-28.27" stroke="#e0b0f5" stroke-width=".75" stroke-linecap="round"/>
+    </g>
+    <use href="#grip" transform="translate(0 -24) rotate(31)"/>
+  </g>
+  <g id="compact" dominant-baseline="central" font-size="8">
+    <use href="#mechanical-zero" transform="scale(.68)"/>
+    <g fill="#b9dddc" font-family="Arial, sans-serif" font-size="6">
+      <text x="-10" y="-21">30</text><text x="10" y="-21">60</text>
+      <text x="33" y="-5">120</text><text x="33" y="5">150</text>
+      <text x="10" y="21">210</text><text x="-10" y="21">240</text>
+      <text x="-33" y="5">300</text><text x="-33" y="-5">330</text>
+    </g>
+    <g font-weight="700">
+      <text x="-23" y="-14">N</text><text x="23" y="-14">E</text>
+      <text x="23" y="14">S</text><text x="-23" y="14">W</text>
+    </g>
+  </g>
+  <g id="size-guide" fill="none" stroke="#48565d" stroke-width=".75">
+    <path d="M-24 0L-12 -20.785H12L24 0L12 20.785H-12Z"/>
+  </g>
+  <g id="base-sixty">
+    <use href="#ring"/><use href="#bearing"/><use href="#pitch"/>
+    <g stroke="#f6f7f5" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M-10.69 -1.38L-.09 -7.75L5.79 -4.9L-.83 -.91Z" fill="#77838a"/>
+      <path d="M-10.69 -1.38L-.83 -.91L1.29 4.52L-6.98 8.13Z" fill="#444e53"/>
+      <path d="M-6.98 8.13L1.29 4.52L7.91 .53L3.62 1.76Z" fill="#59646a"/>
+      <path d="M-.83 -.91L5.79 -4.9L7.91 .53L1.29 4.52Z" fill="#bbc3c6"/>
+    </g>
+    <path d="M3.54 -.19L32.46 -1.73" stroke="#503c59" stroke-width="1.875" stroke-linecap="round"/>
+    <path d="M3.54 -.19L32.46 -1.73" stroke="#e0b0f5" stroke-width="1.125" stroke-linecap="round"/>
+    <use href="#grip" transform="translate(18.37 -.98) rotate(73)"/>
+  </g>
+  <g id="dial" stroke="#e0b0f5">
+    <circle r="7.2" fill="#553966" stroke-width="1.1"/>
+    <circle r="5.1" fill="#261d30" stroke-width=".55"/>
+    <path d="M0 -1V-6.6" stroke="#f5d6ff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="mechanical-zero">
+    <use href="#base-zero"/>
+    <ellipse cy="-40.4" rx="7.2" ry="4.32" fill="#624275" stroke="#b887cf"/>
+    <use href="#dial" transform="matrix(.707 -.424 .707 .424 0 -42.4)"/>
+  </g>
+  <g id="mechanical-desktop">
+    <use href="#mechanical-zero"/><use href="#labels"/>
+  </g>
+  </defs>
+  <rect width="760" height="510" rx="10" fill="#101416"/>
+  <path d="M380 24V482M24 175H736" stroke="#303b40"/>
+  <g font-size="17" font-weight="600">
+    <text x="190" y="36">Desktop</text><text x="570" y="36">Portrait mobile</text>
+  </g>
+  <g font-size="12" fill="#a5b8bf">
+    <text x="190" y="57">MD / LG · 66 px ring · 6 px digits</text><text x="570" y="57">XXS / XS / SM · 48 px hexagon · 6 px digits</text>
+    <text x="190" y="202">3× detail</text><text x="570" y="202">3× detail · 48 px hexagon guide</text>
+  </g>
+  <use href="#mechanical-desktop" x="190" y="115"/>
+  <use href="#compact" x="570" y="115"/>
+  <use href="#mechanical-desktop" transform="translate(190 350) scale(3)"/>
+  <g transform="translate(570 328) scale(3)">
+    <use href="#size-guide" opacity=".55"/>
+    <use href="#compact"/>
+  </g>
+  <g font-size="12" fill="#a5b8bf">
+    <text x="190" y="466">0° bearing · 0° pitch · 0° roll</text>
+    <text x="570" y="466">0° bearing · 0° pitch · 0° roll</text>
+  </g>
+  <rect y="510" width="760" height="370" rx="10" fill="#101416"/>
+  <path d="M380 598V860" stroke="#303b40"/>
+  <text x="380" y="545" font-size="19" font-weight="600">Mechanical Roll dial</text>
+  <g font-size="14" fill="#b9dddc">
+    <text x="190" y="578">Pitch 0°</text><text x="570" y="578">Pitch 60°</text>
+  </g>
+  <g transform="translate(0 746)">
+    <use href="#mechanical-desktop" transform="translate(190 0) scale(2.8)"/>
+    <g transform="translate(570 0) scale(2.8)">
+      <use href="#base-sixty"/><use href="#labels"/>
+      <ellipse cx="30.46" cy="-1.62" rx="5.69" ry="7.2" fill="#624275" stroke="#b887cf"/>
+      <use href="#dial" transform="matrix(.707 -.424 .354 .905 32.46 -1.73)"/>
+    </g>
+  </g>
+</svg>

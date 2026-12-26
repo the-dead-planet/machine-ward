@@ -1,14 +1,13 @@
 import { FC } from "react";
 import { ScrollView, useWindowDimensions } from "react-native";
-import { FrameRate, ToolPopupProps, useMultipleTranslations } from "@apparatus";
-import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
+import { ToolPopupProps, useMultipleTranslations } from "@apparatus";
+import { MobileMap } from "@mobile-apparatus";
 import { useObservableState, useSubjectState } from "@tinker-chest";
-import { Dropdown, Popup, Tabstrip } from "@mobile-ui";
+import { Popup, Tabstrip } from "@mobile-ui";
 import { DEFAULT_PRESETS_DISABLED, RouteStoryLayerStylingPopupProps } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../model";
 import { PresetPicker } from "../PresetPicker";
 import { AnimationControls } from "./AnimationControls";
-import { AnimationControlRow } from "./AnimationControlRow";
 
 export const CameraPopup: FC<ToolPopupProps<MobileMap> & RouteStoryLayerStylingPopupProps<MobileMap> & MobileRouteStoryProps> = ({
     gearId,
@@ -20,17 +19,14 @@ export const CameraPopup: FC<ToolPopupProps<MobileMap> & RouteStoryLayerStylingP
     onClose,
 }) => {
     const [anchor] = useSubjectState(toolIcon.anchorRef$);
-    const { chronoLens } = useMobileMachineWard();
-    const [frameRate, setFrameRate] = useSubjectState(chronoLens.fps$);
     const { width, height } = useWindowDimensions();
     const preset = useObservableState(playbackPresets.selected$, undefined);
     const disabled = useObservableState(playbackPresets.disabled$, DEFAULT_PRESETS_DISABLED);
-    const [title, camera, close, restore, frameRateLabel] = useMultipleTranslations([
+    const [title, camera, close, restore] = useMultipleTranslations([
         { n: gearId, t: translationKey.RecordingCameraConfiguration },
         { n: gearId, t: translationKey.Camera },
         { n: gearId, t: translationKey.Close },
         { n: gearId, t: translationKey.RestoreDefaults },
-        { n: gearId, t: translationKey.RecordingFrameRate },
     ]);
 
     if (!map || !anchor?.current) {
@@ -65,20 +61,6 @@ export const CameraPopup: FC<ToolPopupProps<MobileMap> & RouteStoryLayerStylingP
                     }}
                 >
                     <AnimationControls map={map} animatrix={animatrix} color="primary" />
-                    <AnimationControlRow color="primary" label={frameRateLabel}>
-                        <Dropdown<FrameRate>
-                            accessibilityLabel={frameRateLabel}
-                            value={frameRate}
-                            disabled={disabled}
-                            color="primary"
-                            size="sm"
-                            options={[
-                                { value: 30, label: "30 FPS" },
-                                { value: 60, label: "60 FPS" },
-                            ]}
-                            onChange={setFrameRate}
-                        />
-                    </AnimationControlRow>
                 </Tabstrip>
             </ScrollView>
         </Popup>

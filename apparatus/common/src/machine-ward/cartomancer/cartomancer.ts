@@ -26,6 +26,7 @@ interface SelectedStyle {
  * Stores and manages the map.
  */
 export class Cartomancer<TMap> {
+    public static readonly maxPitch = 80;
     public namespace = 'cartomancer';
     public translations: TranslationTable<CartomancerTranslationKey> = Translations;
     public translationKey = CartomancerTranslationKey;

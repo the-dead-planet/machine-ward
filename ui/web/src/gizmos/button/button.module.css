@@ -12,6 +12,18 @@
     cursor: pointer;
 }
 
+.crossed::before {
+    content: "";
+    position: absolute;
+    inset: 0 16%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to bottom right,
+        transparent calc(50% - 1.5px),
+        currentColor calc(50% - 1px) calc(50% + 1px),
+        transparent calc(50% + 1.5px));
+}
+
 .has-icon {
     min-width: var(--size-control-height);
 }

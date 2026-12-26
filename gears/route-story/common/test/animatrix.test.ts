@@ -8,22 +8,22 @@ import { AnimationControlsType, Animatrix } from "../src";
 describe("Route story gear", () => {
     describe("Animatrix", () => {
         describe("Animation controls", () => {
-            it("should throw if followCurrentPoint incorrect", () => {
-                expect(() => Animatrix.validateAnimationControls({ followCurrentPoint: false })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ followCurrentPoint: "" } as unknown as AnimationControlsType)).to.throw("Follow current point should be of type boolean");
+            it("should throw if followCurrentPointPosition incorrect", () => {
+                expect(() => Animatrix.validateAnimationControls({ followCurrentPointPosition: false })).to.not.throw();
+                expect(() => Animatrix.validateAnimationControls({ followCurrentPointPosition: "" } as unknown as AnimationControlsType)).to.throw("Follow current point position should be of type boolean");
             });
             it("should throw if playbackPacing incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ playbackPacing: 'distance' })).to.not.throw();
                 expect(() => Animatrix.validateAnimationControls({ playbackPacing: 'invalid' as 'timeline' })).to.throw("Playback pacing should be timeline or distance");
             });
-            it("should throw if autoRotate incorrect", () => {
-                expect(() => Animatrix.validateAnimationControls({ autoRotate: false })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ autoRotate: "" } as unknown as AnimationControlsType)).to.throw("Auto rotate should be of type boolean");
+            it("should throw if followCurrentPointBearing incorrect", () => {
+                expect(() => Animatrix.validateAnimationControls({ followCurrentPointBearing: false })).to.not.throw();
+                expect(() => Animatrix.validateAnimationControls({ followCurrentPointBearing: "" } as unknown as AnimationControlsType)).to.throw("Follow current point bearing should be of type boolean");
             });
-            it("should throw if cameraAngle incorrect", () => {
-                expect(() => Animatrix.validateAnimationControls({ cameraAngle: 90 })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ cameraAngle: 2000000 } as unknown as AnimationControlsType)).to.throw("Camera angle should be within range [0, 360]");
-                expect(() => Animatrix.validateAnimationControls({ cameraAngle: "" } as unknown as AnimationControlsType)).to.throw("Camera angle should be of type number");
+            it("should throw if cameraBearing incorrect", () => {
+                expect(() => Animatrix.validateAnimationControls({ cameraBearing: 90 })).to.not.throw();
+                expect(() => Animatrix.validateAnimationControls({ cameraBearing: 2000000 } as unknown as AnimationControlsType)).to.throw("Bearing should be within range [0, 360]");
+                expect(() => Animatrix.validateAnimationControls({ cameraBearing: "" } as unknown as AnimationControlsType)).to.throw("Bearing should be of type number");
             });
             it("should throw if cameraRoll incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ cameraRoll: 90 })).to.not.throw();
@@ -31,9 +31,9 @@ describe("Route story gear", () => {
                 expect(() => Animatrix.validateAnimationControls({ cameraRoll: "" } as unknown as AnimationControlsType)).to.throw("Camera roll should be of type number");
             });
             it("should throw if camera tilt incorrect", () => {
-                expect(() => Animatrix.validateAnimationControls({ cameraTilt: 20 })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ cameraTilt: 200 } as unknown as AnimationControlsType)).to.throw("Pitch should be within range [0, 85]");
-                expect(() => Animatrix.validateAnimationControls({ cameraTilt: "" } as unknown as AnimationControlsType)).to.throw("Pitch should be of type number");
+                expect(() => Animatrix.validateAnimationControls({ cameraPitch: 20 })).to.not.throw();
+                expect(() => Animatrix.validateAnimationControls({ cameraPitch: 81 })).to.throw("Pitch should be within range [0, 80]");
+                expect(() => Animatrix.validateAnimationControls({ cameraPitch: "" } as unknown as AnimationControlsType)).to.throw("Pitch should be of type number");
             });
             it("should throw if camera zoom incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ cameraZoom: 13 })).to.not.throw();
@@ -59,11 +59,33 @@ describe("Route story gear", () => {
                 expect(() => Animatrix.validateAnimationControls({ easeDuration: "" } as unknown as AnimationControlsType)).to.throw("Ease duration should be of type number");
             });
         });
+        it("preserves a visible roll dial and hides it for old or invalid preferences", () => {
+            const animatrix = new Animatrix();
+            expect(animatrix.cleanUpAnimationControls({ showRollDial: true, cameraRoll: 35 })).to.include({ showRollDial: true, cameraRoll: 35 });
+            expect(animatrix.cleanUpAnimationControls({}).showRollDial).to.equal(false);
+            expect(animatrix.cleanUpAnimationControls({ showRollDial: "true" }).showRollDial).to.equal(false);
+        });
+        it("clamps old pitch settings and restores malformed zoom and roll", () => {
+            expect(new Animatrix().cleanUpAnimationControls({ cameraTilt: 85, cameraZoom: null, cameraRoll: "15" })).to.include({
+                cameraPitch: 80,
+                cameraZoom: Animatrix.defaultControls.cameraZoom,
+                cameraRoll: Animatrix.defaultControls.cameraRoll,
+            });
+        });
         it("defaults stored playback pacing to distance", () => {
             const animatrix = new Animatrix();
 
             expect(animatrix.cleanUpAnimationControls({}).playbackPacing).to.equal('distance');
             expect(animatrix.cleanUpAnimationControls({ playbackPacing: 'timeline' }).playbackPacing).to.equal('timeline');
+        });
+        it("restores old camera angle and tilt without keeping the old field names", () => {
+            const animatrix = new Animatrix();
+            const legacy = { cameraAngle: 275, cameraTilt: 18 };
+
+            expect(animatrix.cleanUpAnimationControls(legacy)).to.include({ cameraBearing: 275, cameraPitch: 18 })
+                .and.not.have.any.keys("cameraAngle", "cameraTilt");
+            expect(animatrix.cleanUpAnimationControls({ ...legacy, cameraBearing: 0, cameraPitch: 0 }))
+                .to.include({ cameraBearing: 0, cameraPitch: 0 });
         });
         it("raises saved durations below the new minimums", () => {
             const animatrix = new Animatrix();

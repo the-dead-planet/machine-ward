@@ -6,6 +6,7 @@ import { RouteStoryTranslationKey } from "@the-dead-planet/machine-ward-gears-ro
 import { RecordingFrameRate } from "../src/player/playback-bar/RecordingFrameRate";
 
 jest.mock("@apparatus", () => ({
+    Cartomancer: { maxPitch: 80 },
     useTranslation: () => "Recording frame rate",
 }));
 jest.mock("@mobile-apparatus", () => ({

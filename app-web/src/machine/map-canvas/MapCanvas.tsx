@@ -51,7 +51,6 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
             return;
         }
         const mapContainer = map.getContainer();
-        mapContainer.classList.add('test-map')
         containerRef.appendChild(mapContainer);
         const protocolId = 'pmtiles';
         const protocol = new Protocol();
@@ -216,6 +215,7 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
     return (
         <div
             ref={setContainerRef}
+            data-testid="map-canvas"
             className={classNames(styles["container"], {
                 [styles["blinking"]]: Boolean(blinkingState),
             })}

@@ -22,6 +22,10 @@ import styles from "./button.module.css";
 interface Props {
     /** Icon to display before the children. */
     icon?: string;
+    /**
+     * Draw a diagonal line across the button in its current glyph color.
+     */
+    crossed?: boolean;
 }
 
 export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
@@ -41,6 +45,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
     disabled,
     type = "button",
     icon,
+    crossed = false,
     iconRotateX = 0,
     iconRotateZ = 0,
     fitContent = false,
@@ -124,6 +129,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
             [hexagonStyles["depth-inset"]]:
                 corners === "hexagon" && effects.depth === "inset",
             [styles["has-icon"]]: !!icon,
+            [styles.crossed]: crossed,
             [styles["only-icon"]]: !!icon && !hasLabel,
             [styles["fit-content"]]: fitContent && corners === "square",
         }),
