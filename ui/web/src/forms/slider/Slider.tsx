@@ -13,7 +13,7 @@ import { SliderTrack } from "./SliderTrack";
 import styles from "./slider.module.css";
 
 export const Slider: FC<
-    SliderProps & Omit<ComponentProps<"input">, "onChange" | "size">
+    SliderProps & { thumbLabel?: string } & Omit<ComponentProps<"input">, "onChange" | "size">
 > = ({
     color = DEFAULT_COLOR,
     glyphsShade,

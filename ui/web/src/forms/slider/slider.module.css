@@ -116,6 +116,17 @@
     backdrop-filter: var(--appearance-backdrop-filter);
 }
 
+.thumb > span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg) scaleX(0.75);
+    pointer-events: none;
+    font: 600 6px/1 var(--font-numeric);
+    letter-spacing: -0.3px;
+    color: var(--appearance-default-glyphs);
+}
+
 .slider {
     z-index: 2;
     position: absolute;
@@ -150,11 +161,12 @@
 .vertical-track {
     flex: none;
     width: var(--size-control-height);
-    height: calc(var(--size-control-height) * var(--slider-track-height-in-controls));
+    height: var(--vertical-slider-track-height, calc(var(--size-control-height) * var(--slider-track-height-in-controls)));
 
     & .slider {
         writing-mode: vertical-lr;
         direction: rtl;
+        touch-action: none;
     }
 
     & :is(.track, .range-tracks) {
