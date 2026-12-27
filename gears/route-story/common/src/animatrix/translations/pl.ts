@@ -3,10 +3,12 @@ import { AnimatrixTranslationKey } from "../model";
 
 const pl: TranslationTable<AnimatrixTranslationKey>['pl'] = {
     "follow-current-point": 'Podążaj za bieżącym punktem',
-    "camera-tracking": 'Śledź pozycję na trasie',
-    "enable-camera-tracking": 'Włącz śledzenie pozycji',
-    "disable-camera-tracking": 'Wyłącz śledzenie pozycji',
-    "camera-tracking-hint": 'Podczas odtwarzania i nagrywania kamera podąża za bieżącym punktem trasy. Wyłącz śledzenie, aby swobodnie przesuwać mapę. Przybliżenie i orientacja nadal obowiązują.',
+    "camera-tracking": 'Śledzenie przez kamerę',
+    "enable-camera-tracking": 'Włącz śledzenie przez kamerę',
+    "disable-camera-tracking": 'Wyłącz śledzenie przez kamerę',
+    "camera-tracking-hint": 'Podczas odtwarzania i nagrywania kamera podąża za bieżącym punktem trasy. Wyłącz śledzenie, aby swobodnie przesuwać mapę oraz ręcznie sterować przybliżeniem i orientacją.',
+    "linked-camera-zoom": 'Przybliżenie mapy i kamery jest powiązane. Zmień jedno z nich, aby dostosować oba.',
+    "linked-camera-compass": 'Kompas jest powiązany z kierunkiem i nachyleniem kamery.',
     "auto-rotate": 'Śledź kierunek trasy',
     "enable-auto-rotate": 'Włącz śledzenie kierunku',
     "disable-auto-rotate": 'Wyłącz śledzenie kierunku',

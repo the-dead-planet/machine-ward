@@ -3,10 +3,12 @@ import { AnimatrixTranslationKey } from "../model";
 
 const nl: TranslationTable<AnimatrixTranslationKey>['nl'] = {
     "follow-current-point": 'Huidig punt volgen',
-    "camera-tracking": 'Routepositie volgen',
-    "enable-camera-tracking": 'Positievolging inschakelen',
-    "disable-camera-tracking": 'Positievolging uitschakelen',
-    "camera-tracking-hint": 'Tijdens het afspelen en opnemen volgt de camera het huidige routepunt. Schakel dit uit om de kaart vrij te verschuiven. Zoom en oriëntatie blijven van toepassing.',
+    "camera-tracking": 'Cameravolging',
+    "enable-camera-tracking": 'Cameravolging inschakelen',
+    "disable-camera-tracking": 'Cameravolging uitschakelen',
+    "camera-tracking-hint": 'Tijdens het afspelen en opnemen volgt de camera het huidige routepunt. Schakel dit uit om de kaart vrij te verschuiven en de zoom en oriëntatie handmatig aan te passen.',
+    "linked-camera-zoom": 'De zoom van de kaart en de camera zijn gekoppeld. Pas een van beide aan om ze allebei te wijzigen.',
+    "linked-camera-compass": 'Het kompas is gekoppeld aan de richting en kanteling van de camera.',
     "auto-rotate": 'Routerichting volgen',
     "enable-auto-rotate": 'Richting volgen inschakelen',
     "disable-auto-rotate": 'Richting volgen uitschakelen',

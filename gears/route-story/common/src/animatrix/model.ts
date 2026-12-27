@@ -54,6 +54,8 @@ export enum AnimatrixTranslationKey {
     EnableCameraTracking = 'enable-camera-tracking',
     DisableCameraTracking = 'disable-camera-tracking',
     CameraTrackingHint = 'camera-tracking-hint',
+    LinkedCameraZoom = 'linked-camera-zoom',
+    LinkedCameraCompass = 'linked-camera-compass',
     AutoRotate = 'auto-rotate',
     EnableAutoRotate = 'enable-auto-rotate',
     DisableAutoRotate = 'disable-auto-rotate',

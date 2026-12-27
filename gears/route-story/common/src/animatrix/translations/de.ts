@@ -3,10 +3,12 @@ import { AnimatrixTranslationKey } from "../model";
 
 const de: TranslationTable<AnimatrixTranslationKey>['de'] = {
     "follow-current-point": 'Aktuellem Punkt folgen',
-    "camera-tracking": 'Routenposition folgen',
-    "enable-camera-tracking": 'Positionsverfolgung aktivieren',
-    "disable-camera-tracking": 'Positionsverfolgung deaktivieren',
-    "camera-tracking-hint": 'Während der Wiedergabe und Aufnahme folgt die Kamera dem aktuellen Routenpunkt. Deaktiviere die Verfolgung, um die Karte frei zu verschieben. Zoom und Ausrichtung gelten weiterhin.',
+    "camera-tracking": 'Kameraverfolgung',
+    "enable-camera-tracking": 'Kameraverfolgung aktivieren',
+    "disable-camera-tracking": 'Kameraverfolgung deaktivieren',
+    "camera-tracking-hint": 'Während der Wiedergabe und Aufnahme folgt die Kamera dem aktuellen Routenpunkt. Deaktiviere die Verfolgung, um die Karte frei zu verschieben und Zoom und Ausrichtung manuell einzustellen.',
+    "linked-camera-zoom": 'Kartenzoom und Kamerazoom sind verknüpft. Ändere einen der beiden, um beide anzupassen.',
+    "linked-camera-compass": 'Der Kompass ist mit der Ausrichtung und Neigung der Kamera verknüpft.',
     "auto-rotate": 'Routenrichtung folgen',
     "enable-auto-rotate": 'Richtungsverfolgung aktivieren',
     "disable-auto-rotate": 'Richtungsverfolgung deaktivieren',

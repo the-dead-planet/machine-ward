@@ -3,10 +3,12 @@ import { AnimatrixTranslationKey } from "../model";
 
 const en: TranslationTable<AnimatrixTranslationKey>['en'] = {
     "follow-current-point": 'Follow current point',
-    "camera-tracking": 'Follow route position',
-    "enable-camera-tracking": 'Enable position tracking',
-    "disable-camera-tracking": 'Disable position tracking',
-    "camera-tracking-hint": 'During playback and recording, the camera follows the current route point. Turn off to pan freely. Zoom and orientation still apply.',
+    "camera-tracking": 'Camera tracking',
+    "enable-camera-tracking": 'Enable camera tracking',
+    "disable-camera-tracking": 'Disable camera tracking',
+    "camera-tracking-hint": 'During playback and recording, the camera follows the current route point. Turn off to pan freely and control zoom and orientation manually.',
+    "linked-camera-zoom": 'Map zoom and camera zoom are linked. Adjust either to change both.',
+    "linked-camera-compass": 'The compass is linked to camera bearing and pitch.',
     "auto-rotate": 'Follow route heading',
     "enable-auto-rotate": 'Enable heading tracking',
     "disable-auto-rotate": 'Disable heading tracking',

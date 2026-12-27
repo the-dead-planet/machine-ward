@@ -3,10 +3,12 @@ import { AnimatrixTranslationKey } from "../model";
 
 const jp: TranslationTable<AnimatrixTranslationKey>['jp'] = {
     "follow-current-point": '現在地に追従',
-    "camera-tracking": 'ルート上の位置に追従',
-    "enable-camera-tracking": '位置追従を有効にする',
-    "disable-camera-tracking": '位置追従を無効にする',
-    "camera-tracking-hint": '再生・録画中は、カメラがルート上の現在位置に追従します。オフにすると地図を自由に移動できます。ズームと向きの設定は引き続き適用されます。',
+    "camera-tracking": 'カメラ追従',
+    "enable-camera-tracking": 'カメラ追従を有効にする',
+    "disable-camera-tracking": 'カメラ追従を無効にする',
+    "camera-tracking-hint": '再生・録画中は、カメラがルート上の現在位置に追従します。オフにすると地図を自由に移動し、ズームと向きを手動で調整できます。',
+    "linked-camera-zoom": '地図とカメラのズームは連動しています。どちらかを調整すると両方が変わります。',
+    "linked-camera-compass": 'コンパスはカメラの方位と傾きに連動しています。',
     "auto-rotate": 'ルートの進行方向に追従',
     "enable-auto-rotate": '方向追従を有効にする',
     "disable-auto-rotate": '方向追従を無効にする',
