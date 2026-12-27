@@ -603,6 +603,18 @@ describePlayerGroup("layout", () => {
 });
 
 describePlayerGroup("image-markers", () => {
+    it("centers each pan target over its marker stem", () => {
+        for (const label of ["Pan to image", "Pan to whole route at end"]) {
+            cy.get(`button[aria-label="${label}"]`).first().should(($button) => {
+                const button = $button[0];
+                const stem = button.parentElement!.querySelector('span[role="button"], span[role="presentation"]')!.getBoundingClientRect();
+                const icon = button.querySelector("svg")!.getBoundingClientRect();
+                expect(icon.left + icon.width / 2, label).to.be.closeTo(stem.left + stem.width / 2, 0.5);
+                expect(icon.bottom).to.be.at.most(stem.top + 0.5);
+            });
+        }
+    });
+
     it("releases focus on pointer deselection but keeps it on keyboard deselection", () => {
         cy.get('span[role="button"][aria-label*="Image"]', { timeout: 20000 }).first().then(($marker) => {
             cy.stub($marker[0], "setPointerCapture");

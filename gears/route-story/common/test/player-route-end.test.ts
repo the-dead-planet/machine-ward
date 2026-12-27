@@ -115,7 +115,7 @@ describe("Playback at the route endpoint", () => {
                     images,
                     () => {},
                     (position, bearing) => {
-                        expect(position).to.deep.equal(events.length === 0 ? [1, 0] : undefined);
+                        expect(position).to.deep.equal([1, 0]);
                         expect(bearing).to.be.closeTo(90, 0.001);
                         events.push("camera");
                     },
@@ -131,12 +131,9 @@ describe("Playback at the route endpoint", () => {
                 });
                 mock.timers.tick(50);
                 runFrame();
-                expect(events).to.deep.equal(["camera", "image-1", "camera"]);
-                mock.timers.tick(25);
                 expect(events).to.deep.equal([
                     "camera",
                     "image-1",
-                    "camera",
                     "image-2",
                 ]);
                 mock.timers.tick(50);
@@ -144,7 +141,6 @@ describe("Playback at the route endpoint", () => {
                 expect(events).to.deep.equal([
                     "camera",
                     "image-1",
-                    "camera",
                     "image-2",
                     "bounds",
                 ]);

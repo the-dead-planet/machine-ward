@@ -53,33 +53,21 @@ jest.mock('@the-dead-planet/machine-ward-gears-route-story-common', () => {
 const makeCameraFixture = () => {
     const camera = { fitBounds: jest.fn(), easeTo: jest.fn() };
     const map = { camera$: new BehaviorSubject(camera) };
-    const styleLoaded$ = new BehaviorSubject(false);
     const measuredToolbarHeights$ = new BehaviorSubject({ notices: 0, bottomPanel: 0 });
-    class TestGear extends MobileRouteStoryGear {
-        public startInitialFit() {
-            return this.fitInitialRoute();
-        }
-    }
-    const gear = new TestGear({
-        cartomancer: { map, isStyleLoaded$: styleLoaded$, zoom$: new BehaviorSubject(13) },
+    const gear = new MobileRouteStoryGear({
+        cartomancer: { map, zoom$: new BehaviorSubject(13) },
         toolsStation: { measuredToolbarHeights$, activeBottomPanelToolId$: new BehaviorSubject('player') },
-    } as unknown as ConstructorParameters<typeof TestGear>[0]);
-    return { gear, camera, map, styleLoaded$, measuredToolbarHeights$ };
+    } as unknown as ConstructorParameters<typeof MobileRouteStoryGear>[0]);
+    return { gear, camera, map, measuredToolbarHeights$ };
 };
 
-test('startup fits the current route once the map style and player layout are ready', () => {
-    const { gear, camera, styleLoaded$, measuredToolbarHeights$ } = makeCameraFixture();
-    gear.data$.next({ boundingBox: [1, 2, 3, 4] });
-    const initialFit = gear.startInitialFit();
-    styleLoaded$.next(true);
-    expect(camera.fitBounds).not.toHaveBeenCalled();
-
-    gear.data$.next({ boundingBox: [5, 6, 7, 8] });
+test('native route fit uses the measured toolbar and player padding', () => {
+    const { gear, camera, map, measuredToolbarHeights$ } = makeCameraFixture();
     measuredToolbarHeights$.next({ notices: 10, bottomPanel: 100 });
+    gear.fitBounds(map as unknown as Parameters<typeof gear.fitBounds>[0], [5, 6], [7, 8]);
     expect(camera.fitBounds).toHaveBeenCalledWith([5, 6, 7, 8], {
         padding: { top: 30, bottom: 120, left: 20, right: 20 },
     });
-    expect(initialFit.closed).toBe(true);
 });
 
 test('a point fit sends an explicit zoom instead of a zero-area bounds fit', () => {

@@ -1,8 +1,7 @@
 import { FC, Fragment, ReactNode } from "react";
 import { Icons } from "@ui";
 import { Button, NumberInput, Tooltip } from "@web-ui";
-import { Animatrix } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { CAMERA_CONTROL_SIZE, CAMERA_ROLL_ENABLED, CameraAxis, cameraAxes, cameraAxisColors, cameraAxisRanges } from "./tinkers";
+import { Animatrix, CAMERA_CONTROL_SIZE, CAMERA_ROLL_ENABLED, CameraAxis, cameraAxes, cameraAxisColors, cameraAxisRanges } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import styles from "./camera-mast.module.css";
 
 export interface CameraAxisFieldsProps {
@@ -15,9 +14,8 @@ export interface CameraAxisFieldsProps {
 }
 
 export const CameraAxisFields: FC<CameraAxisFieldsProps & {
-    onSelect: (axis: CameraAxis) => void;
     onPreview: (axis?: CameraAxis) => void;
-}> = ({ labels, values, onChange, rollControl, restoreLabel, bearingHint, onSelect, onPreview }) => (
+}> = ({ labels, values, onChange, rollControl, restoreLabel, bearingHint, onPreview }) => (
     <div className={styles.fields}>
         {cameraAxes.map((axis) => {
             if (axis === "cameraRoll" && !CAMERA_ROLL_ENABLED) {
@@ -51,7 +49,8 @@ export const CameraAxisFields: FC<CameraAxisFieldsProps & {
                         variant="ghost"
                         color={cameraAxisColors[axis]}
                         onChange={(value) => onChange(axis, value)}
-                        onFocus={() => onSelect(axis)}
+                        onFocus={() => onPreview(axis)}
+                        onBlur={() => onPreview()}
                         showStepControls={false}
                         autoSelect
                         textAlign="right"
@@ -60,6 +59,7 @@ export const CameraAxisFields: FC<CameraAxisFieldsProps & {
                     />
                 </div>
             );
+
             return (
                 <Fragment key={axis}>
                     {axis === "cameraRoll" && rollControl}

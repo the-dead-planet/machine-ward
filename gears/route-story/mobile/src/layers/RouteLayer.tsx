@@ -84,9 +84,6 @@ export const RouteLayer: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryP
                 setCurrentPointSourceData(currentPoint);
             },
             (position, bearing) => {
-                if (!position) {
-                    return;
-                }
                 map.camera$.value?.easeTo({
                     center: [position[0], position[1]],
                     duration: easeDuration,

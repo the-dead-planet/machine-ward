@@ -8,6 +8,22 @@ import { AnimationControlsType, Animatrix } from "../src";
 describe("Route story gear", () => {
     describe("Animatrix", () => {
         describe("Animation controls", () => {
+            it("only saves manual map orientation when tracking is off and the gesture ends", () => {
+                const animatrix = new Animatrix();
+                const original = animatrix.controls$.value;
+                animatrix.previewMapCamera({ bearing: -10, pitch: 32 });
+                expect(animatrix.cameraPreview$.value).to.equal(null);
+                animatrix.commitMapCamera();
+                expect(animatrix.controls$.value).to.equal(original);
+                const free = { ...original, followCurrentPointPosition: false };
+                animatrix.controls$.next(free);
+                animatrix.previewMapCamera({ bearing: -10, pitch: 32 });
+                expect(animatrix.controls$.value).to.equal(free);
+                expect(animatrix.cameraPreview$.value).to.deep.equal({ cameraBearing: 350, cameraPitch: 32 });
+                animatrix.commitMapCamera();
+                expect(animatrix.controls$.value).to.deep.equal({ ...free, cameraBearing: 350, cameraPitch: 32 });
+                expect(animatrix.cameraPreview$.value).to.equal(null);
+            });
             it("should throw if followCurrentPointPosition incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ followCurrentPointPosition: false })).to.not.throw();
                 expect(() => Animatrix.validateAnimationControls({ followCurrentPointPosition: "" } as unknown as AnimationControlsType)).to.throw("Follow current point position should be of type boolean");

@@ -1,6 +1,6 @@
 describe("Route Story camera mast", () => {
     const mast = 'section[aria-label="Camera"]';
-    const follow = `${mast} button[aria-label="Follow route position"]`;
+    const follow = `${mast} button[aria-label="Camera tracking"]`;
     const rollToggle = `${mast} button[aria-label="Roll dial"]`;
     const zoom = `${mast} input[type="range"][aria-label="Camera zoom"]`;
     const followCurrentPointBearing = `${mast} button[aria-label="Follow route heading"]`;
@@ -71,7 +71,7 @@ describe("Route Story camera mast", () => {
             const element = $mast[0].ownerDocument.elementFromPoint(boundsOfDrawing.right - 2, boundsOfDrawing.top + 2);
             expect(element).not.to.equal(null);
             expect($mast[0].contains(element)).to.equal(false);
-            const followBounds = $mast[0].querySelector('button[aria-label="Follow route position"]')!.getBoundingClientRect();
+            const followBounds = $mast[0].querySelector('button[aria-label="Camera tracking"]')!.getBoundingClientRect();
             const headingBounds = $mast[0].querySelector('button[aria-label="Follow route heading"]')!.getBoundingClientRect();
             const rotationBounds = topRow.getBoundingClientRect();
             expect(followBounds.top).to.be.closeTo(rotationBounds.top, 0.5);
@@ -96,15 +96,75 @@ describe("Route Story camera mast", () => {
         cy.get(follow).click().should("have.attr", "aria-pressed", "false");
         cy.get(follow).should("have.attr", "data-appearance-color", "neutral");
         cy.get(follow).should(assertCrossed(true));
-        cy.get(followCurrentPointBearing).should("be.enabled").and("have.attr", "aria-pressed", "true");
+        cy.get(followCurrentPointBearing).should("not.exist");
         cy.get(follow).blur().focus();
-        cy.contains('[role="tooltip"]', "Enable position tracking").should("be.visible").and("contain.text", "pan freely");
+        cy.contains('[role="tooltip"]', "Enable camera tracking").should("be.visible").and("contain.text", "pan freely");
         cy.get(numberInput("Pitch")).click().type("35{enter}").should("have.value", "35");
         cy.get(drawing).should("be.visible");
-        cy.get(zoom).should("be.enabled");
+        cy.get(zoom).should("not.exist");
         cy.get(follow).click().should("have.attr", "aria-pressed", "true");
         cy.get(follow).should(assertCrossed(false));
+        cy.get(followCurrentPointBearing).should("have.attr", "aria-pressed", "true");
         cy.get(`${mast} input[aria-label="Camera zoom"]`).should("be.enabled");
+    });
+
+    it("keeps tracked settings independent and only links orientation with tracking off", () => {
+        const compass = 'button[aria-label="Set to North"]';
+        const currentZoom = 'button[aria-label^="Zoom to "]';
+        const badge = 'span[aria-hidden="true"][data-appearance-color="intel"]';
+        cy.get(compass).find(badge).should("not.exist");
+        cy.get(currentZoom).find(badge).should("not.exist");
+        cy.get(mast).find(badge).should("not.exist");
+        cy.get(followCurrentPointBearing).click();
+        cy.get(numberInput("Bearing")).click().type("50{enter}");
+        cy.get(numberInput("Pitch")).click().type("30{enter}");
+        cy.get(compass).click();
+        cy.get(zoom).focus();
+        cy.press(Cypress.Keyboard.Keys.END);
+        cy.get(currentZoom).should("have.text", "20.0");
+        cy.get('button[aria-label="Zoom out"]').click();
+        cy.get(currentZoom).should("have.text", "19.0");
+        cy.get(zoom).should("have.value", "20");
+        cy.get(numberInput("Bearing")).should("have.value", "50");
+        cy.get(numberInput("Pitch")).should("have.value", "30");
+        cy.get(follow).click();
+        cy.get(currentZoom).find(badge).should("not.exist");
+        cy.get(drawing).parent().find(badge).should("be.visible").parent().trigger("mouseover").should("have.css", "cursor", "default");
+        cy.contains('[role="tooltip"]', "The compass is linked to camera bearing and pitch.").should("be.visible");
+        cy.get(compass).find(badge).should("be.visible");
+        cy.get(numberInput("Pitch")).click().type("25{enter}");
+        cy.get(compass).click();
+        cy.get(numberInput("Bearing")).should("have.value", "0");
+        cy.get(numberInput("Pitch")).should("have.value", "0");
+        cy.get(follow).click();
+        cy.get(compass).find(badge).should("not.exist");
+        cy.get(followCurrentPointBearing).should("have.attr", "aria-pressed", "false");
+    });
+
+    it("blocks manual navigation during tracked playback with a single notice", () => {
+        const notice = '[role="status"]:contains("Camera tracking is active")';
+        cy.get('button[aria-label="Play"]').click();
+        cy.get('button[aria-label="Pause"]').should("be.visible");
+        cy.get('[data-testid="map-canvas"] canvas').trigger("wheel", { eventConstructor: "WheelEvent", deltaY: 100, force: true });
+        cy.get(notice).should("be.visible");
+        cy.get('button[aria-label="Zoom out"]').click().click();
+        cy.get(notice).should("have.length", 1);
+        cy.get('button[aria-label="Pause"]').click();
+        cy.get(notice).should("not.exist");
+    });
+
+    it("accepts manual map rotation during untracked playback", () => {
+        cy.get(follow).click();
+        cy.get('button[aria-label="Play"]').click();
+        cy.get('button[aria-label="Pause"]').should("be.visible");
+        const canvas = '[data-testid="map-canvas"] canvas';
+        const mouse = { eventConstructor: "MouseEvent", button: 2, buttons: 2, force: true };
+        cy.get(canvas).trigger("mousedown", 300, 240, mouse);
+        cy.get(canvas).trigger("mousemove", 400, 240, mouse);
+        cy.get(canvas).trigger("mouseup", 400, 240, { ...mouse, buttons: 0 });
+        cy.get(numberInput("Bearing")).should("not.have.value", "0");
+        cy.get('button[aria-label="Pause"]').click();
+        cy.get(numberInput("Bearing")).should("not.have.value", "0");
     });
 
     it("fits zoom including its step buttons to the full mast at both sizes", () => {
@@ -162,7 +222,7 @@ describe("Route Story camera mast", () => {
 
     it("shows tooltips, crosses toggles with the keyboard, and keeps zoom at one decimal", () => {
         cy.get(follow).focus();
-        cy.contains('[role="tooltip"]', "Disable position tracking").should("be.visible").and("contain.text", "During playback and recording");
+        cy.contains('[role="tooltip"]', "Disable camera tracking").should("be.visible").and("contain.text", "During playback and recording");
         cy.get(followCurrentPointBearing).should("be.enabled").focus().should(assertCrossed(false));
         cy.contains('[role="tooltip"]', 'Disable heading tracking').should("be.visible").and("contain.text", "0° follows the route");
         cy.get(followCurrentPointBearing).blur();
@@ -235,9 +295,49 @@ describe("Route Story camera mast", () => {
         });
     });
 
-    it("shows only the available pitch arc and drags handles without interactive rings", () => {
-        cy.get<SVGPathElement>(`${drawing} g[data-axis="cameraPitch"] path`).should("have.length", 1).should(($path) => {
+    it("clears the ring highlight when the pointer leaves a focused axis field", () => {
+        for (const axis of ["Bearing", "Pitch"]) {
+            cy.get(numberInput(axis)).trigger("pointerover", { pointerType: "mouse" }).focus();
+            cy.get(`${drawing} g[data-axis="camera${axis}"][data-current="true"]`).should("exist");
+            cy.get(numberInput(axis)).trigger("pointerout", { pointerType: "mouse" });
+            cy.get(`${drawing} [data-current="true"]`).should("not.exist");
+        }
+    });
+
+    it("previews a bearing before selecting it and dragging along the ring", () => {
+        const ring = `${drawing} g[data-axis="cameraBearing"] ellipse`;
+        const preview = `${drawing} g[data-axis="cameraBearing"] polygon[opacity="0.7"]`;
+        cy.get<SVGEllipseElement>(ring).should("have.css", "cursor", "pointer");
+        cy.get<SVGEllipseElement>(ring).then(([ellipse]) => {
+            const matrix = ellipse.getScreenCTM()!;
+            const right = new DOMPoint(ellipse.rx.baseVal.value, 0).matrixTransform(matrix);
+            const bottom = new DOMPoint(0, ellipse.ry.baseVal.value).matrixTransform(matrix);
+            expect(ellipse.ownerDocument.elementFromPoint(right.x, right.y)).to.equal(ellipse);
+            const mouse = { pointerType: "mouse", pointerId: 1, clientX: right.x, clientY: right.y, force: true };
+            cy.get(ring).trigger("pointermove", mouse);
+            cy.get(preview).should("be.visible");
+            cy.get(numberInput("Bearing")).should("have.value", "0");
+            cy.get(ring).trigger("pointerout", mouse);
+            cy.get(preview).should("not.exist");
+            cy.get(ring).trigger("pointerdown", { ...mouse, button: 0 });
+            cy.get(numberInput("Bearing")).should("have.attr", "aria-valuetext", "135°");
+            cy.get(drawing).trigger("pointermove", { ...mouse, clientX: bottom.x, clientY: bottom.y })
+                .trigger("pointerup", { ...mouse, clientX: bottom.x, clientY: bottom.y });
+            cy.get(numberInput("Bearing")).should("have.value", "225");
+            cy.get(numberInput("Pitch")).should("have.value", "0");
+        });
+    });
+
+    it("keeps the pitch arc passive and allows dragging the handles", () => {
+        cy.get(`${drawing} g[data-axis="cameraPitch"] circle`).should("have.css", "cursor", "pointer");
+        cy.get<SVGPathElement>(`${drawing} g[data-axis="cameraPitch"] path`).should("have.length", 2).should(($path) => {
             const path = $path[0];
+            const warning = $path[1];
+            expect(getComputedStyle(warning).stroke).not.to.equal(getComputedStyle(path).stroke);
+            expect(getComputedStyle(warning).pointerEvents).to.equal("none");
+            const end = path.getPointAtLength(path.getTotalLength());
+            const start = warning.getPointAtLength(0);
+            expect(Math.hypot(end.x - start.x, end.y - start.y)).to.be.lessThan(0.01);
             expect(path.getTotalLength()).to.be.greaterThan(0);
             expect(getComputedStyle(path).pointerEvents).to.equal("none");
             expect(getComputedStyle(path).strokeDasharray).not.to.equal("none");
@@ -254,7 +354,7 @@ describe("Route Story camera mast", () => {
                 .trigger("pointerup", { pointerId: 1, force: true })
                 .trigger("lostpointercapture", { pointerId: 1, force: true });
             cy.get(drawing).should("not.have.attr", "data-dragging");
-            cy.get(`${drawing} g[data-axis="cameraBearing"] circle`).should("have.css", "cursor", "grab");
+            cy.get(`${drawing} g[data-axis="cameraBearing"] circle`).should("have.css", "cursor", "pointer");
         });
         cy.get(numberInput("Bearing")).should("not.have.value", "0");
         cy.get(numberInput("Pitch")).should("have.value", "0");

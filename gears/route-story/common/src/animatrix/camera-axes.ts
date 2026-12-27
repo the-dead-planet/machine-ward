@@ -1,5 +1,5 @@
-import { Animatrix } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { DesignSystemColor } from "@the-dead-planet/machine-ward-ui-common";
+import { Animatrix } from "./animatrix";
+import type { DesignSystemColor } from "@ui";
 
 export const CAMERA_CONTROL_SIZE = "xs";
 export const CAMERA_ROLL_ENABLED = false;

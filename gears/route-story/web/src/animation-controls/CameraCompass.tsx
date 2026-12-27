@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { compassLabelRadius, getCameraGuidePoint, ProjectedCameraGuide } from "./camera-geometry";
+import { compassLabelRadius, getCameraGuidePoint, ProjectedCameraGuide } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import styles from "./camera-mast.module.css";
 
 const markings = ["N", "30", "60", "E", "120", "150", "S", "210", "240", "W", "300", "330"];

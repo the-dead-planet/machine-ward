@@ -12,13 +12,25 @@ import {
     guideCenter,
     projectCameraPoint,
     rotateCameraPoint,
-} from "../src/animation-controls/camera-geometry";
+} from "../src/animatrix/camera-geometry";
+import { getRouteFitPadding } from "../src/animatrix/route-fit";
 
 const zero = { cameraBearing: 0, cameraPitch: 0, cameraRoll: 0 };
 const pose = { cameraBearing: 55, cameraPitch: 42, cameraRoll: 215 };
 const axes = ["cameraBearing", "cameraPitch", "cameraRoll"] as const;
 
 describe("Camera gimbal geometry", () => {
+    it("keeps the near corners inside the toolbars when tilted", () => {
+        const padding = { top: 60, right: 100, bottom: 120, left: 50 };
+        expect(getRouteFitPadding(padding, 800, 600, 0, 60)).to.deep.equal(padding);
+        for (const pitch of [30, 60, 80]) {
+            const fit = getRouteFitPadding(padding, 800, 600, pitch, 60);
+            const focalLength = 300 / Math.tan(Math.PI / 6);
+            const depth = focalLength - (300 - fit.bottom) * Math.sin(pitch * Math.PI / 180);
+            expect((400 - fit.right) * focalLength / depth).to.be.closeTo(300, 0.001);
+            expect((400 - fit.left) * focalLength / depth).to.be.closeTo(350, 0.001);
+        }
+    });
     it("looks straight down at zero with north upper left and east upper right", () => {
         const forward = rotateCameraPoint([0, 0, -1], zero);
         const lens = projectCameraPoint(forward);

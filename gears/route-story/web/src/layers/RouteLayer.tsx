@@ -1,9 +1,8 @@
 import { FC, useEffect, useMemo } from "react";
 import * as maplibregl from "maplibre-gl";
-import { CAMERA_ROLL_ENABLED } from "../animation-controls/tinkers";
 import { OverlayComponentProps } from "@apparatus";
 import { useWebMachineWard } from "@web-apparatus";
-import { getRouteSourceData } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { CAMERA_ROLL_ENABLED, getRouteSourceData } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { emptyCollection, useSubjectState } from "@tinker-chest";
 import { updateRouteLayer } from "../tinkers";
 import { useLoadedWebImages } from "../hooks";
@@ -53,8 +52,6 @@ export const RouteLayer: FC<OverlayComponentProps<maplibregl.Map> & WebRouteStor
         if (!isPlaying || !geojson || !routeTimes) {
             return;
         }
-        const scrollEnabled = map.scrollZoom.isEnabled();
-        map.scrollZoom.disable();
         playerOperator.animateRoute(loadedImages,
             (currentPoint, lines) => {
                 updateRouteLayer(map, lines, currentPoint, state);
@@ -64,22 +61,19 @@ export const RouteLayer: FC<OverlayComponentProps<maplibregl.Map> & WebRouteStor
                 map.easeTo({
                     easeId: 'follow-current-point',
                     animate: true,
-                    center: position ? new maplibregl.LngLat(position[0], position[1]) : undefined,
+                    center: [position[0], position[1]],
                     essential: true,
                     duration: easeDuration,
                     zoom: cameraZoom,
                     pitch: cameraPitch,
                     bearing,
                     roll: CAMERA_ROLL_ENABLED ? cameraRoll : 0,
-                });
+                }, { cameraSource: "playback" });
             },
         );
 
         return () => {
             playerOperator.cleanupAnimateRoute();
-            if (scrollEnabled) {
-                map.scrollZoom.enable();
-            }
         };
     }, [isPlaying, loadedImages, state.routeStyleActive, state.routeStyleInactive, state.currentPoint]);
 

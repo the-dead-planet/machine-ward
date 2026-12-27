@@ -1,47 +1,48 @@
 import { FC, PointerEvent, useRef, useState } from "react";
-import { useTheme } from "@ui";
+import { Icons, useTheme } from "@ui";
+import { Badge, Tooltip } from "@web-ui";
 import { CameraAxisFields, CameraAxisFieldsProps } from "./CameraAxisFields";
 import { CameraPoseGlyph } from "./CameraPoseGlyph";
-import { useCameraAxisDrag } from "./useCameraAxisDrag";
-import { bearingCenter, bearingDashes, cameraGuideViewBox, getCameraGuide, getCameraGuidePath, getCameraGuidePoint, getDialCenter, guideCenter } from "./camera-geometry";
+import { pointerPoint, useCameraAxisDrag } from "./useCameraAxisDrag";
+import {
+    cameraGuideViewBox, getBearingAtPoint, getCameraGuidePath, getCameraGuidePoint, getCameraGuides, guideCenter, CameraAxis, cameraAxisColors, cameraAxisRanges,
+    ProjectedCameraGuide,
+} from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { CameraCompass } from "./CameraCompass";
-import { CameraAxis, cameraAxes, cameraAxisColors, cameraAxisRanges } from "./tinkers";
 import styles from "./camera-mast.module.css";
 
-export const CameraRotation: FC<CameraAxisFieldsProps & { compact: boolean }> = ({ compact, ...fields }) => {
+const gripTransform = (guide: ProjectedCameraGuide, angle: number) => {
+    const { x, y } = getCameraGuidePoint(guide, angle);
+    const next = getCameraGuidePoint(guide, angle + 0.1);
+    const rotation = Math.atan2(next.y - y, next.x - x) * 180 / Math.PI;
+    return `translate(${x} ${y}) rotate(${rotation})`;
+};
+
+const bearingGrip = "-8,0 0,-4 8,0 0,4";
+// MapLibre GL JS considers higher pitches experimental.
+const supportedPitch = 60;
+
+export const CameraRotation: FC<CameraAxisFieldsProps & { compact: boolean; compassHint?: string }> = ({ compact, compassHint, ...fields }) => {
     const theme = useTheme();
     const { values, onChange } = fields;
     const diagramMode = theme.mode === "dark" ? "light" : "dark";
     const [active, setActive] = useState<CameraAxis>("cameraBearing");
     const [preview, setPreview] = useState<CameraAxis>();
+    const [bearingPreview, setBearingPreview] = useState<number>();
     const drawing = useRef<SVGSVGElement>(null);
     const select = (axis: CameraAxis) => {
         setActive(axis);
+        setBearingPreview(undefined);
         setPreview(undefined);
     };
     const drag = useCameraAxisDrag(drawing, values, select, onChange);
-    const pitchGuide = getCameraGuide("cameraPitch", values);
-    // Keep the zero label one thumb-width before the arc along its projected tangent.
-    const zeroOffset = 11 / Math.hypot(pitchGuide.v.x, pitchGuide.v.y);
-    const tip = getCameraGuidePoint(pitchGuide, values.cameraPitch);
-    const dialCenter = getDialCenter(tip);
-    const pitchCenter = { x: guideCenter.x + tip.x, y: guideCenter.y + tip.y };
-    const guides = cameraAxes.filter((axis) => axis !== "cameraRoll" || values.showRollDial).map((axis) => {
-        const center = axis === "cameraBearing" ? bearingCenter : axis === "cameraPitch" ? guideCenter : dialCenter;
-        const guide = axis === "cameraPitch" ? pitchGuide : getCameraGuide(axis, values);
-        const path = axis === "cameraBearing" ? bearingDashes : getCameraGuidePath(guide, cameraAxisRanges[axis]);
-        const point = getCameraGuidePoint(guide, values[axis]);
-        const target = axis === "cameraRoll" ? center : { x: center.x + point.x, y: center.y + point.y };
-        return { axis, guide, center, path, point, target, transform: `translate(${center.x} ${center.y})` };
-    });
-    const shown = preview ?? active;
+    const { guides, nearest: nearestGuide, zeroOffset, dialCenter, pitchCenter } = getCameraGuides(values);
+    const shown = drag.dragging ? active : preview;
 
     const nearest = (event: PointerEvent) => {
         const matrix = drawing.current!.getScreenCTM()!;
         const pointer = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-        const distance = ({ target }: typeof guides[number]) => Math.hypot(target.x - pointer.x, target.y - pointer.y);
-        // Keep Bearing, Pitch, Roll priority when projected centers coincide.
-        return guides.reduce((best, candidate) => distance(candidate) + 0.5 < distance(best) ? candidate : best);
+        return nearestGuide(pointer);
     };
     const start = (event: PointerEvent) => {
         const { axis, guide, center } = nearest(event);
@@ -70,7 +71,7 @@ export const CameraRotation: FC<CameraAxisFieldsProps & { compact: boolean }> = 
                         onPointerCancel={drag.end}
                         onLostPointerCapture={drag.end}
                     >
-                        {guides.map(({ axis, guide, path, transform }) => {
+                        {guides.map(({ axis, guide, path, transform, center }) => {
                             if (axis === "cameraRoll") {
                                 return null;
                             }
@@ -84,7 +85,41 @@ export const CameraRotation: FC<CameraAxisFieldsProps & { compact: boolean }> = 
                                     transform={transform}
                                 >
                                     {axis === "cameraBearing" && <CameraCompass guide={guide} compact={compact} />}
-                                    <path d={path} className={styles.guide} data-current={shown === axis} />
+                                    {axis === "cameraPitch" ? (
+                                        <>
+                                            <path
+                                                d={getCameraGuidePath(guide, [cameraAxisRanges.cameraPitch[0], supportedPitch])}
+                                                className={styles.guide}
+                                                data-current={shown === axis}
+                                            />
+                                            <path
+                                                d={getCameraGuidePath(guide, [supportedPitch, cameraAxisRanges.cameraPitch[1]])}
+                                                className={styles.guide}
+                                                data-appearance-color="glitch"
+                                            />
+                                        </>
+                                    ) : <path d={path} className={styles.guide} data-current={shown === axis} />}
+                                    {axis === "cameraBearing" && (
+                                        <ellipse
+                                            rx={Math.hypot(guide.u.x, guide.v.x)}
+                                            ry={Math.hypot(guide.u.y, guide.v.y)}
+                                            className={styles["ring-target"]}
+                                            strokeWidth={compact ? 16 : 12}
+                                            onPointerMove={(event) => {
+                                                if (event.pointerType !== "mouse" || drag.dragging) {
+                                                    return;
+                                                }
+                                                const point = pointerPoint(event, drawing.current!, center);
+                                                setPreview(axis);
+                                                setBearingPreview(point && getBearingAtPoint(guide, point));
+                                            }}
+                                            onPointerLeave={() => {
+                                                setBearingPreview(undefined);
+                                                setPreview(undefined);
+                                            }}
+                                            onPointerDown={(event) => drag.start(event, axis, guide, center, true)}
+                                        />
+                                    )}
                                     {shown === axis && axis === "cameraPitch" && (
                                         <path d={path} className={styles["guide-sweep"]} pathLength={1} />
                                     )}
@@ -99,8 +134,6 @@ export const CameraRotation: FC<CameraAxisFieldsProps & { compact: boolean }> = 
                         {guides.map(({ axis, guide, center, path, transform, point: { x, y } }) => {
                             const angle = values[axis];
                             const dial = axis === "cameraRoll";
-                            const next = getCameraGuidePoint(guide, angle + 0.1);
-                            const rotation = Math.atan2(next.y - y, next.x - x) * 180 / Math.PI;
                             return (
                                 <g
                                     key={axis}
@@ -141,9 +174,17 @@ export const CameraRotation: FC<CameraAxisFieldsProps & { compact: boolean }> = 
                                         </>
                                     ) : (
                                         <polygon
-                                            points={axis === "cameraBearing" ? "-8,0 0,-4 8,0 0,4" : "-6,0 0,-2.5 6,0 0,2.5"}
-                                            transform={`translate(${x} ${y}) rotate(${rotation})`}
+                                            points={axis === "cameraBearing" ? bearingGrip : "-6,0 0,-2.5 6,0 0,2.5"}
+                                            transform={gripTransform(guide, angle)}
                                             className={styles.grip}
+                                        />
+                                    )}
+                                    {axis === "cameraBearing" && bearingPreview !== undefined && (
+                                        <polygon
+                                            points={bearingGrip}
+                                            transform={gripTransform(guide, bearingPreview)}
+                                            className={styles.grip}
+                                            opacity={0.7}
                                         />
                                     )}
                                     {axis === "cameraPitch" && (
@@ -170,9 +211,16 @@ export const CameraRotation: FC<CameraAxisFieldsProps & { compact: boolean }> = 
                             );
                         })}
                     </svg>
+                    {compassHint && (
+                        <Tooltip content={compassHint} color="intel" placement="left" size="xs">
+                            <span className={styles["pose-link"]}>
+                                <Badge color="intel" icon={Icons.NounProject.Link} />
+                            </span>
+                        </Tooltip>
+                    )}
                 </div>
             </div>
-            <CameraAxisFields {...fields} onSelect={select} onPreview={setPreview} />
+            <CameraAxisFields {...fields} onPreview={setPreview} />
         </div>
     );
 };

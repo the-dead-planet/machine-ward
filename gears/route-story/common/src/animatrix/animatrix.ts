@@ -1,5 +1,5 @@
 import { BehaviorSubject, Subscription } from "rxjs";
-import { validateBoolean, validateNumber } from "@tinker-chest";
+import { clamp, validateBoolean, validateNumber } from "@tinker-chest";
 import { AnimationControlsType, AnimatrixTranslationKey, PlaybackPacing } from "./model";
 import { Cartomancer, StorageKeeper, TranslationTable, Translatron } from "@apparatus";
 import * as Translations from "./translations";
@@ -55,6 +55,31 @@ export class Animatrix {
     private controlsStorageId = 'animatrix:controls';
     private controlsStorageSubscription: Subscription | null = null;
     public controls$: BehaviorSubject<AnimationControlsType>;
+    public readonly cameraPreview$ = new BehaviorSubject<Partial<Pick<AnimationControlsType, 'cameraPitch' | 'cameraBearing'>> | null>(null);
+
+    public previewMapCamera = (change: { pitch?: number; bearing?: number }) => {
+        if (this.controls$.value.followCurrentPointPosition) {
+            return;
+        }
+        const preview = { ...this.cameraPreview$.value };
+        if (change.pitch !== undefined) {
+            preview.cameraPitch = clamp(change.pitch, Animatrix.cameraPitchRange);
+        }
+        if (change.bearing !== undefined) {
+            preview.cameraBearing = (change.bearing % 360 + 360) % 360;
+        }
+        this.cameraPreview$.next(preview);
+    };
+
+    public commitMapCamera = () => {
+        const preview = this.cameraPreview$.value;
+        if (preview) {
+            this.cameraPreview$.next(null);
+            if (!this.controls$.value.followCurrentPointPosition) {
+                this.controls$.next({ ...this.controls$.value, ...preview });
+            }
+        }
+    };
     public searchQuery$ = new BehaviorSubject<string>('');
 
     public constructor() {
