@@ -7,7 +7,7 @@ const fr: TranslationTable<AnimatrixTranslationKey>['fr'] = {
     "enable-camera-tracking": 'Activer le suivi par la caméra',
     "disable-camera-tracking": 'Désactiver le suivi par la caméra',
     "camera-tracking-hint": 'Pendant la lecture et l’enregistrement, la caméra suit le point actuel de l’itinéraire. Désactivez le suivi pour déplacer la carte librement et régler manuellement le zoom et l’orientation.',
-    "linked-camera-zoom": 'Le zoom de la carte et celui de la caméra sont liés. Réglez l’un pour modifier les deux.',
+    "camera-navigation-blocked": 'Le suivi de la caméra est actif. Mettez la lecture en pause ou désactivez le suivi pour déplacer la carte.',
     "linked-camera-compass": 'La boussole est liée à l’orientation et à l’inclinaison de la caméra.',
     "auto-rotate": 'Suivre la direction de l’itinéraire',
     "enable-auto-rotate": 'Activer le suivi de direction',

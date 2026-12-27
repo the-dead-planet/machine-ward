@@ -7,7 +7,7 @@ const en: TranslationTable<AnimatrixTranslationKey>['en'] = {
     "enable-camera-tracking": 'Enable camera tracking',
     "disable-camera-tracking": 'Disable camera tracking',
     "camera-tracking-hint": 'During playback and recording, the camera follows the current route point. Turn off to pan freely and control zoom and orientation manually.',
-    "linked-camera-zoom": 'Map zoom and camera zoom are linked. Adjust either to change both.',
+    "camera-navigation-blocked": 'Camera tracking is active. Pause playback or turn off tracking to move the map.',
     "linked-camera-compass": 'The compass is linked to camera bearing and pitch.',
     "auto-rotate": 'Follow route heading',
     "enable-auto-rotate": 'Enable heading tracking',

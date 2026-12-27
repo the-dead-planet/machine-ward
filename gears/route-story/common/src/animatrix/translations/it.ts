@@ -7,7 +7,7 @@ const it: TranslationTable<AnimatrixTranslationKey>['it'] = {
     "enable-camera-tracking": 'Attiva l’inseguimento con la telecamera',
     "disable-camera-tracking": 'Disattiva l’inseguimento con la telecamera',
     "camera-tracking-hint": 'Durante la riproduzione e la registrazione, la telecamera segue il punto corrente del percorso. Disattiva l’inseguimento per spostare liberamente la mappa e controllare manualmente zoom e orientamento.',
-    "linked-camera-zoom": 'Lo zoom della mappa e quello della telecamera sono collegati. Modifica uno dei due per cambiare entrambi.',
+    "camera-navigation-blocked": 'Il tracciamento della telecamera è attivo. Metti in pausa la riproduzione o disattiva il tracciamento per spostare la mappa.',
     "linked-camera-compass": 'La bussola è collegata alla direzione e all’inclinazione della telecamera.',
     "auto-rotate": 'Segui la direzione del percorso',
     "enable-auto-rotate": 'Attiva il tracciamento della direzione',

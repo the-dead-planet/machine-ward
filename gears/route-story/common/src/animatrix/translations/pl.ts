@@ -7,7 +7,7 @@ const pl: TranslationTable<AnimatrixTranslationKey>['pl'] = {
     "enable-camera-tracking": 'Włącz śledzenie przez kamerę',
     "disable-camera-tracking": 'Wyłącz śledzenie przez kamerę',
     "camera-tracking-hint": 'Podczas odtwarzania i nagrywania kamera podąża za bieżącym punktem trasy. Wyłącz śledzenie, aby swobodnie przesuwać mapę oraz ręcznie sterować przybliżeniem i orientacją.',
-    "linked-camera-zoom": 'Przybliżenie mapy i kamery jest powiązane. Zmień jedno z nich, aby dostosować oba.',
+    "camera-navigation-blocked": 'Śledzenie kamery jest aktywne. Wstrzymaj odtwarzanie lub wyłącz śledzenie, aby przesunąć mapę.',
     "linked-camera-compass": 'Kompas jest powiązany z kierunkiem i nachyleniem kamery.',
     "auto-rotate": 'Śledź kierunek trasy',
     "enable-auto-rotate": 'Włącz śledzenie kierunku',

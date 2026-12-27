@@ -7,7 +7,7 @@ const jp: TranslationTable<AnimatrixTranslationKey>['jp'] = {
     "enable-camera-tracking": 'カメラ追従を有効にする',
     "disable-camera-tracking": 'カメラ追従を無効にする',
     "camera-tracking-hint": '再生・録画中は、カメラがルート上の現在位置に追従します。オフにすると地図を自由に移動し、ズームと向きを手動で調整できます。',
-    "linked-camera-zoom": '地図とカメラのズームは連動しています。どちらかを調整すると両方が変わります。',
+    "camera-navigation-blocked": 'カメラの追従が有効です。地図を動かすには、再生を一時停止するか追従をオフにしてください。',
     "linked-camera-compass": 'コンパスはカメラの方位と傾きに連動しています。',
     "auto-rotate": 'ルートの進行方向に追従',
     "enable-auto-rotate": '方向追従を有効にする',

@@ -7,7 +7,7 @@ const de: TranslationTable<AnimatrixTranslationKey>['de'] = {
     "enable-camera-tracking": 'Kameraverfolgung aktivieren',
     "disable-camera-tracking": 'Kameraverfolgung deaktivieren',
     "camera-tracking-hint": 'Während der Wiedergabe und Aufnahme folgt die Kamera dem aktuellen Routenpunkt. Deaktiviere die Verfolgung, um die Karte frei zu verschieben und Zoom und Ausrichtung manuell einzustellen.',
-    "linked-camera-zoom": 'Kartenzoom und Kamerazoom sind verknüpft. Ändere einen der beiden, um beide anzupassen.',
+    "camera-navigation-blocked": 'Die Kameraverfolgung ist aktiv. Pausiere die Wiedergabe oder deaktiviere die Verfolgung, um die Karte zu bewegen.',
     "linked-camera-compass": 'Der Kompass ist mit der Ausrichtung und Neigung der Kamera verknüpft.',
     "auto-rotate": 'Routenrichtung folgen',
     "enable-auto-rotate": 'Richtungsverfolgung aktivieren',
