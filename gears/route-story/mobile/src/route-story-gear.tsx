@@ -14,7 +14,7 @@ import { DocumentPickerResponse } from '@react-native-documents/picker';
 import { RecChip } from './top-bar/RecChip';
 import { StoryActionHeader } from './player/StoryActionButton';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
-import { CameraControl } from './animation-controls/CameraMast';
+import { CameraControl } from './animation-controls/camera-control/CameraControl';
 
 const SAMPLE_ROUTE = {
    name: 'Lisboa walk.kml',

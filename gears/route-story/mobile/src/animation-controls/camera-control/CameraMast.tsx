@@ -3,12 +3,11 @@ import { StyleSheet, View } from "react-native";
 import { TopToolsProps, useMultipleTranslations } from "@apparatus";
 import { MobileMap } from "@mobile-apparatus";
 import { Badge, Button, Caption, Icon, NumberInput, Slider } from "@mobile-ui";
-import { useSubjectState } from "@tinker-chest";
 import { Icons, useTheme } from "@ui";
 import {
     Animatrix, CAMERA_CONTROL_SIZE, cameraAxisColors, cameraAxisRanges, enabledCameraAxes,
 } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { MobileRouteStoryProps } from "../model";
+import { MobileRouteStoryProps } from "../../model";
 import { CameraRotation } from "./CameraRotation";
 import { useMobileCameraMast } from "./useMobileCameraMast";
 
@@ -54,12 +53,7 @@ const styles = StyleSheet.create({
 
 type Props = TopToolsProps<MobileMap> & MobileRouteStoryProps;
 
-export const CameraControl: FC<Props> = (props) => {
-    const [{ geojson }] = useSubjectState(props.data$);
-    return geojson ? <CameraMast {...props} /> : null;
-};
-
-const CameraMast: FC<Props> = ({ gearId, translationKey, map, animatrix, playerOperator }) => {
+export const CameraMast: FC<Props> = ({ gearId, translationKey, map, animatrix, playerOperator }) => {
     const theme = useTheme();
     const [short, setShort] = useState(false);
     const {

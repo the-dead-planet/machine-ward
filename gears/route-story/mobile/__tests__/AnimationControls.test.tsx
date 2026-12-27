@@ -4,7 +4,7 @@ import { CameraRef } from "@maplibre/maplibre-react-native";
 import { MarkerImage } from "@apparatus";
 import { ParsingResultWithError } from "@tinker-chest";
 import { Animatrix, getDisplayedImageCount$, getRecordingDurationInput, RouteTimes, usePlaybackSpeed, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { useMobileCameraMast } from "../src/animation-controls/useMobileCameraMast";
+import { useMobileCameraMast } from "../src/animation-controls/camera-control/useMobileCameraMast";
 import { MobileMarkerImageData } from "../src/images/image-parser";
 
 jest.mock("@apparatus", () => ({
