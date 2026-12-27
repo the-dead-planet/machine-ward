@@ -1,8 +1,8 @@
 import { useMultipleTranslations } from "@apparatus";
 import { clamp } from "@tinker-chest";
-import { Animatrix } from "./animatrix";
+import { Animatrix } from "../animatrix";
 import { useCameraControls, useCompassBadge } from "./useAnimationControls";
-import { CameraAxis, cameraAxisRanges, effectiveRoll, enabledCameraAxes } from "./camera-axes";
+import { CameraAxis, cameraAxisRanges, effectiveRoll, enabledCameraAxes } from "../tinkers/camera-axes";
 
 export const useCameraMastSettings = (
     animatrix: Animatrix,

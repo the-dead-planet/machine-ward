@@ -153,13 +153,14 @@ describePlayerGroup("controls", () => {
             cy.viewport(width, 800);
             const compact = width < 480;
             for (const { label, size, offset } of [
-                { label: 'Open layer aesthetic options', size: compact ? 'md' : 'lg', offset: compact ? -5.6 : -7 },
+                { label: 'Open layer aesthetic options', size: compact ? 'md' : 'lg', offset: compact ? -6 : -7 },
                 { label: 'Zoom in', size: 'md', offset: 6 },
             ]) {
                 cy.get(`button[aria-label="${label}"]`).should(($tool) => {
                     expect($tool.attr('data-size')).to.equal(size);
                     const cluster = $tool[0].closest('[class*="machine-module---icons---"]')!;
                     const window = $tool[0].ownerDocument.defaultView!;
+                    expect(window.getComputedStyle(cluster).rowGap).to.equal(size === 'md' ? '4px' : '6px');
                     const offsets = Array.from(cluster.querySelectorAll('button'), (button) => {
                         const transform = window.getComputedStyle(button).transform;
                         return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;

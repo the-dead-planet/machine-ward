@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { getPlaybackSpeed } from "../src/animatrix/useRecordingTiming";
+import { getPlaybackSpeed } from "../src/animatrix/hooks/useRecordingTiming";
 
 describe("playback speed", () => {
     it("doubles projected pixel speed for each zoom level", () => {

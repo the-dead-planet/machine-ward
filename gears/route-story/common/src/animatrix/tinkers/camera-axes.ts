@@ -1,4 +1,4 @@
-import { Animatrix } from "./animatrix";
+import { Animatrix } from "../animatrix";
 import type { DesignSystemColor } from "@ui";
 
 export const CAMERA_CONTROL_SIZE = "xs";

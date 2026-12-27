@@ -5,8 +5,8 @@ import {
 } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { Icons } from "@ui";
-import { Animatrix } from "./animatrix";
-import type { PlaybackPacing } from "./model";
+import { Animatrix } from "../animatrix";
+import type { PlaybackPacing } from "../model";
 
 const playbackPacingIcons: Record<PlaybackPacing, keyof typeof Icons.NounProject> = {
     timeline: "Time",

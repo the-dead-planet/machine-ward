@@ -12,8 +12,8 @@ import {
     guideCenter,
     projectCameraPoint,
     rotateCameraPoint,
-} from "../src/animatrix/camera-geometry";
-import { getRouteFitPadding } from "../src/animatrix/route-fit";
+} from "../src/animatrix/tinkers/camera-geometry";
+import { getRouteFitPadding } from "../src/animatrix/tinkers/route-fit";
 
 const zero = { cameraBearing: 0, cameraPitch: 0, cameraRoll: 0 };
 const pose = { cameraBearing: 55, cameraPitch: 42, cameraRoll: 215 };

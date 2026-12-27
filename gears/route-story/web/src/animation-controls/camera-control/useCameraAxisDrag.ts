@@ -9,7 +9,7 @@ import {
 
 export const pointerPoint = (event: PointerEvent, drawing: SVGSVGElement, center: ProjectedPoint) => {
     const matrix = drawing.getScreenCTM();
-    
+
     if (!matrix) {
         return;
     }

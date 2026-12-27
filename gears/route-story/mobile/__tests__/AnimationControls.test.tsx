@@ -28,10 +28,10 @@ jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
         "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/animatrix",
     ),
     ...jest.requireActual(
-        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/useAnimationControls",
+        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useAnimationControls",
     ),
     ...jest.requireActual(
-        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/useRecordingTiming",
+        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useRecordingTiming",
     ),
 }));
 

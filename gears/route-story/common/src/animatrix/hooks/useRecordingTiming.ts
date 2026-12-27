@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { BehaviorSubject, distinctUntilChanged, map, Observable, of, shareReplay, switchMap } from "rxjs";
 import { MarkerImage, useTranslate } from "@apparatus";
 import { GeoJson, ParsingResultWithError, useObservableState, useSubjectState } from "@tinker-chest";
-import type { RouteTimes } from "../model";
-import { Animatrix } from "./animatrix";
-import { AnimatrixTranslationKey, PlaybackPacing } from "./model";
+import type { RouteTimes } from "../../model";
+import { Animatrix } from "../animatrix";
+import { AnimatrixTranslationKey, PlaybackPacing } from "../model";
 
 export const getDisplayedImageCount$ = <T>(images$: Observable<MarkerImage<T>[]>) => images$.pipe(
     map((images) => images.reduce((count, image) => count + Number(image.distanceFraction !== undefined), 0)),
