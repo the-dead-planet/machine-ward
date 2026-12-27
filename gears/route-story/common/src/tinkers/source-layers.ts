@@ -30,6 +30,13 @@ const firstAfter = <T>(samples: T[], target: number, value: (sample: T) => numbe
 export const getRouteSplitIndex = (geojson: GeoJson, currentTime: number): number =>
     firstAfter(geojson.features, currentTime, (feature) => Date.parse(feature.properties.time));
 
+export const getRoutePose = (geojson: GeoJson, currentTime: number, routeGeometryData: RouteGeometryData) => {
+    const splitIndex = getRouteSplitIndex(geojson, currentTime);
+    const { currentPoint, fraction } = getCurrentPoint(geojson, splitIndex, currentTime);
+    const heading = getSplineHeading(routeGeometryData, splitIndex, fraction);
+    return { currentPoint, fraction, heading, splitIndex };
+};
+
 export const getRouteSourceData = (
     { routeStyleActive, routeStyleInactive }: RouteStoryState,
     geojson: GeoJson,
@@ -37,10 +44,7 @@ export const getRouteSourceData = (
     progressMs: number,
     routeGeometryData: RouteGeometryData,
 ): CurrentPointData & { routeDistanceFraction: number } => {
-    const currentTime = startTimeEpoch + progressMs;
-    const splitIndex = getRouteSplitIndex(geojson, currentTime);
-    const { currentPoint, fraction } = getCurrentPoint(geojson, splitIndex, currentTime);
-    const heading = getSplineHeading(routeGeometryData, splitIndex, fraction);
+    const { currentPoint, fraction, heading, splitIndex } = getRoutePose(geojson, startTimeEpoch + progressMs, routeGeometryData);
     const routeDistanceFraction = getRouteDistanceFraction(routeGeometryData, splitIndex, fraction);
     currentPoint.properties = { ...currentPoint.properties, heading };
 

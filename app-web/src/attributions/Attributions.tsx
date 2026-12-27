@@ -1,7 +1,7 @@
 import { FC } from "react";
 import classNames from "classnames";
 import { useWebMachineWard } from "@web-apparatus";
-import { Cartomancer, useEffectiveRightPanelWidth, useTranslation } from "@apparatus";
+import { Cartomancer, useTranslation } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { HexagonalPanel, Icon, LinkText, Tooltip } from "@web-ui";
 import { Icons, useTheme } from "@ui";
@@ -10,7 +10,6 @@ import styles from './attributions.module.css';
 export const Attributions: FC = () => {
     const theme = useTheme();
     const [media] = useSubjectState(theme.media$);
-    const rightPanelWidth = useEffectiveRightPanelWidth();
     const { attributionVault, cartomancer, namespace, translationKey } = useWebMachineWard();
     const tooltip = useTranslation({ n: namespace, t: translationKey.Attributions });
     const [selectedStyle] = useSubjectState(cartomancer.selectedStyle$);
@@ -24,7 +23,7 @@ export const Attributions: FC = () => {
     }
 
     return (
-        <div className={styles['anchor']} style={{ right: rightPanelWidth }}>
+        <div className={styles['anchor']}>
             <div className={styles['container']}>
                 <HexagonalPanel
                     size="xs"
@@ -34,7 +33,7 @@ export const Attributions: FC = () => {
                     contentClassName={styles['content']}
                     clipContent={false}
                 >
-                    <Tooltip content={tooltip} placement="left">
+                    <Tooltip content={tooltip} placement="right">
                         <span>
                             <Icon
                                 src={Icons.NounProject.Attribution}

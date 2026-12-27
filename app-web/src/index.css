@@ -6,8 +6,9 @@
 
 html,
 body {
-  /* Lock the root scroller so mobile browsers never hide their toolbars. */
+  /* Keep map gestures from scrolling or refreshing the document. */
   overflow: clip;
+  overscroll-behavior-y: none;
 }
 
 body {

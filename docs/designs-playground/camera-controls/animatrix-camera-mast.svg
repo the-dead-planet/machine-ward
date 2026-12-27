@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="352" viewBox="0 0 560 352" role="img" aria-labelledby="title description">
+  <title id="title">Animatrix camera concept 02: Camera mast</title>
+  <desc id="description">A narrow top-right camera instrument over a route map. An isometric pose preview sits above three separate adjustment wheels and numeric values for bearing, pitch, and roll. The camera zoom rail is set to 15. Map zoom is on the left, and Follow current point is on in the playback bar.</desc>
+  <defs>
+    <clipPath id="map"><rect x="16" y="46" width="528" height="248"/></clipPath>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" fill="none" stroke="#394640" opacity=".55"/>
+    </pattern>
+    <g id="wheel" fill="none">
+      <circle r="8" fill="#12181a" stroke="#687779"/>
+      <path d="M0-8v2m0 12v2m-8-8h2m12 0h2" stroke="#8fa09e"/>
+    </g>
+  </defs>
+
+  <rect width="560" height="352" fill="#121619"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="16" y="26" fill="#62dfce" font-size="10" font-weight="700" letter-spacing="2">ANIMATRIX / 02</text>
+    <text x="544" y="27" text-anchor="end" fill="#e1ece9" font-size="16" font-weight="600">Camera mast</text>
+
+    <g clip-path="url(#map)">
+      <rect x="16" y="46" width="528" height="248" fill="#202c28"/>
+      <path d="M16 46h222l-29 56-94 44-1 75-98 13ZM161 294l82-45 19-78 93-20 36-105h153v248Z" fill="#273630"/>
+      <rect x="16" y="46" width="528" height="248" fill="url(#grid)"/>
+      <path d="M528 285C452 253 459 195 376 186c-98-11-97-23-133-68C225 96 205 72 169 44" fill="none" stroke="#19303a" stroke-width="24"/>
+      <g fill="none" stroke="#536359" opacity=".65">
+        <path d="M6 203l76-22 52-55 65-19 71-70M31 310l81-45 55-5 72-66 59-18 83-52 40-87M6 254l85-13 70-67 58-19 69-63M126 45l18 42-46 69 57 56 33 93M281 298l17-49 57-23 74 9 44 61M319 45l7 58-25 43M16 116l66-20 57 7"/>
+        <path d="M15 276l84-18 44-36 56-12 44-42 91-25 67-41 81-21" stroke="#7b806b" stroke-width="2"/>
+      </g>
+      <path d="M86 256l53-21 25-35 42-12 32-32 51-6 28-29" fill="none" stroke="#182521" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M86 256l53-21 25-35 42-12 32-32 51-6 28-29" fill="none" stroke="#64d8c6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="238" cy="156" r="9" fill="#202c28" stroke="#64d8c6" stroke-width="1.5"/>
+      <circle cx="238" cy="156" r="4" fill="#a2f5e8"/>
+    </g>
+    <rect x="16.5" y="46.5" width="527" height="247" fill="none" stroke="#394740"/>
+
+    <g>
+      <rect x="27.5" y="58.5" width="34" height="53" fill="#181e21" stroke="#4b595c"/>
+      <path d="M28 85h33M40 72h9m-4.5-4.5v9M40 98h9" fill="none" stroke="#d4e0de"/>
+      <text x="28" y="125" fill="#cad7d3" font-size="9">Map zoom</text>
+    </g>
+
+    <g>
+      <rect x="381.5" y="59.5" width="150" height="198" fill="#181e21" stroke="#546165"/>
+      <path d="M382 60h23" stroke="#62dfce" stroke-width="2"/>
+      <path d="M382 87h149m-43 0v170m17 0h26" fill="none" stroke="#39464a"/>
+      <text x="393" y="77" fill="#dbe7e4" font-size="10" font-weight="700" letter-spacing="1.3">CAMERA</text>
+      <text x="521" y="77" text-anchor="end" fill="#aebdbb" font-size="9" letter-spacing=".7">FOLLOW ON</text>
+
+      <rect x="390.5" y="96.5" width="89" height="57" fill="#12181a" stroke="#39464a"/>
+      <ellipse cx="433" cy="131" rx="33" ry="12" fill="none" stroke="#536563" stroke-dasharray="2 3"/>
+      <path d="M433 128V105" stroke="#62dfce"/>
+      <circle cx="433" cy="105" r="2.5" fill="#62dfce"/>
+      <path d="M433 128l-27 12m27-12 31 7" fill="none" stroke="#8bbaf0"/>
+      <path d="M406 140l-3 1m61-6 3 1" stroke="#8bbaf0" stroke-width="3"/>
+      <path d="M414 135l42-6" stroke="#d5aa72" stroke-dasharray="3 2"/>
+      <g transform="translate(431 125) rotate(-8) scale(.8)" stroke="#0f1719" stroke-width="1.1" stroke-linejoin="round">
+        <path d="M-15-6l8-5h15l-7 5Z" fill="#e1ece9"/>
+        <path d="M-15-6H1V8h-16Z" fill="#a4bab8"/>
+        <path d="M1-6l7-5V3L1 8Z" fill="#6c8787"/>
+        <path d="M8-7l10-4V5L8 1Z" fill="#9cb7b5"/>
+        <path d="M18-11l4 2V3l-4 2Z" fill="#5b7878"/>
+        <path d="M-12 1h8" stroke="#425c5d"/>
+      </g>
+
+      <g font-size="9" font-weight="700">
+        <rect x="390.5" y="161.5" width="89" height="25" fill="#233a38" stroke="#508e85"/>
+        <rect x="390.5" y="191.5" width="89" height="25" fill="#20272a" stroke="#39464a"/>
+        <rect x="390.5" y="221.5" width="89" height="25" fill="#20272a" stroke="#39464a"/>
+        <use href="#wheel" x="403" y="174"/>
+        <use href="#wheel" x="403" y="204"/>
+        <use href="#wheel" x="403" y="234"/>
+        <path d="M403 174l3-5" stroke="#62dfce" stroke-width="1.5"/>
+        <path d="M403 204l4-4" stroke="#8bbaf0" stroke-width="1.5"/>
+        <path d="M403 234l1-5" stroke="#d5aa72" stroke-width="1.5"/>
+        <text x="414" y="177" fill="#62dfce">Bearing</text>
+        <text x="414" y="207" fill="#8bbaf0">Pitch</text>
+        <text x="414" y="237" fill="#d5aa72">Roll</text>
+        <g text-anchor="end" fill="#e1ece9" font-family="ui-monospace, Consolas, monospace" font-size="10">
+          <text x="473" y="177">030°</text>
+          <text x="473" y="207">45°</text>
+          <text x="473" y="237">+8°</text>
+        </g>
+      </g>
+
+      <g text-anchor="middle" font-weight="700">
+        <text x="510" y="107" fill="#c1cecb" font-size="9">ZOOM</text>
+        <path d="M510 120v104m-4-104h8m-8 26h8m-8 26h8m-8 26h8m-8 26h8" stroke="#647472"/>
+        <path d="M510 146v78" stroke="#62dfce" stroke-width="2"/>
+        <rect x="500.5" y="139.5" width="19" height="13" fill="#233a38" stroke="#62dfce"/>
+        <path d="M504 143h7v6h-7Zm7 2 5-2v6l-5-2Z" fill="#62dfce"/>
+        <text x="510" y="241" fill="#e1ece9" font-size="11">15.0</text>
+      </g>
+    </g>
+
+    <g>
+      <rect x="16.5" y="294.5" width="527" height="41" fill="#181e21" stroke="#394740"/>
+      <rect x="26.5" y="302.5" width="25" height="25" fill="#243033" stroke="#4b595c"/>
+      <path d="M36 309l8 6-8 6Z" fill="#dbe7e4"/>
+      <rect x="59.5" y="302.5" width="136" height="25" fill="#233a38" stroke="#508e85"/>
+      <circle cx="73" cy="315" r="4" fill="none" stroke="#62dfce"/>
+      <path d="M73 308v4m0 6v4m-7-7h4m6 0h4" stroke="#62dfce"/>
+      <text x="84" y="319" fill="#b7f4e9" font-size="10">Follow current point</text>
+      <path d="M211 315h313" stroke="#435353" stroke-width="2"/>
+      <path d="M211 315h99" stroke="#62dfce" stroke-width="2"/>
+      <circle cx="310" cy="315" r="4" fill="#a2f5e8"/>
+    </g>
+  </g>
+</svg>

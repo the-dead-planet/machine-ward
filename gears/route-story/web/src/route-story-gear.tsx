@@ -1,6 +1,6 @@
 import { combineLatest, Subscription } from 'rxjs';
 import * as maplibregl from "maplibre-gl";
-import { getImageRoutePlacement, RouteStoryGear } from '@the-dead-planet/machine-ward-gears-route-story-common';
+import { getImageRoutePlacement, getRouteFitPadding, RouteStoryGear } from '@the-dead-planet/machine-ward-gears-route-story-common';
 import { RouteLayer } from './layers/RouteLayer';
 import { ImagesLayer } from './images/ImagesLayer';
 import { Player } from './player/Player';
@@ -11,7 +11,7 @@ import { parseImage, WebMarkerImageData } from './images/image-parser';
 import { WebChronoLens } from '@web-apparatus';
 import { RecChip } from './top-bar/RecChip';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
-import { CameraPopup } from './animation-controls/CameraPopup';
+import { CameraControl } from './animation-controls/camera-control/CameraControl';
 import { registerImageMarkerShortcuts } from './images/tinkers';
 import { StoryActionHeader } from './player/StoryActionButton';
 
@@ -32,7 +32,6 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
-   public cameraComponent = CameraPopup;
    private unregisterImageMarkerShortcuts?: () => void;
 
    public override cleanup(): void {
@@ -75,14 +74,21 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
       const { measuredToolbarHeights$, rightToolPanelSizeRef, leftToolPanelSizeRef, bottomSecondaryToolPanelSizeRef } = this.apparatus.toolsStation;
       const offset = 50;
 
+      const { clientWidth, clientHeight } = map.getContainer();
+      const pitch = map.getPitch();
+      const padding = {
+         top: measuredToolbarHeights$.value.notices + offset,
+         right: (rightToolPanelSizeRef.current?.clientWidth ?? 0) + offset,
+         bottom: measuredToolbarHeights$.value.bottomPanel + (bottomSecondaryToolPanelSizeRef.current?.clientHeight ?? 0) + offset,
+         left: (leftToolPanelSizeRef.current?.clientWidth ?? 0) + offset,
+      };
       map.fitBounds([sw, ne], {
-         animate: true, padding: {
-            top: measuredToolbarHeights$.value.notices + offset,
-            right: (rightToolPanelSizeRef.current?.clientWidth ?? 0) + offset,
-            bottom: measuredToolbarHeights$.value.bottomPanel + (bottomSecondaryToolPanelSizeRef.current?.clientHeight ?? 0) + offset,
-            left: (leftToolPanelSizeRef.current?.clientWidth ?? 0) + offset,
-         }
-      });
+         animate: true,
+         bearing: map.getBearing(),
+         pitch,
+         roll: map.getRoll(),
+         padding: getRouteFitPadding(padding, clientWidth, clientHeight, pitch, map.getVerticalFieldOfView()),
+      }, { cameraSource: "route-fit" });
    }
 
    public fileToText = async (file: File) => file.text();
@@ -137,13 +143,15 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
    public engageRouteStory = () => {
       this.confirmBeforeLeaveSubscription = this.subscribeConfirmBeforeLeave();
       this.unregisterImageMarkerShortcuts?.();
-      const { keysmith, cartomancer } = this.apparatus;
+      const { keysmith, cartomancer, toolsStation } = this.apparatus;
+      toolsStation.addTopTool(this.cameraTopToolId, this.wrapProps(CameraControl, this.getProps()));
       this.unregisterImageMarkerShortcuts = registerImageMarkerShortcuts(
          this.id, this, keysmith, this.playerActive$, cartomancer.isStyleLoaded$,
       );
    };
 
    public disengageRouteStory = () => {
+      this.apparatus.toolsStation.removeTopTool(this.cameraTopToolId);
       this.unregisterImageMarkerShortcuts?.();
       this.unregisterImageMarkerShortcuts = undefined;
       this.confirmBeforeLeaveSubscription?.unsubscribe();

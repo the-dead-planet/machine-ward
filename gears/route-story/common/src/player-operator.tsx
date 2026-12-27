@@ -1,6 +1,6 @@
 import { BehaviorSubject, first } from "rxjs";
 import { SurveillanceState, LoadedImageData, ChronoLens } from "@apparatus";
-import { getRouteSourceData, getRouteTimelinePositionForDistanceFraction } from "./tinkers";
+import { getRoutePose, getRouteSourceData, getRouteTimelinePositionForDistanceFraction } from "./tinkers";
 import { getImageIconSize, FULL_SIZE_IMAGE_SIZE, THUMBNAIL_IMAGE_SIZE } from "./tinkers/images";
 import { RouteStoryGear } from "./route-story-gear";
 import { IMAGE_ANIMATION_DURATION } from "./layer-specification";
@@ -13,6 +13,19 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
     private headingRouteGeometryData: object | undefined;
 
     public isLoading$ = new BehaviorSubject(false);
+
+    public currentHeading = () => {
+        const { data$, routeTimes$, routeGeometryData$, progressMs$, apparatus } = this.gear;
+        const { geojson } = data$.value;
+        const times = routeTimes$.value;
+        const geometry = routeGeometryData$.value;
+        if (apparatus.chronoLens.isPlaying$.value && this.heading !== undefined && this.headingRouteGeometryData === geometry) {
+            return this.heading;
+        }
+        return geojson && times && geometry
+            ? getRoutePose(geojson, times.startTimeEpoch + progressMs$.value, geometry).heading
+            : 0;
+    };
 
     public constructor(
         gear: RouteStoryGear<TMap, TChronoLens, TFile, TImageData>,
@@ -187,11 +200,11 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
                 routePlaybackDuration,
                 playbackPacing,
                 displayImageDuration,
-                followCurrentPoint,
-                cameraAngle,
+                followCurrentPointPosition: tracking,
+                cameraBearing,
                 easeDuration,
-                autoRotate,
-            } = this.gear.animatrix.controls$.value;
+                followCurrentPointBearing,
+            } = this.gear.animatrix.liveControls;
 
             const now = performance.now();
             const dt = now - last;
@@ -206,17 +219,14 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
             this.heading = easeHeading(this.heading, rawHeading, dt, easeDuration);
             currentPoint.properties = { ...currentPoint.properties, heading: this.heading };
             onUpdateLayer(currentPoint, line);
+            const bearing = cameraBearing + (followCurrentPointBearing ? this.heading : 0);
 
             if (this.animation !== undefined && nextImage && nextImageTime !== null && nextImageTime <= currentProgressMs) {
                 nextImageIndex = nextImageIndex + 1;
                 cancelAnimationFrame(this.animation);
 
-                let settleDelay = 0;
-                if (followCurrentPoint) {
-                    const lngLat: GeoJSON.Position = [currentPoint.geometry.coordinates[0], currentPoint.geometry.coordinates[1]];
-                    const currentPointHeading = autoRotate ? this.heading : 0;
-                    onUpdateMapCamera(lngLat, cameraAngle + currentPointHeading);
-                    settleDelay = easeDuration;
+                if (tracking) {
+                    onUpdateMapCamera(currentPoint.geometry.coordinates, bearing);
                 }
 
                 const showImage = () => {
@@ -228,8 +238,8 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
                     }, displayImageDuration);
                 };
 
-                if (settleDelay > 0) {
-                    this.displayImageTimeout = setTimeout(showImage, settleDelay);
+                if (tracking && easeDuration > 0) {
+                    this.displayImageTimeout = setTimeout(showImage, easeDuration);
                 } else {
                     showImage();
                 }
@@ -244,10 +254,8 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
                 return;
             }
 
-            if (followCurrentPoint) {
-                const lngLat: GeoJSON.Position = [currentPoint.geometry.coordinates[0], currentPoint.geometry.coordinates[1]];
-                const currentPointHeading = autoRotate ? this.heading : 0;
-                onUpdateMapCamera(lngLat, cameraAngle + currentPointHeading);
+            if (tracking) {
+                onUpdateMapCamera(currentPoint.geometry.coordinates, bearing);
             }
 
             // TODO: Calculate % of geometry done based on current progressMs and update paint property line gradient instead of all data.

@@ -66,7 +66,7 @@ export const MapSection: FC = () => {
                 </div>
             </VisibilityContext.Provider>
             <ThemeContext.Provider value={selectedStyleTheme}>
-                <div className={styles['attribution-layer']}>
+                <div className={styles['bottom-tools']}>
                     <Attributions />
                 </div>
             </ThemeContext.Provider>

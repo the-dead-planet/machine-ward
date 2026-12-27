@@ -85,11 +85,13 @@
     opacity: 0.45;
 }
 
-.pan-to-icon {
+.slider-markers .pan-to-icon {
     pointer-events: auto;
     position: absolute;
     top: -12px;
-    left: -5px;
+    left: calc(var(--marker-width) / 2);
+    transform: translateX(-50%);
+    padding: 0;
     z-index: 10;
     width: 12px;
     height: 12px;

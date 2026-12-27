@@ -3,6 +3,24 @@ import { describe, it } from 'mocha';
 import { ToolsStation } from '../../src/machine-ward/tools-station/tools-station';
 
 describe('Tool icon updates', () => {
+    it('updates a badge without rebuilding the toolbar or changing another tool', () => {
+        const station = new ToolsStation<unknown>();
+        const tooltip = { n: 'test', t: 'images' };
+        const images = station.addToolIcon('images', { placement: 'left', tooltip, badge: { content: 0 } });
+        const other = station.addToolIcon('other', { placement: 'right', tooltip });
+        let emissions = 0;
+        const subscription = station.toolIconsByPlacement$.subscribe((tools) => {
+            emissions++;
+            expect(tools.find(({ id }) => id === 'images')?.badge$).to.equal(images.badge$);
+        });
+        expect(images.badge$.value?.content).to.equal(0);
+        images.badge$.next({ content: { icon: 'camera', color: 'intel' }, tooltip });
+        expect(other.badge$.value).to.equal(undefined);
+        expect(emissions).to.equal(1);
+        subscription.unsubscribe();
+        station.cleanUp();
+    });
+
     it('updates the observed icon without registering the tool again', () => {
         const station = new ToolsStation<unknown>();
         const toolIcon = station.addToolIcon('images', {

@@ -8,6 +8,7 @@ import { useMobileAnimationControls } from "../src/animation-controls/useMobileA
 import { MobileMarkerImageData } from "../src/images/image-parser";
 
 jest.mock("@apparatus", () => ({
+    Cartomancer: { maxPitch: 60, maxZoom: 18 },
     useMultipleTranslations: (keys: { t: string }[]) => keys.map(({ t }) => t),
     useTranslate:
         () =>
@@ -27,10 +28,10 @@ jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
         "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/animatrix",
     ),
     ...jest.requireActual(
-        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/useAnimationControls",
+        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useAnimationControls",
     ),
     ...jest.requireActual(
-        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/useRecordingTiming",
+        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useRecordingTiming",
     ),
 }));
 
@@ -42,7 +43,7 @@ test("uses the playback camera zoom only while following the current point", asy
         ...animatrix.controls$.value,
         playbackPacing: 'distance',
         routePlaybackDuration: 4_000,
-        followCurrentPoint: true,
+        followCurrentPointPosition: true,
         cameraZoom: 1,
     });
     const startTime = '2026-01-01T00:00:00Z';
@@ -72,7 +73,7 @@ test("uses the playback camera zoom only while following the current point", asy
     await act(() => zoom$.next(2));
     expect(result.current?.value).toBe(64);
 
-    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, followCurrentPoint: false }));
+    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, followCurrentPointPosition: false }));
     expect(result.current?.value).toBe(128);
     expect(zoom$.observed).toBe(true);
 
@@ -164,10 +165,10 @@ test("previews native camera changes only while paused", async () => {
         result.current.changeZoom(100);
         result.current.changePitch(100);
     });
-    expect(animatrix.controls$.value.cameraZoom).toBe(20);
-    expect(animatrix.controls$.value.cameraTilt).toBe(85);
-    expect(camera.zoomTo).toHaveBeenLastCalledWith(20, { duration: 0 });
-    expect(camera.setStop).toHaveBeenLastCalledWith({ pitch: 85, duration: 0 });
+    expect(animatrix.controls$.value.cameraZoom).toBe(18);
+    expect(animatrix.controls$.value.cameraPitch).toBe(60);
+    expect(camera.zoomTo).toHaveBeenLastCalledWith(18, { duration: 0 });
+    expect(camera.setStop).toHaveBeenLastCalledWith({ pitch: 60, duration: 0 });
 
     await act(() => mockIsPlaying.next(true));
     await act(() => {
@@ -175,7 +176,7 @@ test("previews native camera changes only while paused", async () => {
         result.current.changePitch(30);
     });
     expect(animatrix.controls$.value.cameraZoom).toBe(10);
-    expect(animatrix.controls$.value.cameraTilt).toBe(30);
+    expect(animatrix.controls$.value.cameraPitch).toBe(30);
     expect(camera.zoomTo).toHaveBeenCalledTimes(1);
     expect(camera.setStop).toHaveBeenCalledTimes(1);
     await unmount();

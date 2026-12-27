@@ -2,6 +2,8 @@ import { Children, ComponentProps, CSSProperties, FC } from "react";
 import classNames from "classnames";
 import {
     ButtonProps,
+    ButtonBadge,
+    getButtonBadgeProps,
     buttonCaptionLayout,
     captionSizeSpecifications,
     DEFAULT_COLOR,
@@ -16,12 +18,21 @@ import { Caption, Span } from "../../design-system/typography";
 import { HexagonSurface } from "../../hud/hexagon/HexagonSurface";
 import hexagonStyles from "../../hud/hexagon/hexagon.module.css";
 import { HudSurface } from "../../hud/HudSurface";
+import { Badge } from "../badge";
 import { Tooltip } from "../tooltip";
 import styles from "./button.module.css";
 
 interface Props {
     /** Icon to display before the children. */
     icon?: string;
+    /**
+     * Draw a diagonal line across the button in its current glyph color.
+     */
+    crossed?: boolean;
+    /**
+     * Short text, a count, or an icon at the bottom right of the button shape.
+     */
+    badge?: ButtonBadge<string>;
 }
 
 export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
@@ -41,6 +52,8 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
     disabled,
     type = "button",
     icon,
+    crossed = false,
+    badge,
     iconRotateX = 0,
     iconRotateZ = 0,
     fitContent = false,
@@ -124,6 +137,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
             [hexagonStyles["depth-inset"]]:
                 corners === "hexagon" && effects.depth === "inset",
             [styles["has-icon"]]: !!icon,
+            [styles.crossed]: crossed,
             [styles["only-icon"]]: !!icon && !hasLabel,
             [styles["fit-content"]]: fitContent && corners === "square",
         }),
@@ -154,6 +168,7 @@ export const Button: FC<ComponentProps<"button"> & Props & ButtonProps> = ({
             ) : (
                 content
             )}
+            {badge !== undefined && <Badge {...getButtonBadgeProps(badge)} size={size} className={styles.badge} />}
         </HudSurface>
     );
     const captionSize = captionProps?.size ?? size;

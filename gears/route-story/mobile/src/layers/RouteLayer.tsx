@@ -36,7 +36,7 @@ export const RouteLayer: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryP
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
     const [animationControls] = useSubjectState(animatrix.controls$);
     const {
-        cameraTilt,
+        cameraPitch,
         cameraZoom,
         easeDuration,
     } = animationControls;
@@ -88,7 +88,7 @@ export const RouteLayer: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryP
                     center: [position[0], position[1]],
                     duration: easeDuration,
                     zoom: cameraZoom,
-                    pitch: cameraTilt,
+                    pitch: cameraPitch,
                     bearing,
                 });
             },
@@ -97,7 +97,7 @@ export const RouteLayer: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryP
         return () => {
             playerOperator.cleanupAnimateRoute();
         };
-    }, [isPlaying, loadedImages, easeDuration, cameraZoom, cameraTilt]);
+    }, [isPlaying, loadedImages, easeDuration, cameraZoom, cameraPitch]);
 
     return (
         <>

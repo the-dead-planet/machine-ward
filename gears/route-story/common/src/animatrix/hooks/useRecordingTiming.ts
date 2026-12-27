@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { BehaviorSubject, distinctUntilChanged, map, Observable, of, shareReplay, switchMap } from "rxjs";
 import { MarkerImage, useTranslate } from "@apparatus";
 import { GeoJson, ParsingResultWithError, useObservableState, useSubjectState } from "@tinker-chest";
-import type { RouteTimes } from "../model";
-import { Animatrix } from "./animatrix";
-import { AnimatrixTranslationKey, PlaybackPacing } from "./model";
+import type { RouteTimes } from "../../model";
+import { Animatrix } from "../animatrix";
+import { AnimatrixTranslationKey, PlaybackPacing } from "../model";
 
 export const getDisplayedImageCount$ = <T>(images$: Observable<MarkerImage<T>[]>) => images$.pipe(
     map((images) => images.reduce((count, image) => count + Number(image.distanceFraction !== undefined), 0)),
@@ -34,8 +34,8 @@ export const getPlaybackSpeed = (
     projectedRouteLength: number,
     zoom: number,
 ) => pacing === 'timeline'
-    ? recordedDuration / playbackDuration
-    : projectedRouteLength * 512 * 2 ** zoom / (playbackDuration / 1000);
+        ? recordedDuration / playbackDuration
+        : projectedRouteLength * 512 * 2 ** zoom / (playbackDuration / 1000);
 
 export const usePlaybackSpeed = (
     animatrix: Animatrix,
@@ -46,19 +46,20 @@ export const usePlaybackSpeed = (
     const [{ geojson }] = useSubjectState(data$);
     const [routeTimes] = useSubjectState(routeTimes$);
     const playback$ = useMemo(() => animatrix.controls$.pipe(
-        switchMap(({ playbackPacing, routePlaybackDuration, followCurrentPoint, cameraZoom }) => {
-            const zoomSource$ = playbackPacing === 'distance' && !followCurrentPoint ? zoom$ : of(cameraZoom);
+        switchMap(({ playbackPacing, routePlaybackDuration, followCurrentPointPosition, cameraZoom }) => {
+            const zoomSource$ = playbackPacing === 'distance' && !followCurrentPointPosition ? zoom$ : of(cameraZoom);
             return zoomSource$.pipe(map((playbackZoom) => ({ playbackPacing, routePlaybackDuration, playbackZoom })));
         }),
     ), [animatrix, zoom$]);
     const playback = useObservableState(playback$, undefined);
     const translate = useTranslate();
+    const isDistancePaced = playback?.playbackPacing === 'distance';
+    const projectedRouteLength = useMemo(() => geojson && isDistancePaced ? getProjectedRouteLength(geojson) : 0, [geojson, isDistancePaced]);
     if (!playback || !geojson || !routeTimes || playback.routePlaybackDuration <= 0) {
         return undefined;
     }
     const { playbackPacing, routePlaybackDuration, playbackZoom } = playback;
     const isTimeline = playbackPacing === 'timeline';
-    const projectedRouteLength = isTimeline ? 0 : getProjectedRouteLength(geojson);
     const speedAtOneSecond = getPlaybackSpeed(playbackPacing, 1_000, routeTimes.duration, projectedRouteLength, playbackZoom);
     if (!Number.isFinite(speedAtOneSecond) || speedAtOneSecond <= 0) {
         return undefined;
@@ -73,6 +74,7 @@ export const usePlaybackSpeed = (
         t: isTimeline ? AnimatrixTranslationKey.TimelinePlaybackSpeed : AnimatrixTranslationKey.ConstantPlaybackSpeed,
         p: { speed },
     });
+
     return {
         value,
         displayValue,

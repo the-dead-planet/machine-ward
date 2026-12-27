@@ -2,7 +2,7 @@ import { FC, useEffect, useMemo } from "react";
 import * as maplibregl from "maplibre-gl";
 import { OverlayComponentProps } from "@apparatus";
 import { useWebMachineWard } from "@web-apparatus";
-import { getRouteSourceData } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { effectiveRoll, getRouteSourceData } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { emptyCollection, useSubjectState } from "@tinker-chest";
 import { updateRouteLayer } from "../tinkers";
 import { useLoadedWebImages } from "../hooks";
@@ -31,8 +31,6 @@ export const RouteLayer: FC<OverlayComponentProps<maplibregl.Map> & WebRouteStor
     const [settings] = useSubjectState(individuator.settings$);
     const [state] = useSubjectState(state$);
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
-    const [animationControls] = useSubjectState(animatrix.controls$);
-    const { cameraTilt, cameraZoom, cameraRoll, easeDuration } = animationControls;
 
     const loadedImages = useLoadedWebImages(images);
 
@@ -59,24 +57,25 @@ export const RouteLayer: FC<OverlayComponentProps<maplibregl.Map> & WebRouteStor
                 updateRouteLayer(map, lines, currentPoint, state);
             },
             (position, bearing) => {
+                const { cameraPitch, cameraZoom, cameraRoll, easeDuration } = animatrix.liveControls;
                 map.easeTo({
                     easeId: 'follow-current-point',
                     animate: true,
-                    center: new maplibregl.LngLat(position[0], position[1]),
+                    center: [position[0], position[1]],
                     essential: true,
                     duration: easeDuration,
                     zoom: cameraZoom,
-                    pitch: cameraTilt,
+                    pitch: cameraPitch,
                     bearing,
-                    roll: cameraRoll,
-                });
+                    roll: effectiveRoll(cameraRoll),
+                }, { cameraSource: "playback" });
             },
         );
 
         return () => {
             playerOperator.cleanupAnimateRoute();
         };
-    }, [isPlaying, loadedImages, easeDuration, cameraZoom, cameraTilt, cameraRoll, state.routeStyleActive, state.routeStyleInactive, state.currentPoint]);
+    }, [isPlaying, loadedImages, state.routeStyleActive, state.routeStyleInactive, state.currentPoint]);
 
     return (
         <>

@@ -1,5 +1,5 @@
 import { ComponentType, FC } from "react";
-import { BehaviorSubject, combineLatest, defer, distinctUntilChanged, map, Observable, of, shareReplay, Subscription, switchMap, timer } from "rxjs";
+import { BehaviorSubject, combineLatest, defer, distinctUntilChanged, EMPTY, filter, map, Observable, of, shareReplay, Subscription, switchMap, take } from "rxjs";
 import {
     ToolPanelProps,
     MarkerImage,
@@ -130,9 +130,10 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
     private cameraToolIconId = 'recording-camera';
     private markerLayerToolIconId = 'route-story-image-layer';
     public abstract layerStylingComponent: ComponentType<ToolPopupProps<TMap> & RouteStoryLayerStylingPopupProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
-    public abstract cameraComponent: typeof this.layerStylingComponent;
+    public cameraComponent?: typeof this.layerStylingComponent;
 
     private readonly playerToolId = 'player';
+    protected readonly cameraTopToolId = 'route-story-camera';
     public abstract playerComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
     public abstract playerHeaderComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
 
@@ -216,15 +217,17 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
             { n: this.id, t: this.internalTranslationKey.OpenLayerAestheticOptions },
         );
         stateSubscriptions.add(this.registerMarkerLayerTool());
-        this.addPopupTool(
-            this.cameraToolIconId,
-            Icons.NounProject.CameraRecording as unknown as string,
-            { n: this.id, t: this.internalTranslationKey.RecordingCameraConfiguration },
-            this.cameraComponent,
-            undefined,
-            'right',
-            6,
-        );
+        if (this.cameraComponent) {
+            this.addPopupTool(
+                this.cameraToolIconId,
+                Icons.NounProject.CameraRecording as unknown as string,
+                { n: this.id, t: this.internalTranslationKey.RecordingCameraConfiguration },
+                this.cameraComponent,
+                undefined,
+                'right',
+                6,
+            );
+        }
 
         this.apparatus.toolsStation.addToolPanel(
             this.playerToolId,
@@ -250,12 +253,30 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         stateSubscriptions.add(this.fitInitialRoute());
     };
 
+    protected cameraReady$(_map: TMap): Observable<boolean> {
+        return of(true);
+    }
+
     protected fitInitialRoute(): Subscription {
-        return timer(1000).subscribe(() => {
-            const { map } = this.apparatus.cartomancer;
-            if (map) {
-                this.fitBoundsHandler(map, this.data$.value.boundingBox);
-            }
+        const { cartomancer, toolsStation } = this.apparatus;
+        return cartomancer.isStyleLoaded$.pipe(
+            switchMap((loaded) => {
+                const currentMap = cartomancer.map;
+                if (!loaded || !currentMap) {
+                    return EMPTY;
+                }
+                return combineLatest([
+                    this.cameraReady$(currentMap),
+                    toolsStation.measuredToolbarHeights$,
+                    toolsStation.activeBottomPanelToolId$,
+                ]).pipe(
+                    filter(([ready, heights, panel]) => ready && currentMap === cartomancer.map && (!panel || heights.bottomPanel > 0)),
+                    map(() => currentMap),
+                );
+            }),
+            take(1),
+        ).subscribe((currentMap) => {
+            this.fitBoundsHandler(currentMap, this.data$.value.boundingBox);
         });
     }
 

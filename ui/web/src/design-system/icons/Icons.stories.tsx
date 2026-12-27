@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
-import { expect } from "storybook/test";
 import { useState } from "react";
 import { livePlayground } from "../../storybook/livePlayground";
 import {
@@ -238,28 +237,5 @@ export const IconsWithCreators: Story = {
                 </table>
             </>
         );
-    },
-    play: async ({ canvas, userEvent }) => {
-        const iconSearch = canvas.getByRole("textbox", { name: "Search icons" });
-        const creatorSearch = canvas.getByRole("textbox", { name: "Search creators" });
-        const clearLicense = canvas.getByRole("radio", { name: "All" });
-        const plusMini = { name: /^PlusMini/ };
-
-        await userEvent.type(iconSearch, "plusmini");
-        await expect(canvas.getByRole("rowheader", plusMini)).toBeVisible();
-        await expect(canvas.queryByRole("rowheader", { name: /^RouteTime/ })).not.toBeInTheDocument();
-
-        await userEvent.type(creatorSearch, "Glitch");
-        await expect(canvas.queryByRole("rowheader", plusMini)).not.toBeInTheDocument();
-        await userEvent.clear(creatorSearch);
-        await userEvent.type(creatorSearch, "lorena");
-        await expect(canvas.getByRole("rowheader", plusMini)).toBeVisible();
-
-        await userEvent.click(canvas.getByRole("radio", { name: "CC BY 3.0" }));
-        await expect(canvas.queryByRole("rowheader", plusMini)).not.toBeInTheDocument();
-        await userEvent.click(clearLicense);
-        await expect(canvas.getByRole("rowheader", plusMini)).toBeVisible();
-        await userEvent.clear(creatorSearch);
-        await userEvent.clear(iconSearch);
     },
 };

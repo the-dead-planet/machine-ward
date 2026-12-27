@@ -7,8 +7,10 @@ export const toolIconValueSizes: Record<SizeVariant, SizeVariant> = {
     lg: 'md',
 };
 
+export const isCompactToolLayout = (windowWidth: number) => windowWidth < Theme.breakpointThresholds.xs;
+
 export const getSideToolIconLayout = (placement: 'left' | 'right', windowWidth: number) => {
-    const compact = windowWidth < Theme.breakpointThresholds.xs;
+    const compact = isCompactToolLayout(windowWidth);
     const regularSize = placement === 'left' ? 'lg' : 'md';
     const size: SizeVariant = compact ? 'md' : regularSize;
     const regularHeight = themeSizes.control[regularSize].height;

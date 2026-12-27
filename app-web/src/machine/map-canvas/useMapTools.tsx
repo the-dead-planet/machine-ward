@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Map } from "maplibre-gl";
+import type { Map, MapEventType } from "maplibre-gl";
 import { addGaugeTuning, addMapLayoutToolPopup } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { useWebMachineWard } from "@web-apparatus";
@@ -20,10 +20,13 @@ export const useMapTools = (map: Map) => {
             bearing: map.getBearing(),
             pitch: map.getPitch(),
             zoom: map.getZoom(),
-        }), (options) => map.easeTo(options), map.getZoom());
+        }), (options) => map.easeTo(options, { cameraSource: "navigation" }), map.getZoom());
 
         const updateCompass = () => cartomancer.updateCompass(map.getBearing(), map.getPitch());
-        const updateZoom = () => cartomancer.updateZoom(map.getZoom());
+        const updateZoom = (event: MapEventType["zoomend"]) => {
+            const navigation = "cameraSource" in event && event.cameraSource === "navigation";
+            cartomancer.updateZoom(map.getZoom(), navigation);
+        };
         map.on('rotate', updateCompass);
         map.on('pitch', updateCompass);
         map.on('zoomend', updateZoom);

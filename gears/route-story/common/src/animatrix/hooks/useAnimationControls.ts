@@ -1,16 +1,43 @@
-import { ChronoLens, SurveillanceState, useMultipleTranslations, useTranslate } from "@apparatus";
+import { useEffect } from "react";
+import {
+    ChronoLens, compassToolIconId, SurveillanceState, ToolIconBadge,
+    useMachineWard, useMultipleTranslations, useTranslate,
+} from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
-import type { Icons } from "@ui";
-import { Animatrix } from "./animatrix";
-import type { PlaybackPacing } from "./model";
+import { Icons } from "@ui";
+import { Animatrix } from "../animatrix";
+import type { PlaybackPacing } from "../model";
 
 const playbackPacingIcons: Record<PlaybackPacing, keyof typeof Icons.NounProject> = {
     timeline: "Time",
     distance: "RouteDistance",
 };
 
+export const useCompassBadge = (animatrix: Animatrix, tracking: boolean) => {
+    const { toolsStation } = useMachineWard();
+    const [tools] = useSubjectState(toolsStation.toolIcons$);
+    const badge$ = tracking ? undefined : tools.get(compassToolIconId)?.badge$;
+    useEffect(() => {
+        if (!badge$) {
+            return;
+        }
+        const previous = badge$.value;
+        const badge: ToolIconBadge = {
+            content: { icon: Icons.NounProject.Link, color: "intel" },
+            tooltip: { n: animatrix.namespace, t: animatrix.translationKey.LinkedCameraCompass },
+        };
+        badge$.next(badge);
+        return () => {
+            if (badge$.value === badge) {
+                badge$.next(previous);
+            }
+        };
+    }, [animatrix, badge$]);
+};
+
 export const useCameraControls = (animatrix: Animatrix) => {
     const [animationControls, setAnimationControls] = useSubjectState(animatrix.controls$);
+    const [preview] = useSubjectState(animatrix.cameraPreview$);
     const [followCurrentPointLabel, autoRotateLabel, pitchLabel, cameraAngleLabel, cameraRollLabel, zoomLabel] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.FollowCurrentPoint },
         { n: animatrix.namespace, t: animatrix.translationKey.AutoRotate },
@@ -19,7 +46,10 @@ export const useCameraControls = (animatrix: Animatrix) => {
         { n: animatrix.namespace, t: animatrix.translationKey.CameraRoll },
         { n: animatrix.namespace, t: animatrix.translationKey.Zoom },
     ]);
-    return { animationControls, setAnimationControls, followCurrentPointLabel, autoRotateLabel, pitchLabel, cameraAngleLabel, cameraRollLabel, zoomLabel };
+    return {
+        animationControls: preview ? { ...animationControls, ...preview } : animationControls,
+        setAnimationControls, followCurrentPointLabel, autoRotateLabel, pitchLabel, cameraAngleLabel, cameraRollLabel, zoomLabel,
+    };
 };
 
 export const usePlaybackPacing = (animatrix: Animatrix, chronoLens: ChronoLens) => {

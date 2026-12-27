@@ -153,13 +153,14 @@ describePlayerGroup("controls", () => {
             cy.viewport(width, 800);
             const compact = width < 480;
             for (const { label, size, offset } of [
-                { label: 'Open layer aesthetic options', size: compact ? 'md' : 'lg', offset: compact ? -5.6 : -7 },
+                { label: 'Open layer aesthetic options', size: compact ? 'md' : 'lg', offset: compact ? -6 : -7 },
                 { label: 'Zoom in', size: 'md', offset: 6 },
             ]) {
                 cy.get(`button[aria-label="${label}"]`).should(($tool) => {
                     expect($tool.attr('data-size')).to.equal(size);
                     const cluster = $tool[0].closest('[class*="machine-module---icons---"]')!;
                     const window = $tool[0].ownerDocument.defaultView!;
+                    expect(window.getComputedStyle(cluster).rowGap).to.equal(size === 'md' ? '4px' : '6px');
                     const offsets = Array.from(cluster.querySelectorAll('button'), (button) => {
                         const transform = window.getComputedStyle(button).transform;
                         return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
@@ -603,6 +604,18 @@ describePlayerGroup("layout", () => {
 });
 
 describePlayerGroup("image-markers", () => {
+    it("centers each pan target over its marker stem", () => {
+        for (const label of ["Pan to image", "Pan to whole route at end"]) {
+            cy.get(`button[aria-label="${label}"]`).first().should(($button) => {
+                const button = $button[0];
+                const stem = button.parentElement!.querySelector('span[role="button"], span[role="presentation"]')!.getBoundingClientRect();
+                const icon = button.querySelector("svg")!.getBoundingClientRect();
+                expect(icon.left + icon.width / 2, label).to.be.closeTo(stem.left + stem.width / 2, 0.5);
+                expect(icon.bottom).to.be.at.most(stem.top + 0.5);
+            });
+        }
+    });
+
     it("releases focus on pointer deselection but keeps it on keyboard deselection", () => {
         cy.get('span[role="button"][aria-label*="Image"]', { timeout: 20000 }).first().then(($marker) => {
             cy.stub($marker[0], "setPointerCapture");

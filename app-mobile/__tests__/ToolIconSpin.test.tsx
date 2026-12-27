@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { render } from '@testing-library/react-native';
 import { BehaviorSubject } from 'rxjs';
-import type { ToolIconAnchorRef } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/model';
+import type { ToolIconAnchorRef, ToolIconBadge } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/model';
 import type { MobileMap } from '@mobile-apparatus';
 import type { SizeVariant } from '@ui';
 import { ToolIconLeft } from '../src/machine/map-tools-grid/tool-icons/ToolIconLeft';
@@ -37,6 +37,7 @@ jest.mock('@mobile-apparatus', () => ({
 }));
 
 const subjects = {
+    badge$: new BehaviorSubject<ToolIconBadge | undefined>(undefined),
     anchorRef$: new BehaviorSubject<ToolIconAnchorRef>({ current: null }),
     disabled$: new BehaviorSubject(false),
     active$: new BehaviorSubject(false),

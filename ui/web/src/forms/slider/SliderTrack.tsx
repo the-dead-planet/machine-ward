@@ -1,4 +1,4 @@
-import { ComponentProps, CSSProperties, FC } from "react";
+import { ComponentProps, CSSProperties, FC, ReactNode } from "react";
 import classNames from "classnames";
 import {
     DEFAULT_COLOR,
@@ -10,11 +10,16 @@ import {
 import styles from "./slider.module.css";
 import { SliderRangeTrack } from "./SliderRangeTrack";
 
+export interface SliderThumbProps {
+    thumbLabel?: string;
+    thumbBadge?: ReactNode;
+}
+
 type Props = Pick<
     SliderProps,
     "value" | "onChange" | "min" | "max" | "step" | "ariaLabel" | "ranges" | "color" | "orientation"
 > &
-    Omit<ComponentProps<"input">, "onChange" | "size">;
+    Omit<ComponentProps<"input">, "onChange" | "size"> & SliderThumbProps;
 
 export const SliderTrack: FC<Props> = ({
     value,
@@ -26,6 +31,8 @@ export const SliderTrack: FC<Props> = ({
     ranges,
     color = DEFAULT_COLOR,
     orientation,
+    thumbLabel,
+    thumbBadge,
     className,
     ...props
 }) => (
@@ -41,7 +48,10 @@ export const SliderTrack: FC<Props> = ({
     >
         <div className={styles.track} aria-hidden="true">
             <div className={styles.progress} />
-            <div className={styles.thumb} />
+            <div className={styles.thumb}>
+                {thumbLabel && <span className={styles["thumb-label"]}>{thumbLabel}</span>}
+                {thumbBadge}
+            </div>
         </div>
         <div className={styles["range-tracks"]}>
             <SliderRangeTrack ranges={ranges} color={color} min={min} max={max} />

@@ -12,7 +12,7 @@ export const gaugeControlOptions: readonly [keyof GaugeControlsType, Cartomancer
 ];
 
 const attributionToolIconId = 'cartomancer-attribution';
-const compassToolIconId = 'cartomancer-compass';
+export const compassToolIconId = 'cartomancer-compass';
 const zoomInIconId = 'cartomancer-zoom-in';
 export const currentZoomIconId = 'cartomancer-current-zoom';
 const zoomOutIconId = 'cartomancer-zoom-out';
@@ -91,6 +91,7 @@ export const addZoomToolIcons = <TMap>(
     clickedZoom: RefObject<number | null>,
     getViewState: () => Promise<ZoomOptions>,
     easeTo: ((options: ZoomOptions) => void) | undefined,
+    maxZoom: number,
 ): (() => void) => {
     const abortController = new AbortController();
 
@@ -103,7 +104,7 @@ export const addZoomToolIcons = <TMap>(
         onClick: () => {
             getViewState()
                 .then((viewState) => {
-                    clickedZoom.current = Math.min((clickedZoom.current ?? 23) - 1, Math.ceil(viewState.zoom - 1));
+                    clickedZoom.current = Math.min((clickedZoom.current ?? maxZoom) - 1, Math.ceil(viewState.zoom - 1));
                     easeTo?.({ zoom: clickedZoom.current, center: viewState.center });
                 })
                 .catch(console.error)
@@ -114,7 +115,7 @@ export const addZoomToolIcons = <TMap>(
     });
 
     toolsStation.addToolIcon(currentZoomIconId, {
-        value: '20.0',
+        value: cartomancer.zoom$.value.toFixed(1),
         onClick: () => {
             getViewState()
                 .then((viewState) => {
@@ -136,7 +137,7 @@ export const addZoomToolIcons = <TMap>(
         onClick: () => {
             getViewState()
                 .then((viewState) => {
-                    clickedZoom.current = Math.max((clickedZoom.current ?? 0) + 1, Math.floor(viewState.zoom + 1));
+                    clickedZoom.current = Math.min(maxZoom, Math.max((clickedZoom.current ?? 0) + 1, Math.floor(viewState.zoom + 1)));
                     easeTo?.({ zoom: clickedZoom.current, center: viewState.center });
                 });
         },

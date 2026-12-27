@@ -9,11 +9,11 @@ import {
 } from "@ui";
 import { Label, Span } from "../../design-system/typography";
 import { SliderControlRow } from "./SliderControlRow";
-import { SliderTrack } from "./SliderTrack";
+import { SliderThumbProps, SliderTrack } from "./SliderTrack";
 import styles from "./slider.module.css";
 
 export const Slider: FC<
-    SliderProps & Omit<ComponentProps<"input">, "onChange" | "size">
+    SliderProps & SliderThumbProps & Omit<ComponentProps<"input">, "onChange" | "size">
 > = ({
     color = DEFAULT_COLOR,
     glyphsShade,

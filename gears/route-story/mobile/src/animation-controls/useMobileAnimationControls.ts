@@ -25,14 +25,14 @@ export const useMobileAnimationControls = (
         }
     };
     const changePitch = (value: number) => {
-        const cameraTilt = clamp(value, Animatrix.cameraTiltRange);
+        const cameraPitch = clamp(value, Animatrix.cameraPitchRange);
         controls.setAnimationControls((previous) => ({
             ...previous,
-            cameraTilt,
+            cameraPitch,
         }));
         if (!isPlaying) {
             map.camera$.value
-                ?.setStop({ pitch: cameraTilt, duration: 0 })
+                ?.setStop({ pitch: cameraPitch, duration: 0 })
                 .catch((error: unknown) => {
                     glitchmitter.transmit("Cannot preview camera pitch", error);
                 });

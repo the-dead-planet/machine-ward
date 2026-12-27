@@ -32,6 +32,21 @@ const cases: { corners: CornerVariant; mode: ThemeMode }[] = modes.flatMap(
 );
 
 describe("Gizmo interaction ownership", () => {
+    test("a decorative badge leaves the underlying control touchable", async () => {
+        const theme = new Theme(themeSpecifications[ThemeName.Default].light, media);
+        const screen = await render(
+            <ThemeContext.Provider value={theme}>
+                <Button badge={0} size="xs" caption="Camera" />
+            </ThemeContext.Provider>,
+        );
+        const badge = screen.container.queryAll((element) => element.props.pointerEvents === "none" && element.props.accessible === false);
+        expect(badge).toHaveLength(1);
+        expect(badge[0]).toHaveStyle({ position: "absolute", bottom: 0, right: 0, minWidth: 8, height: 8, borderRadius: 4 });
+        expect(screen.getByText("0")).toBeTruthy();
+        await screen.unmount();
+        theme.destroy();
+    });
+
     test.each(["horizontal", "vertical"] as const)(
         "%s resize handle reserves the configured touch target around each grip",
         async (direction) => {
