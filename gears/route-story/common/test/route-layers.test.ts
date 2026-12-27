@@ -136,6 +136,7 @@ describe("Current point layer", () => {
                 'icon-allow-overlap': true,
                 'icon-ignore-placement': true,
                 'icon-rotation-alignment': 'viewport',
+                'icon-pitch-alignment': 'viewport',
                 'icon-rotate': 25,
             },
             paint: {

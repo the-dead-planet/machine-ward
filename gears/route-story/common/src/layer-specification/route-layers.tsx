@@ -169,6 +169,7 @@ export interface RouteSymbolLayerSpec {
         'icon-allow-overlap': true;
         'icon-ignore-placement': true;
         'icon-rotation-alignment': 'map' | 'viewport';
+        'icon-pitch-alignment': 'viewport';
         'icon-rotate': number | ['+', number, ['get', 'heading']];
     };
     paint: {
@@ -326,6 +327,7 @@ export const getCurrentPointLayers = (state: RouteStoryState): RouteSymbolLayerS
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
         'icon-rotation-alignment': state.currentPoint.rotationAlignment,
+        'icon-pitch-alignment': 'viewport',
         'icon-rotate': state.currentPoint.autoRotate
             ? ['+', state.currentPoint.rotation, ['get', 'heading']]
             : state.currentPoint.rotation,
