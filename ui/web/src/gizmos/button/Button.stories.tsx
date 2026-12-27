@@ -18,6 +18,11 @@ const meta = {
     argTypes: {
         ...buttonStoryControls,
         crossed: { control: 'boolean' },
+        badge: {
+            control: 'select',
+            options: ['None', 'Link', 'Zero', 'Count', 'Letter'],
+            mapping: { None: undefined, Link: { icon: Icons.NounProject.Link }, Zero: 0, Count: 12, Letter: 'A' },
+        },
         icon: {
             control: 'select',
             options: ['None', 'Beaker', 'Light bulb'],

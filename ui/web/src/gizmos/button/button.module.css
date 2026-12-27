@@ -12,6 +12,12 @@
     cursor: pointer;
 }
 
+.button > .badge {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+}
+
 .crossed::before {
     content: "";
     position: absolute;

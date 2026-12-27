@@ -1,4 +1,26 @@
 describe("Button icon and caption alignment", () => {
+    it("anchors a size-matched badge to the hexagon rather than its caption", () => {
+        const storyId = "gizmos-button--hexagon-caption";
+        cy.visit(`/iframe.html?id=${storyId}&viewMode=story&args=badge:Link;size:xs`);
+        for (const [size, diameter] of [["xs", 8], ["lg", 16]] as const) {
+            if (size === "lg") {
+                cy.window().its("__STORYBOOK_PREVIEW__.channel").invoke("emit", "updateStoryArgs", {
+                    storyId,
+                    updatedArgs: { size },
+                });
+            }
+            cy.get('.story button > span:first-child > span[aria-hidden="true"][data-appearance-variant="fill"]').should(($badge) => {
+                const badge = $badge[0].getBoundingClientRect();
+                const shape = $badge[0].parentElement!.getBoundingClientRect();
+                expect(badge.width).to.equal(diameter);
+                expect(badge.height).to.equal(diameter);
+                expect(badge.right).to.be.closeTo(shape.right, 0.5);
+                expect(badge.bottom).to.be.closeTo(shape.bottom, 0.5);
+                expect(getComputedStyle($badge[0]).pointerEvents).to.equal("none");
+            });
+        }
+    });
+
     it("fits a square text button to its label without padding", () => {
         const storyId = 'gizmos-button--playground';
         cy.visit(`/iframe.html?id=${storyId}&viewMode=story&args=icon:None`);

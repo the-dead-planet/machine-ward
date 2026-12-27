@@ -116,7 +116,7 @@
     backdrop-filter: var(--appearance-backdrop-filter);
 }
 
-.thumb > span {
+.thumb-label {
     position: absolute;
     top: 50%;
     left: 50%;

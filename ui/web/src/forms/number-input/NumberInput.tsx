@@ -143,6 +143,7 @@ export const NumberInput: FC<
                 ) : null}
                 <div className={styles["input-with-unit"]}>
                     <input
+                        aria-valuetext={unit && inputValue !== "" ? `${inputValue}${unit}` : undefined}
                         {...props}
                         id={inputId}
                         type="number"

@@ -8,6 +8,8 @@ import {
 } from "react-native";
 import {
     ButtonProps,
+    ButtonBadge,
+    getButtonBadgeProps,
     buttonCaptionLayout,
     captionSizeSpecifications,
     DEFAULT_COLOR,
@@ -22,11 +24,17 @@ import { SvgProps } from "react-native-svg";
 import { HexagonSurface } from "../../hud/hexagon/HexagonSurface";
 import { useHudInteraction } from "../../hud/useHudInteraction";
 import { Tooltip } from "../tooltip";
+import { Badge } from "../badge";
 import { MutableViewStyle } from "../../model";
 import { Caption, Text } from "../../design-system/typography";
 import { ButtonIconMotion } from "./ButtonIconMotion";
 
 const styles = StyleSheet.create({
+    badge: {
+        position: "absolute",
+        right: 0,
+        bottom: 0,
+    },
     container: {
         flexDirection: "row",
         alignItems: "center",
@@ -48,6 +56,7 @@ export interface MobileButtonProps {
     forwardRef?: Ref<ViewInstance>;
     tooltipAnchorRef?: RefObject<ViewInstance | null>;
     icon?: ComponentType<SvgProps>;
+    badge?: ButtonBadge<ComponentType<SvgProps>>;
     title?: string;
 }
 
@@ -68,6 +77,7 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
     highlighted = false,
     title,
     icon,
+    badge,
     iconRotateX = 0,
     iconRotateZ = 0,
     fitContent = false,
@@ -242,14 +252,16 @@ export const Button: FC<PressableProps & ButtonProps & MobileButtonProps> = ({
         </>
     );
 
-    const shapedContent =
-        corners === "hexagon" ? (
-            <HexagonSurface appearance={appearance} showGlow={showGlow}>
-                {content}
-            </HexagonSurface>
-        ) : (
-            content
-        );
+    const shapedContent = (
+        <>
+            {corners === "hexagon" ? (
+                <HexagonSurface appearance={appearance} showGlow={showGlow}>
+                    {content}
+                </HexagonSurface>
+            ) : content}
+            {badge !== undefined && <Badge {...getButtonBadgeProps(badge)} size={size} style={styles.badge} />}
+        </>
+    );
 
     const buttonElement = (
         <Pressable
