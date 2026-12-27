@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { Text } from "react-native";
 import { act, render } from "@testing-library/react-native";
 import { BehaviorSubject } from "rxjs";
 import { MapSection } from "../src/machine/MapSection";
@@ -17,6 +18,7 @@ const mockToolsStation = {
     activeBottomPanelToolId$: new BehaviorSubject(null),
     activeBottomSecondaryPanelToolId$: new BehaviorSubject(null),
     toolPanelsByPlacement$: new BehaviorSubject([]),
+    topTools$: new BehaviorSubject(new Map([["route-story-camera", () => <Text>Camera mast</Text>]])),
 };
 
 jest.mock("@mobile-apparatus", () => ({
@@ -71,10 +73,6 @@ jest.mock("../src/machine/map-tools-grid/ToolIcons", () => {
     return { ToolIcons: ({ placement }: { placement: string }) => <Text>{placement} tool icons</Text> };
 });
 
-jest.mock("../src/machine/map-tools-grid/TopToolsGridArea", () => ({
-    TopToolsGridArea: () => null,
-}));
-
 jest.mock("../src/machine/map-tools-grid/MapGuideHints", () => {
     const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
     return { MapGuideHints: () => <Text>Guide hints</Text> };
@@ -109,7 +107,7 @@ test("hides controls without unmounting playback, attribution or the map", async
     mockUnmount.mockClear();
     mockPopupUnmount.mockClear();
     const screen = await render(<MapSection />);
-    const interfaceLabels = ["Notices", "left tool icons", "right tool icons", "Guide hints", "Player panel"];
+    const interfaceLabels = ["Notices", "left tool icons", "right tool icons", "Camera mast", "Guide hints", "Player panel"];
     const map = screen.getByTestId("map");
 
     for (const label of interfaceLabels) {

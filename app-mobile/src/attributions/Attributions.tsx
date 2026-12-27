@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { Cartomancer, useEffectiveRightPanelWidth, useTranslation } from "@apparatus";
+import { Cartomancer, useEffectiveLeftPanelWidth, useTranslation } from "@apparatus";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { HexagonalPanel, Icon, LinkText, Tooltip } from "@mobile-ui";
 import { useSubjectState } from "@tinker-chest";
@@ -9,20 +9,21 @@ import { useMobileMachineWard } from "@mobile-apparatus";
 const styles = StyleSheet.create({
     anchor: {
         position: 'absolute',
-        top: 0,
+        bottom: 24,
+        marginLeft: 4,
         zIndex: 3,
+        transform: [{ rotate: '-90deg' }],
+        transformOrigin: [0, 0, 0],
+    },
+    short: {
+        bottom: 8,
     },
     container: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        transform: [{ rotate: '90deg' }],
-        transformOrigin: [0, 0, 0],
         height: 16,
         justifyContent: 'center',
     },
     content: {
-        flexDirection: 'row',
+        flexDirection: 'row-reverse',
         alignItems: 'center',
         gap: 6,
     },
@@ -36,7 +37,7 @@ export const Attributions: FC = () => {
     const theme = useTheme();
     const { height } = useWindowDimensions();
     const [media] = useSubjectState(theme.media$);
-    const rightPanelWidth = useEffectiveRightPanelWidth();
+    const leftPanelWidth = useEffectiveLeftPanelWidth();
     const { attributionVault, cartomancer, namespace, translationKey } = useMobileMachineWard();
     const tooltip = useTranslation({ n: namespace, t: translationKey.Attributions });
     const [selectedStyle] = useSubjectState(cartomancer.selectedStyle$);
@@ -50,10 +51,10 @@ export const Attributions: FC = () => {
     }
 
     return (
-        <View pointerEvents="box-none" style={[styles.anchor, { right: rightPanelWidth }]}>
+        <View pointerEvents="box-none" style={[styles.anchor, { left: leftPanelWidth }, height < 600 && styles.short]}>
             <HexagonalPanel size="xs" color="neutral" variant="fill-translucent" style={styles.container}>
                 <View style={styles.content}>
-                    <Tooltip content={tooltip} placement="left">
+                    <Tooltip content={tooltip} placement="right">
                         <View>
                             <Icon
                                 icon={Icons.NounProject.Attribution}

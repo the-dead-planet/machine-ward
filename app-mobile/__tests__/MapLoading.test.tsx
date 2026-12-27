@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Text as NativeText } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ToolsStation } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station';
 import type { MobileMap } from '@mobile-apparatus';
 import type { CameraRef, MapRef } from '@maplibre/maplibre-react-native';
@@ -73,6 +73,8 @@ const map: MobileMap = {
     mapSize$: new BehaviorSubject({ width: 400, height: 800 }),
     dragPan$: new BehaviorSubject(true),
     cameraMoving$: new BehaviorSubject(false),
+    cameraNavigation$: new Subject(),
+    navigationBlocked$: new BehaviorSubject(false),
     onPressHandlers$: new BehaviorSubject(new Map()),
     onLongPressHandlers$: new BehaviorSubject(new Map()),
     onPanResponderStartHandlers$: new BehaviorSubject(new Map()),

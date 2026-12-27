@@ -15,7 +15,12 @@ export const useMapTools = (map: MobileMap, isReady: boolean) => {
         }
         return cartomancer.mountNavigationTools(
             () => (map.map$.value ?? mapRef).getViewState(),
-            (options) => map.camera$.value?.easeTo(options),
+            (options) => {
+                if ("bearing" in options) {
+                    map.cameraNavigation$.next({ bearing: options.bearing, pitch: options.pitch });
+                }
+                map.camera$.value?.easeTo(options);
+            },
         );
     }, [map, cartomancer, isReady]);
 
