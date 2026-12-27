@@ -1,7 +1,7 @@
 import { ComponentType, RefObject } from "react";
 import { BehaviorSubject } from "rxjs";
 import { TranslationId } from "../translatron";
-import type { IconMotion } from "@ui";
+import type { ButtonBadge, IconMotion, Icons } from "@ui";
 
 export type ToolPanelPlacement = 'right' | 'left' | 'bottom';
 export type ToolIconPlacement = 'right' | 'left';
@@ -31,7 +31,13 @@ export interface ObservedToolPanel<TMap> {
     contentComponent: ComponentType<ToolPanelProps<TMap>>;
 }
 
+export interface ToolIconBadge {
+    content: ButtonBadge<(typeof Icons.NounProject)[keyof typeof Icons.NounProject]>;
+    tooltip?: TranslationId;
+}
+
 export interface ToolIcon<TMap> {
+    badge$: BehaviorSubject<ToolIconBadge | undefined>;
     anchorRef$: BehaviorSubject<ToolIconAnchorRef>;
     icon$: BehaviorSubject<string | undefined>;
     value$: BehaviorSubject<string | null>;
@@ -48,6 +54,7 @@ export interface ToolIcon<TMap> {
 }
 
 export interface ObservedToolIcon<TMap> {
+    badge$: BehaviorSubject<ToolIconBadge | undefined>;
     id: string;
     anchorRef$: BehaviorSubject<ToolIconAnchorRef>;
     icon?: string;

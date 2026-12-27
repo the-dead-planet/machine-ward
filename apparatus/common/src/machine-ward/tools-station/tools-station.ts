@@ -6,6 +6,7 @@ import {
     ToolPanelProps,
     ObservedToolPanel,
     ToolIcon,
+    ToolIconBadge,
     ObservedToolIcon,
     ToolIconPlacement,
     ToolIconVisibility,
@@ -300,8 +301,9 @@ export class ToolsStation<TMap> {
      */
     public addToolIcon = (
         id: string,
-        { tooltip, value = null, icon, placement, disabled = false, onClick, active = false, visibility = 'shown', iconMotion, order = 0, rotate = 0, pitch = 0 }: {
+        { tooltip, value = null, icon, badge, placement, disabled = false, onClick, active = false, visibility = 'shown', iconMotion, order = 0, rotate = 0, pitch = 0 }: {
             icon?: string,
+            badge?: ToolIconBadge;
             value?: string | null,
             tooltip: ToolIconTooltip;
             placement: ToolIconPlacement;
@@ -319,6 +321,7 @@ export class ToolsStation<TMap> {
         const toolIcon: ToolIcon<TMap> = {
             tooltip,
             icon$: new BehaviorSubject(icon),
+            badge$: new BehaviorSubject(badge),
             anchorRef$: new BehaviorSubject<ToolIconAnchorRef>({ current: null }),
             value$: new BehaviorSubject(value),
             placement$: new BehaviorSubject(placement),

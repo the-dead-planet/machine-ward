@@ -138,6 +138,8 @@ export class Cartomancer<TMap> {
         this.mapLayoutStorageSubscription?.unsubscribe();
     };
 
+    public navigationBlocker?: () => void;
+
     public mountNavigationTools = (
         getViewState: () => Promise<CompassOptions & ZoomOptions>,
         easeTo: (options: CompassOptions | ZoomOptions) => void,
@@ -150,17 +152,25 @@ export class Cartomancer<TMap> {
         this.removeNavigationTools?.();
         const clickedZoom = { current: initialZoom };
         this.clickedZoom = clickedZoom;
+        const navigate = (options: CompassOptions | ZoomOptions) => {
+            if (this.navigationBlocker) {
+                clickedZoom.current = null;
+                this.navigationBlocker();
+                return;
+            }
+            easeTo(options);
+        };
         let removeCompass: (() => void) | undefined;
         let removeZoom: (() => void) | undefined;
         const compass = this.gaugeControls$.pipe(rxjsMap(({ showCompass }) => showCompass), distinctUntilChanged())
             .subscribe(() => {
                 removeCompass?.();
-                removeCompass = addCompassToolIcon(this.gaugeControls$.value, toolsStation, this, getViewState, easeTo);
+                removeCompass = addCompassToolIcon(this.gaugeControls$.value, toolsStation, this, getViewState, navigate);
             });
         const zoom = this.gaugeControls$.pipe(rxjsMap(({ showZoomButtons }) => showZoomButtons), distinctUntilChanged())
             .subscribe(() => {
                 removeZoom?.();
-                removeZoom = addZoomToolIcons(this.gaugeControls$.value, toolsStation, this, clickedZoom, getViewState, easeTo);
+                removeZoom = addZoomToolIcons(this.gaugeControls$.value, toolsStation, this, clickedZoom, getViewState, navigate);
             });
         const remove = () => {
             if (this.removeNavigationTools !== remove) {
@@ -183,13 +193,17 @@ export class Cartomancer<TMap> {
         }
     };
 
-    public updateZoom = (zoom: number) => {
+    public updateZoom = (zoom: number, preservePendingClicks = true) => {
         if (!this.removeNavigationTools) {
             return;
         }
         this.toolsStation?.toolIcons$.value.get(currentZoomIconId)?.value$.next(zoom.toFixed(1));
         clearTimeout(this.zoomEndTimeout);
-        this.zoomEndTimeout = setTimeout(() => { this.clickedZoom.current = zoom; }, 200);
+        if (preservePendingClicks) {
+            this.zoomEndTimeout = setTimeout(() => { this.clickedZoom.current = zoom; }, 200);
+        } else {
+            this.clickedZoom.current = zoom;
+        }
     };
 
     public mountMapLoadStatusTool = (tooltip: ToolIconTooltip, onClick: () => void) => {
