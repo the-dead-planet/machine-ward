@@ -1,4 +1,4 @@
-import { hasTestTools, visitWithTestTools } from '../support/test-tools';
+import { hasTestTools, visitWithTestTools } from '../../../cypress/support/test-tools';
 
 describe("Map attribution", () => {
     (hasTestTools ? it : it.skip)("keeps the rotated attribution at the bottom-left of the available map", () => {

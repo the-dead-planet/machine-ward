@@ -12,7 +12,7 @@ export const gaugeControlOptions: readonly [keyof GaugeControlsType, Cartomancer
 ];
 
 const attributionToolIconId = 'cartomancer-attribution';
-const compassToolIconId = 'cartomancer-compass';
+export const compassToolIconId = 'cartomancer-compass';
 const zoomInIconId = 'cartomancer-zoom-in';
 export const currentZoomIconId = 'cartomancer-current-zoom';
 const zoomOutIconId = 'cartomancer-zoom-out';
