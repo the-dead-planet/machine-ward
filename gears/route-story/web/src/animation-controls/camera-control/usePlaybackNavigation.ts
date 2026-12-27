@@ -39,7 +39,7 @@ export const usePlaybackNavigation = (map: Map, tracking: boolean, text: string)
         const canvas = map.getCanvas();
         const events = ["mousedown", "touchstart", "wheel", "dblclick"] as const;
         cartomancer.navigationBlocker = notify;
-        
+
         for (const event of events) {
             map.on(event, block);
         }

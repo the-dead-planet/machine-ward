@@ -2,10 +2,12 @@ import { Animatrix } from "./animatrix";
 import type { DesignSystemColor } from "@ui";
 
 export const CAMERA_CONTROL_SIZE = "xs";
-export const CAMERA_ROLL_ENABLED = false;
 
 export const cameraAxes = ["cameraBearing", "cameraPitch", "cameraRoll"] as const;
 export type CameraAxis = typeof cameraAxes[number];
+export const enabledCameraAxes: readonly CameraAxis[] = ["cameraBearing", "cameraPitch"];
+
+export const effectiveRoll = (roll: number) => enabledCameraAxes.includes("cameraRoll") ? roll : 0;
 
 export const cameraAxisRanges = {
     cameraBearing: Animatrix.cameraBearingRange,
@@ -22,4 +24,3 @@ export const cameraAxisColors: {
     cameraPitch: "secondary",
     cameraRoll: "tertiary",
 };
-

@@ -43,6 +43,10 @@
     gap: 6px var(--size-control-gap);
 }
 
+.mast[data-compact] .controls {
+    --follow-width: calc(2 * var(--size-control-xs-height));
+}
+
 .tracking {
     display: grid;
     grid-area: 1 / 1;
@@ -89,6 +93,13 @@
     background: radial-gradient(circle at 50% 60%, rgb(from var(--mast-text-halo) r g b / 0.35), transparent 65%);
 }
 
+.mast[data-appearance-mode="light"] .pose {
+    background: radial-gradient(ellipse at 50% 60%,
+        rgb(from var(--mast-text-halo) r g b / 0.8) 12%,
+        rgb(from var(--mast-text-halo) r g b / 0.6) 40%,
+        transparent 62%);
+}
+
 .pose > .pose-link {
     display: flex;
     pointer-events: auto;
@@ -103,6 +114,9 @@
 }
 
 .drawing {
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     display: block;
     inline-size: 100%;
     block-size: auto;
@@ -261,15 +275,16 @@
 }
 
 .camera-glyph {
+    --camera-outline: var(--appearance-color-50);
     fill: var(--appearance-default-glyphs);
-    stroke: var(--appearance-color-50);
+    stroke: var(--camera-outline);
     stroke-width: 1.1;
     stroke-linejoin: round;
     pointer-events: none;
 }
 
 .pose[data-appearance-mode="dark"] .camera-glyph {
-    stroke: var(--appearance-color-900);
+    --camera-outline: var(--appearance-color-900);
 }
 
 .camera-glyph polygon {
@@ -277,8 +292,7 @@
 }
 
 .bearing-marker {
-    fill: var(--appearance-color-50);
-    stroke: var(--appearance-color-50);
+    fill: var(--camera-outline);
     stroke-width: 0.75;
 }
 
@@ -310,6 +324,14 @@
     text-align: right;
     font-size: var(--typography-caption-font-size);
     pointer-events: none;
+}
+
+.mast[data-compact] .axis-field label {
+    font-size: 9px;
+}
+
+.mast[data-compact] .axis-field :is(input, div, span) {
+    --size-control-font-size: 10px;
 }
 
 .axis-field input {

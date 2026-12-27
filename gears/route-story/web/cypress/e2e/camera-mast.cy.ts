@@ -33,6 +33,14 @@ describe("Route Story camera mast", () => {
                 window.localStorage.clear();
                 window.localStorage.setItem("cartomancer:map-style", JSON.stringify({ id: "background" }));
                 window.localStorage.setItem("application-settings", JSON.stringify({ themeMode: "light" }));
+                const matchMedia = window.matchMedia.bind(window);
+                cy.stub(window, "matchMedia").callsFake((query: string) => {
+                    const media = matchMedia(query);
+                    if (query === "(hover: hover)") {
+                        Object.defineProperty(media, "matches", { value: true });
+                    }
+                    return media;
+                });
             },
         });
         cy.get(mast, { timeout: 20000 }).should("be.visible").and("have.attr", "data-appearance-mode", "light");
@@ -67,6 +75,8 @@ describe("Route Story camera mast", () => {
                 .to.deep.equal(["N", "30", "60", "E", "120", "150", "S", "210", "240", "W", "300", "330"]);
             expect(diagram.querySelector('g[data-axis="cameraRoll"]')).to.equal(null);
             const ring = diagram.querySelector('g[data-axis="cameraBearing"] path[data-current]')!;
+            const face = diagram.querySelector('polygon[opacity="1"]')!;
+            expect(getComputedStyle(face.parentElement!.lastElementChild!).fill).to.equal(getComputedStyle(face).stroke);
             expect(ring.getBoundingClientRect().width).to.be.within(40, 48);
             const element = $mast[0].ownerDocument.elementFromPoint(boundsOfDrawing.right - 2, boundsOfDrawing.top + 2);
             expect(element).not.to.equal(null);
@@ -121,10 +131,10 @@ describe("Route Story camera mast", () => {
         cy.get(compass).click();
         cy.get(zoom).focus();
         cy.press(Cypress.Keyboard.Keys.END);
-        cy.get(currentZoom).should("have.text", "20.0");
+        cy.get(currentZoom).should("have.text", "18.0");
         cy.get('button[aria-label="Zoom out"]').click();
-        cy.get(currentZoom).should("have.text", "19.0");
-        cy.get(zoom).should("have.value", "20");
+        cy.get(currentZoom).should("have.text", "17.0");
+        cy.get(zoom).should("have.value", "18");
         cy.get(numberInput("Bearing")).should("have.value", "50");
         cy.get(numberInput("Pitch")).should("have.value", "30");
         cy.get(follow).click();
@@ -132,7 +142,10 @@ describe("Route Story camera mast", () => {
         cy.get(drawing).parent().find(badge).should("be.visible").parent().trigger("mouseover").should("have.css", "cursor", "default");
         cy.contains('[role="tooltip"]', "The compass is linked to camera bearing and pitch.").should("be.visible");
         cy.get(compass).find(badge).should("be.visible");
+        cy.get(compass).click();
+        cy.get(numberInput("Pitch")).should("have.value", "0");
         cy.get(numberInput("Pitch")).click().type("25{enter}");
+        cy.get(numberInput("Bearing")).click().type("50{enter}");
         cy.get(compass).click();
         cy.get(numberInput("Bearing")).should("have.value", "0");
         cy.get(numberInput("Pitch")).should("have.value", "0");
@@ -145,8 +158,9 @@ describe("Route Story camera mast", () => {
         const notice = '[role="status"]:contains("Camera tracking is active")';
         cy.get('button[aria-label="Play"]').click();
         cy.get('button[aria-label="Pause"]').should("be.visible");
-        cy.get('[data-testid="map-canvas"] canvas').trigger("wheel", { eventConstructor: "WheelEvent", deltaY: 100, force: true });
+        cy.get('button[aria-label="Pan to whole route at end"]').click({ force: true });
         cy.get(notice).should("be.visible");
+        cy.get('[data-testid="map-canvas"] canvas').trigger("wheel", { eventConstructor: "WheelEvent", deltaY: 100, force: true });
         cy.get('button[aria-label="Zoom out"]').click().click();
         cy.get(notice).should("have.length", 1);
         cy.get('button[aria-label="Pause"]').click();
@@ -168,10 +182,16 @@ describe("Route Story camera mast", () => {
     });
 
     it("fits zoom including its step buttons to the full mast at both sizes", () => {
-        for (const width of [599, 600]) {
+        for (const width of [479, 480]) {
             cy.viewport(width, 740);
             cy.get(mast).should(($mast) => {
                 const diagram = $mast[0].querySelector("svg[data-camera-gimbal]")!;
+                expect(diagram.getBoundingClientRect().width).to.equal(width === 479 ? 80 : 120);
+                expect($mast[0].querySelector('button[aria-label="Camera tracking"]')!.getAttribute("data-size")).to.equal(width === 479 ? "xs" : "sm");
+                if (width === 479) {
+                    expect(getComputedStyle($mast[0].querySelector("label")!).fontSize).to.equal("9px");
+                    expect(getComputedStyle($mast[0].querySelector('input[type="number"]')!).fontSize).to.equal("10px");
+                }
                 const bounds = $mast[0].getBoundingClientRect();
                 const plus = $mast[0].querySelector('button[aria-label="Camera zoom (+)"]')!.getBoundingClientRect();
                 const minus = $mast[0].querySelector('button[aria-label="Camera zoom (−)"]')!.getBoundingClientRect();
@@ -211,7 +231,7 @@ describe("Route Story camera mast", () => {
         cy.press(Cypress.Keyboard.Keys.UP);
         cy.press(Cypress.Keyboard.Keys.ENTER);
         cy.get(numberInput("Pitch")).should("have.value", "1").click().type("52{enter}").should("have.value", "52");
-        cy.get(numberInput("Pitch")).clear().type("100{enter}").should("have.value", "80");
+        cy.get(numberInput("Pitch")).clear().type("100{enter}").should("have.value", "60");
         cy.get(mast).should(($mast) => {
             const fields = ["Bearing", "Pitch"].map((axis) => $mast[0].querySelector(`input[aria-label="${axis}"]`)!.getBoundingClientRect());
             expect(fields[0].bottom).to.be.at.most(fields[1].top);
@@ -255,11 +275,11 @@ describe("Route Story camera mast", () => {
         cy.contains(`${mast} label`, /^Camera zoom$/).should("not.exist");
         cy.get(zoom).focus();
         cy.press(Cypress.Keyboard.Keys.END);
-        cy.get(zoom).should("have.value", "20").and("have.css", "touch-action", "none");
+        cy.get(zoom).should("have.value", "18").and("have.css", "touch-action", "none");
         cy.get(numberInput("Camera zoom")).should("not.exist");
-        cy.contains(`${mast} span`, /^20\.0$/).should("have.css", "font-size", "6px");
+        cy.contains(`${mast} span`, /^18\.0$/).should("have.css", "font-size", "6px");
         cy.press(Cypress.Keyboard.Keys.DOWN);
-        cy.contains(`${mast} span`, /^19\.9$/).should("be.visible");
+        cy.contains(`${mast} span`, /^17\.5$/).should("be.visible");
         cy.get(numberInput("Pitch")).focus().should(assertFocusInsideMast);
     });
 
@@ -286,7 +306,7 @@ describe("Route Story camera mast", () => {
                 expect(bounds.left).to.be.closeTo(originalBounds.left, 0.5);
             });
             cy.press(Cypress.Keyboard.Keys.END);
-            cy.contains(`${mast} span`, /^20\.0$/).should("be.visible");
+            cy.contains(`${mast} span`, /^18\.0$/).should("be.visible");
             cy.get(mast).should(($currentMast) => {
                 const bounds = $currentMast[0].getBoundingClientRect();
                 expect(bounds.width).to.be.closeTo(originalBounds.width, 0.5);
@@ -330,14 +350,8 @@ describe("Route Story camera mast", () => {
 
     it("keeps the pitch arc passive and allows dragging the handles", () => {
         cy.get(`${drawing} g[data-axis="cameraPitch"] circle`).should("have.css", "cursor", "pointer");
-        cy.get<SVGPathElement>(`${drawing} g[data-axis="cameraPitch"] path`).should("have.length", 2).should(($path) => {
+        cy.get<SVGPathElement>(`${drawing} g[data-axis="cameraPitch"] path`).should("have.length", 1).should(($path) => {
             const path = $path[0];
-            const warning = $path[1];
-            expect(getComputedStyle(warning).stroke).not.to.equal(getComputedStyle(path).stroke);
-            expect(getComputedStyle(warning).pointerEvents).to.equal("none");
-            const end = path.getPointAtLength(path.getTotalLength());
-            const start = warning.getPointAtLength(0);
-            expect(Math.hypot(end.x - start.x, end.y - start.y)).to.be.lessThan(0.01);
             expect(path.getTotalLength()).to.be.greaterThan(0);
             expect(getComputedStyle(path).pointerEvents).to.equal("none");
             expect(getComputedStyle(path).strokeDasharray).not.to.equal("none");
@@ -358,6 +372,22 @@ describe("Route Story camera mast", () => {
         });
         cy.get(numberInput("Bearing")).should("not.have.value", "0");
         cy.get(numberInput("Pitch")).should("have.value", "0");
+    });
+
+    it("keeps a touch drag alive when capture transfers from a compact handle to the drawing", () => {
+        cy.viewport(390, 740);
+        cy.get(`${drawing} g[data-axis="cameraBearing"] circle`).then(($circle) => {
+            const bounds = $circle[0].getBoundingClientRect();
+            const touch = {
+                pointerId: 1, pointerType: "touch", button: 0, force: true,
+                clientX: bounds.left + bounds.width / 2, clientY: bounds.top + bounds.height / 2,
+            };
+            cy.wrap($circle).trigger("pointerdown", touch).trigger("lostpointercapture", touch);
+            cy.get(drawing).should("have.attr", "data-dragging", "true");
+            cy.get(drawing).trigger("pointermove", { ...touch, clientX: touch.clientX + 30 });
+            cy.get(numberInput("Bearing")).should("not.have.value", "0");
+            cy.get(drawing).trigger("pointerup", touch).should("not.have.attr", "data-dragging");
+        });
     });
 
     it("selects the nearest handle when compact targets overlap", () => {
@@ -409,7 +439,7 @@ describe("Route Story camera mast", () => {
             cy.wrap($circle).trigger("pointerdown", { ...start, button: 0 });
             // At 135° bearing the projected pitch circle runs from straight up toward the left.
             cy.get(drawing).trigger("pointermove", pointer(-60, 0)).trigger("pointermove", pointer(0, 60));
-            cy.get(numberInput("Pitch")).should("have.value", "80");
+            cy.get(numberInput("Pitch")).should("have.value", "60");
             cy.get(drawing).trigger("pointermove", pointer(60, 0)).trigger("pointermove", pointer(0, -50));
             cy.get(numberInput("Pitch")).should("have.value", "0");
             cy.get(drawing).trigger("pointermove", start).trigger("pointerup", start);

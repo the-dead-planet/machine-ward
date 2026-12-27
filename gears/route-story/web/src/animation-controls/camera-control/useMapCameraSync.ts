@@ -1,0 +1,26 @@
+import { useEffect } from "react";
+import type { Map, MapEventType } from "maplibre-gl";
+import type { Animatrix } from "@the-dead-planet/machine-ward-gears-route-story-common";
+
+export const useMapCameraSync = (map: Map, animatrix: Animatrix, tracking: boolean) => {
+    useEffect(() => {
+        if (tracking) {
+            return;
+        }
+        const preview = (event: MapEventType["move"]) => {
+            if (!event.originalEvent && !("cameraSource" in event && event.cameraSource === "navigation")) {
+                return;
+            }
+            animatrix.previewMapCamera(event.type === "rotate" ? { bearing: map.getBearing() } : { pitch: map.getPitch() });
+        };
+        map.on("rotate", preview);
+        map.on("pitch", preview);
+        map.on("moveend", animatrix.commitMapCamera);
+        return () => {
+            map.off("rotate", preview);
+            map.off("pitch", preview);
+            map.off("moveend", animatrix.commitMapCamera);
+            animatrix.cameraPreview$.next(null);
+        };
+    }, [map, animatrix, tracking]);
+};

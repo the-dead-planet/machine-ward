@@ -9,11 +9,17 @@ import {
 
 export const pointerPoint = (event: PointerEvent, drawing: SVGSVGElement, center: ProjectedPoint) => {
     const matrix = drawing.getScreenCTM();
+    
     if (!matrix) {
         return;
     }
+
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    return { x: point.x - center.x, y: point.y - center.y };
+
+    return {
+        x: point.x - center.x,
+        y: point.y - center.y,
+    };
 };
 
 export const useCameraAxisDrag = (
@@ -21,6 +27,8 @@ export const useCameraAxisDrag = (
     firstValues: Record<CameraAxis, number>,
     onSelect: (axis: CameraAxis) => void,
     onChange: (axis: CameraAxis, value: number) => void,
+    onDragStart: () => void,
+    onDragEnd: () => void,
 ) => {
     const drag = useRef<{
         pointer: number;
@@ -41,6 +49,7 @@ export const useCameraAxisDrag = (
         event.preventDefault();
         onSelect(axis);
         drawing.current.setPointerCapture(event.pointerId);
+        onDragStart();
         const angle = fromRing ? getBearingAtPoint(guide, point) : undefined;
         drag.current = {
             pointer: event.pointerId,
@@ -67,8 +76,13 @@ export const useCameraAxisDrag = (
     };
 
     const end = (event: PointerEvent) => {
+        // Touch capture transfers from the hit target to the SVG; the child's loss bubbles.
+        if (event.type === "lostpointercapture" && event.target !== event.currentTarget) {
+            return;
+        }
         if (drag.current?.pointer === event.pointerId) {
             drag.current = null;
+            onDragEnd();
             setDragging(false);
         }
     };

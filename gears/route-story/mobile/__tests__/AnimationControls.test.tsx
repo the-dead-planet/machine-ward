@@ -8,7 +8,7 @@ import { useMobileAnimationControls } from "../src/animation-controls/useMobileA
 import { MobileMarkerImageData } from "../src/images/image-parser";
 
 jest.mock("@apparatus", () => ({
-    Cartomancer: { maxPitch: 80 },
+    Cartomancer: { maxPitch: 60, maxZoom: 18 },
     useMultipleTranslations: (keys: { t: string }[]) => keys.map(({ t }) => t),
     useTranslate:
         () =>
@@ -165,10 +165,10 @@ test("previews native camera changes only while paused", async () => {
         result.current.changeZoom(100);
         result.current.changePitch(100);
     });
-    expect(animatrix.controls$.value.cameraZoom).toBe(20);
-    expect(animatrix.controls$.value.cameraPitch).toBe(80);
-    expect(camera.zoomTo).toHaveBeenLastCalledWith(20, { duration: 0 });
-    expect(camera.setStop).toHaveBeenLastCalledWith({ pitch: 80, duration: 0 });
+    expect(animatrix.controls$.value.cameraZoom).toBe(18);
+    expect(animatrix.controls$.value.cameraPitch).toBe(60);
+    expect(camera.zoomTo).toHaveBeenLastCalledWith(18, { duration: 0 });
+    expect(camera.setStop).toHaveBeenLastCalledWith({ pitch: 60, duration: 0 });
 
     await act(() => mockIsPlaying.next(true));
     await act(() => {

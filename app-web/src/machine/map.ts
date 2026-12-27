@@ -11,5 +11,6 @@ export const createMap = () => {
         style: Cartomancer.styles['osm'].style,
         attributionControl: false,
         maxPitch: Cartomancer.maxPitch,
+        maxZoom: Cartomancer.maxZoom,
     });
 };

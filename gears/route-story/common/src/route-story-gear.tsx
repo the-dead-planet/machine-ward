@@ -133,6 +133,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
     public cameraComponent?: typeof this.layerStylingComponent;
 
     private readonly playerToolId = 'player';
+    protected readonly cameraTopToolId = 'route-story-camera';
     public abstract playerComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
     public abstract playerHeaderComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
 

@@ -12,7 +12,7 @@ export const CameraCompass: FC<{ guide: ProjectedCameraGuide; compact: boolean }
             const start = getCameraGuidePoint(guide, angle, 1.13);
             const end = getCameraGuidePoint(guide, angle, 1.19);
             const position = getCameraGuidePoint(guide, angle, compassLabelRadius(compact) / Math.hypot(guide.u.x, guide.v.x));
-            
+
             return (
                 <g key={label}>
                     {!cardinal && <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="currentColor" />}

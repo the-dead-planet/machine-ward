@@ -26,7 +26,8 @@ interface SelectedStyle {
  * Stores and manages the map.
  */
 export class Cartomancer<TMap> {
-    public static readonly maxPitch = 80;
+    public static readonly maxPitch = 60;
+    public static readonly maxZoom = 18;
     public namespace = 'cartomancer';
     public translations: TranslationTable<CartomancerTranslationKey> = Translations;
     public translationKey = CartomancerTranslationKey;
@@ -170,7 +171,7 @@ export class Cartomancer<TMap> {
         const zoom = this.gaugeControls$.pipe(rxjsMap(({ showZoomButtons }) => showZoomButtons), distinctUntilChanged())
             .subscribe(() => {
                 removeZoom?.();
-                removeZoom = addZoomToolIcons(this.gaugeControls$.value, toolsStation, this, clickedZoom, getViewState, navigate);
+                removeZoom = addZoomToolIcons(this.gaugeControls$.value, toolsStation, this, clickedZoom, getViewState, navigate, Cartomancer.maxZoom);
             });
         const remove = () => {
             if (this.removeNavigationTools !== remove) {

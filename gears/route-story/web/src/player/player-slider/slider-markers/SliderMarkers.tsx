@@ -5,6 +5,7 @@ import { MarkerImage } from "@apparatus";
 import { ParsingResultWithError, useSubjectState } from "@tinker-chest";
 import { RouteStoryTranslationKey, RouteTimes, Animatrix, RouteGeometryData, sliderMarkerSpecification } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { useTheme } from "@ui";
+import { useWebMachineWard } from "@web-apparatus";
 import { WebMarkerImageData } from "../../../images/image-parser";
 import { useMarkerContainerWidth } from "./useMarkerContainerWidth";
 import { SliderMarkerPanToWholeRoute } from "./SliderMarkerPanToWholeRoute";
@@ -29,7 +30,15 @@ interface Props {
 }
 
 export const SliderMarkers: FC<Props> = (props) => {
-    const { map, data$, fitBoundsHandler, animatrix } = props;
+    const { map, data$, animatrix } = props;
+    const { cartomancer } = useWebMachineWard();
+    const fitBoundsHandler: Props["fitBoundsHandler"] = (target, bounds) => {
+        if (cartomancer.navigationBlocker) {
+            cartomancer.navigationBlocker();
+            return;
+        }
+        props.fitBoundsHandler(target, bounds);
+    };
     const [animationControls] = useSubjectState(animatrix.controls$);
     const containerRef = useRef<HTMLDivElement>(null);
     const containerWidth = useMarkerContainerWidth(containerRef);
@@ -48,7 +57,7 @@ export const SliderMarkers: FC<Props> = (props) => {
     return (
         <div ref={containerRef} className={styles["slider-markers"]} style={markerStyles}>
             {animationControls.panToWholeRouteAtEnd ? <SliderMarkerPanToWholeRoute map={map} data$={data$} animatrix={animatrix} fitBoundsHandler={fitBoundsHandler} /> : null}
-            <SliderMarkerGroups {...props} width={containerWidth} drag={drag} />
+            <SliderMarkerGroups {...props} fitBoundsHandler={fitBoundsHandler} width={containerWidth} drag={drag} />
             <DraggedSliderMarker {...props} />
         </div>
     );

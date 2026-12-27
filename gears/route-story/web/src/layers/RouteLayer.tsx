@@ -2,7 +2,7 @@ import { FC, useEffect, useMemo } from "react";
 import * as maplibregl from "maplibre-gl";
 import { OverlayComponentProps } from "@apparatus";
 import { useWebMachineWard } from "@web-apparatus";
-import { CAMERA_ROLL_ENABLED, getRouteSourceData } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { effectiveRoll, getRouteSourceData } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { emptyCollection, useSubjectState } from "@tinker-chest";
 import { updateRouteLayer } from "../tinkers";
 import { useLoadedWebImages } from "../hooks";
@@ -57,7 +57,7 @@ export const RouteLayer: FC<OverlayComponentProps<maplibregl.Map> & WebRouteStor
                 updateRouteLayer(map, lines, currentPoint, state);
             },
             (position, bearing) => {
-                const { cameraPitch, cameraZoom, cameraRoll, easeDuration } = animatrix.controls$.value;
+                const { cameraPitch, cameraZoom, cameraRoll, easeDuration } = animatrix.liveControls;
                 map.easeTo({
                     easeId: 'follow-current-point',
                     animate: true,
@@ -67,7 +67,7 @@ export const RouteLayer: FC<OverlayComponentProps<maplibregl.Map> & WebRouteStor
                     zoom: cameraZoom,
                     pitch: cameraPitch,
                     bearing,
-                    roll: CAMERA_ROLL_ENABLED ? cameraRoll : 0,
+                    roll: effectiveRoll(cameraRoll),
                 }, { cameraSource: "playback" });
             },
         );

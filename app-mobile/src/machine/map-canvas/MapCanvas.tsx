@@ -134,7 +134,7 @@ export const MapCanvas: FC<Props> = ({
                             }
                         }}
                     >
-                        <Camera ref={setCameraRef} />
+                        <Camera ref={setCameraRef} maxZoom={Cartomancer.maxZoom} />
                         {isReady ? children : null}
                     </MaplibreMap>
                 </View>

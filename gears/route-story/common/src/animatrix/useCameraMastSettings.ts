@@ -2,7 +2,7 @@ import { useMultipleTranslations } from "@apparatus";
 import { clamp } from "@tinker-chest";
 import { Animatrix } from "./animatrix";
 import { useCameraControls, useCompassBadge } from "./useAnimationControls";
-import { CAMERA_ROLL_ENABLED, CameraAxis, cameraAxisRanges } from "./camera-axes";
+import { CameraAxis, cameraAxisRanges, effectiveRoll, enabledCameraAxes } from "./camera-axes";
 
 export const useCameraMastSettings = (
     animatrix: Animatrix,
@@ -23,6 +23,7 @@ export const useCameraMastSettings = (
         const followCurrentPointPosition = !current.followCurrentPointPosition;
         setAnimationControls({ ...current, followCurrentPointPosition });
         applyCamera({
+            pitch: current.cameraPitch,
             bearing: current.cameraBearing + (followCurrentPointPosition && current.followCurrentPointBearing ? currentHeading() : 0),
             ...(followCurrentPointPosition && { zoom: current.cameraZoom }),
         });
@@ -37,13 +38,11 @@ export const useCameraMastSettings = (
 
     const updateCamera = (setting: CameraAxis | "cameraZoom", value: number) => {
         const current = animatrix.controls$.value;
-        if (!Number.isFinite(value) || (setting === "cameraRoll" && !CAMERA_ROLL_ENABLED)) {
+        if (!Number.isFinite(value) || (setting !== "cameraZoom" && !enabledCameraAxes.includes(setting))) {
             return;
         }
         const nextValue = clamp(value, setting === "cameraZoom" ? Animatrix.zoomRange : cameraAxisRanges[setting]);
-        if (nextValue !== current[setting]) {
-            setAnimationControls({ ...current, [setting]: nextValue });
-        }
+        animatrix.updateMast(setting, nextValue);
         switch (setting) {
             case "cameraBearing": {
                 applyCamera({ bearing: nextValue + (current.followCurrentPointPosition && current.followCurrentPointBearing ? currentHeading() : 0) });
@@ -65,7 +64,8 @@ export const useCameraMastSettings = (
         animationControls: {
             ...animationControls,
             followCurrentPointBearing: animationControls.followCurrentPointPosition && animationControls.followCurrentPointBearing,
-            ...(!CAMERA_ROLL_ENABLED && { cameraRoll: 0, showRollDial: false }),
+            cameraRoll: effectiveRoll(animationControls.cameraRoll),
+            showRollDial: enabledCameraAxes.includes("cameraRoll") && animationControls.showRollDial,
         },
         setAnimationControls, updateCamera, toggleTracking, toggleHeadingTracking, autoRotateLabel, cameraZoomLabel,
         axisLabels: {

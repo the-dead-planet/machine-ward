@@ -204,7 +204,7 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
                 cameraBearing,
                 easeDuration,
                 followCurrentPointBearing,
-            } = this.gear.animatrix.controls$.value;
+            } = this.gear.animatrix.liveControls;
 
             const now = performance.now();
             const dt = now - last;

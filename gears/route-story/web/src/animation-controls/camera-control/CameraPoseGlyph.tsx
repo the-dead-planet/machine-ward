@@ -1,4 +1,4 @@
-import { FC } from "react";
+import type { FC } from "react";
 import {
     CameraAxis, cameraAxisColors, cameraScale, getCameraGlyph, guideCenter, ProjectedPoint,
 } from "@the-dead-planet/machine-ward-gears-route-story-common";

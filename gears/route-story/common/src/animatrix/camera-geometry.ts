@@ -24,7 +24,7 @@ export const getCameraGuides = (values: Record<CameraAxis, number> & { showRollD
         const path = axis === "cameraBearing" ? bearingDashes : getCameraGuidePath(guide, cameraAxisRanges[axis]);
         const point = getCameraGuidePoint(guide, values[axis]);
         const target = axis === "cameraRoll" ? center : { x: center.x + point.x, y: center.y + point.y };
-        
+
         return { axis, guide, center, path, point, target, transform: `translate(${center.x} ${center.y})` };
     });
     const nearest = (pointer: ProjectedPoint) => {

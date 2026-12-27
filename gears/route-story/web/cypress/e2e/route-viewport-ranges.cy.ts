@@ -16,6 +16,7 @@ describe("Route viewport ranges", () => {
         });
         cy.get('button[aria-label="Pan to image"]', { timeout: 20000 }).first().should("exist");
         cy.get('button[aria-label="Pan to image"]').first().click({ force: true });
+        cy.get('button[aria-label^="Zoom to "]').should("have.text", "18.0");
         cy.get('input[aria-label="Slider"]').siblings('[class*="range-tracks"]').children({ timeout: 20000 }).should("have.length.at.least", 1);
         cy.get('button[aria-label="Hide image layer"]').click();
         cy.get('input[aria-label="Slider"]').siblings('[class*="range-tracks"]').children().should("have.length.at.least", 1);

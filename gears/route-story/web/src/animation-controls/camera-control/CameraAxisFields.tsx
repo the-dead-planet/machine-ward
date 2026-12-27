@@ -1,7 +1,7 @@
 import { FC, Fragment, ReactNode } from "react";
 import { Icons } from "@ui";
 import { Button, NumberInput, Tooltip } from "@web-ui";
-import { Animatrix, CAMERA_CONTROL_SIZE, CAMERA_ROLL_ENABLED, CameraAxis, cameraAxes, cameraAxisColors, cameraAxisRanges } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, CAMERA_CONTROL_SIZE, CameraAxis, enabledCameraAxes, cameraAxisColors, cameraAxisRanges } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import styles from "./camera-mast.module.css";
 
 export interface CameraAxisFieldsProps {
@@ -17,10 +17,7 @@ export const CameraAxisFields: FC<CameraAxisFieldsProps & {
     onPreview: (axis?: CameraAxis) => void;
 }> = ({ labels, values, onChange, rollControl, restoreLabel, bearingHint, onPreview }) => (
     <div className={styles.fields}>
-        {cameraAxes.map((axis) => {
-            if (axis === "cameraRoll" && !CAMERA_ROLL_ENABLED) {
-                return null;
-            }
+        {enabledCameraAxes.map((axis) => {
             const bearing = axis === "cameraBearing";
             const offset = bearing && values.followCurrentPointBearing;
             const hint = bearing ? bearingHint : undefined;

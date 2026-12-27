@@ -29,7 +29,8 @@ export class Animatrix {
     };
 
     public static displayImageDurationRange: [number, number] = [1000, 10000];
-    public static zoomRange: [number, number] = [0, 20];
+    public static zoomRange: [number, number] = [0, Cartomancer.maxZoom];
+    public static readonly zoomStep = 0.5;
     public static cameraPitchRange: [number, number] = [0, Cartomancer.maxPitch];
     public static cameraBearingRange: [number, number] = [CLOCK_INPUT_RANGE[0], CLOCK_INPUT_RANGE[1]];
     public static cameraRollRange: [number, number] = [CLOCK_INPUT_RANGE[0], CLOCK_INPUT_RANGE[1]];
@@ -55,10 +56,41 @@ export class Animatrix {
     private controlsStorageId = 'animatrix:controls';
     private controlsStorageSubscription: Subscription | null = null;
     public controls$: BehaviorSubject<AnimationControlsType>;
-    public readonly cameraPreview$ = new BehaviorSubject<Partial<Pick<AnimationControlsType, 'cameraPitch' | 'cameraBearing'>> | null>(null);
+    public readonly cameraPreview$ = new BehaviorSubject<Partial<Pick<AnimationControlsType, 'cameraPitch' | 'cameraBearing' | 'cameraZoom' | 'cameraRoll'>> | null>(null);
+    private mastDragging = false;
+
+    public get liveControls() {
+        const preview = this.cameraPreview$.value;
+        return preview ? { ...this.controls$.value, ...preview } : this.controls$.value;
+    }
+
+    public beginMastDrag = () => {
+        this.mastDragging = true;
+    };
+
+    public updateMast = (setting: 'cameraBearing' | 'cameraPitch' | 'cameraZoom' | 'cameraRoll', value: number) => {
+        if (this.liveControls[setting] === value) {
+            return;
+        }
+        if (this.mastDragging) {
+            this.cameraPreview$.next({ ...this.cameraPreview$.value, [setting]: value });
+        } else {
+            this.controls$.next({ ...this.controls$.value, [setting]: value });
+        }
+    };
+
+    public endMastDrag = () => {
+        if (this.mastDragging) {
+            this.mastDragging = false;
+            if (this.cameraPreview$.value) {
+                this.controls$.next(this.liveControls);
+                this.cameraPreview$.next(null);
+            }
+        }
+    };
 
     public previewMapCamera = (change: { pitch?: number; bearing?: number }) => {
-        if (this.controls$.value.followCurrentPointPosition) {
+        if (this.mastDragging || this.controls$.value.followCurrentPointPosition) {
             return;
         }
         const preview = { ...this.cameraPreview$.value };
@@ -73,7 +105,7 @@ export class Animatrix {
 
     public commitMapCamera = () => {
         const preview = this.cameraPreview$.value;
-        if (preview) {
+        if (preview && !this.mastDragging) {
             this.cameraPreview$.next(null);
             if (!this.controls$.value.followCurrentPointPosition) {
                 this.controls$.next({ ...this.controls$.value, ...preview });
@@ -116,7 +148,11 @@ export class Animatrix {
             cameraPitch: restoreNumber(cameraPitch ?? cameraTilt, Animatrix.cameraPitchRange, Animatrix.defaultControls.cameraPitch),
             playbackPacing: playbackPacing === 'timeline' ? 'timeline' : 'distance',
             ...controls,
-            cameraZoom: restoreNumber(controls.cameraZoom, Animatrix.zoomRange, Animatrix.defaultControls.cameraZoom),
+            followCurrentPointPosition: typeof controls.followCurrentPointPosition === 'boolean'
+                ? controls.followCurrentPointPosition : Animatrix.defaultControls.followCurrentPointPosition,
+            followCurrentPointBearing: typeof controls.followCurrentPointBearing === 'boolean'
+                ? controls.followCurrentPointBearing : Animatrix.defaultControls.followCurrentPointBearing,
+            cameraZoom: Math.round(restoreNumber(controls.cameraZoom, Animatrix.zoomRange, Animatrix.defaultControls.cameraZoom) / Animatrix.zoomStep) * Animatrix.zoomStep,
             cameraRoll: restoreNumber(controls.cameraRoll, Animatrix.cameraRollRange, Animatrix.defaultControls.cameraRoll),
             showRollDial: typeof controls.showRollDial === 'boolean' ? controls.showRollDial : Animatrix.defaultControls.showRollDial,
             displayImageDuration: restoreNumber(displayImageDuration, Animatrix.displayImageDurationRange, Animatrix.defaultControls.displayImageDuration),

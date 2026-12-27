@@ -8,7 +8,7 @@ import { ImagesLayer } from './images/ImagesLayer';
 import { Player } from './player/Player';
 import { MobileChronoLens, MobileMap } from '@mobile-apparatus';
 import { GeoJson, getExifLngLat, getExifTimeEpoch, ParsingResultWithError } from '@tinker-chest';
-import { MarkerImage, GearApparatus, parsers } from '@apparatus';
+import { Cartomancer, MarkerImage, GearApparatus, parsers } from '@apparatus';
 import { cacheReducedImage, prependFilePrefix, MobileMarkerImageData, resetTempSubfolder, removeCachedImageFiles } from './images/image-parser'
 import { DocumentPickerResponse } from '@react-native-documents/picker';
 import { RecChip } from './top-bar/RecChip';
@@ -107,7 +107,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
    }
 
    public fitBounds = (map: MobileMap, sw: [number, number], ne: [number, number]) => {
-      const { cartomancer, toolsStation } = this.apparatus;
+      const { toolsStation } = this.apparatus;
       const camera = map.camera$.value;
       if (!camera) {
          return;
@@ -123,7 +123,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
       if (sw[0] === ne[0] && sw[1] === ne[1]) {
          camera.easeTo({
             center: sw,
-            zoom: Math.max(cartomancer.zoom$.value, this.animatrix.controls$.value.cameraZoom),
+            zoom: Cartomancer.maxZoom,
             duration: 300,
             padding,
          });

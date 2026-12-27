@@ -11,7 +11,7 @@ import { parseImage, WebMarkerImageData } from './images/image-parser';
 import { WebChronoLens } from '@web-apparatus';
 import { RecChip } from './top-bar/RecChip';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
-import { CameraMastControl } from './animation-controls/CameraMastControl';
+import { CameraControl } from './animation-controls/camera-control/CameraControl';
 import { registerImageMarkerShortcuts } from './images/tinkers';
 import { StoryActionHeader } from './player/StoryActionButton';
 
@@ -32,7 +32,6 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
-   private readonly cameraTopToolId = 'route-story-camera';
    private unregisterImageMarkerShortcuts?: () => void;
 
    public override cleanup(): void {
@@ -145,7 +144,7 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
       this.confirmBeforeLeaveSubscription = this.subscribeConfirmBeforeLeave();
       this.unregisterImageMarkerShortcuts?.();
       const { keysmith, cartomancer, toolsStation } = this.apparatus;
-      toolsStation.addTopTool(this.cameraTopToolId, this.wrapProps(CameraMastControl, this.getProps()));
+      toolsStation.addTopTool(this.cameraTopToolId, this.wrapProps(CameraControl, this.getProps()));
       this.unregisterImageMarkerShortcuts = registerImageMarkerShortcuts(
          this.id, this, keysmith, this.playerActive$, cartomancer.isStyleLoaded$,
       );

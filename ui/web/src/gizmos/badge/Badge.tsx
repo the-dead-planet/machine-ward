@@ -20,7 +20,7 @@ export const Badge: FC<Props> = ({
 }) => {
     const theme = useTheme();
     const { diameter, iconSize, text, fontSize, padding } = getBadgeDimensions(theme.sizes.control[size].iconSize, value);
-    
+
     if (!text && !icon) {
         return null;
     }

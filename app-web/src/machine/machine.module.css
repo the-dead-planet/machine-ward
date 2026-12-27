@@ -76,19 +76,19 @@
 }
 
 .icons.left .icon-button:nth-child(even) {
-    transform: translate(calc(-7px * var(--tool-icon-scale)), calc(50% + 3px));
+    transform: translate(calc(-1 * var(--tool-icon-inset)), calc(50% + var(--tool-icon-gap) / 2));
 }
 
 .icons.left.has-spacer .icon-button:nth-child(even) {
-    transform: translateX(calc(-7px * var(--tool-icon-scale)));
+    transform: translateX(calc(-1 * var(--tool-icon-inset)));
 }
 
 .icons.left.has-spacer .icon-button:nth-child(odd) {
-    transform: translateY(calc(-50% - 3px));
+    transform: translateY(calc(-50% - var(--tool-icon-gap) / 2));
 }
 
 .icons.right .icon-button:nth-child(odd) {
-    transform: translate(calc(6px * var(--tool-icon-scale)), calc(-50% - 2px));
+    transform: translate(var(--tool-icon-inset), calc(-50% - var(--tool-icon-gap) / 2));
 }
 
 .toolbar {
@@ -238,7 +238,7 @@
 }
 
 .icons.left .tuning {
-    left: calc(50% - 7px * var(--tool-icon-scale) + var(--tuning-offset));
+    left: calc(50% - var(--tool-icon-inset) + var(--tuning-offset));
     top: var(--tuning-inset);
     transform: translate(-50%, -50%) skewX(-30deg);
 }

@@ -8,6 +8,30 @@ import { AnimationControlsType, Animatrix } from "../src";
 describe("Route story gear", () => {
     describe("Animatrix", () => {
         describe("Animation controls", () => {
+            it("restores tracking flags only from booleans", () => {
+                const animatrix = new Animatrix();
+                expect(animatrix.cleanUpAnimationControls({ followCurrentPointPosition: "false", followCurrentPointBearing: 0 }))
+                    .to.include({ followCurrentPointPosition: true, followCurrentPointBearing: true });
+                expect(animatrix.cleanUpAnimationControls({ followCurrentPointPosition: false, followCurrentPointBearing: false }))
+                    .to.include({ followCurrentPointPosition: false, followCurrentPointBearing: false });
+            });
+
+            it("previews the mast during playback and commits once even when the map fires moveend", () => {
+                const animatrix = new Animatrix();
+                const saved: number[] = [];
+                const subscription = animatrix.controls$.subscribe(({ cameraPitch }) => saved.push(cameraPitch));
+                animatrix.beginMastDrag();
+                animatrix.updateMast("cameraPitch", 12);
+                animatrix.commitMapCamera();
+                animatrix.updateMast("cameraPitch", 45);
+                expect(animatrix.liveControls.cameraPitch).to.equal(45);
+                expect(saved).to.deep.equal([0]);
+                animatrix.endMastDrag();
+                animatrix.endMastDrag();
+                expect(saved).to.deep.equal([0, 45]);
+                subscription.unsubscribe();
+            });
+
             it("only saves manual map orientation when tracking is off and the gesture ends", () => {
                 const animatrix = new Animatrix();
                 const original = animatrix.controls$.value;
@@ -48,12 +72,12 @@ describe("Route story gear", () => {
             });
             it("should throw if camera tilt incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ cameraPitch: 20 })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ cameraPitch: 81 })).to.throw("Pitch should be within range [0, 80]");
+                expect(() => Animatrix.validateAnimationControls({ cameraPitch: 61 })).to.throw("Pitch should be within range [0, 60]");
                 expect(() => Animatrix.validateAnimationControls({ cameraPitch: "" } as unknown as AnimationControlsType)).to.throw("Pitch should be of type number");
             });
             it("should throw if camera zoom incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ cameraZoom: 13 })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ cameraZoom: 200 } as unknown as AnimationControlsType)).to.throw("Zoom should be within range [0, 20]");
+                expect(() => Animatrix.validateAnimationControls({ cameraZoom: 19 })).to.throw("Zoom should be within range [0, 18]");
                 expect(() => Animatrix.validateAnimationControls({ cameraZoom: "" } as unknown as AnimationControlsType)).to.throw("Zoom should be of type number");
             });
             it("should throw if displayImageDuration incorrect", () => {
@@ -82,8 +106,10 @@ describe("Route story gear", () => {
             expect(animatrix.cleanUpAnimationControls({ showRollDial: "true" }).showRollDial).to.equal(false);
         });
         it("clamps old pitch settings and restores malformed zoom and roll", () => {
+            expect(new Animatrix().cleanUpAnimationControls({ cameraZoom: 19.9 })).to.include({ cameraZoom: 18 });
+            expect(new Animatrix().cleanUpAnimationControls({ cameraZoom: 15.4 })).to.include({ cameraZoom: 15.5 });
             expect(new Animatrix().cleanUpAnimationControls({ cameraTilt: 85, cameraZoom: null, cameraRoll: "15" })).to.include({
-                cameraPitch: 80,
+                cameraPitch: 60,
                 cameraZoom: Animatrix.defaultControls.cameraZoom,
                 cameraRoll: Animatrix.defaultControls.cameraRoll,
             });

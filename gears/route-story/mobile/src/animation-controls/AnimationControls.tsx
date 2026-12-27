@@ -102,7 +102,7 @@ export const AnimationControls: FC<
                             color={color}
                             ariaLabel={zoomLabel}
                             value={cameraZoom}
-                            step={0.1}
+                            step={Animatrix.zoomStep}
                             min={Animatrix.zoomRange[0]}
                             max={Animatrix.zoomRange[1]}
                             onChange={changeZoom}

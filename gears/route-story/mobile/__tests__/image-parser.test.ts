@@ -25,7 +25,7 @@ jest.mock('../src/top-bar/RecChip', () => ({}));
 jest.mock('../src/layer-styling/LayerStylingPopup', () => ({}));
 jest.mock('../src/animation-controls/CameraPopup', () => ({}));
 jest.mock('@bam.tech/react-native-image-resizer', () => ({ createResizedImage: jest.fn() }));
-jest.mock('@apparatus', () => ({ glitchmitter: { transmit: jest.fn() } }));
+jest.mock('@apparatus', () => ({ Cartomancer: { maxZoom: 18 }, glitchmitter: { transmit: jest.fn() } }));
 jest.mock('@the-dead-planet/machine-ward-gears-route-story-common', () => {
     const { BehaviorSubject } = jest.requireActual<typeof import('rxjs')>('rxjs');
     return {
@@ -73,7 +73,7 @@ test('native route fit uses the measured toolbar and player padding', () => {
 test('a point fit sends an explicit zoom instead of a zero-area bounds fit', () => {
     const { gear, camera, map } = makeCameraFixture();
     gear.fitBounds(map as unknown as Parameters<typeof gear.fitBounds>[0], [2, 3], [2, 3]);
-    expect(camera.easeTo).toHaveBeenCalledWith(expect.objectContaining({ center: [2, 3], zoom: 15 }));
+    expect(camera.easeTo).toHaveBeenCalledWith(expect.objectContaining({ center: [2, 3], zoom: 18 }));
     expect(camera.fitBounds).not.toHaveBeenCalled();
 });
 jest.mock('@the-dead-planet/machine-ward-gears-route-story-common/src/file-parser', () => ({
