@@ -4,7 +4,6 @@ import { RouteStoryTranslationKey } from "../model";
 const pl: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['pl'] = {
     "playback-preset": 'Ustawienie kamery',
     "preset-fixed": 'Stała kamera',
-    "recording-camera-configuration": 'Ustawienia kamery nagrywania',
     "recording-frame-rate": 'Liczba klatek na sekundę nagrania',
     "custom-preset": 'Własne',
     "preset-classic": 'Klasyczne',

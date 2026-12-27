@@ -40,7 +40,6 @@ const pl: TranslationTable<AnimatrixTranslationKey>['pl'] = {
     "recording-duration-estimate-hint": 'Szacowany czas nagrania. Nie obejmuje czasu potrzebnego na ustabilizowanie kamery przed każdym zdjęciem.',
     "pan-to-whole-route-at-end": 'Przesuń do całej trasy na końcu',
     "fit-whole-route": 'Pokaż całą trasę',
-    "search": 'Szukaj sterowania',
 };
 
 export default pl;

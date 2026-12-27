@@ -87,5 +87,4 @@ export enum AnimatrixTranslationKey {
     RecordingDurationEstimateHint = 'recording-duration-estimate-hint',
     PanToWholeRouteAtEnd = 'pan-to-whole-route-at-end',
     FitWholeRoute = 'fit-whole-route',
-    Search = 'search',
 }

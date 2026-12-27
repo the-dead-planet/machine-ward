@@ -40,7 +40,6 @@ const nl: TranslationTable<AnimatrixTranslationKey>['nl'] = {
     "recording-duration-estimate-hint": 'Geschatte opnameduur, exclusief de tijd die de camera nodig heeft om vóór elke foto te stabiliseren.',
     "pan-to-whole-route-at-end": 'Aan het einde naar de hele route pannen',
     "fit-whole-route": 'Hele route weergeven',
-    "search": 'Bedieningen zoeken',
 };
 
 export default nl;
