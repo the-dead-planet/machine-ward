@@ -1,182 +1,109 @@
-import { FC, useState } from "react";
+import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { TopToolsProps, useMultipleTranslations } from "@apparatus";
+import { isCompactToolLayout, TopToolsProps, useMultipleTranslations } from "@apparatus";
 import { MobileMap } from "@mobile-apparatus";
-import { Badge, Button, Caption, Icon, NumberInput, Slider } from "@mobile-ui";
+import { Badge, Slider, Tooltip } from "@mobile-ui";
+import { useSubjectState } from "@tinker-chest";
 import { Icons, useTheme } from "@ui";
-import {
-    Animatrix, CAMERA_CONTROL_SIZE, cameraAxisColors, cameraAxisRanges, enabledCameraAxes,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, CAMERA_CONTROL_SIZE, enabledCameraAxes } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
+import { CameraAxisFields } from "./CameraAxisFields";
 import { CameraRotation } from "./CameraRotation";
+import { CameraTrackingButtons } from "./CameraTrackingButtons";
 import { useMobileCameraMast } from "./useMobileCameraMast";
 
+const fieldGap = 6;
 const styles = StyleSheet.create({
-    anchor: {
-        marginLeft: "auto",
-        paddingTop: 4,
-    },
     mast: {
         flexDirection: "row",
-        alignItems: "center",
-        padding: 4,
-        borderRadius: 8,
+        alignItems: "flex-start",
     },
-    controls: {
-        width: 120,
-        gap: 2,
+    rotation: {
+        alignItems: "flex-end",
+        gap: fieldGap,
     },
-    row: {
+    top: {
         flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-evenly",
+        alignItems: "flex-start",
         gap: 4,
-    },
-    field: {
-        flex: 1,
-    },
-    button: {
-        minHeight: 34,
-        minWidth: 34,
-        paddingHorizontal: 5,
-    },
-    zoom: {
-        alignItems: "center",
-        width: 40,
     },
     link: {
         position: "absolute",
         right: 0,
-        top: 0,
+        bottom: 0,
     },
 });
 
-type Props = TopToolsProps<MobileMap> & MobileRouteStoryProps;
-
-export const CameraMast: FC<Props> = ({ gearId, translationKey, map, animatrix, playerOperator }) => {
+export const CameraMast: FC<TopToolsProps<MobileMap> & MobileRouteStoryProps> = ({ gearId, translationKey, map, animatrix, playerOperator }) => {
     const theme = useTheme();
-    const [short, setShort] = useState(false);
-    const {
-        animationControls, updateCamera, toggleTracking, toggleHeadingTracking, axisLabels, autoRotateLabel, cameraZoomLabel,
-    } = useMobileCameraMast(animatrix, map, playerOperator.currentHeading);
-    const { followCurrentPointPosition: tracking, followCurrentPointBearing: heading, cameraZoom } = animationControls;
+    const [{ windowWidth }] = useSubjectState(theme.media$);
+    const compact = isCompactToolLayout(windowWidth);
+    const settings = useMobileCameraMast(animatrix, map, playerOperator.currentHeading);
+    const { animationControls, updateCamera, cameraZoomLabel } = settings;
+    const { followCurrentPointPosition: tracking, cameraZoom } = animationControls;
     const { namespace: n, translationKey: key } = animatrix;
-    const [camera, trackingLabel, trackingHint, headingHint, restore, linked, trackingAction, headingAction] = useMultipleTranslations([
-        { n: gearId, t: translationKey.Camera },
-        { n, t: key.CameraTracking },
-        { n, t: key.CameraTrackingHint },
-        { n, t: key.CameraBearingHint },
+    const [restore, linked, headingHint] = useMultipleTranslations([
         { n: gearId, t: translationKey.RestoreDefaults },
         { n, t: key.LinkedCameraCompass },
-        { n, t: tracking ? key.DisableCameraTracking : key.EnableCameraTracking },
-        { n, t: heading ? key.DisableAutoRotate : key.EnableAutoRotate },
+        { n, t: key.CameraBearingHint },
     ]);
-    const rotation = (
-        <View>
-            <CameraRotation animatrix={animatrix} values={animationControls} onChange={updateCamera} />
-            {!tracking && <Badge style={styles.link} icon={Icons.NounProject.Link} color="intel" />}
-        </View>
-    );
-    const trackingButton = (enabled: boolean, label: string, action: string, hint: string, icon: typeof Icons.NounProject.Footsteps, toggle: () => void) => {
-        const color = enabled ? "primary" : "neutral";
-        const variant = enabled ? "fill" : "outline";
-        return (
-            <Button
-                style={styles.button}
-                size="sm"
-                icon={Icons.NounProject.CameraRecording}
-                tooltip={`${action}\n${hint}`}
-                tooltipPlacement="left"
-                color={color}
-                variant={variant}
-                accessibilityLabel={label}
-                accessibilityHint={hint}
-                accessibilityState={{ selected: enabled }}
-                onPress={toggle}
-            >
-                <Icon icon={icon} size="sm" color={theme.resolveAppearance(variant, color).glyphs} />
-            </Button>
-        );
-    };
+    const control = theme.sizes.control[CAMERA_CONTROL_SIZE];
+    const width = theme.sizes.control.lg.height * (compact ? 2 : 3);
+    const height = width * 100 / 120;
+    const mastHeight = height + fieldGap + enabledCameraAxes.length * control.height;
 
     return (
-        <View pointerEvents="box-none" style={styles.anchor} onLayout={({ nativeEvent }) => setShort(nativeEvent.layout.height < 230)}>
-            <View style={[styles.mast, { backgroundColor: theme.resolveAppearance("fill-translucent", "neutral").surface }]}>
-                {tracking && (
-                    <View
-                        style={styles.zoom}
-                        onStartShouldSetResponderCapture={() => {
-                            animatrix.beginMastDrag();
-                            return false;
-                        }}
-                        onTouchEnd={animatrix.endMastDrag}
-                        onTouchCancel={animatrix.endMastDrag}
-                    >
-                        <Slider
-                            orientation="vertical"
-                            size={short ? CAMERA_CONTROL_SIZE : "sm"}
-                            ariaLabel={cameraZoomLabel}
-                            value={cameraZoom}
-                            min={Animatrix.zoomRange[0]}
-                            max={Animatrix.zoomRange[1]}
-                            step={Animatrix.zoomStep}
-                            onChange={(value) => updateCamera("cameraZoom", value)}
-                            showStepControls
+        <View pointerEvents="box-none" style={[styles.mast, { gap: control.gap }]}>
+            <View pointerEvents="box-none" style={styles.rotation}>
+                <View pointerEvents="box-none" style={styles.top}>
+                    <CameraTrackingButtons {...settings} animatrix={animatrix} compact={compact} headingHint={headingHint} />
+                    <View pointerEvents="box-none">
+                        <CameraRotation
+                            animatrix={animatrix}
+                            values={animationControls}
+                            onChange={updateCamera}
+                            compact={compact}
+                            width={width}
+                            height={height}
                         />
-                        <Caption size="sm">{cameraZoom.toFixed(1)}</Caption>
-                    </View>
-                )}
-                {short && rotation}
-                <View style={styles.controls}>
-                    <View style={styles.row}>
-                        {trackingButton(tracking, trackingLabel, trackingAction, tracking ? trackingHint : `${trackingHint} ${linked}`, Icons.NounProject.Footsteps, toggleTracking)}
-                        {tracking && trackingButton(heading, autoRotateLabel, headingAction, headingHint, Icons.NounProject.FollowPoint, toggleHeadingTracking)}
-                    </View>
-                    {!short && rotation}
-                    {enabledCameraAxes.map((axis) => {
-                        const value = animationControls[axis];
-                        const initial = Animatrix.defaultControls[axis];
-                        const label = axisLabels[axis];
-                        return (
-                            <View key={axis} style={styles.row}>
-                                <View style={styles.field}>
-                                    <NumberInput
-                                        ariaLabel={`${camera}: ${label}`}
-                                        value={value}
-                                        displayValue={Math.round(value)}
-                                        prepend={axis === "cameraBearing" && heading && Math.round(value) > 0
-                                            ? (color) => <Icon icon={Icons.NounProject.PlusMini} color={color} size="xs" />
-                                            : undefined}
-                                        unit="°"
-                                        min={cameraAxisRanges[axis][0]}
-                                        max={cameraAxisRanges[axis][1]}
-                                        step={1}
-                                        size="sm"
-                                        color={cameraAxisColors[axis]}
-                                        textAlign="right"
-                                        autoSelect
-                                        clampToBounds
-                                        commitOnBlur
-                                        showStepControls={false}
-                                        onChange={(next) => updateCamera(axis, next)}
-                                    />
-                                </View>
-                                <Button
-                                    style={styles.button}
-                                    icon={Icons.NounProject.Restore}
-                                    size={CAMERA_CONTROL_SIZE}
-                                    variant="ghost"
-                                    corners="circle"
-                                    color={cameraAxisColors[axis]}
-                                    accessibilityLabel={`${restore}: ${label} ${initial}°`}
-                                    disabled={value === initial}
-                                    onPress={() => updateCamera(axis, initial)}
-                                />
+                        {!tracking && (
+                            <View style={styles.link}>
+                                <Tooltip content={linked} placement="left" color="intel">
+                                    <View accessible accessibilityLabel={linked}>
+                                        <Badge icon={Icons.NounProject.Link} color="intel" />
+                                    </View>
+                                </Tooltip>
                             </View>
-                        );
-                    })}
+                        )}
+                    </View>
                 </View>
+                <CameraAxisFields {...settings} compact={compact} restore={restore} />
             </View>
+            {tracking && (
+                <View
+                    onStartShouldSetResponderCapture={() => {
+                        animatrix.beginMastDrag();
+                        return false;
+                    }}
+                    onTouchEnd={animatrix.endMastDrag}
+                    onTouchCancel={animatrix.endMastDrag}
+                >
+                    <Slider
+                        orientation="vertical"
+                        size={CAMERA_CONTROL_SIZE}
+                        verticalTrackHeight={mastHeight - 2 * control.height}
+                        stepControlsProps={{ gap: 0 }}
+                        ariaLabel={cameraZoomLabel}
+                        thumbLabel={cameraZoom.toFixed(1)}
+                        value={cameraZoom}
+                        min={Animatrix.zoomRange[0]}
+                        max={Animatrix.zoomRange[1]}
+                        step={Animatrix.zoomStep}
+                        onChange={(value) => updateCamera("cameraZoom", value)}
+                        showStepControls
+                    />
+                </View>
+            )}
         </View>
     );
 };

@@ -1,17 +1,9 @@
 import { FC, PointerEvent } from "react";
 import {
-    cameraAxisColors, getCameraGuidePoint, guideCenter, ProjectedCameraGuide, ProjectedPoint,
+    bearingGrip, cameraAxisColors, getCameraGripTransform, guideCenter, pitchGrip, ProjectedPoint,
 } from "@the-dead-planet/machine-ward-gears-route-story-common";
 import type { AxisProps } from "./CameraAxisGuide";
 import styles from "./camera-mast.module.css";
-
-const bearingGrip = "-8,0 0,-4 8,0 0,4";
-const gripTransform = (guide: ProjectedCameraGuide, angle: number) => {
-    const { x, y } = getCameraGuidePoint(guide, angle);
-    const next = getCameraGuidePoint(guide, angle + 0.1);
-    const rotation = Math.atan2(next.y - y, next.x - x) * 180 / Math.PI;
-    return `translate(${x} ${y}) rotate(${rotation})`;
-};
 
 export const CameraAxisGrip: FC<AxisProps & {
     angle: number;
@@ -50,13 +42,13 @@ export const CameraAxisGrip: FC<AxisProps & {
                 </>
             ) : (
                 <polygon
-                    points={axis === "cameraBearing" ? bearingGrip : "-6,0 0,-2.5 6,0 0,2.5"}
-                    transform={gripTransform(guide, angle)}
+                    points={axis === "cameraBearing" ? bearingGrip : pitchGrip}
+                    transform={getCameraGripTransform(guide, angle)}
                     className={styles.grip}
                 />
             )}
             {axis === "cameraBearing" && bearingPreview !== undefined && (
-                <polygon points={bearingGrip} transform={gripTransform(guide, bearingPreview)} className={styles.grip} opacity={0.7} />
+                <polygon points={bearingGrip} transform={getCameraGripTransform(guide, bearingPreview)} className={styles.grip} opacity={0.7} />
             )}
             {axis !== "cameraBearing" && (
                 <text

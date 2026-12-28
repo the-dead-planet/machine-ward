@@ -70,6 +70,9 @@ const pitchRadius = 54;
 const bearingRadius = 31;
 const dialRadius = 6;
 export const compassLabelRadius = (compact: boolean) => compact ? 50 : 45;
+const compassMarkings = ["N", "30", "60", "E", "120", "150", "S", "210", "240", "W", "300", "330"];
+export const bearingGrip = "-8,0 0,-4 8,0 0,4";
+export const pitchGrip = "-6,0 0,-2.5 6,0 0,2.5";
 export const cameraScale = 0.75;
 export const cameraHalfLength = 7.7 * cameraScale;
 
@@ -163,6 +166,24 @@ export const getCameraGuidePoint = (guide: ProjectedCameraGuide, degrees: number
         x: (guide.u.x * Math.cos(angle) + guide.v.x * Math.sin(angle)) * scale,
         y: (guide.u.y * Math.cos(angle) + guide.v.y * Math.sin(angle)) * scale,
     };
+};
+
+export const getCameraGripTransform = (guide: ProjectedCameraGuide, angle: number) => {
+    const { x, y } = getCameraGuidePoint(guide, angle);
+    const next = getCameraGuidePoint(guide, angle + 0.1);
+    const rotation = Math.atan2(next.y - y, next.x - x) * 180 / Math.PI;
+    return `translate(${x} ${y}) rotate(${rotation})`;
+};
+
+export const getCompassMarkings = (guide: ProjectedCameraGuide, compact: boolean) => {
+    const radius = compassLabelRadius(compact) / Math.hypot(guide.u.x, guide.v.x);
+    return compassMarkings.map((label, index) => ({
+        label,
+        cardinal: index % 3 === 0,
+        start: getCameraGuidePoint(guide, index * 30, 1.13),
+        end: getCameraGuidePoint(guide, index * 30, 1.19),
+        position: getCameraGuidePoint(guide, index * 30, radius),
+    }));
 };
 
 export const getCameraGuidePath = (guide: ProjectedCameraGuide, [min, max]: readonly [number, number]) => {

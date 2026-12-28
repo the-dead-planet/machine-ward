@@ -3,7 +3,7 @@ import { Cartomancer, useEffectiveLeftPanelWidth, useTranslation } from "@appara
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { HexagonalPanel, Icon, LinkText, Tooltip } from "@mobile-ui";
 import { useSubjectState } from "@tinker-chest";
-import { Icons, useTheme } from "@ui";
+import { Icons, translucentSurfaceOpacity, useTheme } from "@ui";
 import { useMobileMachineWard } from "@mobile-apparatus";
 
 const styles = StyleSheet.create({
@@ -52,7 +52,13 @@ export const Attributions: FC = () => {
 
     return (
         <View pointerEvents="box-none" style={[styles.anchor, { left: leftPanelWidth }, height < 600 && styles.short]}>
-            <HexagonalPanel size="xs" color="neutral" variant="fill-translucent" style={styles.container}>
+            <HexagonalPanel
+                size="xs"
+                color="neutral"
+                variant="fill-translucent"
+                surfaceColor={theme.color('neutral', 500, translucentSurfaceOpacity.blurred)}
+                style={styles.container}
+            >
                 <View style={styles.content}>
                     <Tooltip content={tooltip} placement="right">
                         <View>

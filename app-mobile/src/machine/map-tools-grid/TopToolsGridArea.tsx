@@ -8,7 +8,10 @@ const styles = StyleSheet.create({
     topTools: {
         flexDirection: 'row',
         flex: 1,
-        paddingHorizontal: 6
+        paddingTop: 6,
+        paddingRight: 4,
+        alignItems: 'flex-start',
+        justifyContent: 'flex-end',
     },
 });
 
