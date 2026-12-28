@@ -2,7 +2,7 @@ import { FC } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { draggingImage$, RouteStoryTranslationKey, sliderMarkerSpecification, SliderMarkerReadoutProps, useSliderMarkerReadout } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { draggingImage$, RouteStoryTranslationKey, sliderMarkerSpecification, SliderMarkerReadoutProps, useSliderMarkerReadout } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Icons, useTheme } from "@ui";
 import { Button, Panel } from "@mobile-ui";
 import { RoutePlaybackReadout } from "../RoutePlaybackReadout";

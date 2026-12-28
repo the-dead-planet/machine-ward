@@ -3,7 +3,7 @@ import { CSSProperties, FC, useRef } from "react";
 import { BehaviorSubject } from "rxjs";
 import { MarkerImage } from "@apparatus";
 import { ParsingResultWithError, useSubjectState } from "@tinker-chest";
-import { RouteStoryTranslationKey, RouteTimes, Animatrix, RouteGeometryData, sliderMarkerSpecification } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { RouteStoryTranslationKey, RouteTimes, Animatrix, RouteGeometryData, sliderMarkerSpecification } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useTheme } from "@ui";
 import { useWebMachineWard } from "@web-apparatus";
 import { WebMarkerImageData } from "../../../images/image-parser";
@@ -14,7 +14,7 @@ import { DraggedSliderMarker } from "./DraggedSliderMarker";
 import { useSliderMarkerDrag } from "./useSliderMarkerDrag";
 import styles from "./slider-markers.module.css";
 
-import type { ImageMarkerOperator } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { ImageMarkerOperator } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 interface Props {
     imageMarkerOperator: ImageMarkerOperator;

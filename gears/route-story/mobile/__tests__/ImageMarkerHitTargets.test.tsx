@@ -5,7 +5,7 @@ import {
     getGroupedImageSource,
     getImageSource,
     getImageSourceWithAnchors,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useImageMarkerSource } from "../src/images/useImageMarkerSource";
 import { ImageMarkerOperator } from "../../common/src/image-marker-operator";
 
@@ -21,7 +21,7 @@ jest.mock("@apparatus", () => jest.requireActual("../../../../apparatus/common/s
 jest.mock("@mobile-apparatus", () => ({
     useMobileMachineWard: () => ({ cartomancer: mockCartomancer }),
 }));
-jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => {
+jest.mock("@thedeadplanet/machine-ward-gears-route-story-common", () => {
     return {
         ...jest.requireActual("../../common/src/layer-specification/images/images-sources"),
         ...jest.requireActual("../../common/src/layer-specification/images/grouped-image-source"),

@@ -3,7 +3,7 @@ import { describe, it } from "mocha";
 import { GeoJson } from "@tinker-chest";
 import { BehaviorSubject } from "rxjs";
 import { Keysmith } from "@apparatus";
-import { Animatrix, defaultRouteStoryState, getRouteGeometryData, ImageMarkerOperator, RouteTimes } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, defaultRouteStoryState, getRouteGeometryData, ImageMarkerOperator, RouteTimes } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { getSliderStepDistanceFraction } from "../../src/player/player-slider/slider-markers/tinkers";
 import { registerImageMarkerShortcuts } from "../../src/images/tinkers";
 import type { WebRouteStoryProps } from "../../src/model";

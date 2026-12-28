@@ -5,7 +5,7 @@ import classNames from "classnames";
 import { useMultipleTranslations } from "@apparatus";
 import { Button, Chip } from "@web-ui";
 import { FontType, Icons } from "@ui";
-import { ImageMarkerOperator, ImageGroupPagination, RouteStoryTranslationKey } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { ImageMarkerOperator, ImageGroupPagination, RouteStoryTranslationKey } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import styles from "./image-group-pager.module.css";
 
 interface Props {

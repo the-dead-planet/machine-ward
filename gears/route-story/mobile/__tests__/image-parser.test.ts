@@ -24,7 +24,7 @@ jest.mock('../src/layer-styling/LayerStylingPopup', () => ({}));
 jest.mock('../src/animation-controls/camera-control/CameraControl', () => ({}));
 jest.mock('@bam.tech/react-native-image-resizer', () => ({ createResizedImage: jest.fn() }));
 jest.mock('@apparatus', () => ({ Cartomancer: { maxZoom: 18 }, glitchmitter: { transmit: jest.fn() } }));
-jest.mock('@the-dead-planet/machine-ward-gears-route-story-common', () => {
+jest.mock('@thedeadplanet/machine-ward-gears-route-story-common', () => {
     const { BehaviorSubject } = jest.requireActual<typeof import('rxjs')>('rxjs');
     return {
         FULL_SIZE_IMAGE_SIZE: 1024,
@@ -74,7 +74,7 @@ test('a point fit sends an explicit zoom instead of a zero-area bounds fit', () 
     expect(camera.easeTo).toHaveBeenCalledWith(expect.objectContaining({ center: [2, 3], zoom: 18 }));
     expect(camera.fitBounds).not.toHaveBeenCalled();
 });
-jest.mock('@the-dead-planet/machine-ward-gears-route-story-common/src/file-parser', () => ({
+jest.mock('@thedeadplanet/machine-ward-gears-route-story-common/src/file-parser', () => ({
     getResizeDimensions: () => ({ targetWidth: 128, targetHeight: 128 }),
 }));
 

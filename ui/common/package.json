@@ -1,5 +1,5 @@
 {
-    "name": "@the-dead-planet/machine-ward-ui-common",
+    "name": "@thedeadplanet/machine-ward-ui-common",
     "version": "1.0.0",
     "private": true,
     "main": "src/index.ts",
@@ -10,7 +10,7 @@
         "test": "yarn run -T mocha"
     },
     "dependencies": {
-        "@the-dead-planet/machine-ward-tinker-chest": "*"
+        "@thedeadplanet/machine-ward-tinker-chest": "*"
     },
     "devDependencies": {
         "@resvg/resvg-js": "2.6.2",

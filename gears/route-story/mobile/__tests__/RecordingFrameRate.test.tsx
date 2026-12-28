@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { BehaviorSubject, of } from "rxjs";
 import type { FrameRate } from "@apparatus";
 import { Orientation, Theme, ThemeContext, ThemeName, themeSpecifications } from "@ui";
-import { RouteStoryTranslationKey } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { RouteStoryTranslationKey } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { RecordingFrameRate } from "../src/player/playback-bar/RecordingFrameRate";
 
 jest.mock("@apparatus", () => ({
@@ -14,10 +14,10 @@ jest.mock("@mobile-apparatus", () => ({
 }));
 jest.mock("@mobile-ui", () => jest.requireActual("../../../../ui/mobile/src/forms/dropdown/Dropdown"));
 jest.mock("../../../../ui/mobile/src/design-system/icons", () => ({ Icon: () => null }));
-jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
-    ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/model"),
-    ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/player/playback-bar/tinkers"),
-    ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/presets"),
+jest.mock("@thedeadplanet/machine-ward-gears-route-story-common", () => ({
+    ...jest.requireActual("@thedeadplanet/machine-ward-gears-route-story-common/src/model"),
+    ...jest.requireActual("@thedeadplanet/machine-ward-gears-route-story-common/src/player/playback-bar/tinkers"),
+    ...jest.requireActual("@thedeadplanet/machine-ward-gears-route-story-common/src/presets"),
 }));
 
 const mockFrameRate = new BehaviorSubject<FrameRate>(30);

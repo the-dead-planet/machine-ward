@@ -32,7 +32,7 @@ jobs:
       - name: Keep the current and previous deployments
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OWNER: the-dead-planet
+          OWNER: thedeadplanet
           REPO: machine-ward
           PACKAGE: ${{ matrix.package }}
         shell: bash

@@ -1,5 +1,5 @@
-import { ThemeName } from '@the-dead-planet/machine-ward-ui-common/src/design-system/theme/model';
-import { themeSpecifications } from '@the-dead-planet/machine-ward-ui-common/src/design-system/theme/specifications';
+import { ThemeName } from '@thedeadplanet/machine-ward-ui-common/src/design-system/theme/model';
+import { themeSpecifications } from '@thedeadplanet/machine-ward-ui-common/src/design-system/theme/specifications';
 
 describe('Startup placeholder', () => {
     beforeEach(() => {

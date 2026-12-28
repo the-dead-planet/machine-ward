@@ -1,5 +1,5 @@
-import { themeSizes } from "@the-dead-planet/machine-ward-ui-common/src/design-system/theme/tinkers";
-import { cornerOptions } from "@the-dead-planet/machine-ward-ui-common/src/design-system/tinkers";
+import { themeSizes } from "@thedeadplanet/machine-ward-ui-common/src/design-system/theme/tinkers";
+import { cornerOptions } from "@thedeadplanet/machine-ward-ui-common/src/design-system/tinkers";
 
 describe("Form choice row sizing", () => {
     for (const [control, groupRole] of [["radio", "radiogroup"], ["checkbox", "group"]]) {

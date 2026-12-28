@@ -2,7 +2,7 @@ import { FC } from "react";
 import { useMultipleTranslations } from "@apparatus";
 import { Icons } from "@ui";
 import { Button, Icon } from "@web-ui";
-import type { Animatrix, useCameraMastSettings } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { Animatrix, useCameraMastSettings } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import styles from "./camera-mast.module.css";
 
 type Props = Pick<ReturnType<typeof useCameraMastSettings>, "animationControls" | "toggleTracking" | "toggleHeadingTracking" | "autoRotateLabel"> & {

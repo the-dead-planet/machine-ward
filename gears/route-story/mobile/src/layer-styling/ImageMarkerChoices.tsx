@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { getImageMarkerShapePath, ImageMarkerShape } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getImageMarkerShapePath, ImageMarkerShape } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useTheme } from "@ui";
 import { Label } from "@mobile-ui";
 

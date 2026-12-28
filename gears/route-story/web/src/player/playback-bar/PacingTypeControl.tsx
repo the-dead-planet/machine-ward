@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { RadioButtonGroup, Tooltip } from "@web-ui";
 import { Icons } from "@ui";
-import { PLAYBACK_CONTROL_SIZE, usePlaybackPacing } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_SIZE, usePlaybackPacing } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useWebMachineWard } from "@web-apparatus";
 import { WebRouteStoryProps } from "../../model";
 import styles from './pacing-type-control.module.css';

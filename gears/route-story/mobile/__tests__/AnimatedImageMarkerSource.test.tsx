@@ -1,9 +1,9 @@
 import { act, renderHook } from "@testing-library/react-native";
-import type { RouteGeometryData } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { ImageMarkerSource } from "@the-dead-planet/machine-ward-gears-route-story-common/src/layer-specification/images/images-sources";
-import { useAnimatedImageMarkerSource } from "@the-dead-planet/machine-ward-gears-route-story-common/src/layer-specification/images/useAnimatedImageMarkerSource";
-import { getGroupedImageSource, getImageMarkerConnections } from "@the-dead-planet/machine-ward-gears-route-story-common/src/layer-specification/images/grouped-image-source";
-import { draggingImage$, draggingPlacement$ } from "@the-dead-planet/machine-ward-gears-route-story-common/src/layer-specification/images/images-layers";
+import type { RouteGeometryData } from "@thedeadplanet/machine-ward-gears-route-story-common";
+import { ImageMarkerSource } from "@thedeadplanet/machine-ward-gears-route-story-common/src/layer-specification/images/images-sources";
+import { useAnimatedImageMarkerSource } from "@thedeadplanet/machine-ward-gears-route-story-common/src/layer-specification/images/useAnimatedImageMarkerSource";
+import { getGroupedImageSource, getImageMarkerConnections } from "@thedeadplanet/machine-ward-gears-route-story-common/src/layer-specification/images/grouped-image-source";
+import { draggingImage$, draggingPlacement$ } from "@thedeadplanet/machine-ward-gears-route-story-common/src/layer-specification/images/images-layers";
 import { useMapImageDragSource } from "../src/images/useMapImageDragSource";
 
 test("animates paging, reverses from the displayed frame, and skips paging motion when reduced", async () => {

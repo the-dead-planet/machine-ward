@@ -1,12 +1,12 @@
 import path from "path";
 import rspack, { Configuration } from "@rspack/core";
 import GearRegistryGenerator from "./rspack.gears";
-import { themeSpecifications } from "@the-dead-planet/machine-ward-ui-common/src/design-system/theme/specifications";
-import { RGBColor, ThemeName } from "@the-dead-planet/machine-ward-ui-common/src/design-system/theme/model";
-import { Translatron } from "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/translatron/translatron";
-import { MachineTranslationKey } from "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/model";
-import * as translations from "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/translations";
-import { Language } from "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/translatron/model";
+import { themeSpecifications } from "@thedeadplanet/machine-ward-ui-common/src/design-system/theme/specifications";
+import { RGBColor, ThemeName } from "@thedeadplanet/machine-ward-ui-common/src/design-system/theme/model";
+import { Translatron } from "@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/translatron/translatron";
+import { MachineTranslationKey } from "@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/model";
+import * as translations from "@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/translations";
+import { Language } from "@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/translatron/model";
 
 const toCssColor = ({ r, g, b }: RGBColor): string => `rgb(${r}, ${g}, ${b})`;
 const startupThemes = Object.fromEntries(Object.entries(themeSpecifications).map(([name, modes]) => [

@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { RoutePlaybackReadoutValues } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { RoutePlaybackReadoutValues } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Caption, Tooltip } from "@mobile-ui";
 import { FontType } from "@ui";
 import { RecordingPositionLabel } from "./RecordingPositionLabel";

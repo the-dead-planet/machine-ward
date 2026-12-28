@@ -14,7 +14,7 @@ import {
     ImageMarkerOperator,
     updateImageDistanceFraction,
     getRoutePlacementAtPercent,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MobileMarkerImageData } from "../../../images/image-parser";
 
 export interface SliderMarkerGestureHandlers {

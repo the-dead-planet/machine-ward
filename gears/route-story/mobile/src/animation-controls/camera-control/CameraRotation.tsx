@@ -4,7 +4,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useTheme } from "@ui";
 import {
     Animatrix, CameraAxis, cameraAxisColors, cameraGuideViewBox, getCameraGuidePoint, getCameraGuides, getCompassMarkings,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { CameraAxisGuide } from "./CameraAxisGuide";
 import { CameraAxisGrip } from "./CameraAxisGrip";
 import { CameraPoseGlyph } from "./CameraPoseGlyph";

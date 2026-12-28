@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { PLAYBACK_CONTROL_ROW_HEIGHT, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_ROW_HEIGHT, type PlaybackSpeed } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { StyleSheet, View } from "react-native";
 import { MobileRouteStoryProps } from "../../model";
 import { PacingTypeControl } from "./PacingTypeControl";

@@ -39,9 +39,9 @@ View the actual template files at `/.templates/` for the exact structure — the
 | Abstract class | `{PascalName}Gear` | `RouteStoryGear` |
 | Web class | `Web{PascalName}Gear` | `WebRouteStoryGear` |
 | Mobile class | `Mobile{PascalName}Gear` | `MobileRouteStoryGear` |
-| Package (common) | `@the-dead-planet/machine-ward-gears-{name}-common` | `@the-dead-planet/machine-ward-gears-route-story-common` |
-| Package (web) | `@the-dead-planet/machine-ward-gears-{name}-web` | `@the-dead-planet/machine-ward-gears-route-story-web` |
-| Package (mobile) | `@the-dead-planet/machine-ward-gears-{name}-mobile` | `@the-dead-planet/machine-ward-gears-route-story-mobile` |
+| Package (common) | `@thedeadplanet/machine-ward-gears-{name}-common` | `@thedeadplanet/machine-ward-gears-route-story-common` |
+| Package (web) | `@thedeadplanet/machine-ward-gears-{name}-web` | `@thedeadplanet/machine-ward-gears-route-story-web` |
+| Package (mobile) | `@thedeadplanet/machine-ward-gears-{name}-mobile` | `@thedeadplanet/machine-ward-gears-route-story-mobile` |
 
 ## Auto-discovery
 

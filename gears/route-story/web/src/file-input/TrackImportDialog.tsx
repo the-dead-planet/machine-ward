@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { Dialog, RadioGroup } from "@web-ui";
-import { TrackImportDialogProps, useTrackImportDialog } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { TrackImportDialogProps, useTrackImportDialog } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import styles from "./file-input.module.css";
 
 export const TrackImportDialog: FC<TrackImportDialogProps> = (props) => {

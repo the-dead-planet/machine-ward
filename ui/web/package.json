@@ -1,5 +1,5 @@
 {
-    "name": "@the-dead-planet/machine-ward-ui-web",
+    "name": "@thedeadplanet/machine-ward-ui-web",
     "version": "1.0.0",
     "private": true,
     "main": "src/index.ts",
@@ -15,8 +15,8 @@
         "test:e2e:browser": "cypress run"
     },
     "dependencies": {
-        "@the-dead-planet/machine-ward-tinker-chest": "*",
-        "@the-dead-planet/machine-ward-ui-common": "*",
+        "@thedeadplanet/machine-ward-tinker-chest": "*",
+        "@thedeadplanet/machine-ward-ui-common": "*",
         "classnames": "^2.5.1",
         "react-svg": "^19.2.11"
     },

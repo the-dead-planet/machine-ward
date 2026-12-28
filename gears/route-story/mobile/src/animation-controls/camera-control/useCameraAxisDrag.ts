@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GestureResponderEvent } from "react-native";
 import {
     Animatrix, CameraAxis, getBearingAtPoint, getCameraGuides, startCameraDrag,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 export const useCameraAxisDrag = (
     animatrix: Animatrix,

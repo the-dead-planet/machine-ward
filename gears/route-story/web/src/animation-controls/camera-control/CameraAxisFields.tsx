@@ -1,7 +1,7 @@
 import { FC, Fragment, ReactNode } from "react";
 import { Icons } from "@ui";
 import { Button, NumberInput, Tooltip } from "@web-ui";
-import { Animatrix, CAMERA_CONTROL_SIZE, CameraAxis, enabledCameraAxes, cameraAxisColors, cameraAxisRanges } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, CAMERA_CONTROL_SIZE, CameraAxis, enabledCameraAxes, cameraAxisColors, cameraAxisRanges } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import styles from "./camera-mast.module.css";
 
 export interface CameraAxisFieldsProps {

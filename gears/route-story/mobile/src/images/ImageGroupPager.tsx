@@ -4,7 +4,7 @@ import { Marker } from "@maplibre/maplibre-react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { Button, Chip } from "@mobile-ui";
 import { FontType, Icons } from "@ui";
-import { ImageMarkerOperator, ImageGroupPagination, RouteStoryTranslationKey } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { ImageMarkerOperator, ImageGroupPagination, RouteStoryTranslationKey } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { ImageGroupPagerDimensions } from "./model";
 import { useImageGroupPagerInteraction } from "./useImageGroupPagerInteraction";
 

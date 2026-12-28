@@ -8,7 +8,7 @@ import {
     ImageFeature,
     ImageMarkerSource,
     RouteGeometryData,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 const DRAG_ORIGIN_IMAGE_ID = -2;
 const emptyOrigin: ImageFeature[] = [];

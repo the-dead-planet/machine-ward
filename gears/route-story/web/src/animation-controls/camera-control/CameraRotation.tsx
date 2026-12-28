@@ -1,7 +1,7 @@
 import { FC, PointerEvent, useRef, useState } from "react";
 import { Icons, useTheme } from "@ui";
 import { Badge, Tooltip } from "@web-ui";
-import { CameraAxis, cameraGuideViewBox, getCameraGuides } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { CameraAxis, cameraGuideViewBox, getCameraGuides } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { CameraAxisFields, CameraAxisFieldsProps } from "./CameraAxisFields";
 import { CameraAxisGuide } from "./CameraAxisGuide";
 import { CameraAxisGrip } from "./CameraAxisGrip";

@@ -2,7 +2,7 @@ import { FC } from "react";
 import { G, Line, Polygon } from "react-native-svg";
 import {
     CameraAxis, cameraScale, getCameraGlyph, guideCenter, ProjectedPoint,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 interface Props {
     values: Record<CameraAxis, number>;

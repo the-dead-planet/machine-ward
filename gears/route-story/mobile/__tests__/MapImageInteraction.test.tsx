@@ -10,13 +10,13 @@ import {
     getRoutePlacement,
     RouteGeometryData,
     updateImageDistanceFraction,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useMapImageInteraction } from "../src/images/useMapImageInteraction";
 import { MobileMarkerImageData } from "../src/images/image-parser";
 import { MapImageHitTarget } from "../src/images/model";
 import { ImageMarkerOperator } from "../../common/src/image-marker-operator";
 
-jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => {
+jest.mock("@thedeadplanet/machine-ward-gears-route-story-common", () => {
     const { BehaviorSubject } = jest.requireActual<typeof import("rxjs")>("rxjs");
     return {
         draggingImage$: new BehaviorSubject(null),

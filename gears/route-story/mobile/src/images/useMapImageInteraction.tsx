@@ -18,7 +18,7 @@ import {
     RoutePlacement,
     updateImageDistanceFraction,
     ImageMarkerOperator,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MobileMarkerImageData } from "./image-parser";
 import { ImageGroupPagerDimensions, MapImageHitTarget } from "./model";
 

@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { render } from '@testing-library/react-native';
 import { BehaviorSubject } from 'rxjs';
-import type { ToolIconAnchorRef, ToolIconBadge } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/model';
+import type { ToolIconAnchorRef, ToolIconBadge } from '@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/tools-station/model';
 import type { MobileMap } from '@mobile-apparatus';
 import type { SizeVariant } from '@ui';
 import { ToolIconLeft } from '../src/machine/map-tools-grid/tool-icons/ToolIconLeft';
@@ -9,7 +9,7 @@ import { ToolIconRight } from '../src/machine/map-tools-grid/tool-icons/ToolIcon
 
 jest.mock('@apparatus', () => ({
     toolIconValueSizes: jest.requireActual(
-        '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/machine-layout/tinkers/tool-icons',
+        '@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/machine-layout/tinkers/tool-icons',
     ).toolIconValueSizes,
     useTranslation: () => 'Loading map...',
     useTranslate: () => () => 'Loading map...',

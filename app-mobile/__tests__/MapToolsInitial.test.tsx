@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { ToolsStation } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station';
+import { ToolsStation } from '@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station';
 import type { MobileMap } from '@mobile-apparatus';
 import type { CameraRef, MapRef } from '@maplibre/maplibre-react-native';
 import { Cartomancer, glitchmitter, StorageKeeper, Translatron, useToolbarTuning, useToolbarTuningSelection } from '@apparatus';

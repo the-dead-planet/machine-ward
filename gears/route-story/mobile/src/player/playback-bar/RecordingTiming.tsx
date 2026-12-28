@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Panel, Text, Tooltip } from "@mobile-ui";
 import { FontType, Icons, useTheme } from "@ui";
-import { getRecordingDurationInput, PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getRecordingDurationInput, PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, useRecordingTiming } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
 const additionDiameter = 10;

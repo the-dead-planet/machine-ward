@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { Icons } from "@ui";
 import { Button, Dialog, P } from "@web-ui";
-import { useStoryAction } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { useStoryAction } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../model";
 import styles from "./player.module.css";
 

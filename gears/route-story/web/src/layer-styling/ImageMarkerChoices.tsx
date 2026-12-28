@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { getImageMarkerShapePath, ImageMarkerShape } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getImageMarkerShapePath, ImageMarkerShape } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useTheme } from "@ui";
 import { Text } from "@web-ui";
 import styles from "./layer-styling.module.css";

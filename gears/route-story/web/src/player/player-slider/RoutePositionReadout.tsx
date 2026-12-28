@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { formatRoutePositionReadout, RoutePositionReadoutValues } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { formatRoutePositionReadout, RoutePositionReadoutValues } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { FontType } from "@ui";
 import { Caption } from "@web-ui";
 

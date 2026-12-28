@@ -6,7 +6,7 @@ import { RecChip } from "../src/top-bar/RecChip";
 let mockSurveillanceState: SurveillanceState = SurveillanceState.Stopped;
 
 jest.mock("@apparatus", () => ({
-    SurveillanceState: jest.requireActual("@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/chrono-lens/model").SurveillanceState,
+    SurveillanceState: jest.requireActual("@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/chrono-lens/model").SurveillanceState,
     useMultipleTranslations: () => ["Stop recording"],
 }));
 jest.mock("@mobile-apparatus", () => ({

@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import {
     CameraAxis, cameraAxisColors, cameraScale, getCameraGlyph, guideCenter, ProjectedPoint,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import styles from "./camera-mast.module.css";
 
 export const CameraPoseGlyph: FC<{

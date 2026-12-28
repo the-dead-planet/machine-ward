@@ -2,7 +2,7 @@ import { map, pairwise } from 'rxjs';
 import bbox from "@turf/bbox";
 import RNFS from 'react-native-fs';
 import * as Exify from '@lodev09/react-native-exify';
-import { getImageRoutePlacement, RouteStoryGear } from '@the-dead-planet/machine-ward-gears-route-story-common';
+import { getImageRoutePlacement, RouteStoryGear } from '@thedeadplanet/machine-ward-gears-route-story-common';
 import { RouteLayer } from './layers/RouteLayer';
 import { ImagesLayer } from './images/ImagesLayer';
 import { Player } from './player/Player';

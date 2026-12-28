@@ -7,7 +7,7 @@ import {
     getImageMarkerGroups,
     getImageMarkerSourceFromGroups,
     getImageSourceWithAnchors,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MapImageHitTarget } from "./model";
 
 interface ImageProjectionCache {

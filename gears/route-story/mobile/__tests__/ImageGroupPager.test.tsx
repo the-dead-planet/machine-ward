@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { PropsWithChildren } from "react";
 import { PressableProps } from "react-native";
-import { ImageGroupPagination } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { ImageGroupPagination } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { ImageMarkerOperator } from "../../common/src/image-marker-operator";
 const imageMarkerOperator = new ImageMarkerOperator();
 const shiftImageGroup = jest.spyOn(imageMarkerOperator, 'shiftImageGroup');
@@ -11,7 +11,7 @@ import { ImageGroupPagerDimensions } from "../src/images/model";
 jest.mock("@apparatus", () => ({
     useMultipleTranslations: () => ["Previous images", "Next images"],
 }));
-jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
+jest.mock("@thedeadplanet/machine-ward-gears-route-story-common", () => ({
     RouteStoryTranslationKey: {},
 }));
 jest.mock("@ui", () => ({

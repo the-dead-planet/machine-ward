@@ -1,7 +1,7 @@
 import { FC, PointerEvent } from "react";
 import {
     bearingGrip, cameraAxisColors, getCameraGripTransform, guideCenter, pitchGrip, ProjectedPoint,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import type { AxisProps } from "./CameraAxisGuide";
 import styles from "./camera-mast.module.css";
 

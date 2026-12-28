@@ -3,7 +3,7 @@ import { StyleSheet, View, ViewStyle } from "react-native";
 import { BehaviorSubject, Observable } from "rxjs";
 import { MarkerImage } from "@apparatus";
 import { ParsingResultWithError, useObservableState, useSubjectState } from "@tinker-chest";
-import { RouteStoryState, RouteStoryTranslationKey, RouteTimes, Animatrix, RouteGeometryData, getRouteDistanceFraction, getPlayerSliderStep } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { RouteStoryState, RouteStoryTranslationKey, RouteTimes, Animatrix, RouteGeometryData, getRouteDistanceFraction, getPlayerSliderStep } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { SliderRange } from "@ui";
 import { Slider } from "@mobile-ui";
 import { currentPointRef$, linesRef$ } from "../../layers/RouteLayer";
@@ -13,7 +13,7 @@ import { MobileMarkerImageData } from "../../images/image-parser";
 import { MobileMap } from "@mobile-apparatus";
 import { MobilePlayerOperator } from "../../model";
 import { useSliderMarkerDrag } from "./slider-markers/useSliderMarkerDrag";
-import type { ImageMarkerOperator } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { ImageMarkerOperator } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 interface Props {
     imageMarkerOperator: ImageMarkerOperator;

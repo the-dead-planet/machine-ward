@@ -1,6 +1,6 @@
 import { FC, RefObject, useRef } from "react";
 import { createPortal } from "react-dom";
-import { SliderMarkerReadoutProps, useSliderMarkerReadout } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { SliderMarkerReadoutProps, useSliderMarkerReadout } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Panel } from "@web-ui";
 import { RoutePlaybackReadout } from "../RoutePlaybackReadout";
 import { useMarkerReadoutPosition } from "./useMarkerReadoutPosition";

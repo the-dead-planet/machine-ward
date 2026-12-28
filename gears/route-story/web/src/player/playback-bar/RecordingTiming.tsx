@@ -3,7 +3,7 @@ import classNames from "classnames";
 import { useMultipleTranslations } from "@apparatus";
 import { Divider, Icon, NumberInput, Panel, Text, Tooltip } from "@web-ui";
 import { FontType, Icons } from "@ui";
-import { getRecordingDurationInput, PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getRecordingDurationInput, PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, useRecordingTiming } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import styles from './recording-timing.module.css';
 

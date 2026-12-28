@@ -10,7 +10,7 @@ jest.mock("@mobile-ui", () => ({
     Label: jest.requireActual<typeof import("react-native")>("react-native").Text,
 }));
 
-jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => jest.requireActual("../../common/src/tinkers/images"));
+jest.mock("@thedeadplanet/machine-ward-gears-route-story-common", () => jest.requireActual("../../common/src/tinkers/images"));
 
 test("an image marker choice exposes its name and updates the checked radio when pressed", async () => {
     function ShapeChoices() {

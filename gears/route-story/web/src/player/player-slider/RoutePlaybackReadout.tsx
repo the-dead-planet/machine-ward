@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { RoutePlaybackReadoutValues } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { RoutePlaybackReadoutValues } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Caption, Tooltip } from "@web-ui";
 import { FontType } from "@ui";
 import { RecordingPositionLabel } from "./RecordingPositionLabel";

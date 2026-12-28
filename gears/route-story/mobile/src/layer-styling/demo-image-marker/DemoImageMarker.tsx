@@ -1,7 +1,7 @@
 import { RefObject, useId } from "react";
 import { HostInstance, Pressable, StyleSheet } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from "react-native-svg";
-import { getImageMarkerShapePath, ImageMarkerStyle, imageMarkerSizeScale, THUMBNAIL_IMAGE_SIZE } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getImageMarkerShapePath, ImageMarkerStyle, imageMarkerSizeScale, THUMBNAIL_IMAGE_SIZE } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { resolveMapImageMarkerColors, useTheme } from "@ui";
 
 const styles = StyleSheet.create({

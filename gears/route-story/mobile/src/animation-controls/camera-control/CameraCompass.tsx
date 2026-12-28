@@ -2,7 +2,7 @@ import { ComponentProps, FC } from "react";
 import { G, Line, Text } from "react-native-svg";
 import { resolveMobileFont } from "@mobile-ui";
 import { FontType } from "@ui";
-import type { getCompassMarkings } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { getCompassMarkings } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 const tickFont = resolveMobileFont(FontType.Numeric).fontFamily;
 const cardinalFont = resolveMobileFont(FontType.Numeric, 700).fontFamily;

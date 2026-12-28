@@ -7,7 +7,7 @@ import {
     DEFAULT_PRESETS_DISABLED,
     PLAYBACK_CONTROL_SIZE,
     recordingFrameRateOptions,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 
 export const RecordingFrameRate: FC<Pick<WebRouteStoryProps, "gearId" | "translationKey" | "playbackPresets">> = ({

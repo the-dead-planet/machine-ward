@@ -1,5 +1,5 @@
 {
-    "name": "@the-dead-planet/machine-ward-gears-submit-data-web",
+    "name": "@thedeadplanet/machine-ward-gears-submit-data-web",
     "version": "1.0.0",
     "private": true,
     "main": "src/index.ts",
@@ -9,11 +9,11 @@
         "test": "yarn run -T mocha"
     },
     "dependencies": {
-        "@the-dead-planet/machine-ward-apparatus-common": "*",
-        "@the-dead-planet/machine-ward-apparatus-web": "*",
-        "@the-dead-planet/machine-ward-gears-submit-data-common": "*",
-        "@the-dead-planet/machine-ward-tinker-chest": "*",
-        "@the-dead-planet/machine-ward-ui-common": "*"
+        "@thedeadplanet/machine-ward-apparatus-common": "*",
+        "@thedeadplanet/machine-ward-apparatus-web": "*",
+        "@thedeadplanet/machine-ward-gears-submit-data-common": "*",
+        "@thedeadplanet/machine-ward-tinker-chest": "*",
+        "@thedeadplanet/machine-ward-ui-common": "*"
     },
     "devDependencies": {
         "maplibre-gl": "6.23.0",

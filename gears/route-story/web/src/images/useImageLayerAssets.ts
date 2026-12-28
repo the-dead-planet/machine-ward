@@ -13,7 +13,7 @@ import {
     IMAGE_MARKER_OUTLINE_SDF_URIS,
     IMAGE_MARKER_OUTLINE_SIZE,
     ImageMarkerShape,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MapImageData, useRouteLayerImages } from "../hooks";
 import { useLoadedWebImages } from "../hooks/useLoadedWebImages";
 import { getOutlinedThumbnail } from "./outlined-thumbnail";

@@ -4,7 +4,7 @@ import { isCompactToolLayout, useMultipleTranslations } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { Icons, useTheme } from "@ui";
 import { Button, Slider, Tooltip } from "@web-ui";
-import { Animatrix, CAMERA_CONTROL_SIZE, useCameraMastSettings } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, CAMERA_CONTROL_SIZE, useCameraMastSettings } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import { CameraRotation } from "./CameraRotation";
 import { CameraTrackingButtons } from "./CameraTrackingButtons";
