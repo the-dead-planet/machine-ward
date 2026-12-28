@@ -21,6 +21,11 @@ describe("Route Story route fitting", () => {
                 window.localStorage.clear();
                 window.localStorage.setItem("cartomancer:map-style", JSON.stringify({ id: "background" }));
                 window.localStorage.setItem("application-settings", JSON.stringify({ language: "en" }));
+                window.localStorage.setItem("animatrix:controls", JSON.stringify({
+                    followCurrentPointPosition: false,
+                    cameraBearing: 3,
+                    cameraPitch: 60,
+                }));
                 window.addEventListener("machine-ward:test-tools", (event) => {
                     station = (event as CustomEvent<{ toolsStation: ToolsStation }>).detail.toolsStation;
                     station.addToolPanel("test:route-fit-panel", {
@@ -40,9 +45,16 @@ describe("Route Story route fitting", () => {
         cy.get('button[aria-label="Replace file with GPS tracks"]', { timeout: 20000 }).should("be.enabled");
         cy.then(() => station.activeLeftPanelToolId$.next("test:route-fit-panel"));
         cy.contains("Route fit panel").should("be.visible");
-        cy.get('section[aria-label="Camera"] button[aria-label="Camera tracking"]').click();
+        cy.wrap(null).should(() => {
+            expect(map.getBearing()).to.be.closeTo(3, 0.1);
+            expect(map.getPitch()).to.be.closeTo(60, 0.1);
+        });
+        cy.then(() => { map.snapToNorth(); });
+        cy.get('section[aria-label="Camera"] input[aria-label="Bearing"]').should("have.value", "0");
+        cy.window().should(({ localStorage }) => {
+            expect(JSON.parse(localStorage.getItem("animatrix:controls")!).cameraBearing).to.equal(0);
+        });
         cy.get('section[aria-label="Camera"] input[aria-label="Bearing"]').click().type("45{enter}");
-        cy.get('section[aria-label="Camera"] input[aria-label="Pitch"]').click().type("60{enter}");
         cy.then(() => {
             map.on("moveend", (event) => {
                 if ((event as unknown as { cameraSource?: string }).cameraSource === "route-fit") {

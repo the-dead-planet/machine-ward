@@ -7,8 +7,11 @@ export const useMapCameraSync = (map: Map, animatrix: Animatrix, tracking: boole
         if (tracking) {
             return;
         }
+        const { cameraBearing, cameraPitch } = animatrix.controls$.value;
+        map.jumpTo({ bearing: cameraBearing, pitch: cameraPitch }, { cameraSource: "mast" });
         const preview = (event: MapEventType["move"]) => {
-            if (!event.originalEvent && !("cameraSource" in event && event.cameraSource === "navigation")) {
+            // MapLibre's automatic snap to north has no originalEvent.
+            if ("cameraSource" in event && event.cameraSource !== "navigation") {
                 return;
             }
             animatrix.previewMapCamera(event.type === "rotate" ? { bearing: map.getBearing() } : { pitch: map.getPitch() });

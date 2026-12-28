@@ -2,7 +2,7 @@ import { act, fireEvent, render, renderHook } from "@testing-library/react-nativ
 import { ComponentProps } from "react";
 import { Dimensions } from "react-native";
 import { BehaviorSubject, Subject } from "rxjs";
-import { CameraRef } from "@maplibre/maplibre-react-native";
+import { CameraRef, MapRef } from "@maplibre/maplibre-react-native";
 import { MarkerImage } from "@apparatus";
 import { ParsingResultWithError } from "@tinker-chest";
 import { Orientation, Theme, ThemeContext, ThemeName, themeSpecifications } from "@ui";
@@ -236,6 +236,7 @@ test("previews native settings, hands tracked playback to the player and links f
         setStop: jest.fn(() => Promise.resolve()),
     };
     const map = {
+        map$: new BehaviorSubject<MapRef | null>(null),
         camera$: new BehaviorSubject<CameraRef | null>(camera),
         cameraNavigation$: new Subject<{ bearing: number; pitch: number }>(),
         navigationBlocked$: new BehaviorSubject(false),
@@ -280,4 +281,33 @@ test("previews native settings, hands tracked playback to the player and links f
     expect(map.navigationBlocked$.value).toBe(false);
     expect(mockCartomancer.navigationBlocker).toBeUndefined();
     mockIsPlaying.next(false);
+});
+
+test("restores fixed orientation when ready and reconciles only the latest failed native preview", async () => {
+    const animatrix = new Animatrix();
+    animatrix.controls$.next({ ...animatrix.controls$.value, cameraBearing: 90, cameraPitch: 40, followCurrentPointPosition: false });
+    const setStop = jest.fn(() => Promise.resolve());
+    const getViewState = jest.fn().mockResolvedValue({ bearing: -20, pitch: 25 });
+    const map = {
+        map$: new BehaviorSubject<MapRef | null>({ getViewState } as unknown as MapRef),
+        camera$: new BehaviorSubject<CameraRef | null>(null),
+        cameraNavigation$: new Subject<{ bearing: number; pitch: number }>(),
+        navigationBlocked$: new BehaviorSubject(false),
+    };
+    const { result, unmount } = await renderHook(() => useMobileCameraMast(animatrix, map, () => 0));
+    await act(() => map.camera$.next({ setStop } as unknown as CameraRef));
+    expect(setStop).toHaveBeenLastCalledWith({ bearing: 90, pitch: 40, duration: 0 });
+
+    setStop.mockRejectedValueOnce(new Error("camera unavailable"));
+    await act(() => result.current.updateCamera("cameraBearing", 45));
+    expect(animatrix.controls$.value.cameraBearing).toBe(340);
+
+    let finishRead: (view: { pitch: number }) => void;
+    getViewState.mockReturnValueOnce(new Promise((resolve) => { finishRead = resolve; }));
+    setStop.mockImplementationOnce(() => { throw new Error("detached camera"); });
+    await act(() => result.current.updateCamera("cameraPitch", 30));
+    await act(() => result.current.updateCamera("cameraPitch", 50));
+    await act(() => finishRead({ pitch: 25 }));
+    expect(animatrix.controls$.value.cameraPitch).toBe(50);
+    await unmount();
 });

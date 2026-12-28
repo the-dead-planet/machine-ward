@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { addGaugeTuning, addMapLayoutToolPopup } from "@apparatus";
+import { addGaugeTuning, addMapLayoutToolPopup, glitchmitter } from "@apparatus";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { CartoConfigPopup } from "../controls/CartoConfigPopup";
 import { GaugeControlsPopup } from "../controls/GaugeControlsPopup";
@@ -15,11 +15,23 @@ export const useMapTools = (map: MobileMap, isReady: boolean) => {
         }
         return cartomancer.mountNavigationTools(
             () => (map.map$.value ?? mapRef).getViewState(),
-            (options) => {
-                if ("bearing" in options) {
-                    map.cameraNavigation$.next({ bearing: options.bearing, pitch: options.pitch });
+            async (options) => {
+                const camera = map.camera$.value;
+                if (!camera) {
+                    return;
                 }
-                map.camera$.value?.easeTo(options);
+                const request = Symbol();
+                if ("bearing" in options) {
+                    map.cameraRequest = request;
+                }
+                try {
+                    await camera.setStop({ ...options, duration: 500, easing: "ease" });
+                    if ("bearing" in options && map.cameraRequest === request) {
+                        map.cameraNavigation$.next({ bearing: options.bearing, pitch: options.pitch });
+                    }
+                } catch (error) {
+                    glitchmitter.transmit("Cannot navigate map", error);
+                }
             },
         );
     }, [map, cartomancer, isReady]);

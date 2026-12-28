@@ -9,6 +9,7 @@ export interface MobileMap {
     dragPan$: BehaviorSubject<boolean>
     cameraMoving$: BehaviorSubject<boolean>;
     cameraNavigation$: Subject<{ bearing: number; pitch: number }>;
+    cameraRequest?: symbol;
     navigationBlocked$: BehaviorSubject<boolean>;
     /** Screen-space correction while dragging an offset map object. */
     panResponderOffset: [number, number];
