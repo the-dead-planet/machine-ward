@@ -22,6 +22,7 @@ export const CartoConfigPopup: FC<ToolPopupProps<maplibregl.Map> & { toolIcon: T
 
     const handleMapStyleChange = (value: string) => {
         const id = value as keyof typeof Cartomancer.styles;
+        
         if (id in Cartomancer.styles) {
             setSelectedStyle({ id });
         }
