@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { Dialog, RadioGroup, Text } from "@mobile-ui";
-import { TrackImportDialogProps, useTrackImportDialog } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { TrackImportDialogProps, useTrackImportDialog } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 const styles = StyleSheet.create({
     trackExplanation: {

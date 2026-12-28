@@ -11,7 +11,7 @@ import {
     updateImageDistanceFraction,
     getRoutePlacementAtPercent,
     ImageMarkerOperator,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebMarkerImageData } from "../../../images/image-parser";
 
 interface Props {

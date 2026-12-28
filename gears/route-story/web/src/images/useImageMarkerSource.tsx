@@ -6,7 +6,7 @@ import {
     getImageMarkerGroups,
     getImageMarkerSourceFromGroups,
     getImageSource,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 interface ImageGroupCache {
     map: MapLibreMap;

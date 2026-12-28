@@ -2,7 +2,7 @@ import { FC } from "react";
 import { useMultipleTranslations } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { Rename } from "@web-ui";
-import { PLAYBACK_CONTROL_SIZE } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_SIZE } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../model";
 import styles from "./file-input.module.css";
 

@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { ROUTE_READOUT_SEPARATOR } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { ROUTE_READOUT_SEPARATOR } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Caption } from "@mobile-ui";
 import { FontType } from "@ui";
 

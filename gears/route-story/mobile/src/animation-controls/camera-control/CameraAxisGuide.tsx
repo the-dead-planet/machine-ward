@@ -1,6 +1,6 @@
 import { ComponentProps, FC } from "react";
 import { G, Path } from "react-native-svg";
-import type { getCameraGuides } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { getCameraGuides } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { CameraCompass, DialText } from "./CameraCompass";
 
 export interface AxisProps {

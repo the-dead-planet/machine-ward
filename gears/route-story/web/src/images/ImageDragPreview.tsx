@@ -10,7 +10,7 @@ import {
     getImageSource,
     imageSourceIds,
     layerOrder,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { getImageDragPreviewLayers } from "./images-layers";
 
 export const ImageDragPreview = ({

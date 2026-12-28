@@ -42,7 +42,7 @@ jobs:
         uses: ./.github/actions/build-image
         with:
           dockerfile: ${{ inputs.dockerfile }}
-          image: ghcr.io/the-dead-planet/${{ inputs.package }}
+          image: ghcr.io/thedeadplanet/${{ inputs.package }}
           cache-scope: ${{ inputs.package }}
           registry-token: ${{ secrets.GITHUB_TOKEN }}
 

@@ -1,7 +1,7 @@
 import { RefObject, useRef } from "react";
 import { LayoutChangeEvent, LayoutRectangle, NativeSyntheticEvent } from "react-native";
 import { MarkerEvent } from "@maplibre/maplibre-react-native";
-import { ImageGroupPagination, ImageMarkerOperator } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { ImageGroupPagination, ImageMarkerOperator } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { ImageGroupPagerDimensions } from "./model";
 
 export const useImageGroupPagerInteraction = (

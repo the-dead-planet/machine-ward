@@ -3,7 +3,7 @@ import { useTranslation } from "@apparatus";
 import { useMobileMachineWard } from "@mobile-apparatus";
 import { useObservableState, useSubjectState } from "@tinker-chest";
 import { Dropdown } from "@mobile-ui";
-import { DEFAULT_PRESETS_DISABLED, PLAYBACK_CONTROL_SIZE, recordingFrameRateOptions } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { DEFAULT_PRESETS_DISABLED, PLAYBACK_CONTROL_SIZE, recordingFrameRateOptions } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
 const options = recordingFrameRateOptions.map(({ value, label }) => ({ value, label: String(label) }));

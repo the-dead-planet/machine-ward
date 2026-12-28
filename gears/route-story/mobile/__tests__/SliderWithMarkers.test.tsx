@@ -10,7 +10,7 @@ import {
     RouteStoryState,
     RouteStoryTranslationKey,
     RouteTimes,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { SliderWithMarkers } from "../src/player/player-slider/SliderWithMarkers";
 import { MobileMarkerImageData } from "../src/images/image-parser";
 import { MobilePlayerOperator } from "../src/model";
@@ -18,11 +18,11 @@ import { ImageMarkerOperator } from "../../common/src/image-marker-operator";
 
 jest.mock("@apparatus", () => ({ Cartomancer: { maxPitch: 60, maxZoom: 18 } }));
 jest.mock("@mobile-apparatus", () => ({}));
-jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
-    ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/animatrix"),
+jest.mock("@thedeadplanet/machine-ward-gears-route-story-common", () => ({
+    ...jest.requireActual("@thedeadplanet/machine-ward-gears-route-story-common/src/animatrix/animatrix"),
     RouteStoryTranslationKey: {},
     getRouteDistanceFraction: () => 0,
-    getPlayerSliderStep: jest.requireActual<typeof import("@the-dead-planet/machine-ward-gears-route-story-common/src/tinkers/player")>("@the-dead-planet/machine-ward-gears-route-story-common/src/tinkers/player").getPlayerSliderStep,
+    getPlayerSliderStep: jest.requireActual<typeof import("@thedeadplanet/machine-ward-gears-route-story-common/src/tinkers/player")>("@thedeadplanet/machine-ward-gears-route-story-common/src/tinkers/player").getPlayerSliderStep,
 }));
 jest.mock("@mobile-ui", () => {
     const { Text, View } = jest.requireActual<typeof import("react-native")>("react-native");

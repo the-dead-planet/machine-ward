@@ -5,7 +5,7 @@ import { MobileMap } from "@mobile-apparatus";
 import { Badge, Slider, Tooltip } from "@mobile-ui";
 import { useSubjectState } from "@tinker-chest";
 import { Icons, useTheme } from "@ui";
-import { Animatrix, CAMERA_CONTROL_SIZE, enabledCameraAxes } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, CAMERA_CONTROL_SIZE, enabledCameraAxes } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 import { CameraAxisFields } from "./CameraAxisFields";
 import { CameraRotation } from "./CameraRotation";

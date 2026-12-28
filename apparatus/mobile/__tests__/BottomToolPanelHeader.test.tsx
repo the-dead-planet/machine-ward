@@ -1,9 +1,9 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { BehaviorSubject } from "rxjs";
-import { useBottomToolPanelHeader } from "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/machine-layout/hooks/useBottomToolPanelHeader";
+import { useBottomToolPanelHeader } from "@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/machine-layout/hooks/useBottomToolPanelHeader";
 
 jest.mock(
-    "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/useMachineWard",
+    "@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/useMachineWard",
     () => ({
         useMachineWard: () => ({
             toolsStation: mockToolsStation,
@@ -14,7 +14,7 @@ jest.mock(
 );
 
 jest.mock(
-    "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/translatron",
+    "@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/translatron",
     () => ({
         useTranslate:
             () =>

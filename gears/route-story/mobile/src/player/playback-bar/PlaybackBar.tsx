@@ -2,7 +2,7 @@ import { FC, ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "@ui";
 import { useMobileMachineWard } from "@mobile-apparatus";
-import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Divider } from "@mobile-ui";
 import { MobileRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";

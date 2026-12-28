@@ -1,5 +1,5 @@
 {
-    "name": "@the-dead-planet/machine-ward-apparatus-common",
+    "name": "@thedeadplanet/machine-ward-apparatus-common",
     "version": "1.0.0",
     "private": true,
     "main": "src/index.ts",
@@ -10,8 +10,8 @@
         "test": "yarn run -T mocha"
     },
     "dependencies": {
-        "@the-dead-planet/machine-ward-tinker-chest": "*",
-        "@the-dead-planet/machine-ward-ui-common": "*",
+        "@thedeadplanet/machine-ward-tinker-chest": "*",
+        "@thedeadplanet/machine-ward-ui-common": "*",
         "fast-xml-parser": "^5.12.1"
     },
     "devDependencies": {

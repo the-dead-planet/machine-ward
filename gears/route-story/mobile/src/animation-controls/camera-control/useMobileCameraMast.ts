@@ -3,7 +3,7 @@ import { filter, take } from "rxjs";
 import { glitchmitter, useTranslation } from "@apparatus";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { useSubjectState } from "@tinker-chest";
-import { Animatrix, useCameraMastSettings } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, useCameraMastSettings } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 const noticeId = "route-story-camera-tracking";
 

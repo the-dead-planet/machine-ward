@@ -4,7 +4,7 @@ import { Button, Caption, NumberInput, textHaloOffsets } from "@mobile-ui";
 import { Icons, useTheme } from "@ui";
 import {
     Animatrix, CAMERA_CONTROL_SIZE, cameraAxisColors, cameraAxisRanges, enabledCameraAxes, useCameraMastSettings,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 const styles = StyleSheet.create({
     fields: {

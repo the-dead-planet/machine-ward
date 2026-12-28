@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { getCompassMarkings, ProjectedCameraGuide } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getCompassMarkings, ProjectedCameraGuide } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import styles from "./camera-mast.module.css";
 
 export const CameraCompass: FC<{ guide: ProjectedCameraGuide; compact: boolean }> = ({ guide, compact }) => (

@@ -10,7 +10,7 @@ import {
     formatImageMarkerCount,
     RouteStoryTranslationKey,
     sliderMarkerSpecification,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useTheme } from "@ui";
 import { Text } from "@mobile-ui";
 import { MARKER_TOUCH_PADDING, styles as sharedStyles } from "./slider-markers.styles";

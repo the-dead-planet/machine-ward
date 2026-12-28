@@ -32,7 +32,7 @@ Buttons use square corners by default. Circle and hexagon buttons are icon-only 
 
 ### Web
 - Storybook lives only in `ui/web`. Use `.agents/skills/storybook` for stories and shared changes affecting them, not mobile-only or app-only work. Use `component-docs` for existing components, `write-stories` for story edits and `ui-review` when asked to show stories. Read source when docs are incomplete.
-- Run Storybook CLI commands from the root via `yarn workspace @the-dead-planet/machine-ward-ui-web exec storybook <command>`, including commands printed by skills. Verify with Cypress against `yarn dev:ui:web` on port 6006; do not add a Vitest story runner.
+- Run Storybook CLI commands from the root via `yarn workspace @thedeadplanet/machine-ward-ui-web exec storybook <command>`, including commands printed by skills. Verify with Cypress against `yarn dev:ui:web` on port 6006; do not add a Vitest story runner.
 - Web recording captures only the MapLibre canvas. Visuals intended for recordings must render inside it; DOM overlays and separate canvases are not captured unless explicitly composited.
 - Apps and gears must use components from `@web-ui` when an appropriate component exists.
 - Inside `@web-ui`, use native semantic elements (`<hr>`, `<button>`, `<nav>`, `<label>`, etc.) instead of generic `<div>` elements.

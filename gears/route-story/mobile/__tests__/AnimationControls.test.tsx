@@ -6,13 +6,13 @@ import { CameraRef, MapRef } from "@maplibre/maplibre-react-native";
 import { MarkerImage } from "@apparatus";
 import { ParsingResultWithError } from "@tinker-chest";
 import { Orientation, Theme, ThemeContext, ThemeName, themeSpecifications } from "@ui";
-import { Animatrix, getDisplayedImageCount$, getRecordingDurationInput, RouteTimes, usePlaybackSpeed, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { Animatrix, getDisplayedImageCount$, getRecordingDurationInput, RouteTimes, usePlaybackSpeed, useRecordingTiming } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useMobileCameraMast } from "../src/animation-controls/camera-control/useMobileCameraMast";
 import { CameraControl } from "../src/animation-controls/camera-control/CameraControl";
 import { MobileMarkerImageData } from "../src/images/image-parser";
 
 jest.mock("@apparatus", () => ({
-    ...jest.requireActual("@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/machine-layout/tinkers/tool-icons"),
+    ...jest.requireActual("@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/machine-layout/tinkers/tool-icons"),
     Cartomancer: { maxPitch: 60, maxZoom: 18 },
     compassToolIconId: "compass",
     useMachineWard: () => ({ toolsStation: { toolIcons$: mockTools } }),
@@ -33,20 +33,20 @@ jest.mock("@mobile-apparatus", () => ({
     }),
 }));
 
-jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
-    ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/tinkers/camera-axes"),
-    ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/tinkers/camera-geometry"),
+jest.mock("@thedeadplanet/machine-ward-gears-route-story-common", () => ({
+    ...jest.requireActual("@thedeadplanet/machine-ward-gears-route-story-common/src/animatrix/tinkers/camera-axes"),
+    ...jest.requireActual("@thedeadplanet/machine-ward-gears-route-story-common/src/animatrix/tinkers/camera-geometry"),
     ...jest.requireActual(
-        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/animatrix",
+        "@thedeadplanet/machine-ward-gears-route-story-common/src/animatrix/animatrix",
     ),
     ...jest.requireActual(
-        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useAnimationControls",
+        "@thedeadplanet/machine-ward-gears-route-story-common/src/animatrix/hooks/useAnimationControls",
     ),
     ...jest.requireActual(
-        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useCameraMastSettings",
+        "@thedeadplanet/machine-ward-gears-route-story-common/src/animatrix/hooks/useCameraMastSettings",
     ),
     ...jest.requireActual(
-        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useRecordingTiming",
+        "@thedeadplanet/machine-ward-gears-route-story-common/src/animatrix/hooks/useRecordingTiming",
     ),
 }));
 

@@ -2,7 +2,7 @@ import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icons } from "@ui";
 import { Button, Dialog, Text } from "@mobile-ui";
-import { useStoryAction } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { useStoryAction } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../model";
 
 const styles = StyleSheet.create({

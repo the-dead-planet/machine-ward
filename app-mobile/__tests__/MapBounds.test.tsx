@@ -1,7 +1,7 @@
 import { act, render } from "@testing-library/react-native";
 import { ComponentProps } from "react";
 import { BehaviorSubject, Subject } from "rxjs";
-import { ToolsStation } from "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station";
+import { ToolsStation } from "@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station";
 import { Map as MaplibreMap } from "@maplibre/maplibre-react-native";
 import { MobileMap } from "@mobile-apparatus";
 import { MapCanvas } from "../src/machine/map-canvas/MapCanvas";

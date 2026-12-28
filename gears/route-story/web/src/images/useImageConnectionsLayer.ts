@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Map } from "maplibre-gl";
 import { useSubjectState } from "@tinker-chest";
 import { MapLayerData } from "@web-apparatus";
-import { imageLayerIds, ImagesLayers, imageSourceIds, ImageMarkerOperator } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { imageLayerIds, ImagesLayers, imageSourceIds, ImageMarkerOperator } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 export const useImageConnectionsLayer = (
     map: Map,

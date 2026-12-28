@@ -11,7 +11,7 @@ import {
     ImageMarkerShape,
     updateImageDistanceFraction,
     RouteStoryTranslationKey,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../model";
 import { getMarkerSliderMax, getSliderStepDistanceFraction } from "../player/player-slider/slider-markers/tinkers";
 import { isLoadedWebImage } from "../hooks/useLoadedWebImages";

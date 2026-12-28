@@ -1,5 +1,5 @@
 import { RefObject, useId } from "react";
-import { getImageMarkerShapePath, ImageMarkerStyle, imageMarkerSizeScale, THUMBNAIL_IMAGE_SIZE } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getImageMarkerShapePath, ImageMarkerStyle, imageMarkerSizeScale, THUMBNAIL_IMAGE_SIZE } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { resolveMapImageMarkerColors, useTheme } from "@ui";
 import styles from "./demo-image-marker.module.css";
 

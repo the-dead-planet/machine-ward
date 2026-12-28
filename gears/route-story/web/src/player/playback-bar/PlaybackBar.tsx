@@ -1,7 +1,7 @@
 import { CSSProperties, FC, ReactNode } from "react";
 import { Divider } from "@web-ui";
 import { useWebMachineWard } from "@web-apparatus";
-import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_ROW_HEIGHT, usePlaybackSpeed } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import { PacingControls } from "./PacingControls";
 import { RecordingFrameRate } from "./RecordingFrameRate";

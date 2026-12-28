@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { Map, MapEventType } from "maplibre-gl";
-import type { Animatrix } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { Animatrix } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 export const useMapCameraSync = (map: Map, animatrix: Animatrix, tracking: boolean) => {
     useEffect(() => {

@@ -5,7 +5,7 @@ import {
     startCameraDrag,
     ProjectedCameraGuide,
     ProjectedPoint,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 export const pointerPoint = (event: PointerEvent, drawing: SVGSVGElement, center: ProjectedPoint) => {
     const matrix = drawing.getScreenCTM();

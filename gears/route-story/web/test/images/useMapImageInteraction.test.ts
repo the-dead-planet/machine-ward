@@ -12,7 +12,7 @@ import {
     highlightIdsBySourceId$,
     imageLayerIds,
     imageSourceIds,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useMapImageInteraction } from "../../src/images/useMapImageInteraction";
 import { WebRouteStoryProps } from "../../src/model";
 

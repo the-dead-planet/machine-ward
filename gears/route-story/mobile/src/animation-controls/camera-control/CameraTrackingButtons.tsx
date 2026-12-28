@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useMultipleTranslations } from "@apparatus";
 import { Button, Icon } from "@mobile-ui";
 import { Icons, useTheme } from "@ui";
-import type { Animatrix, useCameraMastSettings } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { Animatrix, useCameraMastSettings } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 const styles = StyleSheet.create({
     tracking: {

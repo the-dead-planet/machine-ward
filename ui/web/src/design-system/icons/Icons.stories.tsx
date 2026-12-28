@@ -9,7 +9,7 @@ import {
     DEFAULT_SIZE,
     themeAppearanceStateOptions,
 } from "@ui";
-import iconRegistry from "@the-dead-planet/machine-ward-ui-common/src/design-system/icons/svg/noun-project/icon-registry.json";
+import iconRegistry from "@thedeadplanet/machine-ward-ui-common/src/design-system/icons/svg/noun-project/icon-registry.json";
 import { RadioButtonGroup } from "../../forms/button-group";
 import { TextInput } from "../../forms/text-input";
 import { Icon } from "./Icon";

@@ -1,5 +1,5 @@
 import { FC } from "react";
-import type { PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import type { PlaybackSpeed } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { WebRouteStoryProps } from "../../model";
 import { PacingTypeControl } from "./PacingTypeControl";
 import { SpeedControl } from "./SpeedControl";

@@ -1,7 +1,7 @@
 import { FC, PointerEvent } from "react";
 import {
     cameraAxisColors, getBearingAtPoint, getCameraGuides,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { CameraCompass } from "./CameraCompass";
 import { pointerPoint } from "./useCameraAxisDrag";
 import styles from "./camera-mast.module.css";

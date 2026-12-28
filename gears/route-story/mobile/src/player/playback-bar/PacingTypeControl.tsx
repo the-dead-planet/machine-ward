@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Icons } from "@ui";
 import { RadioButtonGroup, Tooltip } from "@mobile-ui";
 import { useMobileMachineWard } from "@mobile-apparatus";
-import { PLAYBACK_CONTROL_SIZE, usePlaybackPacing } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_SIZE, usePlaybackPacing } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { MobileRouteStoryProps } from "../../model";
 
 export const PacingTypeControl: FC<Pick<MobileRouteStoryProps, "animatrix"> & { compact: boolean }> = ({

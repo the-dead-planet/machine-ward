@@ -2,12 +2,12 @@ import { ReactNode } from 'react';
 import { Text as NativeText } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { ToolsStation } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station';
+import { ToolsStation } from '@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station';
 import type { MobileMap } from '@mobile-apparatus';
 import type { CameraRef, MapRef } from '@maplibre/maplibre-react-native';
 import { MapCanvas } from '../src/machine/map-canvas/MapCanvas';
 import { Cartomancer, StorageKeeper, Translatron } from '@apparatus';
-import { Cartomancer as SharedCartomancer } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/cartomancer/cartomancer';
+import { Cartomancer as SharedCartomancer } from '@thedeadplanet/machine-ward-apparatus-common/src/machine-ward/cartomancer/cartomancer';
 
 const mapLoadingToolIconId = 'map-load-status';
 const mockCartomancer = new SharedCartomancer<MobileMap>();

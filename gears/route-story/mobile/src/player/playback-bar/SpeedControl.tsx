@@ -2,7 +2,7 @@ import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icons, useTheme } from "@ui";
 import { Icon, NumberInput, Text, Tooltip } from "@mobile-ui";
-import { PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, type PlaybackSpeed } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { PLAYBACK_CONTROL_SIZE, playbackStepControlLayout, type PlaybackSpeed } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 const styles = StyleSheet.create({
     compact: {

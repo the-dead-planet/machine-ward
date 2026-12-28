@@ -25,7 +25,7 @@ Higher-numbered layers may import lower-numbered layers, never the reverse. Plat
 
 Use package aliases across workspaces and relative imports within a workspace.
 
-Gears implement `Gear` from `@the-dead-planet/machine-ward-apparatus-common`.
+Gears implement `Gear` from `@thedeadplanet/machine-ward-apparatus-common`.
 Each has `web/`, `mobile/`, or both; `common/` is optional.
 Scaffold with `yarn generate:gear <name>` and add dependencies with `yarn add:gear <name> <platform> <pkg>`.
 

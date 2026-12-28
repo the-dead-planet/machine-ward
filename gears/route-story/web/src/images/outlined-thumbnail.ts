@@ -1,4 +1,4 @@
-import { getImageMarkerShapePath, MAP_THUMBNAIL_BORDER_SIZE, MAP_THUMBNAIL_SIZE, OUTLINED_MAP_THUMBNAIL_SIZE, ImageMarkerShape } from "@the-dead-planet/machine-ward-gears-route-story-common";
+import { getImageMarkerShapePath, MAP_THUMBNAIL_BORDER_SIZE, MAP_THUMBNAIL_SIZE, OUTLINED_MAP_THUMBNAIL_SIZE, ImageMarkerShape } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 export const getOutlinedThumbnail = (image: ImageBitmap, color?: string, shape: ImageMarkerShape = 'circle'): ImageBitmap => {
     const size = color ? OUTLINED_MAP_THUMBNAIL_SIZE : MAP_THUMBNAIL_SIZE;

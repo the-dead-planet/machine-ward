@@ -5,7 +5,7 @@ import {
     RouteStoryTranslationKey,
     SliderMarkerReadoutProps,
     useSliderMarkerReadout,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Icons } from "@ui";
 import { Button } from "@web-ui";
 import { SliderMarkerReadout } from "./SliderMarkerReadout";

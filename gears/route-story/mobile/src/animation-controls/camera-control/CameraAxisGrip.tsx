@@ -3,7 +3,7 @@ import { G, Polygon } from "react-native-svg";
 import type { Theme } from "@ui";
 import {
     bearingGrip, cameraAxisColors, getCameraGripTransform, pitchGrip,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import type { AxisProps } from "./CameraAxisGuide";
 
 export const CameraAxisGrip: FC<AxisProps & { angle: number; diagram: Theme }> = ({ item, current, angle, diagram }) => {

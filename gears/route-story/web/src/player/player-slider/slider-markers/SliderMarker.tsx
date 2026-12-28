@@ -9,7 +9,7 @@ import {
     ImageMarkerOperator,
     formatImageMarkerCount,
     RouteStoryTranslationKey,
-} from "@the-dead-planet/machine-ward-gears-route-story-common";
+} from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Span } from "@web-ui";
 import { useSliderMarkerDrag } from "./useSliderMarkerDrag";
 import styles from "./slider-markers.module.css";
