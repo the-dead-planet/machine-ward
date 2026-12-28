@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ToolsStation } from '@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station';
 import type { MobileMap } from '@mobile-apparatus';
 import type { CameraRef, MapRef } from '@maplibre/maplibre-react-native';
-import { Cartomancer, StorageKeeper, Translatron, useToolbarTuning, useToolbarTuningSelection } from '@apparatus';
+import { Cartomancer, glitchmitter, StorageKeeper, Translatron, useToolbarTuning, useToolbarTuningSelection } from '@apparatus';
 import { useMapTools } from '../src/machine/map-canvas/useMapTools';
 
 const mockToolsStation = new ToolsStation<MobileMap>();
@@ -11,10 +11,11 @@ const mockCartomancer = new Cartomancer<MobileMap>();
 const mapRef = {
     getViewState: jest.fn().mockResolvedValue({ center: [0, 0], bearing: 30, pitch: 10, zoom: 8 }),
 } as unknown as MapRef;
-const cameraRef = { easeTo: jest.fn() } as unknown as CameraRef;
+const cameraRef = { setStop: jest.fn().mockResolvedValue(undefined) } as unknown as CameraRef;
 const map = {
     map$: new BehaviorSubject<MapRef | null>(null),
     camera$: new BehaviorSubject<CameraRef | null>(cameraRef),
+    cameraNavigation$: new Subject(),
 } as unknown as MobileMap;
 
 jest.mock('@mobile-apparatus', () => ({
@@ -91,6 +92,19 @@ test('waits for the native map to be ready before adding compass and zoom tools'
     ]);
 
     const mountedIcons = mockToolsStation.toolIcons$.value;
+    const compass = mountedIcons.get('cartomancer-compass')!;
+    const navigate = jest.fn();
+    const navigation = map.cameraNavigation$.subscribe(navigate);
+    const report = jest.spyOn(glitchmitter, 'transmit').mockImplementation(() => {});
+    const failure = new Error('camera unavailable');
+    jest.mocked(cameraRef.setStop).mockRejectedValueOnce(failure);
+    await act(async () => compass.onClick?.(map));
+    expect(report).toHaveBeenCalledWith('Cannot navigate map', failure);
+    expect(navigate).not.toHaveBeenCalled();
+    await act(async () => compass.onClick?.(map));
+    expect(navigate).toHaveBeenCalledWith({ bearing: 0, pitch: 0 });
+    navigation.unsubscribe();
+    report.mockRestore();
     await act(() => {
         map.map$.next(null);
         map.map$.next({ ...mapRef });

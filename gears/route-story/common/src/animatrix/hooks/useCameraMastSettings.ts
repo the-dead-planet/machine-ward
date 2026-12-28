@@ -22,11 +22,13 @@ export const useCameraMastSettings = (
         const current = animatrix.controls$.value;
         const followCurrentPointPosition = !current.followCurrentPointPosition;
         setAnimationControls({ ...current, followCurrentPointPosition });
-        applyCamera({
-            pitch: current.cameraPitch,
-            bearing: current.cameraBearing + (followCurrentPointPosition && current.followCurrentPointBearing ? currentHeading() : 0),
-            ...(followCurrentPointPosition && { zoom: current.cameraZoom }),
-        });
+        if (followCurrentPointPosition) {
+            applyCamera({
+                pitch: current.cameraPitch,
+                bearing: current.cameraBearing + (current.followCurrentPointBearing ? currentHeading() : 0),
+                zoom: current.cameraZoom,
+            });
+        }
     };
 
     const toggleHeadingTracking = () => {

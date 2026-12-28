@@ -128,6 +128,7 @@ export const MapCanvas: FC<Props> = ({
                             const bearing = event.nativeEvent.bearing;
                             const pitch = event.nativeEvent.pitch;
                             if (event.nativeEvent.userInteraction) {
+                                map.cameraRequest = undefined;
                                 map.cameraNavigation$.next({ bearing, pitch });
                             }
                             cartomancer.zoom$.next(parseFloat(event.nativeEvent.zoom.toFixed(1)));
