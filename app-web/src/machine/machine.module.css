@@ -3,14 +3,12 @@
     position: relative;
     display: grid;
     grid-template-columns: max-content max-content minmax(0, 1fr) max-content max-content;
-    grid-template-rows: max-content max-content minmax(
-            0,
-            1fr
-        ) max-content max-content;
+    grid-template-rows: max-content repeat(3, minmax(0, 1fr)) max-content max-content;
     grid-template-areas:
         "top-toolbar top-toolbar top-toolbar top-toolbar top-toolbar"
-        "left-toolbar left-icons top-tools right-icons right-toolbar"
+        "left-toolbar left-icons top-tools top-tools right-toolbar"
         "left-toolbar left-icons . right-icons right-toolbar"
+        "left-toolbar bottom-tools bottom-tools right-icons right-toolbar"
         "bottom-toolbar bottom-toolbar bottom-toolbar bottom-toolbar bottom-toolbar"
         "bottom-secondary-toolbar bottom-secondary-toolbar bottom-secondary-toolbar bottom-secondary-toolbar bottom-secondary-toolbar";
     overflow: hidden;
@@ -34,9 +32,10 @@
     visibility: hidden;
 }
 
-.machine > .attribution-layer {
-    position: absolute;
-    inset: 0;
+.machine > .bottom-tools {
+    position: relative;
+    grid-area: bottom-tools;
+    padding-left: 4px;
     z-index: 3;
     pointer-events: none;
 }
@@ -77,19 +76,19 @@
 }
 
 .icons.left .icon-button:nth-child(even) {
-    transform: translate(calc(-7px * var(--tool-icon-scale)), calc(50% + 3px));
+    transform: translate(calc(-1 * var(--tool-icon-inset)), calc(50% + var(--tool-icon-gap) / 2));
 }
 
 .icons.left.has-spacer .icon-button:nth-child(even) {
-    transform: translateX(calc(-7px * var(--tool-icon-scale)));
+    transform: translateX(calc(-1 * var(--tool-icon-inset)));
 }
 
 .icons.left.has-spacer .icon-button:nth-child(odd) {
-    transform: translateY(calc(-50% - 3px));
+    transform: translateY(calc(-50% - var(--tool-icon-gap) / 2));
 }
 
 .icons.right .icon-button:nth-child(odd) {
-    transform: translate(calc(6px * var(--tool-icon-scale)), calc(-50% - 2px));
+    transform: translate(var(--tool-icon-inset), calc(-50% - var(--tool-icon-gap) / 2));
 }
 
 .toolbar {
@@ -239,7 +238,7 @@
 }
 
 .icons.left .tuning {
-    left: calc(50% - 7px * var(--tool-icon-scale) + var(--tuning-offset));
+    left: calc(50% - var(--tool-icon-inset) + var(--tuning-offset));
     top: var(--tuning-inset);
     transform: translate(-50%, -50%) skewX(-30deg);
 }
@@ -366,9 +365,12 @@
     grid-area: top-tools;
     z-index: 1;
     pointer-events: none;
-    min-width: 160px;
+    min-width: 0;
     display: flex;
     align-items: flex-start;
+    justify-content: flex-end;
+    padding-top: 6px;
+    padding-right: 4px;
 }
 
 

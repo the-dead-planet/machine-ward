@@ -3,9 +3,23 @@ import { AnimatrixTranslationKey } from "../model";
 
 const it: TranslationTable<AnimatrixTranslationKey>['it'] = {
     "follow-current-point": 'Segui punto corrente',
-    "auto-rotate": 'Rotazione automatica',
+    "camera-tracking": 'Inseguimento con la telecamera',
+    "enable-camera-tracking": 'Attiva l’inseguimento con la telecamera',
+    "disable-camera-tracking": 'Disattiva l’inseguimento con la telecamera',
+    "camera-tracking-hint": 'Durante la riproduzione e la registrazione, la telecamera segue il punto corrente del percorso. Disattiva l’inseguimento per spostare liberamente la mappa e controllare manualmente zoom e orientamento.',
+    "camera-navigation-blocked": 'Il tracciamento della telecamera è attivo. Metti in pausa la riproduzione o disattiva il tracciamento per spostare la mappa.',
+    "linked-camera-compass": 'La bussola è collegata alla direzione e all’inclinazione della telecamera.',
+    "auto-rotate": 'Segui la direzione del percorso',
+    "enable-auto-rotate": 'Attiva il tracciamento della direzione',
+    "disable-auto-rotate": 'Disattiva il tracciamento della direzione',
     "camera-angle": 'Angolo',
+    "camera-bearing": 'Direzione',
+    "camera-bearing-hint": 'Con il tracciamento della direzione attivo, a 0° la telecamera segue il percorso. A +30° ruota di 30° verso destra.',
+    "camera-zoom": 'Zoom della videocamera',
+    "roll-dial": 'Ghiera del rollio',
     "camera-roll": 'Rollio',
+    "show-roll-dial": 'Mostra la ghiera di rollio della telecamera',
+    "hide-roll-dial": 'Nascondi la ghiera di rollio della telecamera',
     "pitch": 'Inclinazione',
     "zoom": 'Zoom',
     "image-pause-duration": 'Durata pausa immagine',
@@ -26,7 +40,6 @@ const it: TranslationTable<AnimatrixTranslationKey>['it'] = {
     "recording-duration-estimate-hint": 'Durata stimata della registrazione. Non include il tempo di stabilizzazione della fotocamera prima di ogni foto.',
     "pan-to-whole-route-at-end": 'Sposta all\'intera rotta alla fine',
     "fit-whole-route": 'Mostra l’intero percorso',
-    "search": 'Cerca controlli',
 };
 
 export default it;

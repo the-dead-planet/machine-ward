@@ -17,6 +17,12 @@ const meta = {
     },
     argTypes: {
         ...buttonStoryControls,
+        crossed: { control: 'boolean' },
+        badge: {
+            control: 'select',
+            options: ['None', 'Link', 'Zero', 'Count', 'Letter'],
+            mapping: { None: undefined, Link: { icon: Icons.NounProject.Link }, Zero: 0, Count: 12, Letter: 'A' },
+        },
         icon: {
             control: 'select',
             options: ['None', 'Beaker', 'Light bulb'],
@@ -35,6 +41,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
     name: 'Playground with Live code editor',
+};
+
+export const Crossed: Story = {
+    args: {
+        crossed: true,
+        variant: 'fill-inverse',
+        color: 'primary',
+        icon: Icons.NounProject.CameraRecording,
+        children: 'Camera',
+    },
 };
 
 export const Captions: Story = {

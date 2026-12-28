@@ -35,7 +35,7 @@ it("applies and detects a playback preset independently of map and layer styling
     try {
         gear.playbackPresets.apply('classic');
         expect(gear.animatrix.controls$.value).to.include({
-            cameraTilt: 60,
+            cameraPitch: 60,
             routePlaybackDuration: 42000,
             displayImageDuration: 7000,
             playbackPacing: 'timeline',
@@ -47,12 +47,12 @@ it("applies and detects a playback preset independently of map and layer styling
         gear.state$.next({ ...gear.state$.value, imageMarkerStyle: { shape: 'hexagon', size: 'medium' } });
         cartomancer.selectedStyle$.next({ id: 'open-free-map-dark' });
         expect(selected).to.equal('classic');
-        gear.animatrix.controls$.next({ ...gear.animatrix.controls$.value, cameraTilt: 14 });
+        gear.animatrix.controls$.next({ ...gear.animatrix.controls$.value, cameraPitch: 14 });
         expect(selected).to.be.undefined;
         const beforeFixed = gear.animatrix.controls$.value;
         gear.playbackPresets.apply('fixed');
         expect(selected).to.equal('fixed');
-        expect(gear.animatrix.controls$.value).to.deep.equal({ ...beforeFixed, followCurrentPoint: false });
+        expect(gear.animatrix.controls$.value).to.deep.equal({ ...beforeFixed, followCurrentPointPosition: false, followCurrentPointBearing: false });
     } finally {
         subscription.unsubscribe();
         gear.cleanup();
@@ -76,7 +76,7 @@ it("keeps playback controls unchanged until the recording is stopped", () => {
         surveillanceState$.next(SurveillanceState.Stopped);
         expect(disabled).to.equal(false);
         playbackPresets.apply('classic');
-        expect(gear.animatrix.controls$.value.cameraTilt).to.equal(60);
+        expect(gear.animatrix.controls$.value.cameraPitch).to.equal(60);
     } finally {
         subscription.unsubscribe();
         gear.cleanup();

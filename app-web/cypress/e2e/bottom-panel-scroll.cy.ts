@@ -1,4 +1,4 @@
-import { hasTestTools, visitWithTestTools } from '../support/test-tools';
+import { hasTestTools, visitWithTestTools } from '../../../cypress/support/test-tools';
 
 describe("Bottom tool panel scrolling", () => {
     (hasTestTools ? it : it.skip)("keeps playback inputs clickable above a secondary resize handle", () => {

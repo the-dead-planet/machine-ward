@@ -20,6 +20,11 @@ const usageStyles = StyleSheet.create({
     ...typographyUsageSpecifications,
 });
 
+// Native text supports only one shadow, so draw sharp halos behind the foreground glyphs.
+export const textHaloOffsets = [
+    { translateX: -1 }, { translateX: 1 }, { translateY: -1 }, { translateY: 1 },
+] as const;
+
 const spacing = (value: TypographyProps['m']): number | undefined =>
     value ? Number.parseInt(Theme.spacing[value], 10) : undefined;
 

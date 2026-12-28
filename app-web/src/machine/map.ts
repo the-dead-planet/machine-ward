@@ -10,6 +10,7 @@ export const createMap = () => {
         container,
         style: Cartomancer.styles['osm'].style,
         attributionControl: false,
-        maxPitch: 80,
+        maxPitch: Cartomancer.maxPitch,
+        maxZoom: Cartomancer.maxZoom,
     });
 };

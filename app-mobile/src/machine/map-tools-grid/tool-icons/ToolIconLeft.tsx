@@ -1,5 +1,5 @@
 import { ComponentType, FC } from "react";
-import { ObservedToolIcon, toolIconValueSizes, useTranslate, useTranslation } from "@apparatus";
+import { ObservedToolIcon, toolIconValueSizes, useTranslate } from "@apparatus";
 import { MobileMap } from "@mobile-apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { SizeVariant, themeSizes, useTheme } from "@ui";
@@ -19,6 +19,7 @@ export const ToolIconLeft: FC<ObservedToolIcon<MobileMap> & Props> = ({
     icon,
     iconMotion,
     anchorRef$,
+    badge$,
     value$,
     disabled$,
     active$,
@@ -28,14 +29,13 @@ export const ToolIconLeft: FC<ObservedToolIcon<MobileMap> & Props> = ({
 }) => {
     const theme = useTheme();
     const translate = useTranslate();
+    const [badge] = useSubjectState(badge$);
     const [value] = useSubjectState(value$);
     const [disabled] = useSubjectState(disabled$);
     const [active] = useSubjectState(active$);
     const effectiveTooltip = typeof tooltip === 'function' ? tooltip(value, icon) : tooltip;
-    const ariaLabel = useTranslation(effectiveTooltip);
-    const resolvedTooltip = typeof effectiveTooltip === 'object' && effectiveTooltip !== null
-        ? translate(effectiveTooltip)
-        : (effectiveTooltip ?? '');
+    const ariaLabel = translate(effectiveTooltip);
+    const hint = badge?.tooltip && translate(badge.tooltip);
 
     return (
         <Button
@@ -45,7 +45,9 @@ export const ToolIconLeft: FC<ObservedToolIcon<MobileMap> & Props> = ({
             accessibilityLabel={ariaLabel}
             icon={icon as unknown as ComponentType<SvgProps>}
             iconMotion={iconMotion}
-            tooltip={resolvedTooltip}
+            accessibilityHint={hint}
+            tooltip={hint ? `${ariaLabel}\n${hint}` : ariaLabel}
+            badge={badge?.content}
             tooltipPlacement="right"
             showTooltipConnection
             size={size}

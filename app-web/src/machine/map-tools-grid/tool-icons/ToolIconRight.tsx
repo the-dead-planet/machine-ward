@@ -15,6 +15,7 @@ interface Props {
 
 export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
     map,
+    badge$,
     size,
     icon,
     iconMotion,
@@ -29,6 +30,7 @@ export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
     className,
 }) => {
     const theme = useTheme();
+    const [badge] = useSubjectState(badge$);
     const [value] = useSubjectState(value$);
     const [disabled] = useSubjectState(disabled$);
     const [active] = useSubjectState(active$);
@@ -48,7 +50,8 @@ export const ToolIconRight: FC<ObservedToolIcon<maplibregl.Map> & Props> = ({
                 iconMotion={iconMotion}
                 iconRotateZ={-rotate}
                 iconRotateX={pitch}
-                tooltip={<T {...effectiveTooltip} />}
+                tooltip={<><T {...effectiveTooltip} />{badge?.tooltip && <><br /><T {...badge.tooltip} /></>}</>}
+                badge={badge?.content}
                 tooltipPlacement="left"
                 showTooltipConnection
                 size={size}

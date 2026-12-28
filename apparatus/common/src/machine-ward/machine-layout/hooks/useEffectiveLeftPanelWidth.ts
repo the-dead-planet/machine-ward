@@ -3,22 +3,22 @@ import { useTheme } from "@ui";
 import { useMachineWard } from "../../useMachineWard";
 import { computeEffectiveWidth, LAYOUT_MINS } from "../tinkers";
 
-export const useEffectiveRightPanelWidth = (): number => {
+export const useEffectiveLeftPanelWidth = (): number => {
     const theme = useTheme();
     const [media] = useSubjectState(theme.media$);
     const { toolsStation } = useMachineWard();
     const [panelLayout] = useSubjectState(toolsStation.panelLayout$);
-    const activeRightPanelToolId = useObservableState(toolsStation.activeRightPanelToolId$, null);
+    const activeLeftPanelToolId = useObservableState(toolsStation.activeLeftPanelToolId$, null);
     const toolPanels = useObservableState(toolsStation.toolPanelsByPlacement$, []);
-    const rightToolPanels = toolsStation.getToolPanelsByPlacement(toolPanels).right;
+    const leftToolPanels = toolsStation.getToolPanelsByPlacement(toolPanels).left;
 
     if (media.isLessThanSm) {
         return 0;
     }
 
     return computeEffectiveWidth({
-        hasToolPanels: rightToolPanels.length > 0,
-        isCollapsed: activeRightPanelToolId === null,
-        storedSize: panelLayout.rightWidth,
-    }, LAYOUT_MINS.panels.right);
+        hasToolPanels: leftToolPanels.length > 0,
+        isCollapsed: activeLeftPanelToolId === null,
+        storedSize: panelLayout.leftWidth,
+    }, LAYOUT_MINS.panels.left);
 };

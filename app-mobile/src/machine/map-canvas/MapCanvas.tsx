@@ -47,6 +47,7 @@ export const MapCanvas: FC<Props> = ({
 }) => {
     const { cartomancer, signaliumBureau } = useMobileMachineWard();
     const [dragPan] = useSubjectState(map.dragPan$);
+    const [blocked] = useSubjectState(map.navigationBlocked$);
     const [onPressHandlers] = useSubjectState(map.onPressHandlers$);
     const [onLongPressHandlers] = useSubjectState(map.onLongPressHandlers$);
     const panResponder = useMapPanResponder(map);
@@ -95,12 +96,21 @@ export const MapCanvas: FC<Props> = ({
     return (
         <>
             <MapCanvasContainer map={map}>
-                <View style={styles.mapView} {...panResponder.panHandlers}>
+                <View
+                    style={styles.mapView}
+                    {...panResponder.panHandlers}
+                    onTouchMove={blocked ? cartomancer.navigationBlocker : undefined}
+                >
                     <MaplibreMap
                         ref={setMapRef}
                         style={styles.mapView}
                         androidView="texture"
-                        dragPan={dragPan}
+                        dragPan={dragPan && !blocked}
+                        touchZoom={!blocked}
+                        doubleTapZoom={!blocked}
+                        doubleTapHoldZoom={!blocked}
+                        touchRotate={!blocked}
+                        touchPitch={!blocked}
                         mapStyle={Cartomancer.styles[selectedStyle.id]?.style as StyleSpecification}
                         onDidFinishRenderingMapFully={onMapRendered}
                         onDidFinishLoadingStyle={onStyleLoaded}
@@ -117,6 +127,9 @@ export const MapCanvas: FC<Props> = ({
                             cartomancer.bounds$.next(event.nativeEvent.bounds);
                             const bearing = event.nativeEvent.bearing;
                             const pitch = event.nativeEvent.pitch;
+                            if (event.nativeEvent.userInteraction) {
+                                map.cameraNavigation$.next({ bearing, pitch });
+                            }
                             cartomancer.zoom$.next(parseFloat(event.nativeEvent.zoom.toFixed(1)));
                             cartomancer.bearing$.next(bearing);
                             cartomancer.updateCompass(bearing, pitch);
@@ -134,7 +147,7 @@ export const MapCanvas: FC<Props> = ({
                             }
                         }}
                     >
-                        <Camera ref={setCameraRef} />
+                        <Camera ref={setCameraRef} maxZoom={Cartomancer.maxZoom} />
                         {isReady ? children : null}
                     </MaplibreMap>
                 </View>

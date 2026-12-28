@@ -11,10 +11,10 @@ export const routeStoryPresets: Record<Preset, {
     classic: {
         label: Key.PresetClassic,
         animation: {
-            followCurrentPoint: true,
-            autoRotate: true,
-            cameraTilt: 60,
-            cameraAngle: 0,
+            followCurrentPointPosition: true,
+            followCurrentPointBearing: true,
+            cameraPitch: 60,
+            cameraBearing: 0,
             cameraRoll: 0,
             cameraZoom: 15,
             easeDuration: Animatrix.defaultControls.easeDuration,
@@ -23,7 +23,10 @@ export const routeStoryPresets: Record<Preset, {
     },
     fixed: {
         label: Key.PresetFixed,
-        animation: { followCurrentPoint: false },
+        animation: {
+            followCurrentPointPosition: false,
+            followCurrentPointBearing: false,
+        },
     },
 };
 

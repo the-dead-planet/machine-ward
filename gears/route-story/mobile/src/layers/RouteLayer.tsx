@@ -34,12 +34,7 @@ export const RouteLayer: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryP
     const [settings] = useSubjectState(individuator.settings$);
     const [state] = useSubjectState(state$);
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
-    const [animationControls] = useSubjectState(animatrix.controls$);
-    const {
-        cameraTilt,
-        cameraZoom,
-        easeDuration,
-    } = animationControls;
+    const [{ cameraZoom }] = useSubjectState(animatrix.controls$);
     const [currentPointSourceData, setCurrentPointSourceData] = useSubjectState(currentPointRef$);
     const [lineSourceData, setLineSourceData] = useSubjectState(linesRef$);
 
@@ -84,11 +79,12 @@ export const RouteLayer: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryP
                 setCurrentPointSourceData(currentPoint);
             },
             (position, bearing) => {
+                const { cameraPitch, cameraZoom, easeDuration } = animatrix.liveControls;
                 map.camera$.value?.easeTo({
                     center: [position[0], position[1]],
                     duration: easeDuration,
                     zoom: cameraZoom,
-                    pitch: cameraTilt,
+                    pitch: cameraPitch,
                     bearing,
                 });
             },
@@ -97,7 +93,7 @@ export const RouteLayer: FC<OverlayComponentProps<MobileMap> & MobileRouteStoryP
         return () => {
             playerOperator.cleanupAnimateRoute();
         };
-    }, [isPlaying, loadedImages, easeDuration, cameraZoom, cameraTilt]);
+    }, [isPlaying, loadedImages, animatrix, map, playerOperator, geojson, routeTimes]);
 
     return (
         <>

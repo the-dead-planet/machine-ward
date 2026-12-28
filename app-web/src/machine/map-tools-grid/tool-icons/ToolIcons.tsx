@@ -30,14 +30,15 @@ export const ToolIcons: FC<Props> = ({
     };
     const tuning = useToolbarTuning(toolsStation, placement, tuningTitle, ToolbarTuningPopup);
     const { hasSpacer, toolIconsByPlacement } = useToolIcons(placement);
-    const { size, scale, height } = getSideToolIconLayout(placement, windowWidth);
-    const gap = placement === 'left' ? 6 : 4;
+    const { size, height } = getSideToolIconLayout(placement, windowWidth);
+    const gap = size === 'lg' ? 6 : 4;
+    const inset = size === 'lg' ? 7 : 6;
     const color = placement === 'right' ? 'primary' : 'neutral';
     const geometry = getToolbarTuningGeometry(
         height,
         gap,
         height / 2 + gap / 2,
-        height / 0.866 - (placement === 'left' ? 7 : 6) * scale,
+        height / 0.866 - inset,
         theme.resolveAppearance('fill-inverse', color).border.width,
     );
     const Component = placement === 'left' ? ToolIconLeft : ToolIconRight;
@@ -48,7 +49,7 @@ export const ToolIcons: FC<Props> = ({
     return (
         <div
             style={{
-                '--tool-icon-scale': scale,
+                '--tool-icon-inset': `${inset}px`,
                 '--tool-icon-gap': `${gap}px`,
                 '--tuning-width': `${geometry.width}px`,
                 '--tuning-height': `${geometry.height}px`,

@@ -113,6 +113,8 @@ test("dragging upward increases a vertical slider and its step buttons bracket t
             <ThemeContext.Provider value={theme}>
                 <Slider
                     label="Tilt"
+                    thumbLabel="50.0"
+                    verticalTrackHeight={106}
                     orientation="vertical"
                     value={50}
                     onChange={onChange}
@@ -123,6 +125,8 @@ test("dragging upward increases a vertical slider and its step buttons bracket t
             </ThemeContext.Provider>,
         );
         const control = screen.getByRole("adjustable", { name: "Tilt" });
+        expect(control).toHaveStyle({ height: 106 });
+        expect(screen.getByText("50.0")).toBeVisible();
         expect(screen.getAllByRole("button").map((button) => button.props.accessibilityLabel))
             .toEqual(["Tilt (+)", "Tilt (−)"]);
         expect(screen.getByLabelText("Tilt (#)")).toHaveDisplayValue("50");

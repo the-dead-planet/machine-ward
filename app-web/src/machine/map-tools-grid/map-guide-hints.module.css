@@ -1,6 +1,6 @@
 .hints {
     position: absolute;
-    grid-area: left-icons-start / left-icons-start / left-icons-end / right-icons-start;
+    grid-area: bottom-tools;
     left: 20px;
     right: 8px;
     display: grid;

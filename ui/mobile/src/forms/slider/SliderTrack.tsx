@@ -4,6 +4,7 @@ import {
     DEFAULT_COLOR,
     DEFAULT_FILL_VARIANT,
     DEFAULT_SIZE,
+    FontType,
     getSliderRatio,
     SliderProps,
     useTheme,
@@ -12,6 +13,7 @@ import {
 import { useSliderInteraction } from "./useSliderInteraction";
 import { useActiveGlow } from "../../motion/useActiveGlow";
 import { SliderRangeTrack } from "./SliderRangeTrack";
+import { Text } from "../../design-system/typography";
 
 const styles = StyleSheet.create({
     slider: {
@@ -42,6 +44,22 @@ const styles = StyleSheet.create({
     thumb: {
         position: "absolute",
         transform: [{ rotate: "45deg" }],
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    thumbLabel: {
+        position: "absolute",
+        width: 24,
+        textAlign: "center",
+        fontSize: 6,
+        lineHeight: 7,
+        fontWeight: "600",
+        letterSpacing: -0.3,
+        includeFontPadding: false,
+        transform: [{ rotate: "-45deg" }, { scaleX: 0.75 }],
+    },
+    verticalLabel: {
+        transform: [{ rotate: "45deg" }, { scaleX: 0.75 }],
     },
 });
 
@@ -62,7 +80,8 @@ type Props = Pick<
     | "ariaLabel"
     | "ranges"
     | "orientation"
->;
+    | "thumbLabel"
+> & { verticalTrackHeight?: number };
 
 export const SliderTrack: FC<Props> = ({
     value,
@@ -80,6 +99,8 @@ export const SliderTrack: FC<Props> = ({
     disabled = false,
     ariaLabel = "Slider",
     orientation,
+    thumbLabel,
+    verticalTrackHeight,
 }) => {
     const theme = useTheme();
     const controlSize = theme.sizes.control[size];
@@ -87,7 +108,7 @@ export const SliderTrack: FC<Props> = ({
     const thumbRadius = thumbSize / Math.SQRT2;
     const vertical = orientation === "vertical";
     const height = vertical
-        ? controlSize.height * VERTICAL_SLIDER_TRACK_HEIGHT_IN_CONTROLS
+        ? verticalTrackHeight ?? controlSize.height * VERTICAL_SLIDER_TRACK_HEIGHT_IN_CONTROLS
         : controlSize.height;
     const { state, focused, length, interaction, adjustValue } =
         useSliderInteraction({
@@ -235,7 +256,17 @@ export const SliderTrack: FC<Props> = ({
                                 boxShadow,
                             },
                         ]}
-                    />
+                    >
+                        {thumbLabel && (
+                            <Text
+                                accessible={false}
+                                fontType={FontType.Numeric}
+                                style={[styles.thumbLabel, vertical && styles.verticalLabel, { color: appearance.glyphs }]}
+                            >
+                                {thumbLabel}
+                            </Text>
+                        )}
+                    </Animated.View>
                 </View>
             </View>
         </View>

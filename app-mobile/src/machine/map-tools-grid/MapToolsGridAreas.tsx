@@ -23,6 +23,13 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: 'row',
     },
+    rightTools: {
+        position: 'absolute',
+        bottom: 0,
+        right: 0,
+        top: 0,
+        justifyContent: 'flex-end',
+    },
     hiddenInterface: {
         opacity: 0,
     },
@@ -81,8 +88,10 @@ export const MapToolsGridAreas: FC<Props> = ({
                             <ToolIcons placement="left" map={map} />
                             <TopToolsGridArea map={map} />
                             {map && <MapGuideHints />}
+                            <View style={styles.rightTools} pointerEvents="box-none">
+                                <ToolIcons placement="right" map={map} />
+                            </View>
                         </View>
-                        <ToolIcons placement="right" map={map} />
                     </ThemeContext.Provider>
                     {groupSidePanelsInBottomSecondaryToolbar
                         ? null

@@ -3,9 +3,23 @@ import { AnimatrixTranslationKey } from "../model";
 
 const nl: TranslationTable<AnimatrixTranslationKey>['nl'] = {
     "follow-current-point": 'Huidig punt volgen',
-    "auto-rotate": 'Automatisch draaien',
+    "camera-tracking": 'Cameravolging',
+    "enable-camera-tracking": 'Cameravolging inschakelen',
+    "disable-camera-tracking": 'Cameravolging uitschakelen',
+    "camera-tracking-hint": 'Tijdens het afspelen en opnemen volgt de camera het huidige routepunt. Schakel dit uit om de kaart vrij te verschuiven en de zoom en oriëntatie handmatig aan te passen.',
+    "camera-navigation-blocked": 'Cameratracking is actief. Pauzeer het afspelen of schakel tracking uit om de kaart te verplaatsen.',
+    "linked-camera-compass": 'Het kompas is gekoppeld aan de richting en kanteling van de camera.',
+    "auto-rotate": 'Routerichting volgen',
+    "enable-auto-rotate": 'Richting volgen inschakelen',
+    "disable-auto-rotate": 'Richting volgen uitschakelen',
     "camera-angle": 'Hoek',
+    "camera-bearing": 'Peiling',
+    "camera-bearing-hint": 'Als richting volgen aanstaat, volgt de camera bij 0° de route. Bij +30° draait de camera 30° naar rechts.',
+    "camera-zoom": 'Camerazoom',
+    "roll-dial": 'Rolknop',
     "camera-roll": 'Rol',
+    "show-roll-dial": 'Toon de rolknop op de camera',
+    "hide-roll-dial": 'Verberg de rolknop op de camera',
     "pitch": 'Helling',
     "zoom": 'Zoom',
     "image-pause-duration": 'Beeldpauzeduur',
@@ -26,7 +40,6 @@ const nl: TranslationTable<AnimatrixTranslationKey>['nl'] = {
     "recording-duration-estimate-hint": 'Geschatte opnameduur, exclusief de tijd die de camera nodig heeft om vóór elke foto te stabiliseren.',
     "pan-to-whole-route-at-end": 'Aan het einde naar de hele route pannen',
     "fit-whole-route": 'Hele route weergeven',
-    "search": 'Bedieningen zoeken',
 };
 
 export default nl;

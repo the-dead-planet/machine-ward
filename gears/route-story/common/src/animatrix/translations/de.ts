@@ -3,9 +3,23 @@ import { AnimatrixTranslationKey } from "../model";
 
 const de: TranslationTable<AnimatrixTranslationKey>['de'] = {
     "follow-current-point": 'Aktuellem Punkt folgen',
-    "auto-rotate": 'Automatisch drehen',
+    "camera-tracking": 'Kameraverfolgung',
+    "enable-camera-tracking": 'Kameraverfolgung aktivieren',
+    "disable-camera-tracking": 'Kameraverfolgung deaktivieren',
+    "camera-tracking-hint": 'Während der Wiedergabe und Aufnahme folgt die Kamera dem aktuellen Routenpunkt. Deaktiviere die Verfolgung, um die Karte frei zu verschieben und Zoom und Ausrichtung manuell einzustellen.',
+    "camera-navigation-blocked": 'Die Kameraverfolgung ist aktiv. Pausiere die Wiedergabe oder deaktiviere die Verfolgung, um die Karte zu bewegen.',
+    "linked-camera-compass": 'Der Kompass ist mit der Ausrichtung und Neigung der Kamera verknüpft.',
+    "auto-rotate": 'Routenrichtung folgen',
+    "enable-auto-rotate": 'Richtungsverfolgung aktivieren',
+    "disable-auto-rotate": 'Richtungsverfolgung deaktivieren',
     "camera-angle": 'Winkel',
+    "camera-bearing": 'Peilung',
+    "camera-bearing-hint": 'Bei aktivierter Richtungsverfolgung folgt die Kamera bei 0° der Route. Bei +30° dreht sich die Kamera um 30° nach rechts.',
+    "camera-zoom": 'Kamerazoom',
+    "roll-dial": 'Rollwinkelregler',
     "camera-roll": 'Rollwinkel',
+    "show-roll-dial": 'Drehregler für den Rollwinkel an der Kamera anzeigen',
+    "hide-roll-dial": 'Drehregler für den Rollwinkel an der Kamera ausblenden',
     "pitch": 'Neigung',
     "zoom": 'Zoom',
     "image-pause-duration": 'Bildpausendauer',
@@ -26,7 +40,6 @@ const de: TranslationTable<AnimatrixTranslationKey>['de'] = {
     "recording-duration-estimate-hint": 'Geschätzte Aufnahmedauer ohne die Zeit, die die Kamera vor jedem Foto zum Ausrichten braucht.',
     "pan-to-whole-route-at-end": 'Am Ende zur gesamten Route schwenken',
     "fit-whole-route": 'Gesamte Route anzeigen',
-    "search": 'Steuerungen durchsuchen',
 };
 
 export default de;

@@ -3,9 +3,23 @@ import { AnimatrixTranslationKey } from "../model";
 
 const fr: TranslationTable<AnimatrixTranslationKey>['fr'] = {
     "follow-current-point": 'Suivre le point actuel',
-    "auto-rotate": 'Rotation automatique',
+    "camera-tracking": 'Suivi par la caméra',
+    "enable-camera-tracking": 'Activer le suivi par la caméra',
+    "disable-camera-tracking": 'Désactiver le suivi par la caméra',
+    "camera-tracking-hint": 'Pendant la lecture et l’enregistrement, la caméra suit le point actuel de l’itinéraire. Désactivez le suivi pour déplacer la carte librement et régler manuellement le zoom et l’orientation.',
+    "camera-navigation-blocked": 'Le suivi de la caméra est actif. Mettez la lecture en pause ou désactivez le suivi pour déplacer la carte.',
+    "linked-camera-compass": 'La boussole est liée à l’orientation et à l’inclinaison de la caméra.',
+    "auto-rotate": 'Suivre la direction de l’itinéraire',
+    "enable-auto-rotate": 'Activer le suivi de direction',
+    "disable-auto-rotate": 'Désactiver le suivi de direction',
     "camera-angle": 'Angle',
+    "camera-bearing": 'Cap',
+    "camera-bearing-hint": 'Lorsque le suivi de direction est activé, 0° suit l’itinéraire. À +30°, la caméra pivote de 30° vers la droite.',
+    "camera-zoom": 'Zoom de la caméra',
+    "roll-dial": 'Molette de roulis',
     "camera-roll": 'Roulis',
+    "show-roll-dial": 'Afficher la molette de roulis de la caméra',
+    "hide-roll-dial": 'Masquer la molette de roulis de la caméra',
     "pitch": 'Inclinaison',
     "zoom": 'Zoom',
     "image-pause-duration": 'Durée de pause d\'image',
@@ -26,7 +40,6 @@ const fr: TranslationTable<AnimatrixTranslationKey>['fr'] = {
     "recording-duration-estimate-hint": 'Durée estimée de l’enregistrement, hors temps de stabilisation de la caméra avant chaque photo.',
     "pan-to-whole-route-at-end": 'Pivoter vers toute la route à la fin',
     "fit-whole-route": 'Afficher tout l’itinéraire',
-    "search": 'Rechercher des commandes',
 };
 
 export default fr;

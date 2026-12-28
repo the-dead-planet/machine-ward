@@ -1,5 +1,5 @@
 import { GestureResponderEvent } from "react-native";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import { CameraRef, MapRef, PressEvent, PressEventWithFeatures } from "@maplibre/maplibre-react-native";
 
 export interface MobileMap {
@@ -8,6 +8,8 @@ export interface MobileMap {
     mapSize$: BehaviorSubject<{ width: number; height: number; }>,
     dragPan$: BehaviorSubject<boolean>
     cameraMoving$: BehaviorSubject<boolean>;
+    cameraNavigation$: Subject<{ bearing: number; pitch: number }>;
+    navigationBlocked$: BehaviorSubject<boolean>;
     /** Screen-space correction while dragging an offset map object. */
     panResponderOffset: [number, number];
     onPressHandlers$: BehaviorSubject<Map<string, (event: PressEvent | PressEventWithFeatures) => Promise<void>>>

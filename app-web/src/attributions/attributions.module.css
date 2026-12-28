@@ -1,6 +1,6 @@
 .anchor {
     position: absolute;
-    top: 40px;
+    bottom: 40px;
     z-index: 3;
     pointer-events: none;
     transition: transform 0.2s ease-in;
@@ -15,7 +15,7 @@
     position: absolute;
     top: 0;
     left: -1px;
-    transform: rotate(90deg);
+    transform: rotate(-90deg);
     transform-origin: 0 0;
 }
 
@@ -26,6 +26,7 @@
 
 .content {
     display: flex;
+    flex-direction: row-reverse;
     align-items: center;
     gap: 6px;
     height: 16px;

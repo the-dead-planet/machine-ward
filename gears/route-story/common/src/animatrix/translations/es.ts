@@ -3,9 +3,23 @@ import { AnimatrixTranslationKey } from "../model";
 
 const es: TranslationTable<AnimatrixTranslationKey>['es'] = {
     "follow-current-point": 'Seguir punto actual',
-    "auto-rotate": 'Rotación automática',
+    "camera-tracking": 'Seguimiento de cámara',
+    "enable-camera-tracking": 'Activar seguimiento de cámara',
+    "disable-camera-tracking": 'Desactivar seguimiento de cámara',
+    "camera-tracking-hint": 'Durante la reproducción y la grabación, la cámara sigue el punto actual de la ruta. Desactiva el seguimiento para desplazar el mapa libremente y controlar el zoom y la orientación manualmente.',
+    "camera-navigation-blocked": 'El seguimiento de la cámara está activo. Pausa la reproducción o desactiva el seguimiento para mover el mapa.',
+    "linked-camera-compass": 'La brújula está vinculada a la orientación y la inclinación de la cámara.',
+    "auto-rotate": 'Seguir la dirección de la ruta',
+    "enable-auto-rotate": 'Activar seguimiento de dirección',
+    "disable-auto-rotate": 'Desactivar seguimiento de dirección',
     "camera-angle": 'Ángulo',
+    "camera-bearing": 'Rumbo',
+    "camera-bearing-hint": 'Con el seguimiento de dirección activado, 0° sigue la ruta. +30° gira la cámara 30° a la derecha.',
+    "camera-zoom": 'Zoom de cámara',
+    "roll-dial": 'Dial de balanceo',
     "camera-roll": 'Balanceo',
+    "show-roll-dial": 'Mostrar el dial de balanceo de la cámara',
+    "hide-roll-dial": 'Ocultar el dial de balanceo de la cámara',
     "pitch": 'Inclinación',
     "zoom": 'Zoom',
     "image-pause-duration": 'Duración de pausa de imagen',
@@ -26,7 +40,6 @@ const es: TranslationTable<AnimatrixTranslationKey>['es'] = {
     "recording-duration-estimate-hint": 'Duración estimada de la grabación. No incluye el tiempo de estabilización de la cámara antes de cada foto.',
     "pan-to-whole-route-at-end": 'Desplazar a toda la ruta al final',
     "fit-whole-route": 'Mostrar toda la ruta',
-    "search": 'Buscar controles',
 };
 
 export default es;

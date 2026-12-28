@@ -22,6 +22,7 @@ export interface SliderProps extends AppearanceProps<FillVariant> {
     onChange?: (value: number) => void;
     id?: string;
     label?: ReactNode;
+    thumbLabel?: string;
     orientation?: LayoutOrientation;
     showNumberInput?: boolean;
     /**

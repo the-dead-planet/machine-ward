@@ -1,3 +1,5 @@
+import { map, pairwise } from 'rxjs';
+import bbox from "@turf/bbox";
 import RNFS from 'react-native-fs';
 import * as Exify from '@lodev09/react-native-exify';
 import { getImageRoutePlacement, RouteStoryGear } from '@the-dead-planet/machine-ward-gears-route-story-common';
@@ -6,15 +8,13 @@ import { ImagesLayer } from './images/ImagesLayer';
 import { Player } from './player/Player';
 import { MobileChronoLens, MobileMap } from '@mobile-apparatus';
 import { GeoJson, getExifLngLat, getExifTimeEpoch, ParsingResultWithError } from '@tinker-chest';
-import { MarkerImage, GearApparatus, parsers } from '@apparatus';
-import bbox from "@turf/bbox";
-import { cacheReducedImage, prependFilePrefix, MobileMarkerImageData, resetTempSubfolder, removeCachedImageFiles } from './images/image-parser';
-import { combineLatest, EMPTY, filter, map, pairwise, Subscription, switchMap, take } from 'rxjs';
+import { Cartomancer, MarkerImage, GearApparatus, parsers } from '@apparatus';
+import { cacheReducedImage, prependFilePrefix, MobileMarkerImageData, resetTempSubfolder, removeCachedImageFiles } from './images/image-parser'
 import { DocumentPickerResponse } from '@react-native-documents/picker';
 import { RecChip } from './top-bar/RecChip';
 import { StoryActionHeader } from './player/StoryActionButton';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
-import { CameraPopup } from './animation-controls/CameraPopup';
+import { CameraControl } from './animation-controls/camera-control/CameraControl';
 
 const SAMPLE_ROUTE = {
    name: 'Lisboa walk.kml',
@@ -49,7 +49,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
-   public cameraComponent = CameraPopup;
+   public cameraComponent = CameraControl;
    private imageProcessingGeneration = 0;
 
    public constructor(apparatus: GearApparatus<MobileMap, MobileChronoLens>) {
@@ -102,33 +102,12 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
       // resetTempSubfolder();
    };
 
-   protected override fitInitialRoute(): Subscription {
-      const { cartomancer, toolsStation } = this.apparatus;
-      return cartomancer.isStyleLoaded$.pipe(
-         switchMap((styleLoaded) => {
-            const currentMap = cartomancer.map;
-            if (!styleLoaded || !currentMap) {
-               return EMPTY;
-            }
-            return combineLatest([
-               currentMap.camera$,
-               toolsStation.measuredToolbarHeights$,
-               toolsStation.activeBottomPanelToolId$,
-            ]).pipe(
-               filter(([camera, heights, activePanel]) =>
-                  !!camera && currentMap === cartomancer.map && (!activePanel || heights.bottomPanel > 0)
-               ),
-               map(() => currentMap),
-            );
-         }),
-         take(1),
-      ).subscribe((currentMap) => {
-         this.fitBoundsHandler(currentMap, this.data$.value.boundingBox);
-      });
+   protected override cameraReady$(currentMap: MobileMap) {
+      return currentMap.camera$.pipe(map(Boolean));
    }
 
    public fitBounds = (map: MobileMap, sw: [number, number], ne: [number, number]) => {
-      const { cartomancer, toolsStation } = this.apparatus;
+      const { toolsStation } = this.apparatus;
       const camera = map.camera$.value;
       if (!camera) {
          return;
@@ -144,7 +123,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
       if (sw[0] === ne[0] && sw[1] === ne[1]) {
          camera.easeTo({
             center: sw,
-            zoom: Math.max(cartomancer.zoom$.value, this.animatrix.controls$.value.cameraZoom),
+            zoom: Cartomancer.maxZoom,
             duration: 300,
             padding,
          });

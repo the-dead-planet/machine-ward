@@ -1,4 +1,4 @@
-import { hasTestTools, visitWithTestTools } from '../support/test-tools';
+import { hasTestTools, visitWithTestTools } from '../../../cypress/support/test-tools';
 
 describe("Carto config popup", () => {
     it("starts with style selection and keeps layout controls reachable on short screens", () => {

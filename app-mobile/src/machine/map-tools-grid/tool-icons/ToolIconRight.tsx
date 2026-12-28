@@ -1,9 +1,9 @@
 import { ComponentType, FC } from "react";
-import { ObservedToolIcon, toolIconValueSizes, useTranslation } from "@apparatus";
+import { ObservedToolIcon, toolIconValueSizes, useTranslate } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { SizeVariant, themeSizes, useTheme } from "@ui";
 import { Button } from "@mobile-ui";
-import { T, MobileMap } from "@mobile-apparatus";
+import { MobileMap } from "@mobile-apparatus";
 import { SvgProps } from "react-native-svg";
 import { Text, type StyleProp, type ViewStyle } from "react-native";
 
@@ -19,6 +19,7 @@ export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
     icon,
     iconMotion,
     anchorRef$,
+    badge$,
     value$,
     disabled$,
     active$,
@@ -29,13 +30,16 @@ export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
     style,
 }) => {
     const theme = useTheme();
+    const translate = useTranslate();
+    const [badge] = useSubjectState(badge$);
     const [value] = useSubjectState(value$);
     const [disabled] = useSubjectState(disabled$);
     const [active] = useSubjectState(active$);
     const [rotate] = useSubjectState(rotate$);
     const [pitch] = useSubjectState(pitch$);
     const effectiveTooltip = typeof tooltip === 'function' ? tooltip(value, icon) : tooltip;
-    const ariaLabel = useTranslation(effectiveTooltip);
+    const ariaLabel = translate(effectiveTooltip);
+    const hint = badge?.tooltip && translate(badge.tooltip);
 
     return (
         <Button
@@ -47,7 +51,9 @@ export const ToolIconRight: FC<ObservedToolIcon<MobileMap> & Props> = ({
             iconMotion={iconMotion}
             iconRotateX={pitch}
             iconRotateZ={-rotate}
-            tooltip={<T {...effectiveTooltip} />}
+            accessibilityHint={hint}
+            tooltip={hint ? `${ariaLabel}\n${hint}` : ariaLabel}
+            badge={badge?.content}
             tooltipPlacement="left"
             showTooltipConnection
             size={size}

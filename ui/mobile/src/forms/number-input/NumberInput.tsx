@@ -15,7 +15,7 @@ import {
     useTheme,
 } from "@ui";
 import { Button } from "../../gizmos/button";
-import { Label } from "../../design-system/typography";
+import { Label, textHaloOffsets } from "../../design-system/typography";
 import { resolveMobileFont } from "../../design-system/typography/fontFamily";
 
 const styles = StyleSheet.create({
@@ -66,7 +66,10 @@ const styles = StyleSheet.create({
     },
 });
 
-export const NumberInput: FC<NumberInputProps> = ({
+export const NumberInput: FC<NumberInputProps & {
+    digitStyle?: { fontSize?: number; paddingHorizontal?: number };
+    digitHalo?: string;
+}> = ({
     color = DEFAULT_COLOR,
     glyphsShade,
     highlightColor = color,
@@ -77,6 +80,8 @@ export const NumberInput: FC<NumberInputProps> = ({
     value,
     displayValue = value,
     fitContent = false,
+    digitStyle,
+    digitHalo,
     onChange,
     disabled = false,
     highlighted = false,
@@ -118,6 +123,7 @@ export const NumberInput: FC<NumberInputProps> = ({
         highlightGlyphsShade,
     );
     const controlSize = theme.sizes.control[size];
+    const digitSize = digitStyle?.fontSize ?? controlSize.fontSize;
     const fieldHeight = showStepControls
         ? Math.max(controlSize.height, 2 * (stepControlMinHeight + appearance.border.width)) + stepControlGap
         : controlSize.height;
@@ -135,7 +141,7 @@ export const NumberInput: FC<NumberInputProps> = ({
 
     const { draft, change, commit } = useNumberInputDraft(onChange, commitOnBlur);
     const inputValue = draft ?? String(displayValue);
-    const paddingHorizontal = variant === "ghost" ? 2 : styles.input.paddingHorizontal;
+    const paddingHorizontal = digitStyle?.paddingHorizontal ?? (variant === "ghost" ? 2 : styles.input.paddingHorizontal);
 
     const handleFocus = () => setFocused(true);
     const handleBlur = () => {
@@ -177,13 +183,32 @@ export const NumberInput: FC<NumberInputProps> = ({
                         {typeof prepend === "function" ? prepend(appearance.glyphs) : prepend}
                     </View>
                 ) : null}
+                {digitHalo && fitContent && (
+                    <View pointerEvents="none" aria-hidden style={{ width: 0, justifyContent: "center" }}>
+                        {textHaloOffsets.map((offset, index) => (
+                            <NativeText
+                                key={index}
+                                accessible={false}
+                                style={[styles.digits, {
+                                    position: "absolute",
+                                    left: paddingHorizontal + (textAlign === "right" ? 2 : 0),
+                                    fontSize: digitSize,
+                                    color: digitHalo,
+                                    transform: [offset],
+                                }]}
+                            >
+                                {inputValue}
+                            </NativeText>
+                        ))}
+                    </View>
+                )}
                 <TextInput
                     style={[
                         styles.input,
                         styles.digits,
                         {
                             color: appearance.glyphs,
-                            fontSize: controlSize.fontSize,
+                            fontSize: digitSize,
                             textAlign,
                             height: "100%",
                             paddingVertical: 0,
@@ -191,7 +216,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                         },
                         fitContent && {
                             flex: 0,
-                            width: Math.ceil(Math.max(1, inputValue.length) * controlSize.fontSize * fontScale / 2) + paddingHorizontal * 2 + 2,
+                            width: Math.ceil(Math.max(1, inputValue.length) * digitSize * fontScale / 2) + paddingHorizontal * 2 + 2,
                         },
                     ]}
                     value={inputValue}
@@ -214,7 +239,7 @@ export const NumberInput: FC<NumberInputProps> = ({
                             styles.digits,
                             {
                                 color: appearance.glyphs,
-                                fontSize: controlSize.fontSize,
+                                fontSize: digitSize,
                             },
                         ]}
                     >
