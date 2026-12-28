@@ -40,7 +40,6 @@ const de: TranslationTable<AnimatrixTranslationKey>['de'] = {
     "recording-duration-estimate-hint": 'Geschätzte Aufnahmedauer ohne die Zeit, die die Kamera vor jedem Foto zum Ausrichten braucht.',
     "pan-to-whole-route-at-end": 'Am Ende zur gesamten Route schwenken',
     "fit-whole-route": 'Gesamte Route anzeigen',
-    "search": 'Steuerungen durchsuchen',
 };
 
 export default de;

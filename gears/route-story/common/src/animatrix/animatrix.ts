@@ -112,7 +112,6 @@ export class Animatrix {
             }
         }
     };
-    public searchQuery$ = new BehaviorSubject<string>('');
 
     public constructor() {
         this.controls$ = new BehaviorSubject(Animatrix.defaultControls);

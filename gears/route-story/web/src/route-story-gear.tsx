@@ -32,6 +32,7 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
+   public cameraComponent = CameraControl;
    private unregisterImageMarkerShortcuts?: () => void;
 
    public override cleanup(): void {
@@ -143,15 +144,13 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
    public engageRouteStory = () => {
       this.confirmBeforeLeaveSubscription = this.subscribeConfirmBeforeLeave();
       this.unregisterImageMarkerShortcuts?.();
-      const { keysmith, cartomancer, toolsStation } = this.apparatus;
-      toolsStation.addTopTool(this.cameraTopToolId, this.wrapProps(CameraControl, this.getProps()));
+      const { keysmith, cartomancer } = this.apparatus;
       this.unregisterImageMarkerShortcuts = registerImageMarkerShortcuts(
          this.id, this, keysmith, this.playerActive$, cartomancer.isStyleLoaded$,
       );
    };
 
    public disengageRouteStory = () => {
-      this.apparatus.toolsStation.removeTopTool(this.cameraTopToolId);
       this.unregisterImageMarkerShortcuts?.();
       this.unregisterImageMarkerShortcuts = undefined;
       this.confirmBeforeLeaveSubscription?.unsubscribe();

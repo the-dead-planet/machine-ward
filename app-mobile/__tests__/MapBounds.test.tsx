@@ -1,6 +1,6 @@
 import { act, render } from "@testing-library/react-native";
 import { ComponentProps } from "react";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import { ToolsStation } from "@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/tools-station/tools-station";
 import { Map as MaplibreMap } from "@maplibre/maplibre-react-native";
 import { MobileMap } from "@mobile-apparatus";
@@ -58,10 +58,14 @@ test("clears native bounds during movement, publishes them at region end, and cl
         map$: new BehaviorSubject(null),
         dragPan$: new BehaviorSubject(true),
         cameraMoving$: new BehaviorSubject(false),
+        cameraNavigation$: new Subject(),
+        navigationBlocked$: new BehaviorSubject(false),
         onPressHandlers$: new BehaviorSubject(new Map()),
         onLongPressHandlers$: new BehaviorSubject(new Map()),
     } as unknown as MobileMap;
     const screen = await render(<MapCanvas map={map} />);
+    const navigate = jest.fn();
+    map.cameraNavigation$.subscribe(navigate);
     const event = {
         nativeEvent: {
             center: [2, 3],
@@ -81,6 +85,11 @@ test("clears native bounds during movement, publishes them at region end, and cl
     expect(mockCartomancer.bounds$.value).toEqual([1, 2, 3, 4]);
     expect(mockCartomancer.zoom$.value).toBe(12.3);
     expect(mockCartomancer.bearing$.value).toBe(45);
+    expect(navigate).toHaveBeenCalledWith({ bearing: 45, pitch: 0 });
+    await act(() => map.navigationBlocked$.next(true));
+    expect(mockMapProps).toMatchObject({ dragPan: false, touchRotate: false, touchZoom: false, touchPitch: false });
+    await act(() => mockMapProps.onRegionDidChange?.({ ...event, nativeEvent: { ...event.nativeEvent, userInteraction: false } }));
+    expect(navigate).toHaveBeenCalledTimes(1);
     await screen.unmount();
     expect(mockCartomancer.bounds$.value).toBeNull();
 });

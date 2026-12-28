@@ -19,7 +19,11 @@ const styles = StyleSheet.create({
 
 export const Slider = forwardRef<
     ViewInstance,
-    SliderProps & { style?: ViewStyle }
+    SliderProps & {
+        style?: ViewStyle;
+        verticalTrackHeight?: number;
+        stepControlsProps?: SliderProps["stepControlsProps"] & { gap?: number };
+    }
 >(
     (
         {
@@ -39,6 +43,8 @@ export const Slider = forwardRef<
             highlighted = false,
             disabled = false,
             label,
+            thumbLabel,
+            verticalTrackHeight,
             orientation = DEFAULT_SLIDER_ORIENTATION,
             showNumberInput = false,
             numberInputProps,
@@ -93,6 +99,8 @@ export const Slider = forwardRef<
                     stepControlsProps={stepControlsProps}
                 >
                     <SliderTrack
+                        thumbLabel={thumbLabel}
+                        verticalTrackHeight={verticalTrackHeight}
                         ranges={ranges}
                         color={color}
                         highlightColor={highlightColor}

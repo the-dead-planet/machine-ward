@@ -35,11 +35,13 @@ const styles = StyleSheet.create({
 
 interface Props extends Omit<PressableProps, "children" | "style"> {
     forwardRef?: Ref<ViewInstance>;
+    surfaceColor?: string;
     style?: StyleProp<ViewStyle>;
 }
 
 export const HexagonalPanel: FC<HexagonalPanelProps & Props> = ({
     forwardRef,
+    surfaceColor,
     color = DEFAULT_COLOR,
     highlightColor,
     variant = DEFAULT_FILL_VARIANT,
@@ -120,7 +122,7 @@ export const HexagonalPanel: FC<HexagonalPanelProps & Props> = ({
                     ) : null}
                     <Polygon
                         points={points}
-                        fill={appearance.surface}
+                        fill={surfaceColor ?? appearance.surface}
                         stroke={appearance.border.color}
                         strokeWidth={appearance.border.width}
                         vectorEffect="non-scaling-stroke"

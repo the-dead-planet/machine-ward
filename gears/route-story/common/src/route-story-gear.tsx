@@ -11,6 +11,7 @@ import {
     ChronoLens,
     SurveillanceState,
     ToolPopupProps,
+    TopToolsProps,
 } from "@apparatus";
 import { GeoJson, ParsingResultWithError } from "@tinker-chest";
 import { RouteStoryProps, RouteTimes, RouteStoryFile, RouteStoryTranslationKey, RouteStoryState, PlaybackPresets, RouteStoryLayerStylingPopupProps } from "./model";
@@ -127,13 +128,12 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
 
 
     private layerStylingToolIconId = 'layer-styling';
-    private cameraToolIconId = 'recording-camera';
     private markerLayerToolIconId = 'route-story-image-layer';
     public abstract layerStylingComponent: ComponentType<ToolPopupProps<TMap> & RouteStoryLayerStylingPopupProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
-    public cameraComponent?: typeof this.layerStylingComponent;
+    public abstract cameraComponent: ComponentType<TopToolsProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
 
     private readonly playerToolId = 'player';
-    protected readonly cameraTopToolId = 'route-story-camera';
+    private readonly cameraTopToolId = 'route-story-camera';
     public abstract playerComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
     public abstract playerHeaderComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
 
@@ -217,17 +217,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
             { n: this.id, t: this.internalTranslationKey.OpenLayerAestheticOptions },
         );
         stateSubscriptions.add(this.registerMarkerLayerTool());
-        if (this.cameraComponent) {
-            this.addPopupTool(
-                this.cameraToolIconId,
-                Icons.NounProject.CameraRecording as unknown as string,
-                { n: this.id, t: this.internalTranslationKey.RecordingCameraConfiguration },
-                this.cameraComponent,
-                undefined,
-                'right',
-                6,
-            );
-        }
+        this.apparatus.toolsStation.addTopTool(this.cameraTopToolId, this.wrapProps(this.cameraComponent, this.getProps()));
 
         this.apparatus.toolsStation.addToolPanel(
             this.playerToolId,
@@ -286,13 +276,11 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         title: TranslationId,
         Component: typeof this.layerStylingComponent,
         tooltip = title,
-        placement: 'left' | 'right' = 'left',
-        order = 0,
     ): void {
         const { toolsStation } = this.apparatus;
         const toolIcon = toolsStation.addToolIcon(id, {
-            placement,
-            order,
+            placement: 'left',
+            order: 0,
             icon,
             tooltip,
             onClick: () => {
@@ -322,8 +310,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         this.apparatus.toolsStation.removeToolIcon(this.layerStylingToolIconId);
         this.apparatus.toolsStation.removeToolIcon(this.markerLayerToolIconId);
         this.apparatus.toolsStation.removeToolPopup(this.layerStylingToolIconId);
-        this.apparatus.toolsStation.removeToolPopup(this.cameraToolIconId);
-        this.apparatus.toolsStation.removeToolIcon(this.cameraToolIconId);
+        this.apparatus.toolsStation.removeTopTool(this.cameraTopToolId);
         this.dataSubscription?.unsubscribe();
         this.stateStorageSubscription?.unsubscribe();
         this.disengageRouteStory?.();

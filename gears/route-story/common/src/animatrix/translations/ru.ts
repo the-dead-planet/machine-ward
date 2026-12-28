@@ -40,7 +40,6 @@ const ru: TranslationTable<AnimatrixTranslationKey>['ru'] = {
     "recording-duration-estimate-hint": 'Примерная длительность записи без учёта времени стабилизации камеры перед каждой фотографией.',
     "pan-to-whole-route-at-end": 'Переместить ко всему маршруту в конце',
     "fit-whole-route": 'Показать весь маршрут',
-    "search": 'Поиск управления',
 };
 
 export default ru;

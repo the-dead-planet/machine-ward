@@ -40,7 +40,6 @@ const jp: TranslationTable<AnimatrixTranslationKey>['jp'] = {
     "recording-duration-estimate-hint": '推定録画時間。各写真の表示前にカメラが安定するまでの時間は含みません。',
     "pan-to-whole-route-at-end": '最後にルート全体へパン',
     "fit-whole-route": 'ルート全体を表示',
-    "search": 'コントロールを検索',
 };
 
 export default jp;

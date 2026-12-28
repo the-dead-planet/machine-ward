@@ -11,13 +11,12 @@ import styles from "./slider.module.css";
 import { SliderRangeTrack } from "./SliderRangeTrack";
 
 export interface SliderThumbProps {
-    thumbLabel?: string;
     thumbBadge?: ReactNode;
 }
 
 type Props = Pick<
     SliderProps,
-    "value" | "onChange" | "min" | "max" | "step" | "ariaLabel" | "ranges" | "color" | "orientation"
+    "value" | "onChange" | "min" | "max" | "step" | "ariaLabel" | "ranges" | "color" | "orientation" | "thumbLabel"
 > &
     Omit<ComponentProps<"input">, "onChange" | "size"> & SliderThumbProps;
 

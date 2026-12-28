@@ -14,7 +14,7 @@ import { DocumentPickerResponse } from '@react-native-documents/picker';
 import { RecChip } from './top-bar/RecChip';
 import { StoryActionHeader } from './player/StoryActionButton';
 import { LayerStylingPopup } from './layer-styling/LayerStylingPopup';
-import { CameraPopup } from './animation-controls/CameraPopup';
+import { CameraControl } from './animation-controls/camera-control/CameraControl';
 
 const SAMPLE_ROUTE = {
    name: 'Lisboa walk.kml',
@@ -49,7 +49,7 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
    public imagesLayerComponent = ImagesLayer;
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
-   public cameraComponent = CameraPopup;
+   public cameraComponent = CameraControl;
    private imageProcessingGeneration = 0;
 
    public constructor(apparatus: GearApparatus<MobileMap, MobileChronoLens>) {

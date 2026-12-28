@@ -90,14 +90,18 @@
     align-self: flex-end;
     justify-self: end;
     color: var(--appearance-default-glyphs);
-    background: radial-gradient(circle at 50% 60%, rgb(from var(--mast-text-halo) r g b / 0.35), transparent 65%);
+    background: radial-gradient(ellipse 46% 40% at 50% 60%,
+        rgb(from var(--mast-text-halo) r g b / 0.75),
+        rgb(from var(--mast-text-halo) r g b / 0.5) 19%,
+        rgb(from var(--mast-text-halo) r g b / 0.2) 60%,
+        transparent);
 }
 
 .mast[data-appearance-mode="light"] .pose {
-    background: radial-gradient(ellipse at 50% 60%,
-        rgb(from var(--mast-text-halo) r g b / 0.8) 12%,
-        rgb(from var(--mast-text-halo) r g b / 0.6) 40%,
-        transparent 62%);
+    background: radial-gradient(ellipse 44% 40% at 50% 60%,
+        rgb(from var(--mast-text-halo) r g b / 0.8) 19%,
+        rgb(from var(--mast-text-halo) r g b / 0.4) 60%,
+        transparent);
 }
 
 .pose > .pose-link {
@@ -152,7 +156,8 @@
 .compass,
 .axis-zero {
     fill: currentColor;
-    font-size: 6px;
+    font-family: var(--font-numeric);
+    font-size: 8px;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
 }
@@ -175,12 +180,16 @@
 }
 
 .compass [data-cardinal="true"] {
-    font-size: 1.333em;
+    font-size: 10px;
     font-weight: bold;
 }
 
 .pose[data-compact] .compass {
-    font-size: 9px;
+    font-size: 10px;
+}
+
+.pose[data-compact] .compass [data-cardinal="true"] {
+    font-size: 12px;
 }
 
 .drawing [data-appearance-mode="dark"][data-axis="cameraPitch"] .guide {

@@ -26,7 +26,8 @@ const styles = StyleSheet.create({
     },
 });
 
-export const StepControls: FC<StepControlsProps> = ({
+export const StepControls: FC<StepControlsProps & { gap?: number }> = ({
+    gap = styles.container.gap,
     children,
     highlightColor,
     glyphsShade,
@@ -90,7 +91,7 @@ export const StepControls: FC<StepControlsProps> = ({
     const vertical = orientation === "vertical";
     
     return (
-        <View style={[styles.container, vertical && styles.vertical]}>
+        <View style={[styles.container, vertical && styles.vertical, { gap }]}>
             {renderButton(vertical ? 1 : -1)}
             <View style={vertical ? undefined : styles.control}>{children}</View>
             {renderButton(vertical ? -1 : 1)}

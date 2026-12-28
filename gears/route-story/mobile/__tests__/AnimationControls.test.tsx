@@ -1,14 +1,22 @@
-import { act, renderHook } from "@testing-library/react-native";
-import { BehaviorSubject } from "rxjs";
+import { act, fireEvent, render, renderHook } from "@testing-library/react-native";
+import { ComponentProps } from "react";
+import { Dimensions } from "react-native";
+import { BehaviorSubject, Subject } from "rxjs";
 import { CameraRef } from "@maplibre/maplibre-react-native";
 import { MarkerImage } from "@apparatus";
 import { ParsingResultWithError } from "@tinker-chest";
+import { Orientation, Theme, ThemeContext, ThemeName, themeSpecifications } from "@ui";
 import { Animatrix, getDisplayedImageCount$, getRecordingDurationInput, RouteTimes, usePlaybackSpeed, useRecordingTiming } from "@the-dead-planet/machine-ward-gears-route-story-common";
-import { useMobileAnimationControls } from "../src/animation-controls/useMobileAnimationControls";
+import { useMobileCameraMast } from "../src/animation-controls/camera-control/useMobileCameraMast";
+import { CameraControl } from "../src/animation-controls/camera-control/CameraControl";
 import { MobileMarkerImageData } from "../src/images/image-parser";
 
 jest.mock("@apparatus", () => ({
+    ...jest.requireActual("@the-dead-planet/machine-ward-apparatus-common/src/machine-ward/machine-layout/tinkers/tool-icons"),
     Cartomancer: { maxPitch: 60, maxZoom: 18 },
+    compassToolIconId: "compass",
+    useMachineWard: () => ({ toolsStation: { toolIcons$: mockTools } }),
+    useTranslation: ({ t }: { t: string }) => t,
     useMultipleTranslations: (keys: { t: string }[]) => keys.map(({ t }) => t),
     useTranslate:
         () =>
@@ -20,10 +28,14 @@ jest.mock("@apparatus", () => ({
 jest.mock("@mobile-apparatus", () => ({
     useMobileMachineWard: () => ({
         chronoLens: { isPlaying$: mockIsPlaying },
+        cartomancer: mockCartomancer,
+        signaliumBureau: mockNotices,
     }),
 }));
 
 jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
+    ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/tinkers/camera-axes"),
+    ...jest.requireActual("@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/tinkers/camera-geometry"),
     ...jest.requireActual(
         "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/animatrix",
     ),
@@ -31,11 +43,78 @@ jest.mock("@the-dead-planet/machine-ward-gears-route-story-common", () => ({
         "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useAnimationControls",
     ),
     ...jest.requireActual(
+        "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useCameraMastSettings",
+    ),
+    ...jest.requireActual(
         "@the-dead-planet/machine-ward-gears-route-story-common/src/animatrix/hooks/useRecordingTiming",
     ),
 }));
 
+jest.mock("../../../../ui/mobile/src/design-system/icons", () => ({ Icon: () => null }));
+jest.mock("@mobile-ui", () => ({
+    ...jest.requireActual("../../../../ui/mobile/src/forms/number-input/NumberInput"),
+    ...jest.requireActual("../../../../ui/mobile/src/forms/slider/Slider"),
+    ...jest.requireActual("../../../../ui/mobile/src/gizmos/button/Button"),
+    ...jest.requireActual("../../../../ui/mobile/src/design-system/typography/Caption"),
+    ...jest.requireActual("../../../../ui/mobile/src/design-system/typography/Text"),
+    ...jest.requireActual("../../../../ui/mobile/src/design-system/typography/fontFamily"),
+    ...jest.requireActual("../../../../ui/mobile/src/gizmos/tooltip/Tooltip"),
+    ...jest.requireActual("../../../../ui/mobile/src/gizmos/badge/Badge"),
+    Icon: () => null,
+}));
+jest.mock("react-native-svg", () => {
+    const { View, Text } = jest.requireActual<typeof import("react-native")>("react-native");
+    return { __esModule: true, default: View, G: View, Text, Defs: View, RadialGradient: View, Stop: View, Rect: View, Path: View, Line: View, Polygon: View };
+});
+
 const mockIsPlaying = new BehaviorSubject(false);
+const mockBadge = new BehaviorSubject(undefined);
+const mockTools = new BehaviorSubject(new Map([["compass", { badge$: mockBadge }]]));
+const mockCartomancer = { navigationBlocker: undefined };
+const mockNotices = { removeNotice: jest.fn() };
+
+test.each([479, 480])("keeps precise camera values and tracking controls usable at width %i", async (windowWidth) => {
+    const theme = new Theme(themeSpecifications[ThemeName.Default].light, {
+        initial: () => ({ orientation: Orientation.Portrait, windowWidth, windowHeight: 800 }),
+        subscribe: () => ({ unsubscribe: () => undefined }),
+    });
+    const animatrix = new Animatrix();
+    const data$ = new BehaviorSubject<ParsingResultWithError>({});
+    const props = {
+        animatrix,
+        data$,
+        gearId: "route-story",
+        translationKey: { RestoreDefaults: "Reset" },
+        playerOperator: { currentHeading: () => 0 },
+        map: {
+            camera$: new BehaviorSubject(null),
+            cameraNavigation$: new Subject(),
+            navigationBlocked$: new BehaviorSubject(false),
+        },
+    } as unknown as ComponentProps<typeof CameraControl>;
+    const screen = await render(
+        <ThemeContext.Provider value={theme}>
+            <CameraControl {...props} />
+        </ThemeContext.Provider>,
+    );
+    expect(screen.queryByLabelText("camera-tracking")).toBeNull();
+    await act(() => data$.next({ geojson: { type: "FeatureCollection", features: [] } }));
+    const tracking = screen.getByRole("button", { name: "camera-tracking" });
+    expect(tracking).toHaveStyle({ width: windowWidth < 480 ? 36 : 48 });
+    const bearing = screen.getByLabelText("camera-bearing");
+    await fireEvent.changeText(bearing, "359");
+    await fireEvent(bearing, "blur");
+    expect(animatrix.controls$.value.cameraBearing).toBe(359);
+    const digitsWidth = windowWidth < 480 ? 15 : 18;
+    expect(bearing).toHaveStyle({ width: Math.ceil(digitsWidth * Dimensions.get("window").fontScale) + 4 });
+    expect(screen.getByText("15.0")).toBeVisible();
+    await fireEvent.press(tracking);
+    expect(screen.queryByLabelText("camera-zoom")).toBeNull();
+    expect(screen.queryByLabelText("auto-rotate")).toBeNull();
+    expect(screen.getByLabelText("camera-bearing")).toHaveDisplayValue("359");
+    await screen.unmount();
+    theme.destroy();
+});
 
 test("uses the playback camera zoom only while following the current point", async () => {
     const animatrix = new Animatrix();
@@ -146,7 +225,7 @@ test("counts the latest assigned photos only while Timing is mounted", async () 
     expect(remounted.result.current.displayedImageCount).toBe(2);
 });
 
-test("previews native camera changes only while paused", async () => {
+test("previews native settings, hands tracked playback to the player and links free navigation", async () => {
     const animatrix = new Animatrix();
     const camera: CameraRef = {
         jumpTo: jest.fn(),
@@ -156,29 +235,49 @@ test("previews native camera changes only while paused", async () => {
         zoomTo: jest.fn(),
         setStop: jest.fn(() => Promise.resolve()),
     };
-    const map = { camera$: new BehaviorSubject<CameraRef | null>(camera) };
+    const map = {
+        camera$: new BehaviorSubject<CameraRef | null>(camera),
+        cameraNavigation$: new Subject<{ bearing: number; pitch: number }>(),
+        navigationBlocked$: new BehaviorSubject(false),
+    };
     const { result, unmount } = await renderHook(() =>
-        useMobileAnimationControls(animatrix, map),
+        useMobileCameraMast(animatrix, map, () => 40),
     );
 
     await act(() => {
-        result.current.changeZoom(100);
-        result.current.changePitch(100);
+        result.current.updateCamera("cameraZoom", 100);
+        result.current.updateCamera("cameraPitch", 100);
+        result.current.updateCamera("cameraBearing", 20);
     });
     expect(animatrix.controls$.value.cameraZoom).toBe(18);
     expect(animatrix.controls$.value.cameraPitch).toBe(60);
-    expect(camera.zoomTo).toHaveBeenLastCalledWith(18, { duration: 0 });
-    expect(camera.setStop).toHaveBeenLastCalledWith({ pitch: 60, duration: 0 });
+    expect(camera.setStop).toHaveBeenCalledWith({ zoom: 18, duration: 0 });
+    expect(camera.setStop).toHaveBeenCalledWith({ pitch: 60, duration: 0 });
+    expect(camera.setStop).toHaveBeenLastCalledWith({ bearing: 60, duration: 0 });
 
     await act(() => mockIsPlaying.next(true));
     await act(() => {
-        result.current.changeZoom(10);
-        result.current.changePitch(30);
+        animatrix.beginMastDrag();
+        result.current.updateCamera("cameraZoom", 10);
+        result.current.updateCamera("cameraPitch", 30);
     });
+    expect(map.navigationBlocked$.value).toBe(true);
+    expect(animatrix.liveControls.cameraPitch).toBe(30);
+    expect(animatrix.controls$.value.cameraPitch).toBe(60);
+    await act(animatrix.endMastDrag);
     expect(animatrix.controls$.value.cameraZoom).toBe(10);
     expect(animatrix.controls$.value.cameraPitch).toBe(30);
-    expect(camera.zoomTo).toHaveBeenCalledTimes(1);
-    expect(camera.setStop).toHaveBeenCalledTimes(1);
+    expect(camera.setStop).toHaveBeenCalledTimes(3);
+    await act(result.current.toggleTracking);
+    expect(map.navigationBlocked$.value).toBe(false);
+    expect(mockBadge.value).toMatchObject({ tooltip: { t: animatrix.translationKey.LinkedCameraCompass } });
+    expect(camera.setStop).toHaveBeenLastCalledWith({ bearing: 20, pitch: 30, duration: 0 });
+    await act(() => map.cameraNavigation$.next({ bearing: -20, pitch: 15 }));
+    expect(animatrix.controls$.value).toMatchObject({ cameraBearing: 340, cameraPitch: 15, cameraZoom: 10 });
+    await act(result.current.toggleTracking);
+    expect(mockBadge.value).toBeUndefined();
     await unmount();
+    expect(map.navigationBlocked$.value).toBe(false);
+    expect(mockCartomancer.navigationBlocker).toBeUndefined();
     mockIsPlaying.next(false);
 });

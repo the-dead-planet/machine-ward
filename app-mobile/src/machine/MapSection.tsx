@@ -1,6 +1,6 @@
 import { FC, useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import { CameraRef, MapRef } from "@maplibre/maplibre-react-native";
 import { useMapSection, useSelectedStyleTheme } from "@apparatus";
 import { useMobileMachineWard } from "@mobile-apparatus";
@@ -40,6 +40,8 @@ const map: MobileMap = {
     mapSize$: new BehaviorSubject<{ width: number; height: number; }>({ width: 100, height: 100 }),
     dragPan$,
     cameraMoving$,
+    cameraNavigation$: new Subject(),
+    navigationBlocked$: new BehaviorSubject(false),
     onPressHandlers$,
     onLongPressHandlers$,
     onPanResponderStartHandlers$,
