@@ -127,7 +127,7 @@ describe("Playback at the route endpoint", () => {
                 expect(events).to.deep.equal(["camera", "image-1"]);
                 animatrix.controls$.next({
                     ...animatrix.controls$.value,
-                    followCurrentPointPosition: false,
+                    cameraTrackingEnabled: false,
                 });
                 mock.timers.tick(50);
                 runFrame();

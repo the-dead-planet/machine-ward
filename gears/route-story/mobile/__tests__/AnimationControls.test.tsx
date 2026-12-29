@@ -110,7 +110,7 @@ test.each([479, 480])("keeps precise camera values and tracking controls usable 
     expect(screen.getByText("15.0")).toBeVisible();
     await fireEvent.press(tracking);
     expect(screen.queryByLabelText("camera-zoom")).toBeNull();
-    expect(screen.queryByLabelText("auto-rotate")).toBeNull();
+    expect(screen.queryByLabelText("rotate-camera-with-route")).toBeNull();
     expect(screen.getByLabelText("camera-bearing")).toHaveDisplayValue("359");
     await screen.unmount();
     theme.destroy();
@@ -122,7 +122,7 @@ test("uses the playback camera zoom only while following the current point", asy
         ...animatrix.controls$.value,
         playbackPacing: 'distance',
         routePlaybackDuration: 4_000,
-        followCurrentPointPosition: true,
+        cameraTrackingEnabled: true,
         cameraZoom: 1,
     });
     const startTime = '2026-01-01T00:00:00Z';
@@ -152,7 +152,7 @@ test("uses the playback camera zoom only while following the current point", asy
     await act(() => zoom$.next(2));
     expect(result.current?.value).toBe(64);
 
-    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, followCurrentPointPosition: false }));
+    await act(() => animatrix.controls$.next({ ...animatrix.controls$.value, cameraTrackingEnabled: false }));
     expect(result.current?.value).toBe(128);
     expect(zoom$.observed).toBe(true);
 
@@ -269,13 +269,13 @@ test("previews native settings, hands tracked playback to the player and links f
     expect(animatrix.controls$.value.cameraZoom).toBe(10);
     expect(animatrix.controls$.value.cameraPitch).toBe(30);
     expect(camera.setStop).toHaveBeenCalledTimes(3);
-    await act(result.current.toggleTracking);
+    await act(result.current.toggleCameraTracking);
     expect(map.navigationBlocked$.value).toBe(false);
     expect(mockBadge.value).toMatchObject({ tooltip: { t: animatrix.translationKey.LinkedCameraCompass } });
     expect(camera.setStop).toHaveBeenLastCalledWith({ bearing: 20, pitch: 30, duration: 0 });
     await act(() => map.cameraNavigation$.next({ bearing: -20, pitch: 15 }));
     expect(animatrix.controls$.value).toMatchObject({ cameraBearing: 340, cameraPitch: 15, cameraZoom: 10 });
-    await act(result.current.toggleTracking);
+    await act(result.current.toggleCameraTracking);
     expect(mockBadge.value).toBeUndefined();
     await unmount();
     expect(map.navigationBlocked$.value).toBe(false);
@@ -285,7 +285,7 @@ test("previews native settings, hands tracked playback to the player and links f
 
 test("restores fixed orientation when ready and reconciles only the latest failed native preview", async () => {
     const animatrix = new Animatrix();
-    animatrix.controls$.next({ ...animatrix.controls$.value, cameraBearing: 90, cameraPitch: 40, followCurrentPointPosition: false });
+    animatrix.controls$.next({ ...animatrix.controls$.value, cameraBearing: 90, cameraPitch: 40, cameraTrackingEnabled: false });
     const setStop = jest.fn(() => Promise.resolve());
     const getViewState = jest.fn().mockResolvedValue({ bearing: -20, pitch: 25 });
     const map = {

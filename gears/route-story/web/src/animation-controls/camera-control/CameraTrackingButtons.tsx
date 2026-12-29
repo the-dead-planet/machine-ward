@@ -1,29 +1,47 @@
 import { FC } from "react";
-import { useMultipleTranslations } from "@apparatus";
 import { Icons } from "@ui";
 import { Button, Icon } from "@web-ui";
-import type { Animatrix, useCameraMastSettings } from "@thedeadplanet/machine-ward-gears-route-story-common";
+import type { useCameraMastSettings } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import styles from "./camera-mast.module.css";
 
-type Props = Pick<ReturnType<typeof useCameraMastSettings>, "animationControls" | "toggleTracking" | "toggleHeadingTracking" | "autoRotateLabel"> & {
-    animatrix: Animatrix;
+type Props = Pick<
+    ReturnType<typeof useCameraMastSettings>,
+    | "animationControls"
+    | "toggleCameraTracking"
+    | "toggleRotateCameraWithRoute"
+    | "rotateCameraWithRouteLabel"
+    | "cameraTrackingLabel"
+    | "cameraTrackingAction"
+    | "cameraTrackingHint"
+    | "rotateCameraWithRouteAction"
+    | "rotateCameraWithRouteHint"
+> & {
     compact: boolean;
-    bearingHint: string;
 };
 
 export const CameraTrackingButtons: FC<Props> = ({
-    animatrix, compact, animationControls, toggleTracking, toggleHeadingTracking, autoRotateLabel, bearingHint,
+    compact,
+    animationControls,
+    toggleCameraTracking,
+    toggleRotateCameraWithRoute,
+    rotateCameraWithRouteLabel,
+    cameraTrackingLabel,
+    cameraTrackingAction,
+    cameraTrackingHint,
+    rotateCameraWithRouteAction,
+    rotateCameraWithRouteHint,
 }) => {
-    const { followCurrentPointPosition: tracking, followCurrentPointBearing: heading } = animationControls;
-    const { namespace: n, translationKey: key } = animatrix;
-    const [label, action, hint, headingAction] = useMultipleTranslations([
-        { n, t: key.CameraTracking },
-        { n, t: tracking ? key.DisableCameraTracking : key.EnableCameraTracking },
-        { n, t: key.CameraTrackingHint },
-        { n, t: heading ? key.DisableAutoRotate : key.EnableAutoRotate },
-    ]);
+    const { cameraTrackingEnabled, rotateCameraWithRoute } = animationControls;
     const size = compact ? "xs" : "sm";
-    const button = (enabled: boolean, name: string, tooltip: string, description: string, icon: string, toggle: () => void) => (
+
+    const renderButton = (
+        enabled: boolean,
+        name: string,
+        tooltip: string,
+        description: string,
+        icon: string,
+        toggle: () => void,
+    ) => (
         <Button
             size={size}
             color={enabled ? "primary" : "neutral"}
@@ -37,13 +55,31 @@ export const CameraTrackingButtons: FC<Props> = ({
             tooltipPlacement="left"
             onClick={toggle}
         >
-            <Icon src={icon} size={size} />
+            <Icon
+                src={icon}
+                size={size}
+            />
         </Button>
     );
+
     return (
         <div className={styles.tracking}>
-            {button(tracking, label, action, hint, Icons.NounProject.Footsteps, toggleTracking)}
-            {tracking && button(heading, autoRotateLabel, headingAction, bearingHint, Icons.NounProject.FollowPoint, toggleHeadingTracking)}
+            {renderButton(
+                cameraTrackingEnabled,
+                cameraTrackingLabel,
+                cameraTrackingAction,
+                cameraTrackingHint,
+                Icons.NounProject.Footsteps,
+                toggleCameraTracking,
+            )}
+            {cameraTrackingEnabled && renderButton(
+                rotateCameraWithRoute,
+                rotateCameraWithRouteLabel,
+                rotateCameraWithRouteAction,
+                rotateCameraWithRouteHint,
+                Icons.NounProject.FollowPoint,
+                toggleRotateCameraWithRoute,
+            )}
         </div>
     );
 };

@@ -34,19 +34,29 @@ const styles = StyleSheet.create({
     },
 });
 
-export const CameraMast: FC<TopToolsProps<MobileMap> & MobileRouteStoryProps> = ({ gearId, translationKey, map, animatrix, playerOperator }) => {
+export const CameraMast: FC<TopToolsProps<MobileMap> & MobileRouteStoryProps> = ({
+    gearId,
+    translationKey,
+    map,
+    animatrix,
+    playerOperator,
+}) => {
     const theme = useTheme();
     const [{ windowWidth }] = useSubjectState(theme.media$);
     const compact = isCompactToolLayout(windowWidth);
     const settings = useMobileCameraMast(animatrix, map, playerOperator.currentHeading);
     const { animationControls, updateCamera, cameraZoomLabel } = settings;
-    const { followCurrentPointPosition: tracking, cameraZoom } = animationControls;
+    const { cameraTrackingEnabled, cameraZoom } = animationControls;
     const { namespace: n, translationKey: key } = animatrix;
-    const [restore, linked, headingHint] = useMultipleTranslations([
+
+    const [
+        restore,
+        linked,
+    ] = useMultipleTranslations([
         { n: gearId, t: translationKey.RestoreDefaults },
         { n, t: key.LinkedCameraCompass },
-        { n, t: key.CameraBearingHint },
     ]);
+    
     const control = theme.sizes.control[CAMERA_CONTROL_SIZE];
     const width = theme.sizes.control.lg.height * (compact ? 2 : 3);
     const height = width * 100 / 120;
@@ -56,7 +66,10 @@ export const CameraMast: FC<TopToolsProps<MobileMap> & MobileRouteStoryProps> = 
         <View pointerEvents="box-none" style={[styles.mast, { gap: control.gap }]}>
             <View pointerEvents="box-none" style={styles.rotation}>
                 <View pointerEvents="box-none" style={styles.top}>
-                    <CameraTrackingButtons {...settings} animatrix={animatrix} compact={compact} headingHint={headingHint} />
+                    <CameraTrackingButtons
+                        {...settings}
+                        compact={compact}
+                    />
                     <View pointerEvents="box-none">
                         <CameraRotation
                             animatrix={animatrix}
@@ -66,7 +79,7 @@ export const CameraMast: FC<TopToolsProps<MobileMap> & MobileRouteStoryProps> = 
                             width={width}
                             height={height}
                         />
-                        {!tracking && (
+                        {!cameraTrackingEnabled && (
                             <View style={styles.link}>
                                 <Tooltip content={linked} placement="left" color="intel">
                                     <View accessible accessibilityLabel={linked}>
@@ -79,10 +92,11 @@ export const CameraMast: FC<TopToolsProps<MobileMap> & MobileRouteStoryProps> = 
                 </View>
                 <CameraAxisFields {...settings} compact={compact} restore={restore} />
             </View>
-            {tracking && (
+            {cameraTrackingEnabled && (
                 <View
                     onStartShouldSetResponderCapture={() => {
                         animatrix.beginMastDrag();
+
                         return false;
                     }}
                     onTouchEnd={animatrix.endMastDrag}

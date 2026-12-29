@@ -13,10 +13,11 @@ const playbackPacingIcons: Record<PlaybackPacing, keyof typeof Icons.NounProject
     distance: "RouteDistance",
 };
 
-export const useCompassBadge = (animatrix: Animatrix, tracking: boolean) => {
+export const useCompassBadge = (animatrix: Animatrix, cameraTrackingEnabled: boolean) => {
     const { toolsStation } = useMachineWard();
     const [tools] = useSubjectState(toolsStation.toolIcons$);
-    const badge$ = tracking ? undefined : tools.get(compassToolIconId)?.badge$;
+    const badge$ = cameraTrackingEnabled ? undefined : tools.get(compassToolIconId)?.badge$;
+
     useEffect(() => {
         if (!badge$) {
             return;
@@ -27,6 +28,7 @@ export const useCompassBadge = (animatrix: Animatrix, tracking: boolean) => {
             tooltip: { n: animatrix.namespace, t: animatrix.translationKey.LinkedCameraCompass },
         };
         badge$.next(badge);
+
         return () => {
             if (badge$.value === badge) {
                 badge$.next(previous);
@@ -38,17 +40,32 @@ export const useCompassBadge = (animatrix: Animatrix, tracking: boolean) => {
 export const useCameraControls = (animatrix: Animatrix) => {
     const [animationControls, setAnimationControls] = useSubjectState(animatrix.controls$);
     const [preview] = useSubjectState(animatrix.cameraPreview$);
-    const [followCurrentPointLabel, autoRotateLabel, pitchLabel, cameraAngleLabel, cameraRollLabel, zoomLabel] = useMultipleTranslations([
-        { n: animatrix.namespace, t: animatrix.translationKey.FollowCurrentPoint },
-        { n: animatrix.namespace, t: animatrix.translationKey.AutoRotate },
+
+    const [
+        cameraTrackingLabel,
+        rotateCameraWithRouteLabel,
+        pitchLabel,
+        cameraAngleLabel,
+        cameraRollLabel,
+        zoomLabel,
+    ] = useMultipleTranslations([
+        { n: animatrix.namespace, t: animatrix.translationKey.CameraTracking },
+        { n: animatrix.namespace, t: animatrix.translationKey.RotateCameraWithRoute },
         { n: animatrix.namespace, t: animatrix.translationKey.Pitch },
         { n: animatrix.namespace, t: animatrix.translationKey.CameraAngle },
         { n: animatrix.namespace, t: animatrix.translationKey.CameraRoll },
         { n: animatrix.namespace, t: animatrix.translationKey.Zoom },
     ]);
+
     return {
         animationControls: preview ? { ...animationControls, ...preview } : animationControls,
-        setAnimationControls, followCurrentPointLabel, autoRotateLabel, pitchLabel, cameraAngleLabel, cameraRollLabel, zoomLabel,
+        setAnimationControls,
+        cameraTrackingLabel,
+        rotateCameraWithRouteLabel,
+        pitchLabel,
+        cameraAngleLabel,
+        cameraRollLabel,
+        zoomLabel,
     };
 };
 
@@ -57,7 +74,11 @@ export const usePlaybackPacing = (animatrix: Animatrix, chronoLens: ChronoLens) 
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
     const [surveillanceState] = useSubjectState(chronoLens.surveillanceState$);
     const translate = useTranslate();
-    const [label, lockedHint] = useMultipleTranslations([
+
+    const [
+        label,
+        lockedHint,
+    ] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacing },
         { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacingLocked },
     ]);

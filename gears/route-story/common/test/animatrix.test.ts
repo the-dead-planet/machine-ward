@@ -8,12 +8,24 @@ import { AnimationControlsType, Animatrix } from "../src";
 describe("Route story gear", () => {
     describe("Animatrix", () => {
         describe("Animation controls", () => {
+            it("migrates saved camera flags without overriding the new settings", () => {
+                const animatrix = new Animatrix();
+                const legacy = { followCurrentPointPosition: false, followCurrentPointBearing: false };
+                const migrated = animatrix.cleanUpAnimationControls(legacy);
+
+                expect(migrated).to.include({ cameraTrackingEnabled: false, rotateCameraWithRoute: false });
+                expect(migrated).not.to.have.property("followCurrentPointPosition");
+                expect(migrated).not.to.have.property("followCurrentPointBearing");
+                expect(animatrix.cleanUpAnimationControls({ ...legacy, cameraTrackingEnabled: true, rotateCameraWithRoute: true }))
+                    .to.include({ cameraTrackingEnabled: true, rotateCameraWithRoute: true });
+            });
+
             it("restores tracking flags only from booleans", () => {
                 const animatrix = new Animatrix();
-                expect(animatrix.cleanUpAnimationControls({ followCurrentPointPosition: "false", followCurrentPointBearing: 0 }))
-                    .to.include({ followCurrentPointPosition: true, followCurrentPointBearing: true });
-                expect(animatrix.cleanUpAnimationControls({ followCurrentPointPosition: false, followCurrentPointBearing: false }))
-                    .to.include({ followCurrentPointPosition: false, followCurrentPointBearing: false });
+                expect(animatrix.cleanUpAnimationControls({ cameraTrackingEnabled: "false", rotateCameraWithRoute: 0 }))
+                    .to.include({ cameraTrackingEnabled: true, rotateCameraWithRoute: true });
+                expect(animatrix.cleanUpAnimationControls({ cameraTrackingEnabled: false, rotateCameraWithRoute: false }))
+                    .to.include({ cameraTrackingEnabled: false, rotateCameraWithRoute: false });
             });
 
             it("previews the mast during playback and commits once even when the map fires moveend", () => {
@@ -39,7 +51,7 @@ describe("Route story gear", () => {
                 expect(animatrix.cameraPreview$.value).to.equal(null);
                 animatrix.commitMapCamera();
                 expect(animatrix.controls$.value).to.equal(original);
-                const free = { ...original, followCurrentPointPosition: false };
+                const free = { ...original, cameraTrackingEnabled: false };
                 animatrix.controls$.next(free);
                 animatrix.previewMapCamera({ bearing: -10, pitch: 32 });
                 expect(animatrix.controls$.value).to.equal(free);
@@ -48,17 +60,17 @@ describe("Route story gear", () => {
                 expect(animatrix.controls$.value).to.deep.equal({ ...free, cameraBearing: 350, cameraPitch: 32 });
                 expect(animatrix.cameraPreview$.value).to.equal(null);
             });
-            it("should throw if followCurrentPointPosition incorrect", () => {
-                expect(() => Animatrix.validateAnimationControls({ followCurrentPointPosition: false })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ followCurrentPointPosition: "" } as unknown as AnimationControlsType)).to.throw("Follow current point position should be of type boolean");
+            it("should throw if cameraTrackingEnabled incorrect", () => {
+                expect(() => Animatrix.validateAnimationControls({ cameraTrackingEnabled: false })).to.not.throw();
+                expect(() => Animatrix.validateAnimationControls({ cameraTrackingEnabled: "" } as unknown as AnimationControlsType)).to.throw("Camera tracking should be of type boolean");
             });
             it("should throw if playbackPacing incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ playbackPacing: 'distance' })).to.not.throw();
                 expect(() => Animatrix.validateAnimationControls({ playbackPacing: 'invalid' as 'timeline' })).to.throw("Playback pacing should be timeline or distance");
             });
-            it("should throw if followCurrentPointBearing incorrect", () => {
-                expect(() => Animatrix.validateAnimationControls({ followCurrentPointBearing: false })).to.not.throw();
-                expect(() => Animatrix.validateAnimationControls({ followCurrentPointBearing: "" } as unknown as AnimationControlsType)).to.throw("Follow current point bearing should be of type boolean");
+            it("should throw if rotateCameraWithRoute incorrect", () => {
+                expect(() => Animatrix.validateAnimationControls({ rotateCameraWithRoute: false })).to.not.throw();
+                expect(() => Animatrix.validateAnimationControls({ rotateCameraWithRoute: "" } as unknown as AnimationControlsType)).to.throw("Rotate camera with route should be of type boolean");
             });
             it("should throw if cameraBearing incorrect", () => {
                 expect(() => Animatrix.validateAnimationControls({ cameraBearing: 90 })).to.not.throw();

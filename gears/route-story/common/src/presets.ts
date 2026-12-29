@@ -11,8 +11,8 @@ export const routeStoryPresets: Record<Preset, {
     classic: {
         label: Key.PresetClassic,
         animation: {
-            followCurrentPointPosition: true,
-            followCurrentPointBearing: true,
+            cameraTrackingEnabled: true,
+            rotateCameraWithRoute: true,
             cameraPitch: 60,
             cameraBearing: 0,
             cameraRoll: 0,
@@ -24,8 +24,8 @@ export const routeStoryPresets: Record<Preset, {
     fixed: {
         label: Key.PresetFixed,
         animation: {
-            followCurrentPointPosition: false,
-            followCurrentPointBearing: false,
+            cameraTrackingEnabled: false,
+            rotateCameraWithRoute: false,
         },
     },
 };
@@ -35,6 +35,7 @@ export const routeStoryPresetIds = Object.keys(routeStoryPresets) as Preset[];
 export const detectRouteStoryPreset = (animation: AnimationControlsType): Preset | undefined =>
     routeStoryPresetIds.find((id) => {
         const preset = routeStoryPresets[id].animation;
+
         return (Object.keys(preset) as (keyof AnimationControlsType)[])
             .every((key) => animation[key] === preset[key]);
     });

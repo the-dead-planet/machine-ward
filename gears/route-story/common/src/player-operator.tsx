@@ -19,9 +19,11 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
         const { geojson } = data$.value;
         const times = routeTimes$.value;
         const geometry = routeGeometryData$.value;
+
         if (apparatus.chronoLens.isPlaying$.value && this.heading !== undefined && this.headingRouteGeometryData === geometry) {
             return this.heading;
         }
+
         return geojson && times && geometry
             ? getRoutePose(geojson, times.startTimeEpoch + progressMs$.value, geometry).heading
             : 0;
@@ -66,6 +68,7 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
 
     private resetIfAtEnd = () => {
         const routeTimes = this.gear.routeTimes$.value;
+
         if (routeTimes && this.gear.progressMs$.value >= routeTimes.duration) {
             this.gear.progressMs$.next(0);
             this.heading = undefined;
@@ -75,6 +78,7 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
     public onStop = () => {
         const chronoLens = this.gear.apparatus.chronoLens;
         chronoLens.isPlaying$.next(false);
+
         if (chronoLens.surveillanceState$.value !== SurveillanceState.Stopped) {
             chronoLens.surveillanceState$.next(SurveillanceState.Stopped);
         }
@@ -92,9 +96,11 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
 
     public stopForRouteChange = () => {
         const chronoLens = this.gear.apparatus.chronoLens;
+
         if (chronoLens.isPlaying$.value || chronoLens.surveillanceState$.value !== SurveillanceState.Stopped) {
             this.onStop();
         }
+
         this.cleanupAnimateRoute();
         this.heading = undefined;
         this.headingRouteGeometryData = undefined;
@@ -109,23 +115,29 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
         ) => void,
     ) => {
         const routeTimes = this.gear.routeTimes$.value;
+
         if (!routeTimes || !Number.isFinite(value)) {
             return;
         }
+
         const { geojson } = this.gear.data$.value;
         const routeGeometryData = this.gear.routeGeometryData$.value;
         const progressMs = this.gear.animatrix.controls$.value.playbackPacing === 'distance' && geojson && routeGeometryData
             ? getRouteTimelinePositionForDistanceFraction(geojson, routeGeometryData, routeTimes.startTimeEpoch, value / Math.max(routeGeometryData.totalDistanceMeters, 1))
             : value;
+
         if (this.gear.apparatus.chronoLens.isPlaying$.value) {
             this.gear.apparatus.chronoLens.isPlaying$.next(false);
         }
+
         this.gear.progressMs$.next(progressMs);
+
         if (geojson && routeGeometryData) {
             if (this.headingRouteGeometryData !== routeGeometryData) {
                 this.heading = undefined;
                 this.headingRouteGeometryData = routeGeometryData;
             }
+
             const { currentPoint, line } = getRouteSourceData(
                 this.gear.state$.value,
                 geojson,
@@ -134,10 +146,12 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
                 routeGeometryData,
             );
             const rawHeading = currentPoint.properties?.heading;
+
             if (typeof rawHeading === 'number') {
                 this.heading = unwrapHeading(this.heading, rawHeading);
                 currentPoint.properties = { ...currentPoint.properties, heading: this.heading };
             }
+
             updateLayer?.(line, currentPoint, this.gear.state$.value);
         }
         if (this.gear.apparatus.chronoLens.isPlaying$.value) {
@@ -161,10 +175,13 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
         if (!isPlaying || !geojson || !routeTimes) {
             return;
         }
+
         const routeGeometryData = this.gear.routeGeometryData$.value;
+
         if (!routeGeometryData) {
             return;
         }
+
         if (this.headingRouteGeometryData !== routeGeometryData) {
             this.heading = undefined;
             this.headingRouteGeometryData = routeGeometryData;
@@ -200,14 +217,15 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
                 routePlaybackDuration,
                 playbackPacing,
                 displayImageDuration,
-                followCurrentPointPosition: tracking,
+                cameraTrackingEnabled,
                 cameraBearing,
                 easeDuration,
-                followCurrentPointBearing,
+                rotateCameraWithRoute,
             } = this.gear.animatrix.liveControls;
 
             const now = performance.now();
             const dt = now - last;
+
             last = now;
             routePlaybackFraction = Math.min(1, routePlaybackFraction + dt / routePlaybackDuration);
             currentProgressMs = playbackPacing === 'distance'
@@ -218,14 +236,16 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
             const { currentPoint, line, heading: rawHeading } = getRouteSourceData(this.gear.state$.value, geojson, startTimeEpoch, currentProgressMs, routeGeometryData);
             this.heading = easeHeading(this.heading, rawHeading, dt, easeDuration);
             currentPoint.properties = { ...currentPoint.properties, heading: this.heading };
+
             onUpdateLayer(currentPoint, line);
-            const bearing = cameraBearing + (followCurrentPointBearing ? this.heading : 0);
+
+            const bearing = cameraBearing + (rotateCameraWithRoute ? this.heading : 0);
 
             if (this.animation !== undefined && nextImage && nextImageTime !== null && nextImageTime <= currentProgressMs) {
                 nextImageIndex = nextImageIndex + 1;
                 cancelAnimationFrame(this.animation);
 
-                if (tracking) {
+                if (cameraTrackingEnabled) {
                     onUpdateMapCamera(currentPoint.geometry.coordinates, bearing);
                 }
 
@@ -238,7 +258,7 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
                     }, displayImageDuration);
                 };
 
-                if (tracking && easeDuration > 0) {
+                if (cameraTrackingEnabled && easeDuration > 0) {
                     this.displayImageTimeout = setTimeout(showImage, easeDuration);
                 } else {
                     showImage();
@@ -254,7 +274,7 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
                 return;
             }
 
-            if (tracking) {
+            if (cameraTrackingEnabled) {
                 onUpdateMapCamera(currentPoint.geometry.coordinates, bearing);
             }
 
@@ -282,6 +302,7 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
             cancelAnimationFrame(this.animation);
             this.animation = undefined;
         }
+
         this.gear.animatrix.displayImageId$.next(null);
 
         if (this.gear.animatrix.controls$.value.panToWholeRouteAtEnd) {
@@ -353,6 +374,7 @@ export const unwrapHeading = (current: number | undefined, target: number): numb
 
 export const easeHeading = (current: number | undefined, target: number, frameTime: number, duration: number): number => {
     const unwrappedTarget = unwrapHeading(current, target);
+
     return current === undefined || duration <= 0
         ? unwrappedTarget
         : current + (unwrappedTarget - current) * Math.min(frameTime / duration, 1);

@@ -52,7 +52,7 @@ it("applies and detects a playback preset independently of map and layer styling
         const beforeFixed = gear.animatrix.controls$.value;
         gear.playbackPresets.apply('fixed');
         expect(selected).to.equal('fixed');
-        expect(gear.animatrix.controls$.value).to.deep.equal({ ...beforeFixed, followCurrentPointPosition: false, followCurrentPointBearing: false });
+        expect(gear.animatrix.controls$.value).to.deep.equal({ ...beforeFixed, cameraTrackingEnabled: false, rotateCameraWithRoute: false });
     } finally {
         subscription.unsubscribe();
         gear.cleanup();

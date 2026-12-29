@@ -1,9 +1,8 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
-import { useMultipleTranslations } from "@apparatus";
 import { Button, Icon } from "@mobile-ui";
 import { Icons, useTheme } from "@ui";
-import type { Animatrix, useCameraMastSettings } from "@thedeadplanet/machine-ward-gears-route-story-common";
+import type { useCameraMastSettings } from "@thedeadplanet/machine-ward-gears-route-story-common";
 
 const styles = StyleSheet.create({
     tracking: {
@@ -24,29 +23,49 @@ const styles = StyleSheet.create({
     },
 });
 
-type Props = Pick<ReturnType<typeof useCameraMastSettings>, "animationControls" | "toggleTracking" | "toggleHeadingTracking" | "autoRotateLabel"> & {
-    animatrix: Animatrix;
+type Props = Pick<
+    ReturnType<typeof useCameraMastSettings>,
+    | "animationControls"
+    | "toggleCameraTracking"
+    | "toggleRotateCameraWithRoute"
+    | "rotateCameraWithRouteLabel"
+    | "cameraTrackingLabel"
+    | "cameraTrackingAction"
+    | "cameraTrackingHint"
+    | "rotateCameraWithRouteAction"
+    | "rotateCameraWithRouteHint"
+> & {
     compact: boolean;
-    headingHint: string;
 };
 
 export const CameraTrackingButtons: FC<Props> = ({
-    animatrix, compact, animationControls, toggleTracking, toggleHeadingTracking, autoRotateLabel, headingHint,
+    compact,
+    animationControls,
+    toggleCameraTracking,
+    toggleRotateCameraWithRoute,
+    rotateCameraWithRouteLabel,
+    cameraTrackingLabel,
+    cameraTrackingAction,
+    cameraTrackingHint,
+    rotateCameraWithRouteAction,
+    rotateCameraWithRouteHint,
 }) => {
     const theme = useTheme();
-    const { followCurrentPointPosition: tracking, followCurrentPointBearing: heading } = animationControls;
-    const { namespace: n, translationKey: key } = animatrix;
-    const [trackingLabel, trackingHint, trackingAction, headingAction] = useMultipleTranslations([
-        { n, t: key.CameraTracking },
-        { n, t: key.CameraTrackingHint },
-        { n, t: tracking ? key.DisableCameraTracking : key.EnableCameraTracking },
-        { n, t: heading ? key.DisableAutoRotate : key.EnableAutoRotate },
-    ]);
+    const { cameraTrackingEnabled, rotateCameraWithRoute } = animationControls;
     const size = compact ? "xs" : "sm";
     const { height } = theme.sizes.control[size];
-    const button = (enabled: boolean, label: string, action: string, hint: string, icon: typeof Icons.NounProject.Footsteps, toggle: () => void) => {
+
+    const renderButton = (
+        enabled: boolean,
+        label: string,
+        action: string,
+        hint: string,
+        icon: typeof Icons.NounProject.Footsteps,
+        toggle: () => void,
+    ) => {
         const color = enabled ? "primary" : "neutral";
         const { glyphs } = theme.resolveAppearance("fill-inverse", color);
+
         return (
             <View>
                 <Button
@@ -63,16 +82,35 @@ export const CameraTrackingButtons: FC<Props> = ({
                     accessibilityState={{ selected: enabled }}
                     onPress={toggle}
                 >
-                    <Icon icon={icon} size={size} color={glyphs} />
+                    <Icon
+                        icon={icon}
+                        size={size}
+                        color={glyphs}
+                    />
                 </Button>
                 {!enabled && <View pointerEvents="none" style={[styles.cross, { backgroundColor: glyphs }]} />}
             </View>
         );
     };
+
     return (
         <View style={styles.tracking} pointerEvents="box-none">
-            {button(tracking, trackingLabel, trackingAction, trackingHint, Icons.NounProject.Footsteps, toggleTracking)}
-            {tracking && button(heading, autoRotateLabel, headingAction, headingHint, Icons.NounProject.FollowPoint, toggleHeadingTracking)}
+            {renderButton(
+                cameraTrackingEnabled,
+                cameraTrackingLabel,
+                cameraTrackingAction,
+                cameraTrackingHint,
+                Icons.NounProject.Footsteps,
+                toggleCameraTracking,
+            )}
+            {cameraTrackingEnabled && renderButton(
+                rotateCameraWithRoute,
+                rotateCameraWithRouteLabel,
+                rotateCameraWithRouteAction,
+                rotateCameraWithRouteHint,
+                Icons.NounProject.FollowPoint,
+                toggleRotateCameraWithRoute,
+            )}
         </View>
     );
 };

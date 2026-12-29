@@ -12,7 +12,13 @@ import { useMapCameraSync } from "./useMapCameraSync";
 import { usePlaybackNavigation } from "./usePlaybackNavigation";
 import styles from "./camera-mast.module.css";
 
-export const CameraMast: FC<WebRouteStoryProps & { map: Map }> = ({ gearId, translationKey, map, animatrix, playerOperator }) => {
+export const CameraMast: FC<WebRouteStoryProps & { map: Map }> = ({
+    gearId,
+    translationKey,
+    map,
+    animatrix,
+    playerOperator,
+}) => {
     const theme = useTheme();
     const [{ windowWidth }] = useSubjectState(theme.media$);
     const compact = isCompactToolLayout(windowWidth);
@@ -25,22 +31,39 @@ export const CameraMast: FC<WebRouteStoryProps & { map: Map }> = ({ gearId, tran
                     map.jumpTo({ zoom: animatrix.liveControls.cameraZoom }, { cameraSource: "mast" });
                 });
             }
+
             return;
         }
         map.jumpTo(change, { cameraSource: "mast" });
     });
-    const { animationControls, setAnimationControls, axisLabels, cameraZoomLabel, updateCamera } = settings;
-    const { followCurrentPointPosition: tracking, cameraZoom, followCurrentPointBearing, showRollDial } = animationControls;
+    const {
+        animationControls,
+        setAnimationControls,
+        axisLabels,
+        cameraZoomLabel,
+        updateCamera,
+    } = settings;
+    const { cameraTrackingEnabled, cameraZoom, rotateCameraWithRoute, showRollDial } = animationControls;
     const { namespace: n, translationKey: key } = animatrix;
-    const [cameraLabel, bearingHint, rollLabel, rollActionLabel, restoreLabel, blockedHint, compassHint] = useMultipleTranslations([
+
+    const [
+        cameraLabel,
+        bearingHint,
+        rollLabel,
+        rollActionLabel,
+        restoreLabel,
+        blockedHint,
+        compassHint,
+    ] = useMultipleTranslations([
         { n: gearId, t: translationKey.Camera },
-        { n, t: key.CameraBearingHint },
+        { n, t: key.CameraBearingOffsetHint },
         { n, t: key.RollDial },
         { n, t: showRollDial ? key.HideRollDial : key.ShowRollDial },
         { n: gearId, t: translationKey.RestoreDefaults },
         { n, t: key.CameraNavigationBlocked },
         { n, t: key.LinkedCameraCompass },
     ]);
+
     useEffect(() => () => {
         if (zoomFrame.current !== undefined) {
             cancelAnimationFrame(zoomFrame.current);
@@ -48,9 +71,11 @@ export const CameraMast: FC<WebRouteStoryProps & { map: Map }> = ({ gearId, tran
         }
         animatrix.endMastDrag();
     }, [animatrix, map]);
-    useMapCameraSync(map, animatrix, tracking);
-    usePlaybackNavigation(map, tracking, blockedHint);
-    const linkedCompassHint = tracking ? undefined : compassHint;
+
+    useMapCameraSync(map, animatrix, cameraTrackingEnabled);
+    usePlaybackNavigation(map, cameraTrackingEnabled, blockedHint);
+
+    const linkedCompassHint = cameraTrackingEnabled ? undefined : compassHint;
 
     return (
         <section
@@ -64,13 +89,16 @@ export const CameraMast: FC<WebRouteStoryProps & { map: Map }> = ({ gearId, tran
             data-size={CAMERA_CONTROL_SIZE}
         >
             <div className={styles.controls}>
-                <CameraTrackingButtons {...settings} animatrix={animatrix} compact={compact} bearingHint={bearingHint} />
+                <CameraTrackingButtons
+                    {...settings}
+                    compact={compact}
+                />
                 <CameraRotation
                     compassHint={linkedCompassHint}
                     compact={compact}
                     labels={axisLabels}
                     restoreLabel={restoreLabel}
-                    bearingHint={followCurrentPointBearing ? bearingHint : undefined}
+                    bearingHint={rotateCameraWithRoute ? bearingHint : undefined}
                     values={animationControls}
                     onChange={updateCamera}
                     onDragStart={animatrix.beginMastDrag}
@@ -91,7 +119,7 @@ export const CameraMast: FC<WebRouteStoryProps & { map: Map }> = ({ gearId, tran
                         />
                     )}
                 />
-                {tracking && (
+                {cameraTrackingEnabled && (
                     <Tooltip content={cameraZoomLabel} placement="left" size={CAMERA_CONTROL_SIZE}>
                         <div className={styles.zoom}>
                             <Slider

@@ -14,6 +14,7 @@ export const getDisplayedImageCount$ = <T>(images$: Observable<MarkerImage<T>[]>
 
 const mercatorY = (latitude: number) => {
     const radians = Math.max(-85.051129, Math.min(85.051129, latitude)) * Math.PI / 180;
+
     return Math.asinh(Math.tan(radians)) / (2 * Math.PI);
 };
 
@@ -21,9 +22,11 @@ const getProjectedRouteLength = (route: GeoJson) => route.features.reduce((lengt
     if (index === 0) {
         return length;
     }
+
     const [longitude, latitude] = feature.geometry.coordinates;
     const [previousLongitude, previousLatitude] = route.features[index - 1].geometry.coordinates;
     const deltaLongitude = Math.abs(longitude - previousLongitude) % 360;
+
     return length + Math.hypot(Math.min(deltaLongitude, 360 - deltaLongitude) / 360, mercatorY(latitude) - mercatorY(previousLatitude));
 }, 0);
 
@@ -43,27 +46,33 @@ export const usePlaybackSpeed = (
     routeTimes$: BehaviorSubject<RouteTimes | null>,
     zoom$: BehaviorSubject<number>,
 ) => {
+    const translate = useTranslate();
     const [{ geojson }] = useSubjectState(data$);
     const [routeTimes] = useSubjectState(routeTimes$);
+
     const playback$ = useMemo(() => animatrix.controls$.pipe(
-        switchMap(({ playbackPacing, routePlaybackDuration, followCurrentPointPosition, cameraZoom }) => {
-            const zoomSource$ = playbackPacing === 'distance' && !followCurrentPointPosition ? zoom$ : of(cameraZoom);
+        switchMap(({ playbackPacing, routePlaybackDuration, cameraTrackingEnabled, cameraZoom }) => {
+            const zoomSource$ = playbackPacing === 'distance' && !cameraTrackingEnabled ? zoom$ : of(cameraZoom);
             return zoomSource$.pipe(map((playbackZoom) => ({ playbackPacing, routePlaybackDuration, playbackZoom })));
         }),
     ), [animatrix, zoom$]);
+
     const playback = useObservableState(playback$, undefined);
-    const translate = useTranslate();
     const isDistancePaced = playback?.playbackPacing === 'distance';
     const projectedRouteLength = useMemo(() => geojson && isDistancePaced ? getProjectedRouteLength(geojson) : 0, [geojson, isDistancePaced]);
+
     if (!playback || !geojson || !routeTimes || playback.routePlaybackDuration <= 0) {
         return undefined;
     }
+
     const { playbackPacing, routePlaybackDuration, playbackZoom } = playback;
     const isTimeline = playbackPacing === 'timeline';
     const speedAtOneSecond = getPlaybackSpeed(playbackPacing, 1_000, routeTimes.duration, projectedRouteLength, playbackZoom);
+
     if (!Number.isFinite(speedAtOneSecond) || speedAtOneSecond <= 0) {
         return undefined;
     }
+
     const value = speedAtOneSecond / (routePlaybackDuration / 1000);
     const displayValue = isTimeline && value < 10
         ? Number(value < 0.05 ? value.toPrecision(1) : value.toFixed(1))

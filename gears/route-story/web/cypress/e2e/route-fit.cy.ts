@@ -22,7 +22,7 @@ describe("Route Story route fitting", () => {
                 window.localStorage.setItem("cartomancer:map-style", JSON.stringify({ id: "background" }));
                 window.localStorage.setItem("application-settings", JSON.stringify({ language: "en" }));
                 window.localStorage.setItem("animatrix:controls", JSON.stringify({
-                    followCurrentPointPosition: false,
+                    cameraTrackingEnabled: false,
                     cameraBearing: 3,
                     cameraPitch: 60,
                 }));

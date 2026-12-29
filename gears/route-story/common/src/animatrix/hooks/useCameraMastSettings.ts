@@ -10,44 +10,70 @@ export const useCameraMastSettings = (
     applyCamera: (change: { bearing?: number; pitch?: number; roll?: number; zoom?: number }) => void,
 ) => {
     const {
-        animationControls, setAnimationControls, pitchLabel, cameraRollLabel, autoRotateLabel,
+        animationControls,
+        setAnimationControls,
+        pitchLabel,
+        cameraRollLabel,
+        cameraTrackingLabel,
+        rotateCameraWithRouteLabel,
     } = useCameraControls(animatrix);
-    useCompassBadge(animatrix, animationControls.followCurrentPointPosition);
-    const [bearingLabel, cameraZoomLabel] = useMultipleTranslations([
+
+    useCompassBadge(animatrix, animationControls.cameraTrackingEnabled);
+
+    const [
+        bearingLabel,
+        cameraZoomLabel,
+    ] = useMultipleTranslations([
         { n: animatrix.namespace, t: animatrix.translationKey.CameraBearing },
         { n: animatrix.namespace, t: animatrix.translationKey.CameraZoom },
     ]);
 
-    const toggleTracking = () => {
+    const [
+        cameraTrackingAction,
+        cameraTrackingHint,
+        rotateCameraWithRouteAction,
+        rotateCameraWithRouteHint,
+    ] = useMultipleTranslations([
+        { n: animatrix.namespace, t: animationControls.cameraTrackingEnabled ? animatrix.translationKey.DisableCameraTracking : animatrix.translationKey.EnableCameraTracking },
+        { n: animatrix.namespace, t: animationControls.cameraTrackingEnabled ? animatrix.translationKey.CameraTrackingOnHint : animatrix.translationKey.CameraTrackingOffHint },
+        { n: animatrix.namespace, t: animationControls.rotateCameraWithRoute ? animatrix.translationKey.StopRotatingCameraWithRoute : animatrix.translationKey.RotateCameraWithRoute },
+        { n: animatrix.namespace, t: animationControls.rotateCameraWithRoute ? animatrix.translationKey.RotateCameraWithRouteOnHint : animatrix.translationKey.RotateCameraWithRouteOffHint },
+    ]);
+
+    const toggleCameraTracking = () => {
         const current = animatrix.controls$.value;
-        const followCurrentPointPosition = !current.followCurrentPointPosition;
-        setAnimationControls({ ...current, followCurrentPointPosition });
-        if (followCurrentPointPosition) {
+        const cameraTrackingEnabled = !current.cameraTrackingEnabled;
+        setAnimationControls({ ...current, cameraTrackingEnabled });
+
+        if (cameraTrackingEnabled) {
             applyCamera({
                 pitch: current.cameraPitch,
-                bearing: current.cameraBearing + (current.followCurrentPointBearing ? currentHeading() : 0),
+                bearing: current.cameraBearing + (current.rotateCameraWithRoute ? currentHeading() : 0),
                 zoom: current.cameraZoom,
             });
         }
     };
 
-    const toggleHeadingTracking = () => {
+    const toggleRotateCameraWithRoute = () => {
         const current = animatrix.controls$.value;
-        const followCurrentPointBearing = !current.followCurrentPointBearing;
-        setAnimationControls({ ...current, followCurrentPointBearing });
-        applyCamera({ bearing: current.cameraBearing + (followCurrentPointBearing ? currentHeading() : 0) });
+        const rotateCameraWithRoute = !current.rotateCameraWithRoute;
+        setAnimationControls({ ...current, rotateCameraWithRoute });
+        applyCamera({ bearing: current.cameraBearing + (rotateCameraWithRoute ? currentHeading() : 0) });
     };
 
     const updateCamera = (setting: CameraAxis | "cameraZoom", value: number) => {
         const current = animatrix.controls$.value;
+
         if (!Number.isFinite(value) || (setting !== "cameraZoom" && !enabledCameraAxes.includes(setting))) {
             return;
         }
+
         const nextValue = clamp(value, setting === "cameraZoom" ? Animatrix.zoomRange : cameraAxisRanges[setting]);
         animatrix.updateMast(setting, nextValue);
+
         switch (setting) {
             case "cameraBearing": {
-                applyCamera({ bearing: nextValue + (current.followCurrentPointPosition && current.followCurrentPointBearing ? currentHeading() : 0) });
+                applyCamera({ bearing: nextValue + (current.cameraTrackingEnabled && current.rotateCameraWithRoute ? currentHeading() : 0) });
                 break;
             }
             case "cameraPitch":
@@ -65,11 +91,21 @@ export const useCameraMastSettings = (
     return {
         animationControls: {
             ...animationControls,
-            followCurrentPointBearing: animationControls.followCurrentPointPosition && animationControls.followCurrentPointBearing,
+            rotateCameraWithRoute: animationControls.cameraTrackingEnabled && animationControls.rotateCameraWithRoute,
             cameraRoll: effectiveRoll(animationControls.cameraRoll),
             showRollDial: enabledCameraAxes.includes("cameraRoll") && animationControls.showRollDial,
         },
-        setAnimationControls, updateCamera, toggleTracking, toggleHeadingTracking, autoRotateLabel, cameraZoomLabel,
+        setAnimationControls,
+        updateCamera,
+        toggleCameraTracking,
+        toggleRotateCameraWithRoute,
+        rotateCameraWithRouteLabel,
+        cameraZoomLabel,
+        cameraTrackingLabel,
+        cameraTrackingAction,
+        cameraTrackingHint,
+        rotateCameraWithRouteAction,
+        rotateCameraWithRouteHint,
         axisLabels: {
             cameraBearing: bearingLabel,
             cameraPitch: pitchLabel,

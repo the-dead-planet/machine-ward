@@ -15,7 +15,7 @@ export class Animatrix {
 
     public static defaultControls: AnimationControlsType = {
         playbackPacing: 'distance',
-        followCurrentPointPosition: true,
+        cameraTrackingEnabled: true,
         cameraZoom: 15,
         cameraBearing: 0,
         cameraPitch: 0,
@@ -24,7 +24,7 @@ export class Animatrix {
         easeDuration: 200,
         displayImageDuration: 3000,
         routePlaybackDuration: 30000,
-        followCurrentPointBearing: true,
+        rotateCameraWithRoute: true,
         panToWholeRouteAtEnd: true,
     };
 
@@ -61,6 +61,7 @@ export class Animatrix {
 
     public get liveControls() {
         const preview = this.cameraPreview$.value;
+
         return preview ? { ...this.controls$.value, ...preview } : this.controls$.value;
     }
 
@@ -72,6 +73,7 @@ export class Animatrix {
         if (this.liveControls[setting] === value) {
             return;
         }
+
         if (this.mastDragging) {
             this.cameraPreview$.next({ ...this.cameraPreview$.value, [setting]: value });
         } else {
@@ -82,6 +84,7 @@ export class Animatrix {
     public endMastDrag = () => {
         if (this.mastDragging) {
             this.mastDragging = false;
+
             if (this.cameraPreview$.value) {
                 this.controls$.next(this.liveControls);
                 this.cameraPreview$.next(null);
@@ -90,13 +93,15 @@ export class Animatrix {
     };
 
     public previewMapCamera = (change: { pitch?: number; bearing?: number }) => {
-        if (this.mastDragging || this.controls$.value.followCurrentPointPosition) {
+        if (this.mastDragging || this.controls$.value.cameraTrackingEnabled) {
             return;
         }
         const preview = { ...this.cameraPreview$.value };
+
         if (change.pitch !== undefined) {
             preview.cameraPitch = clamp(change.pitch, Animatrix.cameraPitchRange);
         }
+
         if (change.bearing !== undefined) {
             preview.cameraBearing = (change.bearing % 360 + 360) % 360;
         }
@@ -105,9 +110,11 @@ export class Animatrix {
 
     public commitMapCamera = () => {
         const preview = this.cameraPreview$.value;
+
         if (preview && !this.mastDragging) {
             this.cameraPreview$.next(null);
-            if (!this.controls$.value.followCurrentPointPosition) {
+
+            if (!this.controls$.value.cameraTrackingEnabled) {
                 this.controls$.next({ ...this.controls$.value, ...preview });
             }
         }
@@ -138,19 +145,37 @@ export class Animatrix {
     public displayImageId$ = new BehaviorSubject<number | null>(null);
 
     public cleanUpAnimationControls = (state: unknown): Partial<AnimationControlsType> => {
-        const { cameraBearing, cameraPitch, cameraAngle, cameraTilt, playbackPacing, displayImageDuration, routePlaybackDuration, ...controls } =
-            (state ?? {}) as Partial<AnimationControlsType> & { cameraAngle?: unknown; cameraTilt?: unknown };
+        const {
+            cameraBearing,
+            cameraPitch,
+            cameraAngle,
+            cameraTilt,
+            playbackPacing,
+            displayImageDuration,
+            routePlaybackDuration,
+            followCurrentPointPosition,
+            followCurrentPointBearing,
+            ...controls
+        } = (state ?? {}) as Partial<AnimationControlsType> & {
+            cameraAngle?: unknown;
+            cameraTilt?: unknown;
+            followCurrentPointPosition?: unknown;
+            followCurrentPointBearing?: unknown;
+        };
+        const cameraTrackingEnabled = controls.cameraTrackingEnabled ?? followCurrentPointPosition;
+        const rotateCameraWithRoute = controls.rotateCameraWithRoute ?? followCurrentPointBearing;
         const restoreNumber = (value: unknown, [min, max]: [number, number], fallback: number) =>
             typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+
         return {
             cameraBearing: restoreNumber(cameraBearing ?? cameraAngle, Animatrix.cameraBearingRange, Animatrix.defaultControls.cameraBearing),
             cameraPitch: restoreNumber(cameraPitch ?? cameraTilt, Animatrix.cameraPitchRange, Animatrix.defaultControls.cameraPitch),
             playbackPacing: playbackPacing === 'timeline' ? 'timeline' : 'distance',
             ...controls,
-            followCurrentPointPosition: typeof controls.followCurrentPointPosition === 'boolean'
-                ? controls.followCurrentPointPosition : Animatrix.defaultControls.followCurrentPointPosition,
-            followCurrentPointBearing: typeof controls.followCurrentPointBearing === 'boolean'
-                ? controls.followCurrentPointBearing : Animatrix.defaultControls.followCurrentPointBearing,
+            cameraTrackingEnabled: typeof cameraTrackingEnabled === 'boolean'
+                ? cameraTrackingEnabled : Animatrix.defaultControls.cameraTrackingEnabled,
+            rotateCameraWithRoute: typeof rotateCameraWithRoute === 'boolean'
+                ? rotateCameraWithRoute : Animatrix.defaultControls.rotateCameraWithRoute,
             cameraZoom: Math.round(restoreNumber(controls.cameraZoom, Animatrix.zoomRange, Animatrix.defaultControls.cameraZoom) / Animatrix.zoomStep) * Animatrix.zoomStep,
             cameraRoll: restoreNumber(controls.cameraRoll, Animatrix.cameraRollRange, Animatrix.defaultControls.cameraRoll),
             showRollDial: typeof controls.showRollDial === 'boolean' ? controls.showRollDial : Animatrix.defaultControls.showRollDial,
@@ -163,8 +188,8 @@ export class Animatrix {
         if (animationControls.playbackPacing !== undefined && animationControls.playbackPacing !== 'timeline' && animationControls.playbackPacing !== 'distance') {
             throw new Error('Playback pacing should be timeline or distance');
         }
-        validateBoolean(animationControls.followCurrentPointPosition, 'Follow current point position');
-        validateBoolean(animationControls.followCurrentPointBearing, "Follow current point bearing");
+        validateBoolean(animationControls.cameraTrackingEnabled, 'Camera tracking');
+        validateBoolean(animationControls.rotateCameraWithRoute, "Rotate camera with route");
         validateBoolean(animationControls.showRollDial, 'Show roll dial');
         validateBoolean(animationControls.panToWholeRouteAtEnd, 'Pan to whole route at end');
         validateNumber(animationControls.cameraBearing, 'Bearing', Animatrix.cameraBearingRange);

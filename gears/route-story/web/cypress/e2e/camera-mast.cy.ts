@@ -1,9 +1,9 @@
 describe("Route Story camera mast", () => {
     const mast = 'section[aria-label="Camera"]';
-    const follow = `${mast} button[aria-label="Camera tracking"]`;
+    const cameraTracking = `${mast} button[aria-label="Camera tracking"]`;
     const rollToggle = `${mast} button[aria-label="Roll dial"]`;
     const zoom = `${mast} input[type="range"][aria-label="Camera zoom"]`;
-    const followCurrentPointBearing = `${mast} button[aria-label="Follow route heading"]`;
+    const rotateCameraWithRoute = `${mast} button[aria-label="Rotate camera with route"]`;
     const assertCrossed = (crossed: boolean) => ($button: JQuery<HTMLElement>) => {
         const line = getComputedStyle($button[0], "::before");
         if (crossed) {
@@ -81,16 +81,16 @@ describe("Route Story camera mast", () => {
             const element = $mast[0].ownerDocument.elementFromPoint(boundsOfDrawing.right - 2, boundsOfDrawing.top + 2);
             expect(element).not.to.equal(null);
             expect($mast[0].contains(element)).to.equal(false);
-            const followBounds = $mast[0].querySelector('button[aria-label="Camera tracking"]')!.getBoundingClientRect();
-            const headingBounds = $mast[0].querySelector('button[aria-label="Follow route heading"]')!.getBoundingClientRect();
+            const cameraTrackingBounds = $mast[0].querySelector('button[aria-label="Camera tracking"]')!.getBoundingClientRect();
+            const rotateCameraWithRouteBounds = $mast[0].querySelector('button[aria-label="Rotate camera with route"]')!.getBoundingClientRect();
             const rotationBounds = topRow.getBoundingClientRect();
-            expect(followBounds.top).to.be.closeTo(rotationBounds.top, 0.5);
-            expect(followBounds.left).to.be.closeTo(rotationBounds.left, 0.5);
-            expect(followBounds.right + 4).to.be.at.most(poseBounds.left + 0.5);
-            expect(headingBounds.left).to.be.closeTo(followBounds.left, 0.5);
-            expect(headingBounds.right).to.be.closeTo(followBounds.right, 0.5);
-            expect(headingBounds.top).to.be.at.least(followBounds.bottom);
-            expect(headingBounds.bottom).to.be.at.most(rotationBounds.bottom + 0.5);
+            expect(cameraTrackingBounds.top).to.be.closeTo(rotationBounds.top, 0.5);
+            expect(cameraTrackingBounds.left).to.be.closeTo(rotationBounds.left, 0.5);
+            expect(cameraTrackingBounds.right + 4).to.be.at.most(poseBounds.left + 0.5);
+            expect(rotateCameraWithRouteBounds.left).to.be.closeTo(cameraTrackingBounds.left, 0.5);
+            expect(rotateCameraWithRouteBounds.right).to.be.closeTo(cameraTrackingBounds.right, 0.5);
+            expect(rotateCameraWithRouteBounds.top).to.be.at.least(cameraTrackingBounds.bottom);
+            expect(rotateCameraWithRouteBounds.bottom).to.be.at.most(rotationBounds.bottom + 0.5);
         });
         cy.get('button[aria-label="Camera values"]').should("not.exist");
         cy.get('button[aria-label="Camera preset"]').should("not.exist");
@@ -98,23 +98,23 @@ describe("Route Story camera mast", () => {
         cy.get(numberInput("Pitch")).should("be.visible");
         cy.get(rollToggle).should("not.exist");
         cy.get(numberInput("Roll")).should("not.exist");
-        cy.get(followCurrentPointBearing).should("be.visible").and("have.attr", "aria-pressed", "true");
-        cy.get(followCurrentPointBearing).should("have.attr", "data-appearance-color", "primary");
-        cy.get(follow).find("svg").should("have.length", 2);
-        cy.get(followCurrentPointBearing).find("svg").should("have.length", 2);
-        cy.get(follow).should("have.attr", "data-appearance-color", "primary");
-        cy.get(follow).click().should("have.attr", "aria-pressed", "false");
-        cy.get(follow).should("have.attr", "data-appearance-color", "neutral");
-        cy.get(follow).should(assertCrossed(true));
-        cy.get(followCurrentPointBearing).should("not.exist");
-        cy.get(follow).blur().focus();
-        cy.contains('[role="tooltip"]', "Enable camera tracking").should("be.visible").and("contain.text", "pan freely");
+        cy.get(rotateCameraWithRoute).should("be.visible").and("have.attr", "aria-pressed", "true");
+        cy.get(rotateCameraWithRoute).should("have.attr", "data-appearance-color", "primary");
+        cy.get(cameraTracking).find("svg").should("have.length", 2);
+        cy.get(rotateCameraWithRoute).find("svg").should("have.length", 2);
+        cy.get(cameraTracking).should("have.attr", "data-appearance-color", "primary");
+        cy.get(cameraTracking).click().should("have.attr", "aria-pressed", "false");
+        cy.get(cameraTracking).should("have.attr", "data-appearance-color", "neutral");
+        cy.get(cameraTracking).should(assertCrossed(true));
+        cy.get(rotateCameraWithRoute).should("not.exist");
+        cy.get(cameraTracking).blur().focus();
+        cy.contains('[role="tooltip"]', "Enable camera tracking").should("be.visible").and("contain.text", "During playback and recording, you control the camera position manually. Turn on to follow the current route point automatically.");
         cy.get(numberInput("Pitch")).click().type("35{enter}").should("have.value", "35");
         cy.get(drawing).should("be.visible");
         cy.get(zoom).should("not.exist");
-        cy.get(follow).click().should("have.attr", "aria-pressed", "true");
-        cy.get(follow).should(assertCrossed(false));
-        cy.get(followCurrentPointBearing).should("have.attr", "aria-pressed", "true");
+        cy.get(cameraTracking).click().should("have.attr", "aria-pressed", "true");
+        cy.get(cameraTracking).should(assertCrossed(false));
+        cy.get(rotateCameraWithRoute).should("have.attr", "aria-pressed", "true");
         cy.get(`${mast} input[aria-label="Camera zoom"]`).should("be.enabled");
     });
 
@@ -125,7 +125,7 @@ describe("Route Story camera mast", () => {
         cy.get(compass).find(badge).should("not.exist");
         cy.get(currentZoom).find(badge).should("not.exist");
         cy.get(mast).find(badge).should("not.exist");
-        cy.get(followCurrentPointBearing).click();
+        cy.get(rotateCameraWithRoute).click();
         cy.get(numberInput("Bearing")).click().type("50{enter}");
         cy.get(numberInput("Pitch")).click().type("30{enter}");
         cy.get(compass).click();
@@ -137,7 +137,7 @@ describe("Route Story camera mast", () => {
         cy.get(zoom).should("have.value", "18");
         cy.get(numberInput("Bearing")).should("have.value", "50");
         cy.get(numberInput("Pitch")).should("have.value", "30");
-        cy.get(follow).click();
+        cy.get(cameraTracking).click();
         cy.get(currentZoom).find(badge).should("not.exist");
         cy.get(drawing).parent().find(badge).should("be.visible").parent().trigger("mouseover").should("have.css", "cursor", "default");
         cy.contains('[role="tooltip"]', "The compass is linked to camera bearing and pitch.").should("be.visible");
@@ -149,9 +149,9 @@ describe("Route Story camera mast", () => {
         cy.get(compass).click();
         cy.get(numberInput("Bearing")).should("have.value", "0");
         cy.get(numberInput("Pitch")).should("have.value", "0");
-        cy.get(follow).click();
+        cy.get(cameraTracking).click();
         cy.get(compass).find(badge).should("not.exist");
-        cy.get(followCurrentPointBearing).should("have.attr", "aria-pressed", "false");
+        cy.get(rotateCameraWithRoute).should("have.attr", "aria-pressed", "false");
     });
 
     it("blocks manual navigation during tracked playback with a single notice", () => {
@@ -168,7 +168,7 @@ describe("Route Story camera mast", () => {
     });
 
     it("accepts manual map rotation during untracked playback", () => {
-        cy.get(follow).click();
+        cy.get(cameraTracking).click();
         cy.get('button[aria-label="Play"]').click();
         cy.get('button[aria-label="Pause"]').should("be.visible");
         const canvas = '[data-testid="map-canvas"] canvas';
@@ -241,16 +241,16 @@ describe("Route Story camera mast", () => {
     });
 
     it("shows tooltips, crosses toggles with the keyboard, and keeps zoom at one decimal", () => {
-        cy.get(follow).focus();
-        cy.contains('[role="tooltip"]', "Disable camera tracking").should("be.visible").and("contain.text", "During playback and recording");
-        cy.get(followCurrentPointBearing).should("be.enabled").focus().should(assertCrossed(false));
-        cy.contains('[role="tooltip"]', 'Disable heading tracking').should("be.visible").and("contain.text", "0° follows the route");
-        cy.get(followCurrentPointBearing).blur();
+        cy.get(cameraTracking).focus();
+        cy.contains('[role="tooltip"]', "Disable camera tracking").should("be.visible").and("contain.text", "During playback and recording, the camera follows the current route point. Turn off to control the camera position manually.");
+        cy.get(rotateCameraWithRoute).should("be.enabled").focus().should(assertCrossed(false));
+        cy.contains('[role="tooltip"]', 'Stop rotating camera with route').should("be.visible").and("contain.text", "During playback and recording, the camera turns as the route changes direction. Turn off to control its bearing independently of the route.");
+        cy.get(rotateCameraWithRoute).blur();
         cy.contains(`${mast} label`, /^Bearing$/).parent().parent().trigger("mouseover");
-        cy.contains('[role="tooltip"]', 'With heading tracking on, 0° follows the route.').should("be.visible");
+        cy.contains('[role="tooltip"]', 'When the camera rotates with the route, bearing is an offset from the direction of travel. 0° faces forward, +30° faces 30° to the right of that direction.').should("be.visible");
         cy.contains(`${mast} label`, /^Bearing$/).parent().parent().trigger("mouseout");
         cy.get(numberInput("Bearing")).focus();
-        cy.contains('[role="tooltip"]', 'With heading tracking on, 0° follows the route.').should("be.visible");
+        cy.contains('[role="tooltip"]', 'When the camera rotates with the route, bearing is an offset from the direction of travel. 0° faces forward, +30° faces 30° to the right of that direction.').should("be.visible");
         cy.get(numberInput("Bearing")).click().type("30{enter}").should("have.value", "30");
         cy.get(numberInput("Bearing")).parent().parent().should("contain.text", "+");
         cy.get(mast).should(($mast) => {
@@ -262,16 +262,16 @@ describe("Route Story camera mast", () => {
             expect(getComputedStyle(bearing.labels![0]).paddingRight).to.equal("4px");
             expect(bearing.parentElement!.previousElementSibling!.getBoundingClientRect().left).to.be.closeTo(labelRight, 0.1);
         });
-        cy.get(followCurrentPointBearing).click();
+        cy.get(rotateCameraWithRoute).click();
         cy.get(numberInput("Bearing")).should("have.value", "30").parent().parent().should("not.contain.text", "+");
         cy.get(numberInput("Bearing")).should("not.have.attr", "aria-description");
-        cy.get(followCurrentPointBearing).should("have.attr", "aria-pressed", "false").and(assertCrossed(true));
-        cy.get(followCurrentPointBearing).should("have.attr", "data-appearance-color", "neutral");
-        cy.get(followCurrentPointBearing).blur().focus();
-        cy.contains('[role="tooltip"]', "Enable heading tracking").should("be.visible").and("contain.text", "0° follows the route");
-        cy.focused().should("have.attr", "aria-label", "Follow route heading");
+        cy.get(rotateCameraWithRoute).should("have.attr", "aria-pressed", "false").and(assertCrossed(true));
+        cy.get(rotateCameraWithRoute).should("have.attr", "data-appearance-color", "neutral");
+        cy.get(rotateCameraWithRoute).blur().focus();
+        cy.contains('[role="tooltip"]', "Rotate camera with route").should("be.visible").and("contain.text", "During playback and recording, you control the camera bearing independently of the route. Turn on to make the camera turn with the route.");
+        cy.focused().should("have.attr", "aria-label", "Rotate camera with route");
         cy.press(Cypress.Keyboard.Keys.SPACE);
-        cy.get(followCurrentPointBearing).should("have.attr", "aria-pressed", "true").and(assertCrossed(false));
+        cy.get(rotateCameraWithRoute).should("have.attr", "aria-pressed", "true").and(assertCrossed(false));
         cy.contains(`${mast} label`, /^Camera zoom$/).should("not.exist");
         cy.get(zoom).focus();
         cy.press(Cypress.Keyboard.Keys.END);
@@ -284,7 +284,7 @@ describe("Route Story camera mast", () => {
     });
 
     it("tabs through rotation controls in visual row order", () => {
-        cy.get(followCurrentPointBearing).focus();
+        cy.get(rotateCameraWithRoute).focus();
         for (const label of ["Bearing", "Pitch"]) {
             cy.press(Cypress.Keyboard.Keys.TAB);
             cy.focused().should("have.attr", "aria-label", label);
@@ -449,7 +449,7 @@ describe("Route Story camera mast", () => {
     });
 
     it("looks down at zero with the pitch thumb above the lens", () => {
-        cy.get(followCurrentPointBearing).click();
+        cy.get(rotateCameraWithRoute).click();
         for (const axis of ["Bearing", "Pitch"]) {
             cy.get(numberInput(axis)).click().type("0{enter}");
         }
@@ -503,7 +503,7 @@ describe("Route Story camera mast", () => {
         cy.get(numberInput("Bearing")).click().type("65{enter}");
         const handle = `${drawing} g[data-axis="cameraBearing"] polygon`;
         cy.get(handle).invoke("attr", "transform").then((relative) => {
-            cy.get(followCurrentPointBearing).click();
+            cy.get(rotateCameraWithRoute).click();
             cy.get(numberInput("Bearing")).should("have.value", "65");
             cy.get(handle).should("have.attr", "transform", relative);
         });

@@ -30,16 +30,28 @@ const styles = StyleSheet.create({
     },
 });
 
-type Props = Pick<ReturnType<typeof useCameraMastSettings>, "animationControls" | "axisLabels" | "updateCamera"> & {
+type Props = Pick<
+    ReturnType<typeof useCameraMastSettings>,
+    | "animationControls"
+    | "axisLabels"
+    | "updateCamera"
+> & {
     compact: boolean;
     restore: string;
 };
 
-export const CameraAxisFields: FC<Props> = ({ animationControls, axisLabels, updateCamera, compact, restore }) => {
+export const CameraAxisFields: FC<Props> = ({
+    animationControls,
+    axisLabels,
+    updateCamera,
+    compact,
+    restore,
+}) => {
     const theme = useTheme();
     const halo = theme.color("neutral", theme.isDark ? 900 : 50);
     const labelSize = compact ? 9 : 10;
     const { height, fontSize } = theme.sizes.control[CAMERA_CONTROL_SIZE];
+
     return (
         <View style={styles.fields} pointerEvents="box-none">
             <View style={styles.column} pointerEvents="none" aria-hidden>
@@ -68,7 +80,8 @@ export const CameraAxisFields: FC<Props> = ({ animationControls, axisLabels, upd
             <View style={styles.column} pointerEvents="box-none">
                 {enabledCameraAxes.map((axis) => {
                     const value = animationControls[axis];
-                    const offset = axis === "cameraBearing" && animationControls.followCurrentPointBearing && Math.round(value) > 0;
+                    const offset = axis === "cameraBearing" && animationControls.rotateCameraWithRoute && Math.round(value) > 0;
+
                     return (
                         <NumberInput
                             key={axis}
@@ -99,6 +112,7 @@ export const CameraAxisFields: FC<Props> = ({ animationControls, axisLabels, upd
             <View pointerEvents="box-none">
                 {enabledCameraAxes.map((axis) => {
                     const initial = Animatrix.defaultControls[axis];
+
                     return (
                         <View key={axis} style={[styles.cell, { height }]}>
                             <Button

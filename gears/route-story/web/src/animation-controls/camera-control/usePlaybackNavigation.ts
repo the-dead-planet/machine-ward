@@ -5,12 +5,12 @@ import { useWebMachineWard } from "@web-apparatus";
 
 const noticeId = "route-story-camera-tracking";
 
-export const usePlaybackNavigation = (map: Map, tracking: boolean, text: string) => {
+export const usePlaybackNavigation = (map: Map, cameraTrackingEnabled: boolean, text: string) => {
     const { cartomancer, chronoLens, signaliumBureau } = useWebMachineWard();
     const [playing] = useSubjectState(chronoLens.isPlaying$);
 
     useEffect(() => {
-        if (!tracking || !playing) {
+        if (!cameraTrackingEnabled || !playing) {
             return;
         }
         const notify = () => {
@@ -58,5 +58,5 @@ export const usePlaybackNavigation = (map: Map, tracking: boolean, text: string)
             canvas.removeEventListener("keydown", onKey);
             signaliumBureau.removeNotice(noticeId);
         };
-    }, [map, tracking, playing, cartomancer, signaliumBureau, text]);
+    }, [map, cameraTrackingEnabled, playing, cartomancer, signaliumBureau, text]);
 };

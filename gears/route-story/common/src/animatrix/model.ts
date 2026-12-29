@@ -14,10 +14,10 @@ export interface AnimationControlsType {
     /**
      * Whether the camera should move to keep current point in the center of the map.
      */
-    followCurrentPointPosition: boolean;
+    cameraTrackingEnabled: boolean;
     cameraZoom: number;
     /**
-     * Map bearing in degrees, or an offset from the route heading when followCurrentPointBearing is enabled.
+     * Map bearing in degrees, or an offset from the route heading when rotateCameraWithRoute is enabled.
      */
     cameraBearing: number;
     /**
@@ -35,9 +35,9 @@ export interface AnimationControlsType {
     easeDuration: number;
 
     /**
-     * If set to `true`, will apply rotation according to the direction where current point is heading to.
+     * Rotate the camera as the route changes direction.
      */
-    followCurrentPointBearing: boolean;
+    rotateCameraWithRoute: boolean;
 
     /**
      * If set to `true`, when the route animation runs to the end it will pan the camera to fit the
@@ -49,19 +49,20 @@ export interface AnimationControlsType {
 export type PlaybackPacing = 'timeline' | 'distance';
 
 export enum AnimatrixTranslationKey {
-    FollowCurrentPoint = 'follow-current-point',
     CameraTracking = 'camera-tracking',
     EnableCameraTracking = 'enable-camera-tracking',
     DisableCameraTracking = 'disable-camera-tracking',
-    CameraTrackingHint = 'camera-tracking-hint',
+    CameraTrackingOnHint = 'camera-tracking-on-hint',
+    CameraTrackingOffHint = 'camera-tracking-off-hint',
+    RotateCameraWithRouteOnHint = 'rotate-camera-with-route-on-hint',
+    RotateCameraWithRouteOffHint = 'rotate-camera-with-route-off-hint',
     CameraNavigationBlocked = 'camera-navigation-blocked',
     LinkedCameraCompass = 'linked-camera-compass',
-    AutoRotate = 'auto-rotate',
-    EnableAutoRotate = 'enable-auto-rotate',
-    DisableAutoRotate = 'disable-auto-rotate',
+    RotateCameraWithRoute = 'rotate-camera-with-route',
+    StopRotatingCameraWithRoute = 'stop-rotating-camera-with-route',
     CameraAngle = 'camera-angle',
     CameraBearing = 'camera-bearing',
-    CameraBearingHint = 'camera-bearing-hint',
+    CameraBearingOffsetHint = 'camera-bearing-offset-hint',
     CameraZoom = 'camera-zoom',
     RollDial = 'roll-dial',
     CameraRoll = 'camera-roll',
