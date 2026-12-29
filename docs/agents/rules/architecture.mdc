@@ -41,6 +41,15 @@ Before adding logic, search for existing helpers, hooks, services, or utilities.
 Extend or compose them instead of creating parallel implementations. 
 Do not duplicate business logic, validation, transformations, formatting, or data fetching.
 
+## Designing abstractions that scale
+
+Before implementing a change, ask **what stays the same as more cases are added, and what varies independently?** Use existing callers and requirements to identify that boundary.
+
+- Share the stable behavior. Keep each variation with its owner so it can change independently. Name the abstraction after the capability, not its first use.
+- Prefer the smallest representation that fits the variation: data for different values, a collection for repeated items, or a function for different behavior. Reuse existing extension points.
+- Check the design against one plausible next case. **What would need to change to add it?** If every case adds another flag, branch, or coordinated edit across layers, reconsider the boundary. Ideally, a new case needs only its own definition and registration.
+- Apply the reverse check: would changing one case force unrelated cases to change? If so, separate them. Do not generalize from superficial similarity or build unused extension points.
+
 ## UI Layers
 
 Within each `ui/{common,web,mobile}/src` package, higher layers may import lower layers, never the reverse:

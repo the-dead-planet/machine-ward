@@ -17,7 +17,7 @@ export const useMapCameraSync = (map: Map, animatrix: Animatrix, cameraTrackingE
             }
             animatrix.previewMapCamera(event.type === "rotate" ? { bearing: map.getBearing() } : { pitch: map.getPitch() });
         };
-        
+
         map.on("rotate", preview);
         map.on("pitch", preview);
         map.on("moveend", animatrix.commitMapCamera);

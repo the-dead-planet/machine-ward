@@ -36,7 +36,7 @@ describe("Route Story camera mast", () => {
                 const matchMedia = window.matchMedia.bind(window);
                 cy.stub(window, "matchMedia").callsFake((query: string) => {
                     const media = matchMedia(query);
-                    if (query === "(hover: hover)") {
+                    if (query === "(hover: hover)" || query.includes("prefers-reduced-motion")) {
                         Object.defineProperty(media, "matches", { value: true });
                     }
                     return media;

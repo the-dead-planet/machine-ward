@@ -32,6 +32,7 @@ jest.mock("@mobile-apparatus", () => ({
 jest.mock("@apparatus", () => ({
     ...jest.requireActual("@apparatus"),
     Cartomancer: { styles: { background: { style: {} } } },
+    useMapStyle: () => ({ style: {}, cacheLoadedStyle: jest.fn() }),
     useMapLoadStatusTool: jest.fn(),
     useTranslate: () => () => '',
 }));

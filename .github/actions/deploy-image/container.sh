@@ -2,6 +2,13 @@
 set -eu
 
 repository=${IMAGE%@*}
+matches_repository() {
+    case "$1" in
+        "$repository"@sha256:*|"${PREVIOUS_REPOSITORY:-$repository}"@sha256:*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 ready() {
     # Docker can accept connections before the HTTP server can answer them.
     retries=10
@@ -36,10 +43,11 @@ case "$OPERATION" in
         digest=none
         if [ -n "$previous" ]; then
             current=$(docker inspect -f '{{.Config.Image}}' "$previous")
-            case "$current" in
-                "$repository"@sha256:*) digest=${current#*@} ;;
-                *) echo "Unexpected container on port $PORT: $current" >&2; exit 1 ;;
-            esac
+            if ! matches_repository "$current"; then
+                echo "Unexpected container on port $PORT: $current" >&2
+                exit 1
+            fi
+            digest=${current#*@}
             # A slower workflow for an older push can finish validation later.
             number=$(docker inspect -f '{{with index .Config.Labels "ward.run"}}{{.}}{{end}}' "$previous")
             if [ -n "$number" ] && [ "$number" -gt "$RUN_NUMBER" ]; then
@@ -71,12 +79,10 @@ case "$OPERATION" in
             older=$(docker inspect -f '{{with index .Config.Labels "ward.previous"}}{{.}}{{end}}' "$previous")
             if [ -n "$older" ]; then
                 old_image=$(docker inspect -f '{{.Config.Image}}' "$older")
-                case "$old_image" in
-                    "$repository"@sha256:*)
-                        docker rm "$older"
-                        docker image rm "$old_image"
-                        ;;
-                esac
+                if matches_repository "$old_image"; then
+                    docker rm "$older"
+                    docker image rm "$old_image"
+                fi
             fi
         fi
         ;;
