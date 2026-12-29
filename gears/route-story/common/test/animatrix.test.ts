@@ -8,18 +8,6 @@ import { AnimationControlsType, Animatrix } from "../src";
 describe("Route story gear", () => {
     describe("Animatrix", () => {
         describe("Animation controls", () => {
-            it("migrates saved camera flags without overriding the new settings", () => {
-                const animatrix = new Animatrix();
-                const legacy = { followCurrentPointPosition: false, followCurrentPointBearing: false };
-                const migrated = animatrix.cleanUpAnimationControls(legacy);
-
-                expect(migrated).to.include({ cameraTrackingEnabled: false, rotateCameraWithRoute: false });
-                expect(migrated).not.to.have.property("followCurrentPointPosition");
-                expect(migrated).not.to.have.property("followCurrentPointBearing");
-                expect(animatrix.cleanUpAnimationControls({ ...legacy, cameraTrackingEnabled: true, rotateCameraWithRoute: true }))
-                    .to.include({ cameraTrackingEnabled: true, rotateCameraWithRoute: true });
-            });
-
             it("restores tracking flags only from booleans", () => {
                 const animatrix = new Animatrix();
                 expect(animatrix.cleanUpAnimationControls({ cameraTrackingEnabled: "false", rotateCameraWithRoute: 0 }))
@@ -117,10 +105,10 @@ describe("Route story gear", () => {
             expect(animatrix.cleanUpAnimationControls({}).showRollDial).to.equal(false);
             expect(animatrix.cleanUpAnimationControls({ showRollDial: "true" }).showRollDial).to.equal(false);
         });
-        it("clamps old pitch settings and restores malformed zoom and roll", () => {
+        it("clamps pitch and restores malformed zoom and roll", () => {
             expect(new Animatrix().cleanUpAnimationControls({ cameraZoom: 19.9 })).to.include({ cameraZoom: 18 });
             expect(new Animatrix().cleanUpAnimationControls({ cameraZoom: 15.4 })).to.include({ cameraZoom: 15.5 });
-            expect(new Animatrix().cleanUpAnimationControls({ cameraTilt: 85, cameraZoom: null, cameraRoll: "15" })).to.include({
+            expect(new Animatrix().cleanUpAnimationControls({ cameraPitch: 85, cameraZoom: null, cameraRoll: "15" })).to.include({
                 cameraPitch: 60,
                 cameraZoom: Animatrix.defaultControls.cameraZoom,
                 cameraRoll: Animatrix.defaultControls.cameraRoll,
@@ -132,14 +120,16 @@ describe("Route story gear", () => {
             expect(animatrix.cleanUpAnimationControls({}).playbackPacing).to.equal('distance');
             expect(animatrix.cleanUpAnimationControls({ playbackPacing: 'timeline' }).playbackPacing).to.equal('timeline');
         });
-        it("restores old camera angle and tilt without keeping the old field names", () => {
-            const animatrix = new Animatrix();
-            const legacy = { cameraAngle: 275, cameraTilt: 18 };
+        it("restores current camera controls without carrying unknown keys forward", () => {
+            const settings = {
+                ...Animatrix.defaultControls,
+                cameraBearing: 275,
+                cameraPitch: 18,
+                easeDuration: 0,
+                panToWholeRouteAtEnd: false,
+            };
 
-            expect(animatrix.cleanUpAnimationControls(legacy)).to.include({ cameraBearing: 275, cameraPitch: 18 })
-                .and.not.have.any.keys("cameraAngle", "cameraTilt");
-            expect(animatrix.cleanUpAnimationControls({ ...legacy, cameraBearing: 0, cameraPitch: 0 }))
-                .to.include({ cameraBearing: 0, cameraPitch: 0 });
+            expect(new Animatrix().cleanUpAnimationControls({ ...settings, obsolete: true })).to.deep.equal(settings);
         });
         it("raises saved durations below the new minimums", () => {
             const animatrix = new Animatrix();

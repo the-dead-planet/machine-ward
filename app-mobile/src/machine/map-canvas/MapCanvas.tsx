@@ -1,7 +1,7 @@
 import { ComponentRef, FC, ReactNode, useCallback, useEffect } from "react";
 import { BehaviorSubject } from "rxjs";
 import { GestureResponderEvent, StyleSheet, View } from "react-native";
-import { Camera, Map as MaplibreMap, LogManager, StyleSpecification } from "@maplibre/maplibre-react-native";
+import { Camera, Map as MaplibreMap, LogManager } from "@maplibre/maplibre-react-native";
 import { Cartomancer } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
@@ -112,7 +112,7 @@ export const MapCanvas: FC<Props> = ({
                         doubleTapHoldZoom={!blocked}
                         touchRotate={!blocked}
                         touchPitch={!blocked}
-                        mapStyle={mapStyle as StyleSpecification}
+                        mapStyle={mapStyle}
                         onDidFinishRenderingMapFully={onMapRendered}
                         onDidFinishLoadingStyle={onStyleLoaded}
                         logo={false}

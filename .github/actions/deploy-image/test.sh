@@ -19,11 +19,13 @@ docker() {
         'ps -aq') if [[ -f "$STATE/candidate" ]]; then echo candidate; fi ;;
         'inspect -f')
             case "$4" in
-                old) if [[ "$3" == *Config.Image* ]]; then echo "$OLD_IMAGE"; else echo 1; fi ;;
+                old) if [[ "$3" == *Config.Image* ]]; then echo "$OLD_IMAGE"; elif [[ "$3" == *ward.previous* ]]; then echo older; else echo 1; fi ;;
+                older) echo "$OLDER_IMAGE" ;;
                 candidate) echo old ;;
             esac ;;
         'run -d') touch "$STATE/candidate" ;;
         'rm candidate') rm "$STATE/candidate" ;;
+        'rm '*|'image rm') printf '%s\n' "$*" >> "$STATE/removed" ;;
         'start old') touch "$STATE/restored" ;;
         'pull '*|'update '*|'stop '*) ;;
         'buildx imagetools')
@@ -52,6 +54,12 @@ export repository
 
 # The daemon retains the original image name after a repository rename.
 export PREVIOUS_REPOSITORY=ghcr.io/former/app
+export OLDER_IMAGE="$PREVIOUS_REPOSITORY@$old_digest"
+OPERATION=finish bash container.sh
+[[ $(< "$STATE/removed") == "rm older"$'\n'"image rm $OLDER_IMAGE" ]]
+rm "$STATE/removed"
+OLDER_IMAGE="ghcr.io/former/other@$old_digest" OPERATION=finish bash container.sh
+test ! -f "$STATE/removed"
 if OLD_IMAGE="ghcr.io/former/other@$old_digest" bash container.sh 2>"$STATE/error"; then
     echo "Expected an unrelated package to be rejected." >&2
     exit 1

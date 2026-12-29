@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 import { useSubjectState } from '@tinker-chest';
 import { useMobileMachineWard } from '@mobile-apparatus';
@@ -6,25 +6,37 @@ import { Cartomancer, useMapLoadStatusTool, useMapStyle } from '@apparatus';
 
 export const useMapLoading = () => {
     const { cartomancer } = useMobileMachineWard();
-    const { style, error } = useMapStyle(fetch, Platform.OS === 'android' ? 'asset://fonts/' : 'asset://');
-    const mapStyle = style ?? Cartomancer.styles.background.style;
+    const { style, error, cacheLoadedStyle } = useMapStyle(fetch, Platform.OS === 'android' ? 'asset://fonts/' : 'asset://');
     const [isInitialised, setIsInitialised] = useSubjectState(cartomancer.isInitialised$);
-    const [isStyleLoaded, setIsStyleLoaded] = useSubjectState(cartomancer.isStyleLoaded$);
+    const [loadedStyle, setLoadedStyle] = useState<string>();
     const [styleError, setStyleError] = useState<Error | null>(null);
 
-    useEffect(() => {
-        cartomancer.isStyleLoaded$.next(false);
-        setStyleError(null);
-    }, [cartomancer, mapStyle]);
+    // Native MapLibre compares serialized styles and won't reload identical JSON.
+    const requestedStyle = useMemo(() => style && JSON.stringify(style), [style]);
+    const mapStyle = requestedStyle ?? loadedStyle ?? JSON.stringify(Cartomancer.styles.background.style);
+    const isStyleLoaded = !!requestedStyle && requestedStyle === loadedStyle;
+    const isReady = isInitialised && isStyleLoaded;
 
-    const isReady = !!style && isInitialised && isStyleLoaded;
+    useEffect(() => {
+        cartomancer.isStyleLoaded$.next(isStyleLoaded);
+    }, [cartomancer, isStyleLoaded]);
+
+    useEffect(() => {
+        setStyleError(null);
+    }, [requestedStyle]);
 
     useMapLoadStatusTool(isReady, error ?? styleError);
 
     return {
         mapStyle,
         isReady,
-        onStyleLoaded: () => setIsStyleLoaded(true),
+        onStyleLoaded: () => {
+            setLoadedStyle(mapStyle);
+
+            if (requestedStyle) {
+                void cacheLoadedStyle();
+            }
+        },
         onMapRendered: () => {
             setIsInitialised(true);
             setStyleError(null);

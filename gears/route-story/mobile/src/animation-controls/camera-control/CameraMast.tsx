@@ -56,7 +56,7 @@ export const CameraMast: FC<TopToolsProps<MobileMap> & MobileRouteStoryProps> = 
         { n: gearId, t: translationKey.RestoreDefaults },
         { n, t: key.LinkedCameraCompass },
     ]);
-    
+
     const control = theme.sizes.control[CAMERA_CONTROL_SIZE];
     const width = theme.sizes.control.lg.height * (compact ? 2 : 3);
     const height = width * 100 / 120;

@@ -16,20 +16,23 @@ const mockSignaliumBureau = {
     removeNotice: jest.fn(),
 };
 const mockToolsStation = new ToolsStation<MobileMap>();
-
-jest.mock('@apparatus', () => ({
-    ...jest.requireActual('@apparatus'),
-    Cartomancer: {
-        cartomancerFailedNoticeId: 'cartomancer-failed',
-        styles: { background: { style: {} }, osm: { style: {} } },
-    },
-}));
+const mockSettings = new BehaviorSubject({ language: 'en' });
+const stored = new Map<string, string>();
+const mockStorageKeeper = new StorageKeeper({
+    getItem: key => stored.get(key) ?? null,
+    setItem: (key, value) => { stored.set(key, value); },
+    removeItem: key => { stored.delete(key); },
+});
+const originalFetch = globalThis.fetch;
+const mockFetch = jest.fn();
 
 jest.mock('@mobile-apparatus', () => ({
     useMobileMachineWard: () => ({
         namespace: 'machine-ward',
         translationKey: { LoadingMap: 'loading-map', MapLoadingFailed: 'map-loading-failed', MapStyleUpdating: 'map-style-updating', Close: 'close' },
         cartomancer: mockCartomancer,
+        individuator: { settings$: mockSettings },
+        storageKeeper: mockStorageKeeper,
         signaliumBureau: mockSignaliumBureau,
         toolsStation: mockToolsStation,
     }),
@@ -88,8 +91,10 @@ const map: MobileMap = {
 const getLoadingToolIcon = () => mockToolsStation.toolIcons$.value.get(mapLoadingToolIconId);
 
 beforeEach(async () => {
-    const storage = new StorageKeeper({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
-    await mockCartomancer.initialize(storage, new Translatron(), mockToolsStation);
+    globalThis.fetch = mockFetch.mockReset();
+    stored.clear();
+    mockSettings.next({ language: 'en' });
+    await mockCartomancer.initialize(mockStorageKeeper, new Translatron(), mockToolsStation);
     mockToolsStation.toolIcons$.next(new Map());
     map.map$.next({} as MapRef);
     mockCartomancer.selectedStyle$.next({ id: 'background' });
@@ -98,7 +103,54 @@ beforeEach(async () => {
     jest.clearAllMocks();
 });
 
-afterEach(() => mockCartomancer.cleanUp());
+afterEach(() => {
+    globalThis.fetch = originalFetch;
+    mockCartomancer.cleanUp();
+});
+
+test('waits for the selected style and restores its original labels offline in a new language', async () => {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const style = {
+        version: 8,
+        sources: { openmaptiles: { type: 'vector', url: 'https://example.org/tiles' } },
+        layers: [{
+            id: 'city',
+            type: 'symbol',
+            source: 'openmaptiles',
+            layout: { 'text-field': ['get', 'name'] },
+        }],
+    };
+    mockFetch.mockResolvedValueOnce({ ok: true, json: () => pending.then(() => style) });
+    mockCartomancer.selectedStyle$.next({ id: 'open-free-map-dark' });
+    const screen = await render(<MapCanvas map={map} />);
+    const nativeMap = () => screen.getByTestId('native-map');
+
+    await fireEvent(nativeMap(), 'didFinishLoadingStyle');
+    await fireEvent(nativeMap(), 'didFinishRenderingMapFully');
+    expect(mockCartomancer.isStyleLoaded$.value).toBe(false);
+    await act(async () => release());
+    expect(nativeMap().props.mapStyle).toContain('name:en');
+    expect(mockCartomancer.isStyleLoaded$.value).toBe(false);
+    await fireEvent(nativeMap(), 'didFinishLoadingStyle');
+    expect(mockCartomancer.isStyleLoaded$.value).toBe(true);
+
+    const lastStyle = nativeMap().props.mapStyle;
+    mockFetch.mockRejectedValueOnce(new Error('offline'));
+    await act(() => mockCartomancer.selectedStyle$.next({ id: 'open-free-map-bright' }));
+    expect(nativeMap().props.mapStyle).toBe(lastStyle);
+    expect(getLoadingToolIcon()?.icon$.value).toBe('glitch');
+    await screen.unmount();
+
+    mockSettings.next({ language: 'jp' });
+    mockCartomancer.selectedStyle$.next({ id: 'open-free-map-dark' });
+    mockFetch.mockRejectedValueOnce(new Error('offline'));
+    const restarted = await render(<MapCanvas map={map} />);
+    const restored = restarted.getByTestId('native-map');
+    expect(restored.props.mapStyle).toContain('name:ja');
+    await fireEvent(restored, 'didFinishLoadingStyle');
+    expect(mockCartomancer.isStyleLoaded$.value).toBe(true);
+});
 
 test.each([
     ['didFinishLoadingStyle', 'didFinishRenderingMapFully'],

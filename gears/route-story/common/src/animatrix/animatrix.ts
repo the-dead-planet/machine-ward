@@ -148,37 +148,34 @@ export class Animatrix {
         const {
             cameraBearing,
             cameraPitch,
-            cameraAngle,
-            cameraTilt,
+            cameraTrackingEnabled,
+            rotateCameraWithRoute,
             playbackPacing,
             displayImageDuration,
             routePlaybackDuration,
-            followCurrentPointPosition,
-            followCurrentPointBearing,
-            ...controls
-        } = (state ?? {}) as Partial<AnimationControlsType> & {
-            cameraAngle?: unknown;
-            cameraTilt?: unknown;
-            followCurrentPointPosition?: unknown;
-            followCurrentPointBearing?: unknown;
-        };
-        const cameraTrackingEnabled = controls.cameraTrackingEnabled ?? followCurrentPointPosition;
-        const rotateCameraWithRoute = controls.rotateCameraWithRoute ?? followCurrentPointBearing;
+            cameraZoom,
+            cameraRoll,
+            showRollDial,
+            easeDuration,
+            panToWholeRouteAtEnd,
+        } = (state ?? {}) as Partial<AnimationControlsType>;
+
         const restoreNumber = (value: unknown, [min, max]: [number, number], fallback: number) =>
             typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 
         return {
-            cameraBearing: restoreNumber(cameraBearing ?? cameraAngle, Animatrix.cameraBearingRange, Animatrix.defaultControls.cameraBearing),
-            cameraPitch: restoreNumber(cameraPitch ?? cameraTilt, Animatrix.cameraPitchRange, Animatrix.defaultControls.cameraPitch),
+            cameraBearing: restoreNumber(cameraBearing, Animatrix.cameraBearingRange, Animatrix.defaultControls.cameraBearing),
+            cameraPitch: restoreNumber(cameraPitch, Animatrix.cameraPitchRange, Animatrix.defaultControls.cameraPitch),
             playbackPacing: playbackPacing === 'timeline' ? 'timeline' : 'distance',
-            ...controls,
             cameraTrackingEnabled: typeof cameraTrackingEnabled === 'boolean'
                 ? cameraTrackingEnabled : Animatrix.defaultControls.cameraTrackingEnabled,
             rotateCameraWithRoute: typeof rotateCameraWithRoute === 'boolean'
                 ? rotateCameraWithRoute : Animatrix.defaultControls.rotateCameraWithRoute,
-            cameraZoom: Math.round(restoreNumber(controls.cameraZoom, Animatrix.zoomRange, Animatrix.defaultControls.cameraZoom) / Animatrix.zoomStep) * Animatrix.zoomStep,
-            cameraRoll: restoreNumber(controls.cameraRoll, Animatrix.cameraRollRange, Animatrix.defaultControls.cameraRoll),
-            showRollDial: typeof controls.showRollDial === 'boolean' ? controls.showRollDial : Animatrix.defaultControls.showRollDial,
+            cameraZoom: Math.round(restoreNumber(cameraZoom, Animatrix.zoomRange, Animatrix.defaultControls.cameraZoom) / Animatrix.zoomStep) * Animatrix.zoomStep,
+            cameraRoll: restoreNumber(cameraRoll, Animatrix.cameraRollRange, Animatrix.defaultControls.cameraRoll),
+            showRollDial: typeof showRollDial === 'boolean' ? showRollDial : Animatrix.defaultControls.showRollDial,
+            easeDuration: restoreNumber(easeDuration, Animatrix.easeDurationRange, Animatrix.defaultControls.easeDuration),
+            panToWholeRouteAtEnd: typeof panToWholeRouteAtEnd === 'boolean' ? panToWholeRouteAtEnd : Animatrix.defaultControls.panToWholeRouteAtEnd,
             displayImageDuration: restoreNumber(displayImageDuration, Animatrix.displayImageDurationRange, Animatrix.defaultControls.displayImageDuration),
             routePlaybackDuration: restoreNumber(routePlaybackDuration, Animatrix.routePlaybackDurationRange, Animatrix.defaultControls.routePlaybackDuration),
         };

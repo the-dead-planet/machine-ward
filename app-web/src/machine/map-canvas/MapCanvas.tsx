@@ -29,7 +29,7 @@ export const MapCanvas: FC<Props> = ({
     const [cssLoaded, setCssLoaded] = useState(false);
     const [isInitialised, setIsInitialised] = useSubjectState(cartomancer.isInitialised$);
     const [isStyleLoaded, setIsStyleLoaded] = useSubjectState(cartomancer.isStyleLoaded$);
-    const { style, error } = useMapStyle(fetch, `${window.location.origin}/fonts/Space_Grotesk/static/`);
+    const { style, error, cacheLoadedStyle } = useMapStyle(fetch, `${window.location.origin}/fonts/Space_Grotesk/static/`);
 
     const [styleError, setStyleError] = useState<Error | null>(null);
 
@@ -135,7 +135,7 @@ export const MapCanvas: FC<Props> = ({
     useEffect(() => {
         setIsStyleLoaded(false);
         setStyleError(null);
-        
+
         if (!style) {
             return;
         }
@@ -148,6 +148,7 @@ export const MapCanvas: FC<Props> = ({
             if (map.isStyleLoaded()) {
                 cleanup();
                 setIsStyleLoaded(true);
+                void cacheLoadedStyle();
             }
         };
         const onError = (event: maplibregl.ErrorEvent) => {
@@ -164,13 +165,15 @@ export const MapCanvas: FC<Props> = ({
 
         try {
             map.setStyle(style);
+            // An unchanged style diff does not schedule a render.
+            map.triggerRepaint();
         } catch (error) {
             cleanup();
             setStyleError(error instanceof Error ? error : new Error(String(error)));
         }
 
         return cleanup;
-    }, [map, style]);
+    }, [map, style, cacheLoadedStyle]);
 
     useEffect(() => {
         if (!isInitialised) {
