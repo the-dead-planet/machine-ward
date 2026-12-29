@@ -8,7 +8,7 @@ Start with the affected code and callers. Before editing or reviewing, read only
 
 | Scope | Rule |
 |---|---|
-| Code placement, imports, gears, hooks or dependencies | [architecture](docs/agents/rules/architecture.mdc) |
+| Abstraction design, shared behavior, code placement, imports, gears, hooks or dependencies | [architecture](docs/agents/rules/architecture.mdc) |
 | TypeScript, JavaScript, CSS or JSON | [code style](docs/agents/rules/code-style.mdc) |
 | State, subscriptions or derived values | [state management](docs/agents/rules/state-management.mdc) |
 | UI, styling, design system or Storybook | [UI conventions](docs/agents/rules/ui-conventions.mdc) |

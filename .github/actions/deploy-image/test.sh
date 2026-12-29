@@ -50,6 +50,21 @@ sleep() { :; }
 export -f docker curl sleep
 export repository
 
+# The daemon retains the original image name after a repository rename.
+export PREVIOUS_REPOSITORY=ghcr.io/former/app
+if OLD_IMAGE="ghcr.io/former/other@$old_digest" bash container.sh 2>"$STATE/error"; then
+    echo "Expected an unrelated package to be rejected." >&2
+    exit 1
+fi
+grep -q "Unexpected container on port $PORT" "$STATE/error"
+test ! -f "$STATE/candidate"
+OLD_IMAGE="$PREVIOUS_REPOSITORY@$old_digest" bash container.sh > "$STATE/output"
+grep -Fxq "previous=$old_digest" "$STATE/output"
+OPERATION=rollback bash container.sh
+test -f "$STATE/restored"
+rm "$STATE/restored" "$STATE/ready" "$STATE/reset" "$STATE/empty"
+unset PREVIOUS_REPOSITORY
+
 # The remote activation completed, but its caller received no success acknowledgment.
 OPERATION=activate bash container.sh > /dev/null
 test -f "$STATE/candidate"

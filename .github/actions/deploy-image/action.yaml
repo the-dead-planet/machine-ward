@@ -4,6 +4,9 @@ inputs:
   image:
     description: Image reference to deploy.
     required: true
+  previous-repository:
+    description: Former repository name for the same image after a registry rename.
+    required: false
   port:
     description: Host port mapped to the container's HTTP port.
     required: true
@@ -27,6 +30,7 @@ runs:
       uses: appleboy/ssh-action@v1
       env:
         IMAGE: ${{ inputs.image }}
+        PREVIOUS_REPOSITORY: ${{ inputs.previous-repository }}
         PORT: ${{ inputs.port }}
         DEPLOYMENT: ward-${{ inputs.port }}-${{ github.run_id }}-${{ github.run_attempt }}
         RUN_NUMBER: ${{ github.run_number }}
@@ -35,7 +39,7 @@ runs:
         host: ${{ inputs.host }}
         username: ${{ inputs.username }}
         key: ${{ inputs.key }}
-        envs: IMAGE,PORT,DEPLOYMENT,RUN_NUMBER,OPERATION
+        envs: IMAGE,PREVIOUS_REPOSITORY,PORT,DEPLOYMENT,RUN_NUMBER,OPERATION
         capture_stdout: true
         script_path: .github/actions/deploy-image/container.sh
 
@@ -59,6 +63,7 @@ runs:
       uses: appleboy/ssh-action@v1
       env:
         IMAGE: ${{ inputs.image }}
+        PREVIOUS_REPOSITORY: ${{ inputs.previous-repository }}
         PORT: ${{ inputs.port }}
         DEPLOYMENT: ward-${{ inputs.port }}-${{ github.run_id }}-${{ github.run_attempt }}
         OPERATION: ${{ steps.promote.outcome == 'success' && 'finish' || 'rollback' }}
@@ -66,5 +71,5 @@ runs:
         host: ${{ inputs.host }}
         username: ${{ inputs.username }}
         key: ${{ inputs.key }}
-        envs: IMAGE,PORT,DEPLOYMENT,OPERATION
+        envs: IMAGE,PREVIOUS_REPOSITORY,PORT,DEPLOYMENT,OPERATION
         script_path: .github/actions/deploy-image/container.sh

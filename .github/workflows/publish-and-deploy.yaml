@@ -51,6 +51,7 @@ jobs:
         uses: ./.github/actions/deploy-image
         with:
           image: ${{ steps.image.outputs.image-reference }}
+          previous-repository: ghcr.io/the-dead-planet/${{ inputs.package }}
           port: ${{ inputs.port }}
           production-url: ${{ inputs.production-url }}
           host: ${{ secrets.SSH_HOST }}
