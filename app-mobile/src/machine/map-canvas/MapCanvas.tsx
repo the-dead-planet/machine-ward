@@ -28,8 +28,7 @@ export const cameraMoving$ = new BehaviorSubject(false);
 export const onPressHandlers$ = new BehaviorSubject(new Map());
 export const onLongPressHandlers$ = new BehaviorSubject(new Map());
 export const onPanResponderStartHandlers$ = new BehaviorSubject(new Map());
-export const onPanResponderShouldStartHandlers$ =
-    new BehaviorSubject<Map<string, (event: GestureResponderEvent) => boolean>>(new Map());
+export const onPanResponderShouldStartHandlers$ = new BehaviorSubject<Map<string, (event: GestureResponderEvent) => boolean>>(new Map());
 export const onPanResponderMoveHandlers$ = new BehaviorSubject(new Map());
 export const onPanResponderEndHandlers$ = new BehaviorSubject(new Map());
 
@@ -51,9 +50,11 @@ export const MapCanvas: FC<Props> = ({
     const [onPressHandlers] = useSubjectState(map.onPressHandlers$);
     const [onLongPressHandlers] = useSubjectState(map.onLongPressHandlers$);
     const panResponder = useMapPanResponder(map);
+
     const setMapRef = useCallback((ref: ComponentRef<typeof MaplibreMap> | null) => {
         map.map$.next(ref);
     }, [map]);
+
     const setCameraRef = useCallback((ref: ComponentRef<typeof Camera> | null) => {
         map.camera$.next(ref);
     }, [map]);
@@ -88,7 +89,7 @@ export const MapCanvas: FC<Props> = ({
         onMapFailed,
         onMapRendered,
         onStyleLoaded,
-        selectedStyle,
+        mapStyle,
     } = useMapLoading();
 
     useMapTools(map, isReady);
@@ -111,7 +112,7 @@ export const MapCanvas: FC<Props> = ({
                         doubleTapHoldZoom={!blocked}
                         touchRotate={!blocked}
                         touchPitch={!blocked}
-                        mapStyle={Cartomancer.styles[selectedStyle.id]?.style as StyleSpecification}
+                        mapStyle={mapStyle as StyleSpecification}
                         onDidFinishRenderingMapFully={onMapRendered}
                         onDidFinishLoadingStyle={onStyleLoaded}
                         logo={false}

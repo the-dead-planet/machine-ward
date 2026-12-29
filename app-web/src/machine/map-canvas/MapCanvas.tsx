@@ -3,7 +3,7 @@ import classNames from "classnames";
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { Icons } from "@ui";
-import { Cartomancer, glitchmitter, useMapLoadStatusTool } from "@apparatus";
+import { glitchmitter, useMapLoadStatusTool, useMapStyle } from "@apparatus";
 import { useObservableState, useSubjectState } from "@tinker-chest";
 import { useMapTools } from "./useMapTools";
 import { useWebMachineWard } from "@web-apparatus";
@@ -18,7 +18,10 @@ interface Props {
     children?: ReactNode;
 }
 
-export const MapCanvas: FC<Props> = ({ map, children }) => {
+export const MapCanvas: FC<Props> = ({
+    map,
+    children,
+}) => {
     const { cartomancer, chronoLens, signaliumBureau } = useWebMachineWard();
     const [blinkingState] = useSubjectState(cartomancer.blinkingState$);
     const projection = useObservableState(cartomancer.projection$, undefined);
@@ -26,7 +29,7 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
     const [cssLoaded, setCssLoaded] = useState(false);
     const [isInitialised, setIsInitialised] = useSubjectState(cartomancer.isInitialised$);
     const [isStyleLoaded, setIsStyleLoaded] = useSubjectState(cartomancer.isStyleLoaded$);
-    const [selectedStyle] = useSubjectState(cartomancer.selectedStyle$);
+    const { style, error } = useMapStyle(fetch, `${window.location.origin}/fonts/Space_Grotesk/static/`);
 
     const [styleError, setStyleError] = useState<Error | null>(null);
 
@@ -130,13 +133,12 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
     }, [map, isStyleLoaded, projection]);
 
     useEffect(() => {
-        const nextStyle = Cartomancer.styles[selectedStyle.id];
-        if (!nextStyle) {
-            return;
-        }
-
         setIsStyleLoaded(false);
         setStyleError(null);
+        
+        if (!style) {
+            return;
+        }
 
         const cleanup = () => {
             map.off('render', onRender);
@@ -161,15 +163,14 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
         map.on('error', onError);
 
         try {
-            // A URL style diff can leave the previous style idle while the new one downloads.
-            map.setStyle(nextStyle.style, { diff: typeof nextStyle.style !== 'string' });
+            map.setStyle(style);
         } catch (error) {
             cleanup();
             setStyleError(error instanceof Error ? error : new Error(String(error)));
         }
 
         return cleanup;
-    }, [map, selectedStyle.id]);
+    }, [map, style]);
 
     useEffect(() => {
         if (!isInitialised) {
@@ -198,7 +199,7 @@ export const MapCanvas: FC<Props> = ({ map, children }) => {
 
     useMapTools(map);
 
-    useMapLoadStatusTool(isStyleLoaded, styleError);
+    useMapLoadStatusTool(isStyleLoaded, error ?? styleError);
 
     useEffect(() => {
         const abortController = new AbortController();

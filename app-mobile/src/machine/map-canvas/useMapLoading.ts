@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { useSubjectState } from '@tinker-chest';
 import { useMobileMachineWard } from '@mobile-apparatus';
-import { useMapLoadStatusTool } from '@apparatus';
+import { Cartomancer, useMapLoadStatusTool, useMapStyle } from '@apparatus';
 
 export const useMapLoading = () => {
     const { cartomancer } = useMobileMachineWard();
-    const [selectedStyle] = useSubjectState(cartomancer.selectedStyle$);
+    const { style, error } = useMapStyle(fetch, Platform.OS === 'android' ? 'asset://fonts/' : 'asset://');
+    const mapStyle = style ?? Cartomancer.styles.background.style;
     const [isInitialised, setIsInitialised] = useSubjectState(cartomancer.isInitialised$);
     const [isStyleLoaded, setIsStyleLoaded] = useSubjectState(cartomancer.isStyleLoaded$);
     const [styleError, setStyleError] = useState<Error | null>(null);
@@ -13,14 +15,14 @@ export const useMapLoading = () => {
     useEffect(() => {
         cartomancer.isStyleLoaded$.next(false);
         setStyleError(null);
-    }, [cartomancer, selectedStyle.id]);
+    }, [cartomancer, mapStyle]);
 
-    const isReady = isInitialised && isStyleLoaded;
+    const isReady = !!style && isInitialised && isStyleLoaded;
 
-    useMapLoadStatusTool(isReady, styleError);
+    useMapLoadStatusTool(isReady, error ?? styleError);
 
     return {
-        selectedStyle,
+        mapStyle,
         isReady,
         onStyleLoaded: () => setIsStyleLoaded(true),
         onMapRendered: () => {
