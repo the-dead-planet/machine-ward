@@ -6,13 +6,18 @@ import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { useOpacityPulse } from "@mobile-ui";
 import { useTheme } from "@ui";
 
+const borderWidth = 2;
+
 const styles = StyleSheet.create({
+    borderedCanvas: {
+        padding: borderWidth,
+    },
     recordingView: {
         flex: 1,
     },
     mapBorder: {
         ...StyleSheet.absoluteFill,
-        borderWidth: 2,
+        borderWidth,
     },
 });
 
@@ -22,7 +27,7 @@ interface Props {
 }
 
 /**
- * Keep the map border outside the recording view so it never resizes the map or enters the capture.
+ * Android captures the window pixels inside RecordingView's bounds, including overlapping siblings.
  */
 export const MapCanvasContainer: FC<Props> = ({
     map,
@@ -53,7 +58,7 @@ export const MapCanvasContainer: FC<Props> = ({
     };
 
     return (
-        <View style={StyleSheet.absoluteFill}>
+        <View style={[StyleSheet.absoluteFill, mapBorder && styles.borderedCanvas]}>
             <RecordingView
                 ref={viewRecorderRef}
                 sessionId={recorder.sessionId}

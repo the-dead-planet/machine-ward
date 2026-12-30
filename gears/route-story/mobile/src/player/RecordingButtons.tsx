@@ -61,7 +61,7 @@ export const RecordingButtons: FC<Props> = ({
         { n: gearId, t: translationKey.Destroy },
     ]);
 
-    const opacity = useOpacityPulse("blinking");
+    const opacity = useOpacityPulse(surveillanceState === SurveillanceState.Stopped ? "none" : "blinking");
 
     return (
         <>

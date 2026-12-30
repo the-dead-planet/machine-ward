@@ -26,11 +26,14 @@ it("shows a touch-transparent border independently of recording and clears it on
     const screen = await render(<MapCanvasContainer map={{} as MobileMap} />);
     const border = () => screen.queryByTestId("map-border");
 
+    expect(screen.root).not.toHaveStyle({ padding: 2 });
     await act(() => mockMapBorder$.next({ color: "neutral", animation: "blinking" }));
+    expect(screen.root).toHaveStyle({ padding: 2 });
     expect(border()).toHaveProp("pointerEvents", "none");
-    expect(border()).toHaveStyle({ borderColor: "#888888", opacity: 0.5 });
+    expect(border()).toHaveStyle({ borderColor: "#888888", opacity: 0.5, borderWidth: 2 });
     await act(() => mockMapBorder$.next({ color: "secondary", animation: "none" }));
     expect(border()).toHaveStyle({ borderColor: "#123456", opacity: 1 });
     await act(() => mockMapBorder$.next(null));
     expect(border()).toBeNull();
+    expect(screen.root).not.toHaveStyle({ padding: 2 });
 });
