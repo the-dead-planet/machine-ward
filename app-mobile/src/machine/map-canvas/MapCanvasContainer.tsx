@@ -1,17 +1,17 @@
-import { FC, ReactNode, useEffect, useMemo, useRef } from "react";
-import { Animated, LayoutChangeEvent, StyleSheet } from "react-native";
+import { FC, ReactNode, useEffect, useRef } from "react";
+import { Animated, LayoutChangeEvent, StyleSheet, View } from "react-native";
 import { RecordingView, useViewRecorder } from "react-native-view-recorder";
-import { SurveillanceState } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
-import { useBlinkingPulse } from "@mobile-ui";
+import { useOpacityPulse } from "@mobile-ui";
 import { useTheme } from "@ui";
 
 const styles = StyleSheet.create({
     recordingView: {
         flex: 1,
     },
-    recordingBorder: {
+    mapBorder: {
+        ...StyleSheet.absoluteFill,
         borderWidth: 2,
     },
 });
@@ -22,9 +22,7 @@ interface Props {
 }
 
 /**
- * Recording chrome wrapper. Owns the view recorder and surveillance wiring, and
- * renders the recording view (which captures whatever is drawn inside it) inside
- * the blinking border container.
+ * Keep the map border outside the recording view so it never resizes the map or enters the capture.
  */
 export const MapCanvasContainer: FC<Props> = ({
     map,
@@ -34,21 +32,8 @@ export const MapCanvasContainer: FC<Props> = ({
     const recorder = useViewRecorder();
     const theme = useTheme();
     const { cartomancer, chronoLens, signaliumBureau } = useMobileMachineWard();
-    const [surveillanceState] = useSubjectState(chronoLens.surveillanceState$);
-    const [blinkingState] = useSubjectState(cartomancer.blinkingState$);
-    const pulse = useBlinkingPulse();
-
-    const blinkBorderColor = blinkingState
-        ? theme.color(blinkingState.color)
-        : undefined;
-
-    const borderColor = useMemo(
-        () => pulse.interpolate({
-            inputRange: [0, 1],
-            outputRange: ['transparent', blinkBorderColor ?? 'transparent'],
-        }),
-        [pulse, blinkBorderColor],
-    );
+    const [mapBorder] = useSubjectState(cartomancer.mapBorder$);
+    const opacity = useOpacityPulse(mapBorder?.animation ?? "none");
 
     useEffect(() => {
         const abortController = new AbortController();
@@ -68,14 +53,7 @@ export const MapCanvasContainer: FC<Props> = ({
     };
 
     return (
-        <Animated.View
-            style={[
-                StyleSheet.absoluteFill,
-                surveillanceState === SurveillanceState.InProgress
-                    ? [styles.recordingBorder, { borderColor }]
-                    : undefined,
-            ].flat(1)}
-        >
+        <View style={StyleSheet.absoluteFill}>
             <RecordingView
                 ref={viewRecorderRef}
                 sessionId={recorder.sessionId}
@@ -84,6 +62,13 @@ export const MapCanvasContainer: FC<Props> = ({
             >
                 {children}
             </RecordingView>
-        </Animated.View>
+            {mapBorder && (
+                <Animated.View
+                    testID="map-border"
+                    pointerEvents="none"
+                    style={[styles.mapBorder, { borderColor: theme.color(mapBorder.color), opacity }]}
+                />
+            )}
+        </View>
     );
 };

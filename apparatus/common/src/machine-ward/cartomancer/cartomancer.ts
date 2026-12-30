@@ -11,12 +11,12 @@ import {
     osmMapStyle,
 } from "./map-styles";
 import { StorageKeeper } from "../storage-keeper";
-import { CartomancerTranslationKey, CompassOptions, GaugeControlsType, MapLayout, OverlayComponentProps, ZoomOptions } from "./model";
+import { CartomancerTranslationKey, CompassOptions, GaugeControlsType, MapBorder, MapLayout, OverlayComponentProps, ZoomOptions } from "./model";
 import { ToolIconTooltip, ToolsStation } from "../tools-station";
 import { addCompassToolIcon, addZoomToolIcons, currentZoomIconId, mapLoadStatusToolIconId, updateCompassIcon } from "./tool-icons";
 import { TranslationTable, Translatron } from "../translatron";
 import * as Translations from "./translations";
-import { ColorVariant, Icons, ThemeMode } from "@ui";
+import { Icons, ThemeMode } from "@ui";
 
 interface SelectedStyle {
     id: keyof typeof Cartomancer.styles;
@@ -96,7 +96,7 @@ export class Cartomancer<TMap> {
     private mapLayoutStorageId = 'cartomancer:map-layout';
     private mapLayoutStorageSubscription: Subscription | null = null;
     public mapLayout$: BehaviorSubject<MapLayout>;
-    public blinkingState$ = new BehaviorSubject<{ color: ColorVariant; } | null>(null);
+    public readonly mapBorder$ = new BehaviorSubject<MapBorder | null>(null);
 
     public constructor() {
         this.defaultStyleId = 'open-free-map-dark';

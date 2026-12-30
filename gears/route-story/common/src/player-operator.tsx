@@ -58,10 +58,10 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
         const { chronoLens, cartomancer, toolsStation } = this.gear.apparatus;
         chronoLens.isPlaying$.next(true);
         chronoLens.surveillanceState$.next(nextState);
-        cartomancer.blinkingState$.next({ color: this.getBlinkingColor(nextState) });
+        cartomancer.mapBorder$.next({ color: this.getBlinkingColor(nextState), animation: "blinking" });
         toolsStation.addTopBarTool(this.gear.recTopBarToolId, this.gear.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, {}>(this.gear.topBarChipComponent, this.gear.getProps()));
         chronoLens.surveillanceState$.pipe(first((state) => state === SurveillanceState.Stopped)).subscribe(() => {
-            cartomancer.blinkingState$.next(null);
+            cartomancer.mapBorder$.next(null);
             toolsStation.removeTopBarTool(this.gear.recTopBarToolId);
         });
     };
@@ -86,12 +86,12 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
 
     public onPause = () => {
         this.gear.apparatus.chronoLens.surveillanceState$.next(SurveillanceState.Paused);
-        this.gear.apparatus.cartomancer.blinkingState$.next({ color: "neutral" });
+        this.gear.apparatus.cartomancer.mapBorder$.next({ color: "neutral", animation: "blinking" });
     };
 
     public onResume = () => {
         this.gear.apparatus.chronoLens.surveillanceState$.next(SurveillanceState.InProgress);
-        this.gear.apparatus.cartomancer.blinkingState$.next({ color: "glitch" });
+        this.gear.apparatus.cartomancer.mapBorder$.next({ color: "glitch", animation: "blinking" });
     };
 
     public stopForRouteChange = () => {

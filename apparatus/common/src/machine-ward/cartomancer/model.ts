@@ -1,5 +1,11 @@
 import { LngLat } from "@tinker-chest";
+import { ColorVariant } from "@ui";
 import { ExifData } from "../../parsers";
+
+export interface MapBorder {
+    color: ColorVariant;
+    animation: 'none' | 'blinking' | 'fade-in-out';
+}
 
 export interface CompassOptions {
     center: [number, number];

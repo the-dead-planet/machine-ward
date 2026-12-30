@@ -20,7 +20,7 @@ jest.mock("@mobile-ui", () => ({
         const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
         return <Text testID="rec-chip" accessibilityHint={size}>{children}</Text>;
     },
-    useBlinkingPulse: () => 1,
+    useOpacityPulse: () => 1,
 }));
 
 test("shows a small stop button while recording and hides it when stopped", async () => {
