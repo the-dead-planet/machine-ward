@@ -21,10 +21,14 @@ it("clears the recording chip, border and playback when the recorder stops itsel
         const { playerOperator } = gear.getProps();
         playerOperator.onStart();
         expect(toolsStation.topBarTools$.value.has(gear.recTopBarToolId)).to.equal(true);
-        expect(cartomancer.blinkingState$.value).not.to.equal(null);
+        expect(cartomancer.mapBorder$.value).to.deep.equal({ color: "glitch", animation: "blinking" });
+        playerOperator.onPause();
+        expect(cartomancer.mapBorder$.value).to.deep.equal({ color: "neutral", animation: "blinking" });
+        playerOperator.onResume();
+        expect(cartomancer.mapBorder$.value).to.deep.equal({ color: "glitch", animation: "blinking" });
         chronoLens.surveillanceState$.next(SurveillanceState.Stopped);
         expect(chronoLens.isPlaying$.value).to.equal(false);
-        expect(cartomancer.blinkingState$.value).to.equal(null);
+        expect(cartomancer.mapBorder$.value).to.equal(null);
         expect(toolsStation.topBarTools$.value.has(gear.recTopBarToolId)).to.equal(false);
     } finally {
         chronoLens.clearSurveillance();

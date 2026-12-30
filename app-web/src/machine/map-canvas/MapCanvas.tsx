@@ -1,5 +1,4 @@
 import { FC, ReactNode, useState, useEffect, CSSProperties } from "react";
-import classNames from "classnames";
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { Icons } from "@ui";
@@ -23,7 +22,7 @@ export const MapCanvas: FC<Props> = ({
     children,
 }) => {
     const { cartomancer, chronoLens, signaliumBureau } = useWebMachineWard();
-    const [blinkingState] = useSubjectState(cartomancer.blinkingState$);
+    const [mapBorder] = useSubjectState(cartomancer.mapBorder$);
     const projection = useObservableState(cartomancer.projection$, undefined);
     const [containerRef, setContainerRef] = useState<HTMLElement | null>(null);
     const [cssLoaded, setCssLoaded] = useState(false);
@@ -220,12 +219,9 @@ export const MapCanvas: FC<Props> = ({
         <div
             ref={setContainerRef}
             data-testid="map-canvas"
-            className={classNames(styles["container"], {
-                [styles["blinking"]]: Boolean(blinkingState),
-            })}
-            style={{
-                '--blink-border-color': `var(--color-${blinkingState?.color || 'glitch'})`
-            } as CSSProperties}
+            className={styles["container"]}
+            data-map-border={mapBorder?.animation}
+            style={mapBorder ? { '--map-border-color': `var(--color-${mapBorder.color})` } as CSSProperties : undefined}
         >
             {isInitialised && isStyleLoaded ? children : null}
         </div>

@@ -3,7 +3,7 @@ import { Animated, StyleSheet } from "react-native";
 import { SurveillanceState, useMultipleTranslations } from "@apparatus";
 import { useSubjectState } from "@tinker-chest";
 import { RouteStoryTranslationKey } from "@thedeadplanet/machine-ward-gears-route-story-common";
-import { Button, useBlinkingPulse } from "@mobile-ui";
+import { Button, useOpacityPulse } from "@mobile-ui";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
 import { Icons } from "@ui";
 import { MobilePlayerOperator } from "../model";
@@ -61,7 +61,7 @@ export const RecordingButtons: FC<Props> = ({
         { n: gearId, t: translationKey.Destroy },
     ]);
 
-    const opacity = useBlinkingPulse();
+    const opacity = useOpacityPulse(surveillanceState === SurveillanceState.Stopped ? "none" : "blinking");
 
     return (
         <>

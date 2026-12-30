@@ -4,14 +4,30 @@
     touch-action: none;
 }
 
-.container.blinking:after {
+.container[data-map-border]::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
+    inset: 0;
     pointer-events: none;
-    border: 4px solid var(--blink-border-color);
-    animation: global(blink) 1.6s infinite;
+    border: 4px solid var(--map-border-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .container[data-map-border="blinking"]::after {
+        animation: global(blink) 1.6s infinite;
+    }
+
+    .container[data-map-border="fade-in-out"]::after {
+        animation: fade-in-out 6s ease-in-out infinite;
+    }
+}
+
+@keyframes fade-in-out {
+    0%, 100% {
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 1;
+    }
 }
