@@ -1,7 +1,7 @@
 import { FC, RefObject } from "react";
 import { HostInstance, StyleSheet, View } from "react-native";
 import Svg, { Polygon, Polyline } from "react-native-svg";
-import { DEFAULT_COLOR, getHudConnectorGeometry, HudConnectorProps, useTheme } from "@ui";
+import { DEFAULT_COLOR, getHudConnectorGeometry, hudConnectorDashArray, HudConnectorProps, useTheme } from "@ui";
 import { resolveLayerStyle } from "../../design-system/theme";
 import { useConnectorPoints } from "./useConnectorPoints";
 
@@ -22,6 +22,7 @@ export const HudConnector: FC<Props> = ({
     toRef,
     color = DEFAULT_COLOR,
     activeGlow = "none",
+    dashed,
     fromAnchor = "center",
     toAnchor = "center",
 }) => {
@@ -61,6 +62,7 @@ export const HudConnector: FC<Props> = ({
                         points={geometry.path}
                         fill="none"
                         stroke={appearance.glyphs}
+                        strokeDasharray={dashed ? hudConnectorDashArray : undefined}
                         strokeWidth={1}
                     />
                     <Polygon

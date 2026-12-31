@@ -5,6 +5,8 @@ import {
     FULL_SIZE_IMAGE_SIZE,
     THUMBNAIL_IMAGE_SIZE,
     MAP_THUMBNAIL_SIZE,
+    MAP_IMAGE_ANCHOR_SIDE,
+    MAP_IMAGE_ANCHOR_SOURCE_SIDE,
     MAP_IMAGE_MARKER_OFFSET_Y,
     MAP_IMAGE_COUNT_BADGE_OFFSET,
     MAP_IMAGE_MARKER_OUTLINE_WIDTH,
@@ -193,7 +195,7 @@ const thumbnailsStackFront: typeof thumbnailsStackBack = {
 
 const anchorLayout = {
     "icon-image": IMAGE_MARKER_ANCHOR_ID,
-    "icon-size": 1,
+    "icon-size": getImageIconSize(MAP_IMAGE_ANCHOR_SOURCE_SIDE, MAP_IMAGE_ANCHOR_SIDE),
     "icon-allow-overlap": true,
     "icon-pitch-alignment": "map",
     "icon-rotation-alignment": "map",

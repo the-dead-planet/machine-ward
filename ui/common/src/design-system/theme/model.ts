@@ -199,6 +199,7 @@ export interface ThemeControlSize {
 
 export interface ThemeSizes {
     control: Record<SizeVariant, ThemeControlSize>;
+    spatialPoint: Record<SizeVariant, { default: number; hovered: number; selected: number }>;
 }
 
 export type ElevationLevel = 'none' | 'raised' | 'floating' | 'overlay';

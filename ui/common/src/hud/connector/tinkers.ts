@@ -11,6 +11,8 @@ import {
     HudRectangle,
 } from "./model";
 
+export const hudConnectorDashArray = "2 2";
+
 export const hudConnectorAnchors: HudConnectorAnchor[] = [
     "top-left",
     "top",
@@ -59,6 +61,7 @@ export const hudConnectorStoryArgs: HudConnectorProps = {
     children: "Preview",
     color: DEFAULT_COLOR,
     activeGlow: "none",
+    dashed: false,
     fromAnchor: "right",
     toAnchor: "left",
 };
@@ -66,6 +69,7 @@ export const hudConnectorStoryArgs: HudConnectorProps = {
 export const hudConnectorStoryControls: StoryControls<HudConnectorProps> = {
     color: { control: "select", options: appearanceColorOptions },
     activeGlow: { control: "select", options: activeGlowOptions },
+    dashed: { control: "boolean" },
     fromAnchor: { control: "select", options: hudConnectorAnchors },
     toAnchor: { control: "select", options: hudConnectorAnchors },
 };

@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
 const story: MobileStoryDefinition<HudConnectorProps> = {
     args: hudConnectorStoryArgs,
     controls: hudConnectorStoryControls,
-    galleryEditableControls: ["activeGlow"],
+    galleryEditableControls: ["activeGlow", "dashed"],
     renderPlayground: (args) => <HudConnectorExample {...args} />,
     renderGallery: (args) => (
         <ScrollView contentContainerStyle={styles.gallery}>

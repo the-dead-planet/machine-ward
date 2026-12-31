@@ -3,6 +3,7 @@ export * from './octagonal-panel';
 export * from './octagon';
 export * from './connector';
 export * from './decoration';
+export * from './diamond';
 export * from './hexagon';
 export * from './notched-panel';
 export * from './panel';

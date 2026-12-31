@@ -16,7 +16,7 @@ export const sizeDescriptions = {
 
 The shared component size scale is `xs`, `sm`, `md`, and `lg`. Components that expose `size` must support the complete scale on both platforms. The standard default is `sm` unless a component documents a reason to use another size.
 
-## Meaning
+## Controls
 
 <table>
     <thead>
@@ -55,6 +55,36 @@ The shared component size scale is `xs`, `sm`, `md`, and `lg`. Components that e
 These values come directly from the shared control size policy used by both platforms. Controls and their accompanying surfaces use its font, icon, gap, and padding metrics directly. Distinct shape geometry may derive measurements from this scale in the common component package; do not introduce separate component size tables in the theme. `size` must not add external margin or layout spacing around arbitrary child content.
 
 Track-based controls, including sliders and color ramps, share `thumbSize`: the square side length before rotation; diamond thumbs rotate that square 45°. Standard Slider tracks use `trackThickness`, while hue and opacity ramp tracks use half the shared control `height`. Diamond endpoint caps use a side length of `trackThickness / √2`, so their diagonal matches the standard track thickness.
+
+## Spatial points
+
+Use `theme.sizes.spatialPoint` for points and anchors, regardless of shape. Measure the widest visible span including the outline: a circle's diameter, a diamond's diagonal or a regular hexagon's tip-to-tip distance. Reserve the selected width for interactive points so the center stays fixed as the state changes.
+
+<table>
+    <thead>
+        <tr>
+            <th scope="col">Size</th>
+            <th scope="col">Default, insertion, disabled</th>
+            <th scope="col">Hovered</th>
+            <th scope="col">Selected, dragging</th>
+        </tr>
+    </thead>
+    <tbody>
+        {sizeOptions.map(size => {
+            const widths = themeSizes.spatialPoint[size];
+            return (
+                <tr key={size}>
+                    <th scope="row"><code>{size}</code></th>
+                    <td>{widths.default} px</td>
+                    <td>{widths.hovered} px</td>
+                    <td>{widths.selected} px</td>
+                </tr>
+            );
+        })}
+    </tbody>
+</table>
+
+For <a href="./?path=/docs/design-system-spatial-editing--docs" target="_top">spatial editing</a>, aim for a hit area of 48 × 48 dp on touch screens or 24 × 24 px with a mouse, independent of the visible width.
 
 ## Layout Boundary
 

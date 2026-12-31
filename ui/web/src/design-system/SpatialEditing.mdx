@@ -1,0 +1,36 @@
+import { Canvas, Meta, Title } from '@storybook/addon-docs/blocks';
+import * as DiamondStories from '../hud/diamond/Diamond.stories';
+
+<Meta title="Design System/Spatial Editing" />
+
+<Title />
+
+# Spatial Editing
+
+Use a diamond to show where a user can edit a position. Keep it centered on that position as its appearance changes and upright as the view rotates.
+
+## Diamond states
+
+<Canvas of={DiamondStories.Gallery} meta={DiamondStories} />
+
+Use a filled diamond for an existing point and a hollow one for a proposed position. A frame marks selection. Disabled points use the theme's disabled fill and border shades at full opacity.
+
+## Input and focus
+
+The parent control owns the point's color, hit area, focus and accessible name. See <a href="./?path=/docs/design-system-sizing--docs#spatial-points" target="_top">Sizing: Spatial points</a> for visible widths and hit targets.
+
+<table>
+    <thead>
+        <tr><th scope="col">Input</th><th scope="col">Interaction</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">Touch</th><td>Make actions available without hover. Offer an alternative to dragging.</td></tr>
+        <tr><th scope="row">Mouse</th><td><code>pointer</code> to select, <code>crosshair</code> to insert, <code>grab</code> to pan, <code>grabbing</code> during a drag.</td></tr>
+        <tr><th scope="row">Keyboard</th><td>Expose the name and state. Keep focus visible during selection, movement and cancellation.</td></tr>
+    </tbody>
+</table>
+
+## Editing feedback
+
+- When a popup is offset from its target, use a dashed `HudConnector` to show the relationship. Return focus to the trigger when the popup closes.
+- If an entire surface enters editing mode, a border can reinforce the active tool. Keep the border static when <a href="./?path=/docs/design-system-motion--docs" target="_top">reduced motion</a> is enabled.
