@@ -1,7 +1,7 @@
 describe("Diamond", () => {
     it("keeps the anchor stable and the insertion preview hollow", () => {
         cy.visit("/iframe.html?id=hud-diamond--gallery&viewMode=story");
-        cy.get("#storybook-root tbody tr").first().find("svg").should("have.length", 6).then((handles) => {
+        cy.get("#storybook-root tbody tr").first().find("svg").should("have.length", 6).should((handles) => {
             const [point, hovered, selected, dragging, insertion, disabled] = handles;
             const bounds = point.getBoundingClientRect();
             const diameter = (handle: Element) => handle.querySelector("polygon")!.getBoundingClientRect().width;
@@ -17,9 +17,11 @@ describe("Diamond", () => {
             expect(insertion.querySelectorAll("polygon")).not.to.be.empty;
             expect(insertion.querySelector('polygon:not([fill="none"])')).to.be.null;
             expect(getComputedStyle(disabled).opacity).to.equal("1");
+            expect(getComputedStyle(disabled).getPropertyValue("--appearance-disabled-surface").trim()).not.to.equal("");
             expect(getComputedStyle(disabled.querySelector("polygon:last-child")!).fill).not.to.equal(getComputedStyle(point.querySelector("polygon:last-child")!).fill);
         });
-        cy.get("#storybook-root tbody tr td:nth-child(3) svg").then((handles) => {
+        cy.get("#storybook-root tbody tr td:nth-child(3) svg").should((handles) => {
+            expect(handles).to.have.length(8);
             const fills = (handle: Element) => Array.from(handle.querySelectorAll("polygon"), polygon => getComputedStyle(polygon).fill);
             const [casing, frame, separator, center] = fills(handles[0]);
             expect(casing).not.to.equal(separator);
