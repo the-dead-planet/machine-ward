@@ -54,6 +54,7 @@ export const HudConnector: FC<Props> = ({
                             points={geometry.path}
                             fill="none"
                             stroke={appearance.effects.glowColor}
+                            strokeDasharray={dashed ? hudConnectorDashArray : undefined}
                             strokeWidth={7}
                             strokeOpacity={0.16}
                         />

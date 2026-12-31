@@ -35,12 +35,14 @@ export const HudConnector: FC<Props> = ({
                     data-appearance-color={color}
                     data-appearance-highlight={color}
                     data-glow={activeGlow}
+                    data-dashed={dashed || undefined}
                     aria-hidden="true"
                 >
                     {activeGlow !== "none" ? (
                         <polyline
                             points={geometry.path}
                             className={styles.glow}
+                            strokeDasharray={dashed ? hudConnectorDashArray : undefined}
                         />
                     ) : null}
                     <polyline

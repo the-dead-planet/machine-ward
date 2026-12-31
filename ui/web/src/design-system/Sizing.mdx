@@ -58,7 +58,7 @@ Track-based controls, including sliders and color ramps, share `thumbSize`: the 
 
 ## Spatial points
 
-Use `theme.sizes.spatialPoint` for points and anchors, regardless of shape. Measure the widest visible span including the outline: a circle's diameter, a diamond's diagonal or a regular hexagon's tip-to-tip distance. Reserve the selected width for interactive points so the center stays fixed as the state changes.
+Use `theme.sizes.spatialPoint` for points and anchors, regardless of shape. Measure the widest visible span including the outline: a circle's diameter, a diamond's diagonal or a regular hexagon's tip-to-tip distance. Keep the layout box fixed so changes in visible size don't shift the center. For example, <a href="./?path=/docs/hud-diamond--docs" target="_top">Diamond</a> uses the largest selected width as its animation box at every size.
 
 <table>
     <thead>
