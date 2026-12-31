@@ -26,7 +26,7 @@
     filter: drop-shadow(0 0 4px var(--appearance-glow-color));
 }
 
-.connector[data-glow="animate-borders-glow"] .glow {
+.connector[data-glow="animate-borders-glow"]:not([data-dashed]) .glow {
     stroke-dasharray: 18 8;
     animation: connector-glow 1.2s linear infinite;
 }

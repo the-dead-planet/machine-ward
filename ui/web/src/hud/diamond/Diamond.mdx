@@ -1,0 +1,16 @@
+import { ArgTypes, Meta, Stories, Title } from '@storybook/addon-docs/blocks';
+import * as DiamondStories from './Diamond.stories';
+
+<Meta of={DiamondStories} name="Docs" />
+
+<Title />
+
+`Diamond` draws an upright point with a fixed center. Its horizontal diagonal follows the <a href="./?path=/docs/design-system-sizing--docs#spatial-points" target="_top">spatial point size scale</a>. The layout box uses the `lg` selected width (20 px) at every size so the center stays fixed during transitions. The parent control handles input and focus.
+
+Change **state** or **size** in the Playground to preview the 120 ms ease-out. With reduced motion enabled, size changes are immediate.
+
+## Props
+
+<ArgTypes />
+
+<Stories />

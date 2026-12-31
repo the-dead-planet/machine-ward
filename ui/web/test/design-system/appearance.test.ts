@@ -267,7 +267,6 @@ describe('Composed appearance rendering', () => {
     });
 
     it('selects shared control metrics through data-size for the complete size scale', () => {
-        expect(Object.keys(renderingTheme.sizes)).to.deep.equal(['control']);
         const rules = createAppearanceRules(renderingTheme);
         for (const size of sizeOptions) {
             const rule = rules.split('\n').find((value) => value.startsWith(`[data-size="${size}"]`));

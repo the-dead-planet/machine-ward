@@ -1,0 +1,26 @@
+.border {
+    color: var(--color-neutral-900);
+}
+
+.separator {
+    color: var(--color-neutral-100);
+}
+
+svg[data-disabled] > .point > .border {
+    color: var(--appearance-disabled-border);
+}
+
+svg[data-disabled] > .point > .surface {
+    color: var(--appearance-disabled-surface);
+}
+
+.point {
+    transition-property: transform;
+    transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .point {
+        transition-property: none;
+    }
+}

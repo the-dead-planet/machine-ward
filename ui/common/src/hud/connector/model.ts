@@ -26,6 +26,7 @@ export interface HudConnectorProps {
     children: ReactNode;
     color?: ColorVariant;
     activeGlow?: ActiveGlow;
+    dashed?: boolean;
     fromAnchor?: HudConnectorAnchor;
     toAnchor?: HudConnectorAnchor;
 }

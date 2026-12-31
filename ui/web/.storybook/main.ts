@@ -25,6 +25,7 @@ export default defineMain({
                     'Appearance',
                     'Sizing',
                     'Motion',
+                    'Spatial Editing',
                 ],
                 'Chassis',
                 'Motion',

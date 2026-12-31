@@ -15,6 +15,7 @@ import { OctagonalPanel } from "../../src/hud/octagonal-panel";
 import { Octagon } from "../../src/hud/octagon";
 import { NotchedPanel } from "../../src/hud/notched-panel";
 import { Hexagon } from "../../src/hud/hexagon";
+import { Diamond } from "../../src/hud/diamond";
 
 const surfaces: {
     name: string;
@@ -43,6 +44,18 @@ const media = {
 };
 
 describe("HUD appearance ownership", () => {
+    it("leaves selection and touch handling to the map when a handle is selected", async () => {
+        const theme = new Theme(themeSpecifications[ThemeName.Default].light, media);
+        const screen = await render(
+            <ThemeContext.Provider value={theme}>
+                <Diamond state="selected" />
+            </ThemeContext.Provider>,
+        );
+        expect(screen.root).toHaveProp("pointerEvents", "none");
+        expect(screen.root).toHaveProp("accessible", false);
+        theme.destroy();
+    });
+
     it("keeps OctagonalPanel presentational while honoring highlighted, disabled and theme mode", async () => {
         const theme = new Theme(
             themeSpecifications[ThemeName.Default].light,

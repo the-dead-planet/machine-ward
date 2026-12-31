@@ -21,13 +21,7 @@ jest.mock("@thedeadplanet/machine-ward-gears-route-story-common", () => {
     return {
         draggingImage$: new BehaviorSubject(null),
         draggingPlacement$: new BehaviorSubject(null),
-        MAP_IMAGE_MARKER_OFFSET_Y: -35,
-        MAP_IMAGE_ANCHOR_SIDE: 4,
-        MAP_IMAGE_MARKER_OUTLINE_WIDTH: 2,
-        getMapImageThumbnailOffsetY: jest.requireActual("../../common/src/tinkers/images").getMapImageThumbnailOffsetY,
-        isInsideImageMarker: jest.requireActual("../../common/src/tinkers/images").isInsideImageMarker,
-        MAP_IMAGE_COUNT_BADGE_OFFSET: [20, -20],
-        THUMBNAIL_IMAGE_SIZE: 50,
+        ...jest.requireActual("../../common/src/tinkers/images"),
         getRoutePlacement: jest.fn(() => ({ distanceFraction: 0.5 })),
         updateImageDistanceFraction: jest.fn(),
     };

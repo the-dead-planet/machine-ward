@@ -1,3 +1,4 @@
+import { themeSizes } from '@thedeadplanet/machine-ward-ui-common/src/design-system/theme/tinkers';
 import type { ImageMarkerShape, ImageMarkerSize } from '../model';
 
 export const THUMBNAIL_IMAGE_SIZE = 50;
@@ -37,7 +38,9 @@ export const isInsideImageMarker = (x: number, y: number, radius: number, shape:
     getImageMarkerEdgeDistance(x, y, radius, shape) >= 0;
 export const FULL_SIZE_IMAGE_SIZE = 800;
 export const MAP_THUMBNAIL_SIZE = 3 * THUMBNAIL_IMAGE_SIZE;
-export const MAP_IMAGE_ANCHOR_SIDE = 4;
+export const MAP_IMAGE_ANCHOR_SOURCE_SIDE = 4;
+// A regular hexagon's side is half its tip-to-tip span.
+export const MAP_IMAGE_ANCHOR_SIDE = themeSizes.spatialPoint.xs.default / 2;
 export const MAP_IMAGE_ANCHOR_GAP = 4;
 export const MAP_IMAGE_MARKER_OFFSET_Y = -(THUMBNAIL_IMAGE_SIZE / 2 + 2 + MAP_IMAGE_ANCHOR_GAP + MAP_IMAGE_ANCHOR_SIDE);
 export const MAP_IMAGE_COUNT_BADGE_OFFSET: [number, number] = [20, -20];

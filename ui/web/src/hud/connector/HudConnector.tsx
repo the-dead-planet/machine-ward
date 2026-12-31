@@ -1,5 +1,5 @@
 import { FC, RefObject } from "react";
-import { DEFAULT_COLOR, DEFAULT_VARIANT, getHudConnectorGeometry, HudConnectorProps } from "@ui";
+import { DEFAULT_COLOR, DEFAULT_VARIANT, getHudConnectorGeometry, hudConnectorDashArray, HudConnectorProps } from "@ui";
 import styles from "./hud-connector.module.css";
 import { useConnectorPoints } from "./useConnectorPoints";
 
@@ -14,6 +14,7 @@ export const HudConnector: FC<Props> = ({
     toRef,
     color = DEFAULT_COLOR,
     activeGlow = "none",
+    dashed,
     fromAnchor = "center",
     toAnchor = "center",
 }) => {
@@ -34,15 +35,20 @@ export const HudConnector: FC<Props> = ({
                     data-appearance-color={color}
                     data-appearance-highlight={color}
                     data-glow={activeGlow}
+                    data-dashed={dashed || undefined}
                     aria-hidden="true"
                 >
                     {activeGlow !== "none" ? (
                         <polyline
                             points={geometry.path}
                             className={styles.glow}
+                            strokeDasharray={dashed ? hudConnectorDashArray : undefined}
                         />
                     ) : null}
-                    <polyline points={geometry.path} />
+                    <polyline
+                        points={geometry.path}
+                        strokeDasharray={dashed ? hudConnectorDashArray : undefined}
+                    />
                     <polygon points={geometry.marker} />
                 </svg>
             ) : null}

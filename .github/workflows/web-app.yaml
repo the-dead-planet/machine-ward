@@ -134,9 +134,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chrome, firefox]
+        include:
+          - browser: chrome
+            group: all
+          - browser: firefox
+            group: forms
+            test-args: --spec 'cypress/e2e/forms/**/*.cy.ts'
+          - browser: firefox
+            group: other
+            test-args: --spec 'cypress/e2e/!(forms)/**/*.cy.ts'
     concurrency:
-      group: ${{ github.workflow }}-test-e2e-ui-${{ matrix.browser }}-${{ github.event.pull_request.number || github.run_id }}
+      group: ${{ github.workflow }}-test-e2e-ui-${{ matrix.browser }}-${{ matrix.group }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
     permissions:
       contents: read
@@ -156,7 +164,8 @@ jobs:
           start: yarn preview
           base-url: http://localhost:6006
           browser: ${{ matrix.browser }}
-          artifact-name: cypress-ui-${{ matrix.browser }}
+          test-args: ${{ matrix.test-args }}
+          artifact-name: cypress-ui-${{ matrix.browser }}-${{ matrix.group }}
 
   publish:
     needs: [changes, test, test-e2e, test-e2e-route-story, test-e2e-ui]

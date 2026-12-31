@@ -20,6 +20,12 @@ export const resolveMapImageMarkerColors = (theme: Theme) => {
 };
 
 export const themeSizes: ThemeSizes = {
+    spatialPoint: {
+        xs: { default: 8, hovered: 10, selected: 14 },
+        sm: { default: 10, hovered: 12, selected: 16 },
+        md: { default: 12, hovered: 14, selected: 18 },
+        lg: { default: 14, hovered: 16, selected: 20 },
+    },
     control: {
         xs: {
             height: 18,
