@@ -55,10 +55,11 @@ describe("Carto config popup", () => {
         const zoomIn = 'button[aria-label="Zoom in"]';
         cy.get(zoomIn, { timeout: 20000 }).should("be.visible");
         cy.get('button[aria-label="Carto config"]').should(([config]) => {
-            const rail = config.closest('[class*="icons"]');
+            const rail = config.parentElement;
+            expect(rail, 'Carto config sits in the right rail').to.exist;
             for (const label of ["Zoom in", "Zoom out"]) {
-                const zoom = rail?.querySelector(`button[aria-label="${label}"]`);
-                expect(zoom, `${label} shares the right rail`).not.to.be.null;
+                const zoom = rail!.querySelector(`button[aria-label="${label}"]`);
+                expect(zoom, `${label} shares the right rail`).to.exist;
                 expect(config.getBoundingClientRect().top).to.be.lessThan(zoom!.getBoundingClientRect().top);
             }
         });
