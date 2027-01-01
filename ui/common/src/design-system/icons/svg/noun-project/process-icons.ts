@@ -55,7 +55,8 @@ export async function readIconPage(url: string): Promise<IconMetadata> {
                 return undefined;
             }
         }).find(Boolean);
-    const license = page.match(/<br\s*\/?>\s*(Royalty-Free|Public Domain) Icon\s*<\/p>/i)?.[1];
+    const licenseLabel = page.match(/>\s*(Royalty-Free|Public Domain)\s+(?:Icon|License)\s*<(?:\/p>|\/span>|\/div>|\/a>)/i)?.[1];
+    const license = licenseLabel?.toLowerCase() === 'public domain' ? 'Public Domain' : licenseLabel;
     if (!creator || !license) {
         throw new Error(`Could not verify the creator and license on ${canonicalUrl}. ${USAGE}`);
     }

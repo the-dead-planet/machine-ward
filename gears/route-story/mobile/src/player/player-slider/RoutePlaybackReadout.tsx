@@ -1,8 +1,7 @@
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { RoutePlaybackReadoutValues } from "@thedeadplanet/machine-ward-gears-route-story-common";
-import { Caption, Tooltip } from "@mobile-ui";
-import { FontType } from "@ui";
+import { Readout, Tooltip } from "@mobile-ui";
 import { RecordingPositionLabel } from "./RecordingPositionLabel";
 import { RoutePositionReadout } from "./RoutePositionReadout";
 
@@ -21,9 +20,14 @@ export const RoutePlaybackReadout: FC<RoutePlaybackReadoutValues & { estimateLab
     readout, recordingPosition, percentage, estimate, estimateLabel, estimateHint,
 }) => {
     const total = estimate === undefined ? null : (
-        <Caption fontType={FontType.Numeric} color="tertiary" tabular nowrap accessibilityLabel={estimateLabel ? `${estimateLabel}: ${estimate}` : undefined}>
+        <Readout
+            numeric
+            color="tertiary"
+            nowrap
+            accessibilityLabel={estimateLabel ? `${estimateLabel}: ${estimate}` : undefined}
+        >
             {estimate}
-        </Caption>
+        </Readout>
     );
 
     return (

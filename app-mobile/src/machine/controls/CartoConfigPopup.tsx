@@ -213,8 +213,8 @@ export const CartoConfigPopup: FC<ToolPopupProps<MobileMap> & { toolIcon: ToolIc
             compactPlacement="top"
             visible
             anchor={anchor as RefObject<HTMLElement | null>}
-            triggerAnchor="bottom-right"
-            popupAnchor="top-left"
+            triggerAnchor="bottom-left"
+            popupAnchor="bottom-right"
             popupStyle={{ width: Math.min(360, width - 16), maxHeight: height - 16 }}
             onClose={onClose}
         >

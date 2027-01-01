@@ -170,8 +170,8 @@ export const CartoConfigPopup: FC<ToolPopupProps<maplibregl.Map> & { toolIcon: T
             compactPlacement="top"
             visible
             anchor={anchor as RefObject<HTMLElement | null>}
-            triggerAnchor="bottom-right"
-            popupAnchor="top-left"
+            triggerAnchor="bottom-left"
+            popupAnchor="bottom-right"
             popupClassName={styles.popup}
             role="dialog"
             aria-label={title}

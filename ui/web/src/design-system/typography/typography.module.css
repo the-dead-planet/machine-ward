@@ -126,6 +126,12 @@
     line-height: var(--typography-caption-line-height);
 }
 
+.usage-readout {
+    font-size: var(--typography-readout-font-size);
+    line-height: var(--typography-readout-line-height);
+    --typography-default-font-weight: var(--typography-readout-font-weight);
+}
+
 :is(.usage-body, .usage-caption) {
     --typography-default-font-weight: var(--typography-body-font-weight);
 }

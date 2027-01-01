@@ -11,6 +11,7 @@ const usageDefaultElement: Record<TextUsage, 'p' | 'span' | 'h1' | 'h2' | 'h3' |
     body: 'p',
     label: 'span',
     caption: 'span',
+    readout: 'span',
 };
 
 export interface TextProps extends TypographyProps {
