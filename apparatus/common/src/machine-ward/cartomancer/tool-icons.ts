@@ -163,7 +163,8 @@ export const addMapLayoutToolPopup = <TMap>(
     const title = { n: cartomancer.namespace, t: cartomancer.translationKey.CartoConfig };
     const toolIcon = toolsStation.addToolIcon(id, {
         icon: Icons.NounProject.MapLayout as unknown as string,
-        placement: 'left',
+        placement: 'right',
+        order: 5,
         tooltip: title,
         onClick: () => {
             if (toolIcon.active$.value) {
