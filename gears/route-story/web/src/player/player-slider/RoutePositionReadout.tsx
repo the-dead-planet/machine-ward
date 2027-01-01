@@ -1,10 +1,9 @@
 import { FC } from "react";
 import { formatRoutePositionReadout, RoutePositionReadoutValues } from "@thedeadplanet/machine-ward-gears-route-story-common";
-import { FontType } from "@ui";
-import { Caption } from "@web-ui";
+import { Readout } from "@web-ui";
 
 export const RoutePositionReadout: FC<{ values: RoutePositionReadoutValues; className?: string }> = ({ values, className }) => (
-    <Caption fontType={FontType.Numeric} color="tertiary" tabular nowrap className={className}>
+    <Readout numeric color="tertiary" nowrap className={className}>
         {formatRoutePositionReadout(values)}
-    </Caption>
+    </Readout>
 );

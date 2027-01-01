@@ -24,7 +24,7 @@ export enum FontType {
     NeonText = 'neon-text',
 }
 
-export type TextUsage = 'header' | 'body' | 'label' | 'caption';
+export type TextUsage = 'header' | 'body' | 'label' | 'caption' | 'readout';
 
 export type NumericFontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 
@@ -37,6 +37,11 @@ export interface TypographyStoryProps extends TypographyProps {
 
 export interface CaptionProps extends TypographyProps {
     size?: SizeVariant;
+}
+
+export interface ReadoutProps extends TypographyProps {
+    /** Defaults to the numeric font and tabular digits unless explicitly overridden. */
+    numeric?: boolean;
 }
 
 export interface TypographyProps extends AppearancePropsBase {

@@ -3,6 +3,7 @@ import {
     FontType,
     FontWeight,
     NumericFontWeight,
+    ReadoutProps,
     TextUsage,
     TypographyProps,
     TypographyStoryProps,
@@ -20,7 +21,7 @@ export const fontTypeToFamily: { [key in FontType]: FontFamilyName } = {
     [FontType.NeonText]: 'Bitcount Single',
 }
 
-export const typographyUsages: TextUsage[] = ['header', 'body', 'label', 'caption'];
+export const typographyUsages: TextUsage[] = ['header', 'body', 'label', 'caption', 'readout'];
 
 export const typographyFontWeights: NumericFontWeight[] = [100, 200, 300, 400, 500, 600, 700, 800, 900];
 
@@ -118,6 +119,24 @@ export const typographyStoryControls: StoryControls<TypographyStoryProps> = {
     },
 };
 
+export const resolveReadoutTypography = ({ numeric = false, fontType, tabular }: ReadoutProps) => ({
+    fontType: fontType ?? (numeric ? FontType.Numeric : undefined),
+    tabular: tabular ?? numeric,
+});
+
+export const readoutStoryArgs = {
+    children: '38.720000, -9.135433',
+    numeric: true,
+};
+
+const { usage: _usage, ...readoutControls } = typographyStoryControls;
+export const readoutStoryControls: StoryControls<ReadoutProps & { children: string }> = {
+    ...readoutControls,
+    numeric: { control: 'boolean' },
+    fontType: { control: 'select', options: ['Preset', ...Object.values(FontType)], mapping: { Preset: undefined } },
+    tabular: { control: 'select', options: ['Preset', 'Tabular', 'Proportional'], mapping: { Preset: undefined, Tabular: true, Proportional: false } },
+};
+
 export const typographyUsageSpecifications: Record<TextUsage, {
     fontSize: number;
     fontWeight: '400' | '700';
@@ -139,6 +158,11 @@ export const typographyUsageSpecifications: Record<TextUsage, {
         lineHeight: 16,
     },
     caption: {
+        fontSize: 10,
+        fontWeight: '400',
+        lineHeight: 12,
+    },
+    readout: {
         fontSize: 10,
         fontWeight: '400',
         lineHeight: 12,

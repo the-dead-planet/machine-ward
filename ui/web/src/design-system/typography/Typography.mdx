@@ -79,7 +79,9 @@ The `usage` hierarchy uses these shared defaults on web and mobile. Values are C
     </tbody>
 </table>
 
-Control labels follow the <a href="./?path=/docs/design-system-sizing--docs" target="_top" style={{ textDecoration: 'underline' }}>control size scale</a> rather than the text hierarchy. Player and <a href="./?path=/docs/gizmos-button--docs" target="_top" style={{ textDecoration: 'underline' }}>button captions</a> share the `caption` typography above; only button captions are uppercase.
+Control labels follow the <a href="./?path=/docs/design-system-sizing--docs" target="_top" style={{ textDecoration: 'underline' }}>control size scale</a> rather than the text hierarchy.
+
+Use `<Readout>` for a compact value such as an address, elapsed time, or coordinates. It uses the `readout` hierarchy and renders as a `<span>` on web by default. `numeric` defaults to the numeric font and tabular digits; `fontType` and `tabular` override those defaults independently. The caller formats the value and decides whether to prevent wrapping with `nowrap`.
 
 <h2 id="font-weight">Font weight</h2>
 
@@ -89,7 +91,7 @@ Appearance policies may supply a font weight per state. An explicit `fontWeight`
 
 Available weights vary by font. Web may synthesize weights; mobile selects the nearest supported face within the chosen family, clamping requests outside its range to the thinnest or boldest bundled face.
 
-`usage` selects `header`, `body`, `label`, or `caption`. Use `<Text usage="label">` for compact display labels; it renders a `<span>` on web. Use `<Label>` for form labels. Optional `variant` selects the <a href="./?path=/docs/design-system-appearance--docs" target="_top" style={{ textDecoration: 'underline' }}>appearance policy</a>'s glyph color and weight without painting a background or border; omitting it preserves the default/inherited treatment. `shade` and `highlightShade` override glyph shades. Links follow the <a href="./?path=/docs/design-system-appearance--docs#appearance-states" target="_top" style={{ textDecoration: 'underline' }}>shared interaction states</a>.
+Use `<Text usage="label">` for compact display labels; it renders a `<span>` on web. Use `<Label>` for form labels. Optional `variant` selects the <a href="./?path=/docs/design-system-appearance--docs" target="_top" style={{ textDecoration: 'underline' }}>appearance policy</a>'s glyph color and weight without painting a background or border; omitting it preserves the default/inherited treatment. `shade` and `highlightShade` override glyph shades. Links follow the <a href="./?path=/docs/design-system-appearance--docs#appearance-states" target="_top" style={{ textDecoration: 'underline' }}>shared interaction states</a>.
 
 <Canvas of={TypographyStories.Gallery} />
 

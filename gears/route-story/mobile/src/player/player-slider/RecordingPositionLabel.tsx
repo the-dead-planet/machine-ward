@@ -1,10 +1,9 @@
 import { FC } from "react";
 import { ROUTE_READOUT_SEPARATOR } from "@thedeadplanet/machine-ward-gears-route-story-common";
-import { Caption } from "@mobile-ui";
-import { FontType } from "@ui";
+import { Readout } from "@mobile-ui";
 
 export const RecordingPositionLabel: FC<{ recordingPosition: string; percentage: string }> = ({ recordingPosition, percentage }) => (
-    <Caption fontType={FontType.Numeric} color="tertiary" tabular nowrap>
+    <Readout numeric color="tertiary" nowrap>
         {`${recordingPosition}${ROUTE_READOUT_SEPARATOR}${percentage}`}
-    </Caption>
+    </Readout>
 );
