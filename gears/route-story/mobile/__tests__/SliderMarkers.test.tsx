@@ -76,7 +76,7 @@ jest.mock("@ui", () => {
 });
 jest.mock("@mobile-ui", () => {
     const { View, Text } = jest.requireActual<typeof import("react-native")>("react-native");
-    return { Button: View, Caption: Text, Panel: View, Text, Tooltip: View, Slider: View };
+    return { Button: View, Readout: Text, Panel: View, Text, Tooltip: View, Slider: View };
 });
 jest.mock("../../common/src/layer-specification/images/images-layers", () => {
     const { BehaviorSubject } = jest.requireActual<typeof import("rxjs")>("rxjs");
