@@ -25,6 +25,8 @@ Higher-numbered layers may import lower-numbered layers, never the reverse. Plat
 
 Use package aliases across workspaces and relative imports within a workspace.
 
+When adding a public export, use the nearest folder `index.ts`. If a parent index already re-exports that folder, do not add a direct re-export of the nested module there. For example, export `./useManualToolbar` from `hooks/index.ts` and let the parent’s `export * from './hooks'` expose it.
+
 Gears implement `Gear` from `@thedeadplanet/machine-ward-apparatus-common`.
 Each has `web/`, `mobile/`, or both; `common/` is optional.
 Scaffold with `yarn generate:gear <name>` and add dependencies with `yarn add:gear <name> <platform> <pkg>`.

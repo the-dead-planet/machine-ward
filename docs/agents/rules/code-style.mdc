@@ -12,6 +12,7 @@ alwaysApply: true
 - Wrap by structure, not character count. Renaming a variable should not change line breaks.
 - Keep simple objects and destructuring with up to four properties inline when readable. With five or more, put every property on its own line.
 - Put each destructured component prop and each JSX prop on its own line when there are multiple props. Keep nested JSX multiline.
+- Declare function components as `const Component: FC<Props> = ...` with a named props type or interface.
 - For `useMultipleTranslations`, put each result and each corresponding translation request on its own line, in matching order.
 - Group related declarations, hooks, effects, memos and callbacks. Separate groups with a blank line; consecutive related hooks can stay together.
 - Leave a blank line before `return`, `if`, `switch`, `while` and `for` when they follow other statements in the same block. Keep `else if` and `do … while` together.
