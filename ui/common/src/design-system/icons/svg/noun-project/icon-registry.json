@@ -252,6 +252,24 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "done",
+    "title": "done",
+    "creator": "Injamamul hoq miraz",
+    "creatorUrl": "https://thenounproject.com/creator/mirazhosen10/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/done-7840726/",
+    "license": "Royalty-Free"
+  },
+  {
+    "id": "draw-line",
+    "title": "draw line",
+    "creator": "Erik Vullings",
+    "creatorUrl": "https://thenounproject.com/creator/erikvullings/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/polyline-50528/",
+    "license": "Public Domain"
+  },
+  {
     "id": "draw-route",
     "title": "draw route",
     "creator": "Al Fitra Netera Anfal",
@@ -311,6 +329,15 @@
     "creatorUrl": "https://thenounproject.com/creator/dorxela/",
     "source": "The Noun Project",
     "url": "https://thenounproject.com/icon/paw-print-957043/",
+    "license": "Royalty-Free"
+  },
+  {
+    "id": "garbage",
+    "title": "garbage",
+    "creator": "dh park",
+    "creatorUrl": "https://thenounproject.com/creator/dddonghwa/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/garbage-8494231/",
     "license": "Royalty-Free"
   },
   {
@@ -596,6 +623,15 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "redo",
+    "title": "redo",
+    "creator": "dokodemo",
+    "creatorUrl": "https://thenounproject.com/creator/dokodemo/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/redo-6472932/",
+    "license": "Royalty-Free"
+  },
+  {
     "id": "rename",
     "title": "rename",
     "creator": "Muhammad Ahsanu Nadia",
@@ -701,6 +737,14 @@
     "license": "CC BY 3.0"
   },
   {
+    "id": "select-point",
+    "title": "select point",
+    "creator": "Prettycons",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/select-anchor-point-2081272/",
+    "license": "Royalty-Free"
+  },
+  {
     "id": "share",
     "title": "share",
     "creator": "Dierys Design",
@@ -799,6 +843,15 @@
     "creator": "Mol Media",
     "source": "The Noun Project",
     "license": "CC BY 3.0"
+  },
+  {
+    "id": "undo",
+    "title": "undo",
+    "creator": "dokodemo",
+    "creatorUrl": "https://thenounproject.com/creator/dokodemo/",
+    "source": "The Noun Project",
+    "url": "https://thenounproject.com/icon/undo-6472918/",
+    "license": "Royalty-Free"
   },
   {
     "id": "upload",

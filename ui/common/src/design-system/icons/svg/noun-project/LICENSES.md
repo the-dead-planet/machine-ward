@@ -6,7 +6,7 @@ These assets are not covered by the main licence of this repository.
 
 Each icon is subject to its own individual licence, as recorded in the [icon-registry](icon-registry.json).
 
-The original icons are licensed by their respective creators through [The Noun Project](https://thenounproject.com). The applicable licence may be [Creative Commons Attribution (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0), Royalty-Free, or another licence explicitly recorded in the registry.
+The licence or status for each icon is recorded in the registry: [Creative Commons Attribution (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0), Royalty-Free, [Public Domain](https://creativecommons.org/publicdomain/mark/1.0/), or another explicitly recorded licence.
 
 Important:
 

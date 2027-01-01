@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="187.58399240594161 171.6930927477385 830.0140830592105 830.0140830592105">
+<defs><clipPath id="c"><path d="m222.14 222.14h209.86v204.86h-209.86z"/></clipPath><clipPath id="b"><path d="m773 746h204.86v231.86h-204.86z"/></clipPath><clipPath id="a"><path d="m222.14 222.14h755.71v755.71h-755.71z"/></clipPath></defs>
+<g clip-path="url(#c)" stroke-width="2" fill="none" stroke="currentColor"><path transform="matrix(7.5571 0 0 7.5571 270.22 265.71)" d="m10 9.9999-9.9999-9.9999"/><path transform="matrix(7.5571 0 0 7.5571 270.22 265.71)" d="m1.1581e-4 9.9999 9.9999-9.9999"/></g>
+<g clip-path="url(#b)" stroke-width="2" fill="none" stroke="currentColor"><path transform="matrix(7.5571 0 0 7.5571 859.39 832.12)" d="m10 9.9999-9.9999-9.9999"/><path transform="matrix(7.5571 0 0 7.5571 859.39 832.12)" d="m1.406e-4 9.9999 9.9999-9.9999"/></g>
+<g clip-path="url(#a)"><path transform="matrix(7.5571 0 0 7.5571 222.14 222.14)" d="m20 15 35 20-25 30 50 15" stroke-width="8" fill="none" stroke="currentColor"/></g>
+</svg>
