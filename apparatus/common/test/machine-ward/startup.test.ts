@@ -3,7 +3,7 @@ import { describe, it } from 'mocha';
 import { isValidElement } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { Orientation } from '@ui';
-import { CanvasInterfaceVisibility, ChronoLens, Individuator, MachineWard, MachineWardComponents } from '../../src';
+import { CanvasInterfaceVisibility, Cartomancer, ChronoLens, Individuator, MachineWard, MachineWardComponents } from '../../src';
 
 class TestChronoLens extends ChronoLens {
     public constructor(individuator: Individuator, public readonly canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility>) {
@@ -28,14 +28,19 @@ class TestMachineWard extends MachineWard<unknown, TestChronoLens> {
     public navigateBack = () => { };
 
     public constructor(storage: StorageLike) {
-        super([], TestChronoLens, storage, false, {
-            initial: () => ({
-                windowWidth: 400,
-                windowHeight: 800,
-                orientation: Orientation.Portrait,
-            }),
-            subscribe: () => ({ unsubscribe: () => { } }),
-        });
+        super([], {
+            cartomancer: Cartomancer,
+            chronoLens: TestChronoLens,
+            storage,
+            media: {
+                initial: () => ({
+                    windowWidth: 400,
+                    windowHeight: 800,
+                    orientation: Orientation.Portrait,
+                }),
+                subscribe: () => ({ unsubscribe: () => { } }),
+            },
+        }, false);
     }
 }
 

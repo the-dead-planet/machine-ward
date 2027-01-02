@@ -1,0 +1,45 @@
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-inline-start: 8px;
+    margin-inline-end: auto;
+}
+
+.handle {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.handle:active {
+    cursor: grabbing;
+}
+
+.preview,
+.draft-point {
+    display: grid;
+    pointer-events: none;
+}
+
+.connector-gap {
+    height: 24px;
+}
+
+.popup {
+    width: max-content;
+    pointer-events: none;
+}
+
+.popup-content {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 6px;
+    pointer-events: auto;
+}

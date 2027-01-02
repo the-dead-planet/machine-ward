@@ -46,6 +46,11 @@ export const NoticePopup: FC<Props> = ({ anchor, id, title, notices, onClose, on
                                 <Text as="p" usage="label" color={notice.type} variant="fill-inverse" className={styles["notice-card-text"]}>
                                     {getNoticeMessage(notice)}
                                 </Text>
+                                {notice.action ? (
+                                    <Button size="xs" color={notice.type} onClick={() => { onClose(); notice.action?.onPress(); }}>
+                                        {notice.action.label}
+                                    </Button>
+                                ) : null}
                                 <Button
                                     size="xs"
                                     color={notice.type}

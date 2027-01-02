@@ -28,6 +28,11 @@ export const Notice: FC<Props> = ({
             >
                 {getNoticeMessage(notice)}
             </P>
+            {notice.action ? (
+                <Button size="xs" color={notice.type} onClick={notice.action.onPress}>
+                    {notice.action.label}
+                </Button>
+            ) : null}
             <Button
                 size="xs"
                 color={notice.type}

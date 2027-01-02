@@ -1,6 +1,42 @@
+import type { ComponentType } from "react";
 import { LngLat } from "@tinker-chest";
 import { ColorVariant } from "@ui";
 import { ExifData } from "../../parsers";
+import type { BehaviorSubject, Observable } from "rxjs";
+import type { EditableLine, EditableLineDraft } from "./editable-line";
+import type { TranslationId } from "../translatron";
+
+export type MapEditTool = "select" | "draw";
+
+export interface MapEditToolbarControls {
+    editTool$: BehaviorSubject<MapEditTool | null>;
+    historyAvailability$: BehaviorSubject<{ canUndo: boolean; canRedo: boolean }>;
+    undo: () => void;
+    redo: () => void;
+    close: () => void;
+}
+
+export interface MapEditDocument extends MapEditToolbarControls, Pick<EditableLine, "selected$" | "cancelGesture$" | "append" | "place" | "removeSelected"> {
+    readonly draft$: Observable<EditableLineDraft> & { readonly value: EditableLineDraft };
+}
+
+export interface MapEditorOptions {
+    openOnMap?: () => boolean;
+    showSinglePoint?: boolean;
+    shortcutOwner: TranslationId;
+}
+
+export interface MapEditorProps<TMap> extends OverlayComponentProps<TMap> {
+    id: string;
+    editor: MapEditDocument;
+    openOnMap?: () => boolean;
+    showSinglePoint?: boolean;
+}
+
+export interface MapEditorComponents<TMap> {
+    overlay: ComponentType<MapEditorProps<TMap>>;
+    toolbar: ComponentType<{ editor: MapEditToolbarControls }>;
+}
 
 export interface MapBorder {
     color: ColorVariant;
@@ -88,4 +124,12 @@ export enum CartomancerTranslationKey {
     ShowCompassButton = 'show-compass-button',
     ShowGreenScreen = 'show-green-screen',
     Style = 'style',
+    DrawLine = 'draw-line',
+    SelectPoint = 'select-point',
+    FinishEditing = 'finish-editing',
+    MapEditTool = 'map-edit-tool',
+    DrawPointHint = 'draw-point-hint',
+    DeletePoint = 'delete-point',
+    UndoEdit = 'undo-edit',
+    RedoEdit = 'redo-edit',
 };

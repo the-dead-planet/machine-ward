@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { Cartomancer, ChronoLens, GearApparatus, SignaliumBureau, SurveillanceState, ToolsStation } from '@apparatus';
+import { Cartomancer, ChronoLens, GearApparatus, SignaliumBureau, StorageKeeper, SurveillanceState, ToolsStation } from '@apparatus';
 import { BehaviorSubject } from 'rxjs';
 import { createFeature, GeoJson } from '@tinker-chest';
 import { getTrackStitchPlan, stitchTracks } from '../src/tinkers/track-stitch';
@@ -42,7 +42,8 @@ describe('Stitch tracks', () => {
 });
 
 describe('Apply a track import', () => {
-    const makeGear = () => new TestRouteStoryGear({
+    const makeGear = (storage?: StorageLike) => new TestRouteStoryGear({
+        storageKeeper: storage && new StorageKeeper(storage),
         cartomancer: new Cartomancer<unknown>(),
         toolsStation: new ToolsStation<unknown>(),
         signaliumBureau: new SignaliumBureau(),
@@ -51,6 +52,54 @@ describe('Apply a track import', () => {
             surveillanceState$: new BehaviorSubject(SurveillanceState.Stopped),
         },
     } as GearApparatus<unknown, ChronoLens>);
+
+    it('keeps the draft available for retry when deletion fails, then removes it after queued writes', async () => {
+        let saved: string | null = null;
+        const failure = new Error('Storage unavailable');
+        let fail = true;
+        const storage: StorageLike = {
+            getItem: () => saved,
+            setItem: async (_, value) => { saved = value; },
+            removeItem: async () => {
+                if (fail) {
+                    throw failure;
+                }
+                saved = null;
+            },
+        };
+        const gear = makeGear(storage);
+        await gear.restoreDraft();
+        gear.manualRoute.editTool$.next('draw');
+        gear.manualRoute.append([1, 2]);
+        expect(await gear.resetStory().catch(error => error)).to.equal(failure);
+        expect(gear.manualRoute.draft$.value.points).to.deep.equal([[1, 2]]);
+        expect(gear.fileOperator.isLoading$.value).to.equal(false);
+        expect(await makeGear(storage).restoreDraft()).to.equal(true);
+        fail = false;
+        const cleanup = gear.onCleanupStory;
+        gear.onCleanupStory = async () => { throw new Error('Cleanup failed'); };
+        expect(await gear.resetStory().catch(error => error.message)).to.equal('Cleanup failed');
+        expect(await makeGear(storage).restoreDraft()).to.equal(true);
+        gear.onCleanupStory = cleanup;
+        await gear.resetStory();
+        expect(await makeGear(storage).restoreDraft()).to.equal(false);
+    });
+
+    it('clears empty draft history when importing a track and purging the story', async () => {
+        const gear = makeGear({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
+        await gear.restoreDraft();
+        gear.manualRoute.editTool$.next('draw');
+        gear.manualRoute.append([1, 2]);
+        gear.manualRoute.undo();
+        gear.manualRoute.close();
+        expect(gear.manualRoute.historyAvailability$.value.canRedo).to.equal(true);
+        await gear.setImportedTrack({ geojson: track([0, 0], [20, 1]) });
+        expect(gear.manualRoute.historyAvailability$.value.canRedo).to.equal(false);
+        await gear.resetStory();
+        gear.manualRoute.editTool$.next('draw');
+        gear.manualRoute.redo();
+        expect(gear.manualRoute.draft$.value.points).to.deep.equal([]);
+    });
 
     it('stops playback before publishing the replacement track and recalculates image positions', async () => {
         const gear = makeGear();

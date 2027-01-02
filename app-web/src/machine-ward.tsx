@@ -5,6 +5,7 @@ import { Layout, TopBar } from "./layout";
 import { Machine } from "./machine/Machine";
 import { WebChronoLens } from "@web-apparatus";
 import { Media, MediaSubscriptionDefinition, Orientation } from "@ui";
+import { WebCartomancer } from "./machine/WebCartomancer";
 
 export class WebMachineWard extends MachineWard<maplibregl.Map, WebChronoLens> {
     public constructor(gears: MachineGear<maplibregl.Map, WebChronoLens>[]) {
@@ -33,13 +34,15 @@ export class WebMachineWard extends MachineWard<maplibregl.Map, WebChronoLens> {
 
         super(
             gears,
-            WebChronoLens,
-            localStorage,
-            process.env.NODE_ENV === 'development',
-            mediaSubscription,
             {
+                cartomancer: WebCartomancer,
+                chronoLens: WebChronoLens,
+                storage: localStorage,
+                media: mediaSubscription,
+                primaryShortcutModifier: /^(Mac|iPhone|iPad|iPod)/.test(window.navigator.platform) ? "meta" : "control",
                 supportsBackdropBlur: true,
             },
+            process.env.NODE_ENV === 'development',
         );
     }
 

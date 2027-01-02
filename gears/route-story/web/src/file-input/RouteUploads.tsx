@@ -48,7 +48,7 @@ export const RouteUploads: FC<Props> = ({ gearId, translationKey, map, data$, fi
                 aria-label={addImagesLabel}
                 tooltip={addImagesLabel}
                 tooltipPlacement="top"
-                disabled={busy || !!pending || !geojson}
+                disabled={busy || !!pending || !geojson || geojson.features.length < 2}
                 onClick={() => imageInput.current?.click()}
             />
             {[

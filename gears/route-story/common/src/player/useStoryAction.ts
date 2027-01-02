@@ -26,7 +26,7 @@ export const useStoryAction = <TMap, TChronoLens extends ChronoLens, TFile exten
     ]);
 
     return {
-        disabled: !geojson || busy || !!pending || restoring || (!isPurge && !images.some((image) => image.data)),
+        disabled: !geojson || busy || !!pending || restoring || (!isPurge && (geojson.features.length < 2 || !images.some((image) => image.data))),
         label,
         cancelLabel,
         confirmationText,

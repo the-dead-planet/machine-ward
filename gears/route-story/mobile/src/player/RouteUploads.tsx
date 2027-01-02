@@ -97,7 +97,7 @@ export const RouteUploads: FC<Props> = ({ gearId, translationKey, map, data$, fi
                 accessibilityLabel={addImagesLabel}
                 tooltip={addImagesLabel}
                 tooltipPlacement="top"
-                disabled={busy || !!pending || !geojson}
+                disabled={busy || !!pending || !geojson || geojson.features.length < 2}
                 onPress={uploadImages}
             />
             {pending && (

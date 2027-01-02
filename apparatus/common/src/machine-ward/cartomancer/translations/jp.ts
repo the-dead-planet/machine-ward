@@ -27,6 +27,14 @@ const jp: TranslationTable<CartomancerTranslationKey>['jp'] = {
     "show-compass-button": 'コンパスボタンを表示',
     "show-green-screen": 'グリーンスクリーンを表示',
     "style": 'スタイル',
+    "draw-line": '線を描く',
+    "select-point": '地点を選択',
+    "finish-editing": '完了',
+    "map-edit-tool": '地図編集ツール',
+    "draw-point-hint": '地図をクリックまたはタップして地点を追加します。',
+    "delete-point": '地点を削除',
+    "undo-edit": '元に戻す',
+    "redo-edit": 'やり直す',
 };
 
 export default jp;

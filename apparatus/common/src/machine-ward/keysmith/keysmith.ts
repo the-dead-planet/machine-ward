@@ -12,6 +12,8 @@ export class Keysmith {
      */
     public readonly shortcuts$ = this.definitions$.asObservable();
 
+    public constructor(public readonly primaryModifier: "control" | "meta" = "control") {}
+
     /**
      * Register a unique shortcut ID and return an idempotent disposer. Owner call it on disengage or teardown.
      */

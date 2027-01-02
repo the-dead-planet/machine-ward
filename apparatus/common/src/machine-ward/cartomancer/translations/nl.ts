@@ -27,6 +27,14 @@ const nl: TranslationTable<CartomancerTranslationKey>['nl'] = {
     "show-compass-button": 'Kompasknop tonen',
     "show-green-screen": 'Groen scherm tonen',
     "style": 'Stijl',
+    "draw-line": 'Lijn tekenen',
+    "select-point": 'Punt selecteren',
+    "finish-editing": 'Gereed',
+    "map-edit-tool": 'Gereedschap voor kaartbewerking',
+    "draw-point-hint": 'Klik of tik op de kaart om een punt toe te voegen.',
+    "delete-point": 'Punt verwijderen',
+    "undo-edit": 'Ongedaan maken',
+    "redo-edit": 'Opnieuw',
 };
 
 export default nl;

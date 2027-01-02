@@ -72,7 +72,7 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
                     this.pendingTrack$.next({
                         current: currentGeojson,
                         incoming: { ...result, geojson },
-                        stitch: getTrackStitchPlan(currentGeojson, geojson, incomingTimes),
+                        stitch: this.gear.routeSource === 'manual' ? null : getTrackStitchPlan(currentGeojson, geojson, incomingTimes),
                     });
                 } else {
                     await this.applyTrack(result, map);
@@ -80,6 +80,9 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
                 }
             }
 
+            if (currentGeojson && currentGeojson.features.length < 2) {
+                return;
+            }
             for (const file of imageFiles) {
                 const imageId = this.nextImageId++;
                 const { images$ } = this.gear;
@@ -99,7 +102,7 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
     };
 
     private applyTrack = async (result: ParsingResultWithError, map: TMap | undefined) => {
-        this.gear.setImportedTrack(result);
+        await this.gear.setImportedTrack(result);
         if (map !== undefined) {
             this.gear.fitBoundsHandler(map, result.boundingBox);
         }
@@ -113,6 +116,7 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
         if (!pending || pending.current !== current.geojson || choice === 'cancel') {
             return;
         }
+        this.isLoading$.next(true);
         try {
             if (choice === 'replace') {
                 await this.applyTrack(pending.incoming, map);
@@ -121,12 +125,17 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
             }
         } catch (error) {
             this.onError(error instanceof Error ? error : new Error(String(error)));
+        } finally {
+            this.isLoading$.next(false);
         }
     };
 
     public restoreImagePlacement = async () => {
         const { data$, routeTimes$, routeGeometryData$, images$ } = this.gear;
         const { geojson } = data$.value;
+        if (!geojson || geojson.features.length < 2) {
+            return;
+        }
         const routeTimes = routeTimes$.value;
         const routeGeometry = routeGeometryData$.value;
         const loadedImages = images$.value.filter((image) => image.data);

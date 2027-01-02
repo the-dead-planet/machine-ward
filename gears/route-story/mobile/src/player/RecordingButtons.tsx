@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { Animated, StyleSheet } from "react-native";
 import { SurveillanceState, useMultipleTranslations } from "@apparatus";
-import { useSubjectState } from "@tinker-chest";
+import { useObservableState, useSubjectState } from "@tinker-chest";
 import { RouteStoryTranslationKey } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Button, useOpacityPulse } from "@mobile-ui";
 import { MobileMap, useMobileMachineWard } from "@mobile-apparatus";
@@ -36,6 +36,7 @@ export const RecordingButtons: FC<Props> = ({
     const [settings] = useSubjectState(individuator.settings$);
     const [surveillanceState] = useSubjectState(chronoLens.surveillanceState$);
     const [hasRecordingData] = useSubjectState(chronoLens.hasRecordingData$);
+    const playbackBlocked = useObservableState(playerOperator.playbackBlocked$, playerOperator.playbackBlocked);
 
     const [
         destroyLabel,
@@ -76,6 +77,7 @@ export const RecordingButtons: FC<Props> = ({
                     style={styles.button}
                     tooltip={startRecordingLabel}
                     tooltipPlacement="top"
+                    disabled={playbackBlocked}
                     onPress={() => playerOperator.onStart()}
                 />
             ) : (

@@ -132,6 +132,7 @@ const getCurrentPoint = (
 };
 
 export interface RouteGeometryData {
+    straightEdges?: boolean;
     coordinates: GeoJSON.Position[];
     spline: GeoJSON.Feature<GeoJSON.LineString>;
     lookup: Array<{ t: number; lineProgress: number }>;
@@ -139,28 +140,23 @@ export interface RouteGeometryData {
     totalDistanceMeters: number;
 }
 
-export const getRouteGeometryData = (geojson: GeoJson): RouteGeometryData => {
+export const getRouteGeometryData = (geojson: GeoJson, straightEdges = false): RouteGeometryData => {
     const features = geojson.features;
     const coordinates = features.map((feature) => feature.geometry.coordinates);
-    const spline = bezierSpline({
-        type: 'Feature',
-        geometry: {
-            type: 'LineString',
-            coordinates
-        },
-        properties: {}
-    }, { resolution: 500 });
+    const line = turfLine(coordinates);
+    const spline = straightEdges ? line : bezierSpline(line, { resolution: 500 });
     const splinePoints = spline.geometry.coordinates;
-    const totalDistanceMeters = turfLength(turfLine(coordinates), { units: 'meters' });
+    const totalDistanceMeters = turfLength(line, { units: 'meters' });
 
-    const lookup = buildSplineLookup(features, splinePoints);
+    const lookup = buildSplineLookup(features, splinePoints, straightEdges);
 
-    return { coordinates, spline, lookup, splinePoints, totalDistanceMeters };
+    return { coordinates, spline, lookup, splinePoints, totalDistanceMeters, straightEdges };
 };
 
 const buildSplineLookup = (
     features: GeoJson['features'],
     splinePoints: GeoJSON.Position[],
+    straightEdges: boolean,
 ): Array<{ t: number; lineProgress: number }> => {
     const origCumulative = [0];
     for (let i = 1; i < features.length; i++) {
@@ -173,6 +169,13 @@ const buildSplineLookup = (
         );
     }
     const origTotal = origCumulative[origCumulative.length - 1];
+
+    if (straightEdges) {
+        return origCumulative.map((distance, index) => ({
+            t: index / (features.length - 1),
+            lineProgress: origTotal > 0 ? distance / origTotal : 0,
+        }));
+    }
 
     const splineCumulative = [0];
     for (let i = 1; i < splinePoints.length; i++) {
@@ -235,6 +238,12 @@ const getRouteDistanceFraction = (routeGeometryData: RouteGeometryData, splitInd
 
 export const getSplineHeading = (routeGeometryData: RouteGeometryData, splitIndex: number, fraction: number): number => {
     const { lookup, splinePoints } = routeGeometryData;
+    if (routeGeometryData.straightEdges || splinePoints.length === 2) {
+        const index = Math.min(splinePoints.length - 1, Math.max(1, splitIndex));
+
+        return turfBearing(turfPoint(splinePoints[index - 1]), turfPoint(splinePoints[index]));
+    }
+
     const t1 = lookup[Math.max(0, splitIndex - 1)].t;
     const t2 = lookup[Math.min(lookup.length - 1, splitIndex)].t;
     const t = t1 + (t2 - t1) * fraction;

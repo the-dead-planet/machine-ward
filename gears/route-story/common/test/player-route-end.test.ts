@@ -10,6 +10,7 @@ import { RouteStoryFile } from "../src/model";
 import { PlayerOperator } from "../src/player-operator";
 import { RouteStoryGear } from "../src/route-story-gear";
 import { getRouteGeometryData } from "../src/tinkers";
+import { ManualRoute } from "../src/manual-route";
 
 describe("Playback at the route endpoint", () => {
     const pacingOptions: PlaybackPacing[] = ["distance", "timeline"];
@@ -67,6 +68,7 @@ describe("Playback at the route endpoint", () => {
                 easeDuration: 25,
             });
             const gear = {
+                manualRoute: new ManualRoute(),
                 apparatus: {
                     chronoLens: { isPlaying$: new BehaviorSubject(true) },
                     cartomancer: { map: {} },

@@ -14,7 +14,7 @@ const attribution: AttributionEntry[] = [
         href: "https://www.openmaptiles.org"
     },
     {
-        text: "OpenStreetMap",
+        text: "Data from OpenStreetMap",
         shortText: "OSM",
         href: "https://www.openstreetmap.org/copyright"
     }

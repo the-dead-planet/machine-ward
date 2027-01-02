@@ -1,4 +1,4 @@
-import { Dimensions, ScaledSize } from "react-native";
+import { Dimensions, Platform, ScaledSize } from "react-native";
 import { createAsyncStorage } from "@react-native-async-storage/async-storage";
 import { MachineGear, MachineWard, MachineWardComponents } from "@apparatus";
 import { Layout, TopBar } from "./layout";
@@ -9,6 +9,7 @@ import { MobileChronoLens } from "@mobile-apparatus";
 import { navigationRef, RootStackParamList } from "./navigation";
 import { Media, MediaSubscriptionDefinition, Orientation } from "@ui";
 import { StartupLoading } from './StartupLoading';
+import { MobileCartomancer } from "./machine/MobileCartomancer";
 
 const AsyncStorage = createAsyncStorage('machine-ward');
 
@@ -45,13 +46,15 @@ export class MobileMachineWard extends MachineWard<MobileMap, MobileChronoLens, 
 
         super(
             gears,
-            MobileChronoLens,
-            AsyncStorage,
-            __DEV__,
-            mediaSubscription,
             {
+                cartomancer: MobileCartomancer,
+                chronoLens: MobileChronoLens,
+                storage: AsyncStorage,
+                media: mediaSubscription,
+                primaryShortcutModifier: Platform.OS === "ios" ? "meta" : "control",
                 supportsBackdropBlur: false,
             },
+            __DEV__,
         );
     }
 

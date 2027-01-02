@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { SurveillanceState, useMultipleTranslations } from "@apparatus";
-import { useSubjectState } from "@tinker-chest";
+import { useObservableState, useSubjectState } from "@tinker-chest";
 import { RouteStoryTranslationKey } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { useWebMachineWard } from "@web-apparatus";
 import { Button } from "@web-ui";
@@ -23,6 +23,7 @@ export const RecordingButtons: FC<Props> = ({
     const [settings] = useSubjectState(individuator.settings$);
     const [surveillanceState] = useSubjectState(chronoLens.surveillanceState$);
     const [hasRecordingData] = useSubjectState(chronoLens.hasRecordingData$);
+    const playbackBlocked = useObservableState(playerOperator.playbackBlocked$, playerOperator.playbackBlocked);
 
     const [
         destroyLabel,
@@ -60,6 +61,7 @@ export const RecordingButtons: FC<Props> = ({
                     caption={recordCaption}
                     tooltip={startRecordingLabel}
                     tooltipPlacement="top"
+                    disabled={playbackBlocked}
                     onClick={() => playerOperator.onStart()}
                 />
             ) : (

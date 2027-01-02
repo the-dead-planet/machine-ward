@@ -10,5 +10,6 @@ export const useGuideHints = () => {
 
     return showGuideHints
         ? Array.from(hints, ([id, { text, keys }]) => ({ id, text: translate(text), keys }))
+            .sort((first, second) => Number(Boolean(first.keys?.length)) - Number(Boolean(second.keys?.length)))
         : [];
 };

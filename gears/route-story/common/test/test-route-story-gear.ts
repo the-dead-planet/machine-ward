@@ -2,6 +2,7 @@ import { ChronoLens } from "@apparatus";
 import { RouteStoryFile, RouteStoryGear } from "../src";
 
 export class TestRouteStoryGear extends RouteStoryGear<unknown, ChronoLens, RouteStoryFile, unknown> {
+    public restoreDraft = () => this.restoreManualRoute();
     public fitBounds = () => {};
     public fileToText = async () => "";
     public readImage: RouteStoryGear<unknown, ChronoLens, RouteStoryFile, unknown>['readImage'] = async () => {};
