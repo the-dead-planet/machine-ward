@@ -27,7 +27,7 @@ import { ImageMarkerOperator } from "./image-marker-operator";
 import { cleanUpRouteStoryState } from "./route-story-state";
 import { getVisibleRouteRanges } from "./player/player-slider/route-ranges";
 import { detectRouteStoryPreset, routeStoryPresets } from "./presets";
-import { ManualRoute, manualRouteData, readManualDraft } from "./manual-route";
+import { ManualRoute, type ManualRouteDraft, manualRouteData, readManualDraft } from "./manual-route";
 import { useIncompleteRouteNotice } from "./useIncompleteRouteNotice";
 
 const arePresetsDisabled = (state: SurveillanceState) => state !== SurveillanceState.Stopped;
@@ -382,28 +382,38 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         if (!this.cleanedUp) {
             this.manualDraftSubscription = this.manualRoute.draft$.pipe(skip(1)).subscribe(draft => {
                 this.animatrix.distanceOnly$.next(draft.points.length > 0);
+                // A document reset has already removed the saved draft.
+                if (!draft.points.length && !this.manualRoute.editTool$.value) {
+                    return;
+                }
                 const controls = this.animatrix.controls$.value;
                 if (draft.points.length && controls.playbackPacing !== 'distance') {
                     this.animatrix.controls$.next({ ...controls, playbackPacing: 'distance' });
                 }
                 this.data$.next(manualRouteData(draft));
-                this.manualDraftWrite = this.manualDraftWrite.then(async () => {
-                    if (draft.points.length) {
-                        await storage.setItem(manualDraftKey, JSON.stringify(draft));
-                    } else {
-                        await storage.removeItem(manualDraftKey);
-                    }
-                }).catch(this.reportManualDraftError);
+                this.saveManualDraft(draft);
             });
         }
 
         return this.routeSource === 'manual';
     };
 
+    private saveManualDraft = (draft: ManualRouteDraft) => {
+        const { storage } = this.apparatus.storageKeeper;
+        this.manualDraftWrite = this.manualDraftWrite.then(async () => {
+            if (draft.points.length) {
+                await storage.setItem(manualDraftKey, JSON.stringify(draft));
+            } else {
+                await storage.removeItem(manualDraftKey);
+            }
+        }).catch(this.reportManualDraftError);
+        return this.manualDraftWrite;
+    };
+
     private reportManualDraftError = (error: unknown) => {
         this.apparatus.signaliumBureau.addNotice({
             id: 'route-story-manual-draft',
-                    type: 'glitch',
+            type: 'glitch',
             text: 'Could not load or save the manual route draft.',
             error: error instanceof Error ? error : new Error(String(error)),
         });
@@ -424,11 +434,11 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
             tooltip: { n: this.id, t: RouteStoryTranslationKey.DrawRoute },
             onClick: () => editTool$.value ? this.manualRoute.close() : this.openRouteEditor(this.routeSource === 'manual' ? 'select' : 'draw'),
         });
-        subscriptions.add(combineLatest([editTool$, this.data$, draft$, this.images$, this.fileOperator.isLoading$, chronoLens.surveillanceState$])
-            .subscribe(([activeTool, , , images, loading, surveillance]) => {
+        subscriptions.add(combineLatest([editTool$, this.data$, draft$, this.images$, this.fileOperator.isLoading$, chronoLens.surveillanceState$, this.manualRoute.historyAvailability$])
+            .subscribe(([activeTool]) => {
                 tool.active$.next(activeTool !== null);
                 tool.visibility$.next(this.routeSource === 'gps' ? 'hidden' : 'shown');
-                tool.disabled$.next(loading || (!activeTool && !!images.length && this.routeSource !== 'manual') || surveillance !== SurveillanceState.Stopped);
+                tool.disabled$.next(!this.canEditRoute);
             }));
         let previousPanel: string | null = null;
         subscriptions.add(editTool$.pipe(map(Boolean), distinctUntilChanged(), skip(1)).subscribe(editing => {
@@ -454,9 +464,19 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         return subscriptions;
     };
 
+    private get hasManualDocument(): boolean {
+        const { canUndo, canRedo } = this.manualRoute.historyAvailability$.value;
+        return this.routeSource === 'manual' || canUndo || canRedo;
+    }
+
+    private get canEditRoute(): boolean {
+        return this.routeSource !== 'gps' && !this.fileOperator.isLoading$.value &&
+            this.apparatus.chronoLens.surveillanceState$.value === SurveillanceState.Stopped &&
+            (!this.images$.value.length || this.hasManualDocument);
+    }
+
     private openRouteEditor = (tool: MapEditTool): boolean => {
-        if (this.routeSource === 'gps' || (this.routeSource !== 'manual' && this.images$.value.length) || this.fileOperator.isLoading$.value ||
-            this.apparatus.chronoLens.surveillanceState$.value !== SurveillanceState.Stopped) {
+        if (!this.canEditRoute) {
             return false;
         }
 
@@ -467,11 +487,25 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         return true;
     };
 
-    public setImportedTrack = (result: ParsingResultWithError): void => {
-        this.playerOperator.stopForRouteChange();
-        if (this.routeSource === 'manual' || this.manualRoute.editTool$.value) {
-            this.manualRoute.reset();
+    private removeSavedDraft = async () => {
+        this.manualRoute.close();
+        if (!this.hasManualDocument) {
+            return;
         }
+        await this.manualDraftWrite;
+        try {
+            await this.apparatus.storageKeeper.storage.removeItem(manualDraftKey);
+        } catch (error) {
+            this.reportManualDraftError(error);
+            throw error;
+        }
+        this.apparatus.signaliumBureau.removeNotice('route-story-manual-draft');
+    };
+
+    public setImportedTrack = async (result: ParsingResultWithError) => {
+        this.playerOperator.stopForRouteChange();
+        await this.removeSavedDraft();
+        this.manualRoute.reset();
         this.data$.next(result);
     };
 
@@ -479,10 +513,16 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         this.fileOperator.pendingTrack$.next(null);
         this.fileOperator.isLoading$.next(true);
         try {
-            await this.onCleanupStory(this.data$.value, this.images$.value);
-            if (this.routeSource === 'manual' || this.manualRoute.editTool$.value) {
-                this.manualRoute.reset();
+            await this.removeSavedDraft();
+            try {
+                await this.onCleanupStory(this.data$.value, this.images$.value);
+            } catch (error) {
+                if (this.routeSource === 'manual') {
+                    await this.saveManualDraft(this.manualRoute.draft$.value);
+                }
+                throw error;
             }
+            this.manualRoute.reset();
             this.progressMs$.next(0);
             this.data$.next({});
             this.images$.next([]);

@@ -38,6 +38,7 @@ it("previews an edge split, discards a cancelled drag and commits a released dra
     expect(editor.draft$.value.points).toEqual([[0, 0], [100, 0]]);
     expect(editor.historyAvailability$.value.canUndo).toBe(false);
 
+    expect(claim(eventAt(50, 0))).toBe(true);
     await act(() => start(eventAt(50, 0)));
     await act(() => move(eventAt(50, 20)));
     await act(() => end(eventAt(50, 30)));
@@ -45,6 +46,28 @@ it("previews an edge split, discards a cancelled drag and commits a released dra
     expect(editor.selected$.value).toBeNull();
     editor.undo();
     expect(editor.draft$.value.points).toEqual([[0, 0], [100, 0]]);
+    await act(async () => {
+        map.cameraMoving$.next(false);
+    });
+    expect(claim(eventAt(100, 0))).toBe(true);
+    map.cameraMoving$.next(true);
+    await act(() => start(eventAt(100, 0)));
+    await act(() => move(eventAt(90, 20)));
+    await act(() => end(eventAt(90, 20)));
+    expect(editor.draft$.value.points).toEqual([[0, 0], [90, 20]]);
+
+    await act(async () => {
+        map.cameraMoving$.next(false);
+    });
+    expect(claim(eventAt(90, 20))).toBe(true);
+    await act(() => start(eventAt(90, 20)));
+    await act(() => move(eventAt(70, 30)));
+    await act(async () => {
+        const release = end(eventAt(70, 30));
+        editor.cancelGesture$.next();
+        await release;
+    });
+    expect(editor.draft$.value.points).toEqual([[0, 0], [90, 20]]);
     await hook.unmount();
     expect(map.onPanResponderStartHandlers$.value.size).toBe(0);
 });

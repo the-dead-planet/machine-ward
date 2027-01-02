@@ -131,14 +131,17 @@ export const useMapEditGeometry = ({
             setHoveredPoint(null);
             clearPendingLine();
         };
-        const draftChanges = editor.draft$.subscribe(clearPendingLine);
         let drag: { target: MapEditTarget; start: MapEditPoint; moved: boolean } | null = null;
-        const cancellation = editor.cancelGesture$.subscribe(() => {
+        const cancel = () => {
+            if (drag) {
+                suppressClick.current = true;
+            }
             drag = null;
             setPreview(null);
             setInsertion(null);
             clearPendingLine();
-        });
+        };
+        const cancellation = editor.cancelGesture$.subscribe(cancel);
         const hit = ({ point }: MapMouseEvent) => hitEditableLine(
             editor.draft$.value.points.map(value => {
                 const { x, y } = map.project(value);
@@ -210,7 +213,6 @@ export const useMapEditGeometry = ({
 
         return () => {
             cancellation.unsubscribe();
-            draftChanges.unsubscribe();
             map.off("mousemove", move).off("mousedown", down).off("click", click).off("movestart", clearPendingLine);
             canvasContainer.removeEventListener("mouseleave", clearHover);
             window.removeEventListener("mouseup", finish);

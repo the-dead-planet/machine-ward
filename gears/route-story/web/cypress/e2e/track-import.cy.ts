@@ -59,6 +59,7 @@ describe('Separate Route Story uploads', () => {
             cy.contains('button', 'Apply').click();
         });
         cy.get('[role="dialog"]').should('not.exist');
+        cy.get('button[aria-label="Replace file with GPS tracks"]').should('be.enabled');
         cy.get(trackPicker).selectFile(incomingTrack, { force: true });
         cy.get('[role="dialog"]').within(() => {
             cy.get(stitch).find('input').should('be.disabled');

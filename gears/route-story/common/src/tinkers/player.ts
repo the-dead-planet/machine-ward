@@ -84,12 +84,13 @@ export const getImageRoutePlacement = (
     if (!firstPoint) {
         return null;
     }
+    const timeHint = routeTimes?.generated ? undefined : photoTime;
     if (lngLat && routeGeometryData) {
-        return getRoutePlacement(lngLat, geojson, routeGeometryData, photoTime);
+        return getRoutePlacement(lngLat, geojson, routeGeometryData, timeHint);
     }
-    if (routeTimes && routeTimes.duration > 0 && photoTime !== undefined &&
-        photoTime >= routeTimes.startTimeEpoch && photoTime <= routeTimes.endTimeEpoch) {
-        const progressPercent = getProgressPercentage(photoTime - routeTimes.startTimeEpoch, routeTimes);
+    if (routeTimes && routeTimes.duration > 0 && timeHint !== undefined &&
+        timeHint >= routeTimes.startTimeEpoch && timeHint <= routeTimes.endTimeEpoch) {
+        const progressPercent = getProgressPercentage(timeHint - routeTimes.startTimeEpoch, routeTimes);
         const placement = getRoutePlacementAtPercent(progressPercent, geojson, routeTimes, routeGeometryData, 'timeline');
         if (placement) {
             return placement;

@@ -101,6 +101,7 @@ export class EditableLine<TDraft extends EditableLineDraft = EditableLineDraft> 
     }
 
     public close = () => {
+        this.cancelGesture$.next();
         this.editTool$.next(null);
         this.selected$.next(null);
     };
@@ -120,6 +121,10 @@ export class EditableLine<TDraft extends EditableLineDraft = EditableLineDraft> 
 
     public place = (target: MapEditTarget, point: MapEditPoint) => {
         const points = this.draft$.value.points.slice();
+        const targetIndex = "point" in target ? target.point : target.edge;
+        if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= points.length - ("edge" in target ? 1 : 0)) {
+            return;
+        }
         const index = "point" in target ? target.point : target.edge + 1;
         if ("point" in target && points[index]?.[0] === point[0] && points[index]?.[1] === point[1]) {
             this.selected$.next(null);
@@ -132,7 +137,7 @@ export class EditableLine<TDraft extends EditableLineDraft = EditableLineDraft> 
 
     public removeSelected = () => {
         const selected = this.selected$.value;
-        if (selected !== null) {
+        if (selected !== null && Number.isInteger(selected) && selected >= 0 && selected < this.draft$.value.points.length) {
             this.apply(this.draft$.value.points.filter((_, index) => index !== selected));
         }
     };
@@ -145,6 +150,7 @@ export class EditableLine<TDraft extends EditableLineDraft = EditableLineDraft> 
             return;
         }
 
+        this.cancelGesture$.next();
         this.undoStack.push(this.draft$.value.points);
         if (this.undoStack.length > 50) {
             this.undoStack.shift();
@@ -160,6 +166,7 @@ export class EditableLine<TDraft extends EditableLineDraft = EditableLineDraft> 
             return;
         }
 
+        this.cancelGesture$.next();
         to.push(this.draft$.value.points);
         this.draft$.next({ ...this.draft$.value, points: from.pop()! });
         this.selected$.next(null);

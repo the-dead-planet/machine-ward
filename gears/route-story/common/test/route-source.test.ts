@@ -249,6 +249,9 @@ describe("Route story gear", () => {
 
             const hinted = getRoutePlacement(imageLngLat, outAndBack, routeGeometryData, Date.parse("2026-01-01T00:01:42Z"))!;
             expect(hinted.distanceFraction).to.be.closeTo(0.85, 0.02);
+            const manual = getImageRoutePlacement(imageLngLat, Date.parse("2026-01-01T00:01:42Z"), outAndBack,
+                { ...routeTimes, generated: true }, routeGeometryData);
+            expect(manual).to.deep.equal(nearest);
         });
 
         it("still distinguishes exactly overlapping out-and-back passes", () => {

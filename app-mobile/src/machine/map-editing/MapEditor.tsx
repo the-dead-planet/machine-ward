@@ -46,7 +46,7 @@ export const MapEditor: FC<MapEditorProps<MobileMap>> = ({
                 <Layer id={lineId} type="line" paint={{ "line-color": theme.color("tertiary"), "line-width": 3 }} />
             </GeoJSONSource>
             {shown.map((point, index) => (
-                <Marker key={index} lngLat={point}>
+                <Marker key={index} lngLat={point} pointerEvents="none">
                     <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`${translate({ n: cartomancer.namespace, t: Key.SelectPoint })} ${index + 1}`}

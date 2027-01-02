@@ -68,28 +68,38 @@ export const useMapEditGestures = (
         }
 
         let alive = true;
+        let revision = 0;
+        const find = (point: MapEditPoint) => hitEditableLine(projected.current, point, 24);
+        let pendingHit: ReturnType<typeof find>;
         let gesture: { target: MapEditTarget; start: MapEditPoint; moved: boolean } | null = null;
-        const cancellation = editor.cancelGesture$.subscribe(() => {
+        const cancel = () => {
+            revision++;
+            pendingHit = undefined;
             gesture = null;
             setPreview(null);
-        });
+        };
+        const cancellation = editor.cancelGesture$.subscribe(cancel);
         let suppressPress = false;
-        const find = (point: MapEditPoint) => hitEditableLine(projected.current, point, 24);
         const shouldStart = new Map(map.onPanResponderShouldStartHandlers$.value);
         const start = new Map(map.onPanResponderStartHandlers$.value);
         const move = new Map(map.onPanResponderMoveHandlers$.value);
         const end = new Map(map.onPanResponderEndHandlers$.value);
         const press = new Map(map.onPressHandlers$.value);
-        shouldStart.set(handlerId, ({ nativeEvent }) => (
-            nativeEvent.touches.length === 1 && !!find([nativeEvent.locationX, nativeEvent.locationY])
-        ));
+        // MapLibre can invalidate projections between touch capture and responder grant.
+        shouldStart.set(handlerId, ({ nativeEvent }) => {
+            pendingHit = nativeEvent.touches.length === 1 ? find([nativeEvent.locationX, nativeEvent.locationY]) : undefined;
+            return !!pendingHit;
+        });
         start.set(handlerId, async ({ nativeEvent }) => {
+            revision++;
             const origin: MapEditPoint = [nativeEvent.locationX, nativeEvent.locationY];
-            const hit = find(origin);
+            const hit = pendingHit;
+            pendingHit = undefined;
             gesture = hit ? { target: hit.target, start: origin, moved: false } : null;
+            const current = gesture;
             if (hit && "edge" in hit.target) {
                 const point = await map.map$.value?.unproject(hit.position);
-                if (alive && gesture && point) {
+                if (alive && gesture === current && current && !current.moved && point) {
                     setPreview({ target: hit.target, point, provisional: true });
                 }
             }
@@ -97,8 +107,7 @@ export const useMapEditGestures = (
         move.set(handlerId, async ({ nativeEvent }) => {
             const current = gesture;
             if (nativeEvent.touches.length !== 1) {
-                gesture = null;
-                setPreview(null);
+                cancel();
                 return;
             }
             if (!current) {
@@ -116,6 +125,7 @@ export const useMapEditGestures = (
         });
         end.set(handlerId, async ({ nativeEvent }, cancelled) => {
             const current = gesture;
+            const version = revision;
             gesture = null;
             setPreview(null);
             if (!current || cancelled) {
@@ -125,7 +135,7 @@ export const useMapEditGestures = (
             const { target, moved } = current;
             if (moved) {
                 const point = await map.map$.value?.unproject([nativeEvent.locationX, nativeEvent.locationY]);
-                if (alive && point) {
+                if (alive && version === revision && point) {
                     editor.place(target, point);
                 }
                 suppressPress = true;

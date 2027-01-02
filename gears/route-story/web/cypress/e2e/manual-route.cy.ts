@@ -94,7 +94,15 @@ describe("Manual route editor", () => {
             cy.get(".maplibregl-canvas").trigger("mouseup", { eventConstructor: "MouseEvent", clientX, clientY: clientY + 45, button: 0 });
         });
         cy.get('button[aria-label^="Select point "]').should("have.length", 3);
-        cy.get('button[aria-label="Undo"]').click();
+        cy.get('button[aria-label="Select point 2"]').then(([point]) => {
+            const bounds = point.getBoundingClientRect();
+            const clientX = bounds.left + bounds.width / 2;
+            const clientY = bounds.top + bounds.height / 2;
+            cy.wrap(point).trigger("mousedown", { eventConstructor: "MouseEvent", clientX, clientY, button: 0, buttons: 1 });
+            cy.get(".maplibregl-canvas").trigger("mousemove", { eventConstructor: "MouseEvent", clientX, clientY: clientY + 30, buttons: 1 });
+            cy.get("body").type("{ctrl}z");
+            cy.get(".maplibregl-canvas").trigger("mouseup", { eventConstructor: "MouseEvent", clientX, clientY: clientY + 30, button: 0 });
+        });
         cy.get('button[aria-label^="Select point "]').should("have.length", 2);
         cy.get('button[aria-label="Redo"]').click();
         cy.get('button[aria-label^="Select point "]').should("have.length", 3);
@@ -131,6 +139,7 @@ describe("Manual route editor", () => {
         cy.get('button[aria-label="Done"]').click();
         cy.get('.maplibregl-marker[class*="draft-point"]').should("have.length", 1).and("be.visible");
         cy.contains('[role="status"][data-appearance-color="hazard"]', "Add another point to play or record.").should("exist");
+        cy.get('button[aria-label="Add images"]').should("be.disabled");
         cy.get('button[aria-label="Play"]').should("be.disabled");
         cy.get('button[aria-label="Start surveilling"]').should("be.disabled");
 
@@ -146,6 +155,22 @@ describe("Manual route editor", () => {
 
         cy.reload();
         cy.get('button[aria-label="Draw route"]', { timeout: 20000 }).click();
+        cy.get('button[aria-label^="Select point "]').should("have.length", 2);
+        cy.get('button[aria-label="Done"]').click();
+        cy.get('button[aria-label="Add images"]').should("be.enabled");
+        const image = document.createElement("canvas").toDataURL().split(",")[1];
+        cy.get('input[aria-label="Add images"]').selectFile({
+            contents: Cypress.Buffer.from(image, "base64"), fileName: "photo.png", mimeType: "image/png",
+        }, { force: true });
+        cy.get('button[aria-label="Draw route"]').should("be.enabled").click();
+        for (const index of [2, 1]) {
+            cy.get(`button[aria-label="Select point ${index}"]`).click();
+            cy.contains('.maplibregl-marker button', "Delete point").click();
+        }
+        cy.get('button[aria-label="Done"]').click();
+        cy.get('button[aria-label="Draw route"]').should("be.enabled").click();
+        cy.get('button[aria-label="Undo"]').click();
+        cy.get('button[aria-label="Undo"]').click();
         cy.get('button[aria-label^="Select point "]').should("have.length", 2);
     });
 });
