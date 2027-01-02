@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { useMultipleTranslations } from "@apparatus";
 import { useMobileMachineWard } from "@mobile-apparatus";
-import { useSubjectState } from "@tinker-chest";
+import { useObservableState, useSubjectState } from "@tinker-chest";
 import { RouteStoryTranslationKey } from "@thedeadplanet/machine-ward-gears-route-story-common";
 import { Button } from "@mobile-ui";
 import { Icons } from "@ui";
@@ -20,6 +20,7 @@ export const PlayButton: FC<Props> = ({
 }) => {
     const { chronoLens } = useMobileMachineWard();
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
+    const disabled = useObservableState(playerOperator.playbackBlocked$, playerOperator.playbackBlocked);
     const [
         playLabel,
         pauseLabel,
@@ -39,6 +40,7 @@ export const PlayButton: FC<Props> = ({
             accessibilityLabel={playPauseLabel}
             tooltip={playPauseLabel}
             tooltipPlacement="top"
+            disabled={disabled}
             onPress={() => playerOperator.onPlay()}
         />
     );

@@ -1,4 +1,4 @@
-import { BehaviorSubject, first } from "rxjs";
+import { BehaviorSubject, combineLatest, distinctUntilChanged, first, map } from "rxjs";
 import { SurveillanceState, LoadedImageData, ChronoLens } from "@apparatus";
 import { getRoutePose, getRouteSourceData, getRouteTimelinePositionForDistanceFraction } from "./tinkers";
 import { getImageIconSize, FULL_SIZE_IMAGE_SIZE, THUMBNAIL_IMAGE_SIZE } from "./tinkers/images";
@@ -13,6 +13,7 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
     private headingRouteGeometryData: object | undefined;
 
     public isLoading$ = new BehaviorSubject(false);
+    public readonly playbackBlocked$;
 
     public currentHeading = () => {
         const { data$, routeTimes$, routeGeometryData$, progressMs$, apparatus } = this.gear;
@@ -33,6 +34,16 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
         gear: RouteStoryGear<TMap, TChronoLens, TFile, TImageData>,
     ) {
         this.gear = gear;
+        this.playbackBlocked$ = combineLatest([gear.manualRoute.editTool$, gear.manualRoute.draft$]).pipe(
+            map(() => this.playbackBlocked),
+            distinctUntilChanged(),
+        );
+    }
+
+    public get playbackBlocked(): boolean {
+        const { editTool$, draft$ } = this.gear.manualRoute;
+
+        return editTool$.value !== null || draft$.value.points.length === 1;
     }
 
     public getBlinkingColor = (surveillanceState: SurveillanceState): ColorVariant => {
@@ -45,6 +56,9 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
     };
 
     public onPlay = () => {
+        if (this.playbackBlocked) {
+            return;
+        }
         const isPlaying = this.gear.apparatus.chronoLens.isPlaying$.value;
         if (!isPlaying) {
             this.resetIfAtEnd();
@@ -53,6 +67,9 @@ export class PlayerOperator<TMap, TChronoLens extends ChronoLens, TFile extends 
     };
 
     public onStart = () => {
+        if (this.playbackBlocked) {
+            return;
+        }
         this.resetIfAtEnd();
         const nextState = SurveillanceState.InProgress;
         const { chronoLens, cartomancer, toolsStation } = this.gear.apparatus;

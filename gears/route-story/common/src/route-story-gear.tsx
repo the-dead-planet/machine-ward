@@ -1,5 +1,5 @@
 import { ComponentType, FC } from "react";
-import { BehaviorSubject, combineLatest, defer, distinctUntilChanged, EMPTY, filter, map, Observable, of, shareReplay, Subscription, switchMap, take } from "rxjs";
+import { BehaviorSubject, combineLatest, defer, distinctUntilChanged, EMPTY, filter, map, Observable, of, shareReplay, skip, Subscription, switchMap, take } from "rxjs";
 import {
     ToolPanelProps,
     MarkerImage,
@@ -12,6 +12,7 @@ import {
     SurveillanceState,
     ToolPopupProps,
     TopToolsProps,
+    MapEditTool,
 } from "@apparatus";
 import { GeoJson, ParsingResultWithError } from "@tinker-chest";
 import { RouteStoryProps, RouteTimes, RouteStoryFile, RouteStoryTranslationKey, RouteStoryState, PlaybackPresets, RouteStoryLayerStylingPopupProps } from "./model";
@@ -26,8 +27,11 @@ import { ImageMarkerOperator } from "./image-marker-operator";
 import { cleanUpRouteStoryState } from "./route-story-state";
 import { getVisibleRouteRanges } from "./player/player-slider/route-ranges";
 import { detectRouteStoryPreset, routeStoryPresets } from "./presets";
+import { ManualRoute, manualRouteData, readManualDraft } from "./manual-route";
+import { useIncompleteRouteNotice } from "./useIncompleteRouteNotice";
 
 const arePresetsDisabled = (state: SurveillanceState) => state !== SurveillanceState.Stopped;
+const manualDraftKey = 'route-story:manual-draft';
 
 export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile extends RouteStoryFile, TImageData> extends Gear<TMap, TChronoLens> {
     public readonly id = 'route-story';
@@ -44,6 +48,10 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
     private dataSubscription: Subscription | null = null;
     private stateStorageSubscription: Subscription | null = null;
     public readonly data$ = new BehaviorSubject<ParsingResultWithError>({});
+    public readonly manualRoute = new ManualRoute();
+    private manualDraftSubscription?: Subscription;
+    private manualDraftWrite = Promise.resolve();
+    private cleanedUp = false;
     public readonly routeGeometryData$ = new BehaviorSubject<RouteGeometryData | null>(null);
     public readonly state$ = new BehaviorSubject<RouteStoryState>(defaultRouteStoryState);
     public readonly routeTimes$ = new BehaviorSubject<RouteTimes | null>(null);
@@ -100,9 +108,10 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         return this.data$.pipe(map(({ geojson }) => geojson), distinctUntilChanged())
             .subscribe((geojson) => {
                 this.progressMs$.next(0);
-                this.routeGeometryData$.next(geojson ? getRouteGeometryData(geojson) : null);
+                const manual = this.routeSource === 'manual';
+                this.routeGeometryData$.next(geojson && (!manual || geojson.features.length > 1) ? getRouteGeometryData(geojson, manual) : null);
 
-                if (!geojson?.features[0]) {
+                if (!geojson?.features[0] || (manual && geojson.features.length < 2)) {
                     this.routeTimes$.next(null);
 
                     return;
@@ -118,7 +127,8 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
                     endTime,
                     startTimeEpoch,
                     endTimeEpoch,
-                    duration: endTimeEpoch - startTimeEpoch
+                    duration: endTimeEpoch - startTimeEpoch,
+                    generated: this.routeSource === 'manual',
                 });
             });
     };
@@ -134,6 +144,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
 
     private readonly playerToolId = 'player';
     private readonly cameraTopToolId = 'route-story-camera';
+    private readonly routeEditorToolId = 'route-story-manual';
     public abstract playerComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
     public abstract playerHeaderComponent: ComponentType<ToolPanelProps<TMap> & RouteStoryProps<TMap, TChronoLens, TFile, TImageData>>;
 
@@ -218,6 +229,7 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         );
         stateSubscriptions.add(this.registerMarkerLayerTool());
         this.apparatus.toolsStation.addTopTool(this.cameraTopToolId, this.wrapProps(this.cameraComponent, this.getProps()));
+        stateSubscriptions.add(this.registerRouteEditor());
 
         this.apparatus.toolsStation.addToolPanel(
             this.playerToolId,
@@ -225,17 +237,21 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
                 title: { n: this.id, t: this.internalTranslationKey.Player },
                 placement: 'bottom',
                 icon: Icons.NounProject.PlayerConfiguration as unknown as string,
-                headerComponent: this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, ToolPanelProps<TMap>>(this.playerHeaderComponent, this.getProps()),
-                contentComponent: this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, ToolPanelProps<TMap>>(this.playerComponent, this.getProps()),
+                headerComponent: this.wrapProps(this.playerHeaderComponent, this.getProps()),
+                contentComponent: this.wrapProps(this.playerComponent, this.getProps()),
             }
         );
 
         this.apparatus.toolsStation.activeBottomPanelToolId$.next(this.playerToolId);
 
-        this.apparatus.cartomancer.addOverlay(
-            this.routeOverlayId,
-            this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, OverlayComponentProps<TMap>>(this.routeLayerComponent, this.getProps())
-        );
+        const RouteLayer = this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, OverlayComponentProps<TMap>>(this.routeLayerComponent, this.getProps());
+        const openEditor = () => this.openRouteEditor('draw');
+        const RouteOverlay: FC<OverlayComponentProps<TMap>> = ({ map }) => {
+            useIncompleteRouteNotice(this.id, this.manualRoute, this.images$, openEditor);
+
+            return <RouteLayer map={map} />;
+        };
+        this.apparatus.cartomancer.addOverlay(this.routeOverlayId, RouteOverlay);
         this.apparatus.cartomancer.addOverlay(
             this.imagesOverlayId,
             this.wrapProps<RouteStoryProps<TMap, TChronoLens, TFile, TImageData>, OverlayComponentProps<TMap>>(this.imagesLayerComponent, this.getProps())
@@ -303,6 +319,8 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
     }
 
     public disengage = () => {
+        this.manualRoute.close();
+        this.apparatus.toolsStation.removeToolIcon(this.routeEditorToolId);
         this.clearMarkerInteraction();
         this.apparatus.cartomancer.removeOverlay(this.imagesOverlayId);
         this.apparatus.cartomancer.removeOverlay(this.routeOverlayId);
@@ -318,6 +336,9 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
     };
 
     public override cleanup(): void {
+        this.cleanedUp = true;
+        this.manualRoute.close();
+        this.manualDraftSubscription?.unsubscribe();
         this.clearMarkerInteraction();
         super.cleanup();
     }
@@ -332,12 +353,125 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         const current = this.data$.value;
         const routeName = name.trim();
         if (current.geojson && routeName && routeName !== current.routeName) {
-            this.data$.next({ ...current, routeName });
+            if (this.routeSource === 'manual') {
+                this.manualRoute.draft$.next({ ...this.manualRoute.draft$.value, name: routeName });
+            } else {
+                this.data$.next({ ...current, routeName });
+            }
         }
+    };
+
+    public get routeSource(): 'manual' | 'gps' | null {
+        return this.manualRoute.draft$.value.points.length ? 'manual' : this.data$.value.geojson ? 'gps' : null;
+    }
+
+    protected restoreManualRoute = async () => {
+        const { storage } = this.apparatus.storageKeeper;
+        try {
+            const raw = await storage.getItem(manualDraftKey);
+            const draft = raw ? readManualDraft(JSON.parse(raw)) : undefined;
+            if (draft && !this.cleanedUp) {
+                this.manualRoute.draft$.next(draft);
+                this.data$.next(manualRouteData(draft));
+                this.animatrix.distanceOnly$.next(true);
+            }
+        } catch (error) {
+            this.reportManualDraftError(error);
+        }
+
+        if (!this.cleanedUp) {
+            this.manualDraftSubscription = this.manualRoute.draft$.pipe(skip(1)).subscribe(draft => {
+                this.animatrix.distanceOnly$.next(draft.points.length > 0);
+                const controls = this.animatrix.controls$.value;
+                if (draft.points.length && controls.playbackPacing !== 'distance') {
+                    this.animatrix.controls$.next({ ...controls, playbackPacing: 'distance' });
+                }
+                this.data$.next(manualRouteData(draft));
+                this.manualDraftWrite = this.manualDraftWrite.then(async () => {
+                    if (draft.points.length) {
+                        await storage.setItem(manualDraftKey, JSON.stringify(draft));
+                    } else {
+                        await storage.removeItem(manualDraftKey);
+                    }
+                }).catch(this.reportManualDraftError);
+            });
+        }
+
+        return this.routeSource === 'manual';
+    };
+
+    private reportManualDraftError = (error: unknown) => {
+        this.apparatus.signaliumBureau.addNotice({
+            id: 'route-story-manual-draft',
+                    type: 'glitch',
+            text: 'Could not load or save the manual route draft.',
+            error: error instanceof Error ? error : new Error(String(error)),
+        });
+    };
+
+    private registerRouteEditor = () => {
+        const { toolsStation, cartomancer, chronoLens } = this.apparatus;
+        const { editTool$, draft$ } = this.manualRoute;
+        const subscriptions = new Subscription();
+        subscriptions.add(cartomancer.registerMapEditor(this.routeEditorToolId, this.manualRoute, {
+            openOnMap: () => this.openRouteEditor('draw'),
+            showSinglePoint: true,
+            shortcutOwner: { n: this.id, t: GearTranslationKey.GearName },
+        }));
+        const tool = toolsStation.addToolIcon(this.routeEditorToolId, {
+            placement: 'left',
+            icon: Icons.NounProject.DrawRoute as unknown as string,
+            tooltip: { n: this.id, t: RouteStoryTranslationKey.DrawRoute },
+            onClick: () => editTool$.value ? this.manualRoute.close() : this.openRouteEditor(this.routeSource === 'manual' ? 'select' : 'draw'),
+        });
+        subscriptions.add(combineLatest([editTool$, this.data$, draft$, this.images$, this.fileOperator.isLoading$, chronoLens.surveillanceState$])
+            .subscribe(([activeTool, , , images, loading, surveillance]) => {
+                tool.active$.next(activeTool !== null);
+                tool.visibility$.next(this.routeSource === 'gps' ? 'hidden' : 'shown');
+                tool.disabled$.next(loading || (!activeTool && !!images.length && this.routeSource !== 'manual') || surveillance !== SurveillanceState.Stopped);
+            }));
+        let previousPanel: string | null = null;
+        subscriptions.add(editTool$.pipe(map(Boolean), distinctUntilChanged(), skip(1)).subscribe(editing => {
+            if (editing) {
+                toolsStation.removeTopTool(this.cameraTopToolId);
+                previousPanel = toolsStation.activeBottomPanelToolId$.value;
+                if (previousPanel === this.playerToolId) {
+                    toolsStation.activeBottomPanelToolId$.next(null);
+                }
+            } else {
+                toolsStation.addTopTool(this.cameraTopToolId, this.wrapProps(this.cameraComponent, this.getProps()));
+                if (previousPanel === this.playerToolId && toolsStation.activeBottomPanelToolId$.value === null) {
+                    toolsStation.activeBottomPanelToolId$.next(previousPanel);
+                }
+            }
+        }));
+        subscriptions.add(this.animatrix.controls$.subscribe(controls => {
+            if (this.routeSource === 'manual' && controls.playbackPacing !== 'distance') {
+                this.animatrix.controls$.next({ ...controls, playbackPacing: 'distance' });
+            }
+        }));
+
+        return subscriptions;
+    };
+
+    private openRouteEditor = (tool: MapEditTool): boolean => {
+        if (this.routeSource === 'gps' || (this.routeSource !== 'manual' && this.images$.value.length) || this.fileOperator.isLoading$.value ||
+            this.apparatus.chronoLens.surveillanceState$.value !== SurveillanceState.Stopped) {
+            return false;
+        }
+
+        this.playerOperator.stopForRouteChange();
+        this.clearMarkerInteraction();
+        this.manualRoute.editTool$.next(tool);
+
+        return true;
     };
 
     public setImportedTrack = (result: ParsingResultWithError): void => {
         this.playerOperator.stopForRouteChange();
+        if (this.routeSource === 'manual' || this.manualRoute.editTool$.value) {
+            this.manualRoute.reset();
+        }
         this.data$.next(result);
     };
 
@@ -346,6 +480,9 @@ export abstract class RouteStoryGear<TMap, TChronoLens extends ChronoLens, TFile
         this.fileOperator.isLoading$.next(true);
         try {
             await this.onCleanupStory(this.data$.value, this.images$.value);
+            if (this.routeSource === 'manual' || this.manualRoute.editTool$.value) {
+                this.manualRoute.reset();
+            }
             this.progressMs$.next(0);
             this.data$.next({});
             this.images$.next([]);

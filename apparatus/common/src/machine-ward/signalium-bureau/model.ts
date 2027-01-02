@@ -10,6 +10,7 @@ export interface SignaliumHint {
 export interface BaseSignaliumNotice {
     id: string;
     text: string;
+    action?: { label: string; onPress: () => void };
 }
 
 export interface GlitchSignaliumNotice extends BaseSignaliumNotice {

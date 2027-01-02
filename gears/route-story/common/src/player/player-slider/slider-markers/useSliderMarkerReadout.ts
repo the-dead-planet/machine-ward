@@ -53,8 +53,8 @@ export const useSliderMarkerReadout = ({ data$, routeGeometryData$, routeTimes$,
         percentage: `${position.toFixed(0)}%`,
         readout: {
             distance: formatDistance(fraction * geometry.totalDistanceMeters, settings.distanceUnit, settings.locale),
-            elapsed: Number.isFinite(elapsedMs) ? formatTimeMsAsStandard(elapsedMs) : null,
-            timestamp: Number.isFinite(timeEpoch) ? individuator.formatTimestamp(timeEpoch, settings, { short: media.isLessThanMd }) : null,
+            elapsed: !times?.generated && Number.isFinite(elapsedMs) ? formatTimeMsAsStandard(elapsedMs) : null,
+            timestamp: !times?.generated && Number.isFinite(timeEpoch) ? individuator.formatTimestamp(timeEpoch, settings, { short: media.isLessThanMd }) : null,
         },
     };
 };

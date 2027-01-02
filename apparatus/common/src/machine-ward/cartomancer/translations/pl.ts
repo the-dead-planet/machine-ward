@@ -27,6 +27,14 @@ const pl: TranslationTable<CartomancerTranslationKey>['pl'] = {
     "show-compass-button": 'Pokaż przycisk kompasu',
     "show-green-screen": 'Pokaż zielony ekran',
     "style": 'Styl',
+    "draw-line": 'Rysuj linię',
+    "select-point": 'Wybierz punkt',
+    "finish-editing": 'Gotowe',
+    "map-edit-tool": 'Narzędzie do edycji mapy',
+    "draw-point-hint": 'Kliknij lub dotknij mapy, aby dodać punkt.',
+    "delete-point": 'Usuń punkt',
+    "undo-edit": 'Cofnij',
+    "redo-edit": 'Ponów',
 };
 
 export default pl;

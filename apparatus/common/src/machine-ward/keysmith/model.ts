@@ -34,6 +34,10 @@ export interface ShortcutDefinition {
     makeUnavailableHint?: TranslationId;
     binding: KeyBinding;
     /**
+     * Whether to show this binding in the map guide hints. Defaults to true.
+     */
+    showGuideHint?: boolean;
+    /**
      * Whether held-key repeats can execute this shortcut. Off by default.
      */
     allowRepeat?: boolean;

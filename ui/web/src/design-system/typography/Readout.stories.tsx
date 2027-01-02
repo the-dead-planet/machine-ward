@@ -5,6 +5,7 @@ import { VariantGallery } from "../../storybook/VariantGallery";
 import { Readout } from "./Readout";
 
 const meta = preview.meta({
+    title: "Design System/Readout",
     component: Readout,
     args: { children: readoutStoryArgs.children, numeric: readoutStoryArgs.numeric },
     argTypes: readoutStoryControls,

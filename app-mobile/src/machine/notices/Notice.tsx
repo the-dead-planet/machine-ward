@@ -35,6 +35,11 @@ export const Notice: FC<Props> = ({
                     {getNoticeMessage(notice)}
                 </Text>
             </View>
+            {notice.action ? (
+                <Button size="xs" color={notice.type} accessibilityLabel={notice.action.label} onPress={notice.action.onPress}>
+                    {notice.action.label}
+                </Button>
+            ) : null}
             <Button
                 size="xs"
                 color={notice.type}

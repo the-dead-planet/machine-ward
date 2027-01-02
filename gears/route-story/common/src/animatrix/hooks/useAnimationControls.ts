@@ -70,6 +70,7 @@ export const useCameraControls = (animatrix: Animatrix) => {
 };
 
 export const usePlaybackPacing = (animatrix: Animatrix, chronoLens: ChronoLens) => {
+    const [distanceOnly] = useSubjectState(animatrix.distanceOnly$);
     const [{ playbackPacing }, setControls] = useSubjectState(animatrix.controls$);
     const [isPlaying] = useSubjectState(chronoLens.isPlaying$);
     const [surveillanceState] = useSubjectState(chronoLens.surveillanceState$);
@@ -82,7 +83,7 @@ export const usePlaybackPacing = (animatrix: Animatrix, chronoLens: ChronoLens) 
         { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacing },
         { n: animatrix.namespace, t: animatrix.translationKey.PlaybackPacingLocked },
     ]);
-    const disabled = isPlaying || surveillanceState !== SurveillanceState.Stopped;
+    const disabled = distanceOnly || isPlaying || surveillanceState !== SurveillanceState.Stopped;
     const options = Animatrix.playbackPacingOptions.map(({ value, translationKey, tooltipKey }) => ({
         value,
         label: translate({ n: animatrix.namespace, t: translationKey }),
@@ -97,7 +98,7 @@ export const usePlaybackPacing = (animatrix: Animatrix, chronoLens: ChronoLens) 
         lockedHint,
         options,
         setPlaybackPacing: (nextPacing: typeof playbackPacing) => {
-            if (!chronoLens.isPlaying$.value && chronoLens.surveillanceState$.value === SurveillanceState.Stopped) {
+            if ((!animatrix.distanceOnly$.value || nextPacing === 'distance') && !chronoLens.isPlaying$.value && chronoLens.surveillanceState$.value === SurveillanceState.Stopped) {
                 setControls((controls) => ({ ...controls, playbackPacing: nextPacing }));
             }
         },

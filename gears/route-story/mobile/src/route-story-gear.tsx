@@ -7,7 +7,7 @@ import { RouteLayer } from './layers/RouteLayer';
 import { ImagesLayer } from './images/ImagesLayer';
 import { Player } from './player/Player';
 import { MobileChronoLens, MobileMap } from '@mobile-apparatus';
-import { GeoJson, getExifLngLat, getExifTimeEpoch, ParsingResultWithError } from '@tinker-chest';
+import { GeoJson, getExifLngLat, getExifTimeEpoch, ParsingResultWithError, useSubjectState } from '@tinker-chest';
 import { Cartomancer, MarkerImage, GearApparatus, parsers } from '@apparatus';
 import { cacheReducedImage, prependFilePrefix, MobileMarkerImageData, resetTempSubfolder, removeCachedImageFiles } from './images/image-parser'
 import { DocumentPickerResponse } from '@react-native-documents/picker';
@@ -45,8 +45,14 @@ const toDocumentPickerResponse = (uri: string, name: string, type: string): Docu
 export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChronoLens, DocumentPickerResponse, MobileMarkerImageData> {
    public playerComponent = Player;
    public playerHeaderComponent = StoryActionHeader;
-   public routeLayerComponent = RouteLayer;
-   public imagesLayerComponent = ImagesLayer;
+   public routeLayerComponent: typeof RouteLayer = (props) => {
+      const [editing] = useSubjectState(this.manualRoute.editTool$);
+      return editing ? null : <RouteLayer {...props} />;
+   };
+   public imagesLayerComponent: typeof ImagesLayer = (props) => {
+      const [editing] = useSubjectState(this.manualRoute.editTool$);
+      return editing ? null : <ImagesLayer {...props} />;
+   };
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
    public cameraComponent = CameraControl;
@@ -62,14 +68,15 @@ export class MobileRouteStoryGear extends RouteStoryGear<MobileMap, MobileChrono
             .filter((path) => !retained.has(path)));
       });
 
-      this.loadSampleRoute()
-         .catch(console.error)
-         .then(() => this.readSampleImages())
+      this.restoreManualRoute()
+         .then(restored => restored ? [] : this.loadSampleRoute().catch(console.error).then(() => this.readSampleImages()))
          .catch(console.error)
          .then(async (files) => {
             this.isEngaged$.next(true);
             this.fileOperator.isLoading$.next(false);
-            await this.fileOperator.uploadFile(files ?? [], this.apparatus.cartomancer.map ?? undefined, 'image');
+            if (files?.length) {
+               await this.fileOperator.uploadFile(files, this.apparatus.cartomancer.map ?? undefined, 'image');
+            }
          });
    }
 

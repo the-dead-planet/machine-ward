@@ -93,6 +93,19 @@ test("shows and removes a notice from the ticker", async () => {
     expect(mockRemoveNotice).toHaveBeenCalledWith("map");
 });
 
+test("runs a notice action from the ticker and the notice list", async () => {
+    const openEditor = jest.fn();
+    mockNotices = [{ id: "route", type: "hazard", text: "Add another point", action: { label: "Edit route", onPress: openEditor } }];
+    const screen = await render(<NoticesTopToolbar />);
+    await fireEvent.press(within(screen.getByTestId("notice-ticker")).getByRole("button", { name: "Edit route" }));
+    expect(openEditor).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole("button", { name: /Notices/ }));
+    await fireEvent.press(within(screen.getByTestId("notice-popup")).getByRole("button", { name: "Edit route" }));
+    expect(openEditor).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId("notice-popup")).toBeNull();
+    expect(mockRemoveNotice).not.toHaveBeenCalled();
+});
+
 test("expands from the border to the measured height when the first notice arrives", async () => {
     mockNotices = [];
     const screen = await render(<NoticesTopToolbar />);

@@ -72,7 +72,7 @@ export class FileOperator<TMap, TChronoLens extends ChronoLens, TFile extends Ro
                     this.pendingTrack$.next({
                         current: currentGeojson,
                         incoming: { ...result, geojson },
-                        stitch: getTrackStitchPlan(currentGeojson, geojson, incomingTimes),
+                        stitch: this.gear.routeSource === 'manual' ? null : getTrackStitchPlan(currentGeojson, geojson, incomingTimes),
                     });
                 } else {
                     await this.applyTrack(result, map);

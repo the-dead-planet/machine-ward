@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import { describe } from "mocha";
-import { Cartomancer } from "../../src/index.js";
+import { Cartomancer, EditableLine } from "../../src/index.js";
 
 describe("Cartomancer", () => {
     it("uses the selected language with a local name fallback and preserves road numbers", () => {
@@ -36,6 +36,29 @@ describe("Cartomancer", () => {
         cartomancer.cleanUp();
         expect(cartomancer.bounds$.value).to.equal(null);
     });
+
+    it("hands map editing over to another document and clears only its own border", () => {
+        const cartomancer = new Cartomancer<unknown>();
+        const first = new EditableLine(() => ({ points: [], description: "First document" }));
+        const second = new EditableLine(() => ({ points: [], description: "Second document" }));
+        const options = { shortcutOwner: { n: "test", t: "editor" } };
+        const unregisterFirst = cartomancer.registerMapEditor("first", first, options);
+        cartomancer.registerMapEditor("second", second, options);
+
+        first.editTool$.next("draw");
+        expect(cartomancer.mapBorder$.value).to.deep.equal({ color: "secondary", animation: "fade-in-out" });
+        second.editTool$.next("select");
+        expect(first.editTool$.value).to.equal(null);
+        expect(second.editTool$.value).to.equal("select");
+        unregisterFirst();
+        expect(cartomancer.mapBorder$.value?.animation).to.equal("fade-in-out");
+
+        cartomancer.mapBorder$.next({ color: "glitch", animation: "blinking" });
+        cartomancer.cleanUp();
+        expect(second.editTool$.value).to.equal(null);
+        expect(cartomancer.mapBorder$.value?.animation).to.equal("blinking");
+    });
+
     describe("Buffer", () => {
         it("should get correct buffer in meters for a latitude and zoom", () => {
             expect(Cartomancer.getBufferInMeters(52, 13)).to.be.equal(47);

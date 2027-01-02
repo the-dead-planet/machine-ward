@@ -4,7 +4,7 @@ import { getImageRoutePlacement, getRouteFitPadding, RouteStoryGear } from '@the
 import { RouteLayer } from './layers/RouteLayer';
 import { ImagesLayer } from './images/ImagesLayer';
 import { Player } from './player/Player';
-import { GeoJson, getExifTimeEpoch, ParsingResultWithError } from '@tinker-chest';
+import { GeoJson, getExifTimeEpoch, ParsingResultWithError, useSubjectState } from '@tinker-chest';
 import { MarkerImage, GearApparatus, parsers } from '@apparatus';
 import bbox from "@turf/bbox";
 import { parseImage, WebMarkerImageData } from './images/image-parser';
@@ -28,8 +28,14 @@ const SAMPLE_IMAGE_NAMES = [
 export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoLens, File, WebMarkerImageData> {
    public playerComponent = Player;
    public playerHeaderComponent = StoryActionHeader;
-   public routeLayerComponent = RouteLayer;
-   public imagesLayerComponent = ImagesLayer;
+   public routeLayerComponent: typeof RouteLayer = (props) => {
+      const [editing] = useSubjectState(this.manualRoute.editTool$);
+      return editing ? null : <RouteLayer {...props} />;
+   };
+   public imagesLayerComponent: typeof ImagesLayer = (props) => {
+      const [editing] = useSubjectState(this.manualRoute.editTool$);
+      return editing ? null : <ImagesLayer {...props} />;
+   };
    public topBarChipComponent = RecChip;
    public layerStylingComponent = LayerStylingPopup;
    public cameraComponent = CameraControl;
@@ -44,7 +50,19 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
       super(apparatus);
       this.fileOperator.isLoading$.next(true);
 
-      fetch('/Lisboa walk.kml')
+       this.restoreManualRoute().then(restored => restored ? [] : this.loadSampleRoute())
+          .catch(console.error)
+          .then(async (files) => {
+             this.isEngaged$.next(true);
+             this.fileOperator.isLoading$.next(false);
+             if (files?.length) {
+                await this.fileOperator.uploadFile(files, this.apparatus.cartomancer.map ?? undefined, 'image');
+             }
+          });
+    }
+
+    private loadSampleRoute = () =>
+       fetch('/Lisboa walk.kml')
          .then((file) => file.text())
          .then((text) => parsers.get('.kml')?.parseTextToGeoJson(text))
          .then((result) => {
@@ -53,15 +71,8 @@ export class WebRouteStoryGear extends RouteStoryGear<maplibregl.Map, WebChronoL
             }
             this.data$.next({ ...result, boundingBox: bbox(result.geojson) });
          })
-         .catch(console.error)
-         .then(() => this.readSampleImages())
-         .catch(console.error)
-         .then(async (files) => {
-            this.isEngaged$.next(true);
-            this.fileOperator.isLoading$.next(false);
-            await this.fileOperator.uploadFile(files ?? [], this.apparatus.cartomancer.map ?? undefined, 'image');
-         });
-   }
+          .catch(console.error)
+          .then(() => this.readSampleImages());
 
    private readSampleImages = () =>
        Promise.all(

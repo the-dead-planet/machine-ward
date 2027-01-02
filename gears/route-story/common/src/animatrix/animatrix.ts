@@ -56,6 +56,7 @@ export class Animatrix {
     private controlsStorageId = 'animatrix:controls';
     private controlsStorageSubscription: Subscription | null = null;
     public controls$: BehaviorSubject<AnimationControlsType>;
+    public readonly distanceOnly$ = new BehaviorSubject(false);
     public readonly cameraPreview$ = new BehaviorSubject<Partial<Pick<AnimationControlsType, 'cameraPitch' | 'cameraBearing' | 'cameraZoom' | 'cameraRoll'>> | null>(null);
     private mastDragging = false;
 
@@ -166,7 +167,7 @@ export class Animatrix {
         return {
             cameraBearing: restoreNumber(cameraBearing, Animatrix.cameraBearingRange, Animatrix.defaultControls.cameraBearing),
             cameraPitch: restoreNumber(cameraPitch, Animatrix.cameraPitchRange, Animatrix.defaultControls.cameraPitch),
-            playbackPacing: playbackPacing === 'timeline' ? 'timeline' : 'distance',
+            playbackPacing: !this.distanceOnly$.value && playbackPacing === 'timeline' ? 'timeline' : 'distance',
             cameraTrackingEnabled: typeof cameraTrackingEnabled === 'boolean'
                 ? cameraTrackingEnabled : Animatrix.defaultControls.cameraTrackingEnabled,
             rotateCameraWithRoute: typeof rotateCameraWithRoute === 'boolean'

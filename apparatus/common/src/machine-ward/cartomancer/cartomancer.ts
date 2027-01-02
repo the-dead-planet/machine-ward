@@ -1,4 +1,4 @@
-import { ComponentType } from "react";
+import { ComponentType, createElement } from "react";
 import { BehaviorSubject, distinctUntilChanged, map as rxjsMap, Observable, Subscription } from "rxjs";
 import {
     backgroundMapStyle,
@@ -11,7 +11,10 @@ import {
     osmMapStyle,
 } from "./map-styles";
 import { StorageKeeper } from "../storage-keeper";
-import { CartomancerTranslationKey, CompassOptions, GaugeControlsType, MapBorder, MapLayout, OverlayComponentProps, ZoomOptions } from "./model";
+import { CartomancerTranslationKey, CompassOptions, GaugeControlsType, MapBorder, MapEditDocument, MapEditorComponents, MapEditorOptions, MapLayout, OverlayComponentProps, ZoomOptions } from "./model";
+import { registerMapEditShortcuts } from "./map-edit-shortcuts";
+import type { Keysmith } from "../keysmith";
+import type { SignaliumBureau } from "../signalium-bureau";
 import { ToolIconTooltip, ToolsStation } from "../tools-station";
 import { addCompassToolIcon, addZoomToolIcons, currentZoomIconId, mapLoadStatusToolIconId, updateCompassIcon } from "./tool-icons";
 import { TranslationTable, Translatron } from "../translatron";
@@ -20,6 +23,11 @@ import { Icons, ThemeMode } from "@ui";
 
 interface SelectedStyle {
     id: keyof typeof Cartomancer.styles;
+}
+
+interface MapEditingServices {
+    keysmith: Keysmith;
+    signaliumBureau: SignaliumBureau;
 }
 
 /**
@@ -88,6 +96,9 @@ export class Cartomancer<TMap> {
     private removeNavigationTools?: () => void;
     private removeMapLoadStatusTool?: () => void;
     private toolsStation?: ToolsStation<TMap>;
+    private editingServices?: MapEditingServices;
+    private activeEditor?: MapEditDocument;
+    private readonly mapEditors = new Map<string, () => void>();
     private clickedZoom = { current: null as number | null };
     private zoomEndTimeout?: ReturnType<typeof setTimeout>;
     public gaugeControls$: BehaviorSubject<GaugeControlsType>;
@@ -98,7 +109,7 @@ export class Cartomancer<TMap> {
     public mapLayout$: BehaviorSubject<MapLayout>;
     public readonly mapBorder$ = new BehaviorSubject<MapBorder | null>(null);
 
-    public constructor() {
+    public constructor(private readonly mapEditorComponents?: MapEditorComponents<TMap>) {
         this.defaultStyleId = 'open-free-map-dark';
         this.selectedStyle$ = new BehaviorSubject<SelectedStyle>({ id: this.defaultStyleId });
         this.selectedStyleThemeMode$ = this.selectedStyle$.pipe(rxjsMap(({ id }) => Cartomancer.styles[id].mode));
@@ -115,9 +126,11 @@ export class Cartomancer<TMap> {
         translatron: Translatron,
         toolsStation: ToolsStation<TMap>,
         signal?: AbortSignal,
+        editingServices?: MapEditingServices,
     ) => {
         translatron.register(this.namespace, this.translations);
         this.toolsStation = toolsStation;
+        this.editingServices = editingServices;
 
         return Promise.all([
             storageKeeper.synchronizeSubjectWithStorage(this.selectedStyle$, this.selectedStyleStorageId, this.cleanUpSelectedStyle, signal)
@@ -130,9 +143,11 @@ export class Cartomancer<TMap> {
     };
 
     public cleanUp = () => {
+        this.mapEditors.forEach(unregister => unregister());
         this.removeNavigationTools?.();
         this.removeMapLoadStatusTool?.();
         this.toolsStation = undefined;
+        this.editingServices = undefined;
         this.bounds$.next(null);
         this.selectedStyleStorageSubscription?.unsubscribe();
         this.gaugeControlsStorageSubscription?.unsubscribe();
@@ -263,6 +278,71 @@ export class Cartomancer<TMap> {
         const nextOverlays = new Map(this.overlays$.value);
         nextOverlays.delete(id);
         this.overlays$.next(nextOverlays);
+    };
+
+    public registerMapEditor = (id: string, editor: MapEditDocument, options: MapEditorOptions) => {
+        this.mapEditors.get(id)?.();
+        const components = this.mapEditorComponents;
+        const { toolsStation } = this;
+        const { keysmith, signaliumBureau } = this.editingServices ?? {};
+        const open = options.openOnMap;
+        const openOnMap = open && (() => !this.activeEditor && open());
+        const border: MapBorder = { color: "secondary", animation: "fade-in-out" };
+        let shortcuts: Subscription | undefined;
+
+        if (components) {
+            this.addOverlay(id, ({ map }) => createElement(components.overlay, {
+                id,
+                map,
+                editor,
+                openOnMap,
+                showSinglePoint: options.showSinglePoint,
+            }));
+        }
+
+        const active = editor.editTool$.pipe(rxjsMap(Boolean), distinctUntilChanged()).subscribe(editing => {
+            if (editing) {
+                this.activeEditor?.close();
+                this.activeEditor = editor;
+                this.mapBorder$.next(border);
+                if (components) {
+                    toolsStation?.addTopTool(id, () => createElement(components.toolbar, { editor }));
+                }
+                if (keysmith) {
+                    shortcuts = registerMapEditShortcuts(keysmith, id, this.namespace, options.shortcutOwner, editor);
+                }
+            } else if (this.activeEditor === editor) {
+                this.activeEditor = undefined;
+                shortcuts?.unsubscribe();
+                toolsStation?.removeTopTool(id);
+                if (this.mapBorder$.value === border) {
+                    this.mapBorder$.next(null);
+                }
+            }
+        });
+        const drawingHint = signaliumBureau && editor.editTool$.pipe(
+            rxjsMap(tool => tool === "draw"),
+            distinctUntilChanged(),
+        ).subscribe(drawing => signaliumBureau.setHint(`${id}.draw-point`, drawing ? {
+            text: { n: this.namespace, t: CartomancerTranslationKey.DrawPointHint },
+        } : null));
+
+        const unregister = () => {
+            if (this.mapEditors.get(id) !== unregister) {
+                return;
+            }
+
+            this.mapEditors.delete(id);
+            editor.close();
+            active.unsubscribe();
+            drawingHint?.unsubscribe();
+            if (components) {
+                this.removeOverlay(id);
+            }
+        };
+        this.mapEditors.set(id, unregister);
+
+        return unregister;
     };
 
     private static EARTH_RADIUS = 6378137;

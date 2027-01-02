@@ -44,6 +44,7 @@ jest.mock('@thedeadplanet/machine-ward-gears-route-story-common', () => {
             public fitBounds(_map: unknown, _sw: [number, number], _ne: [number, number]) {}
             public images$ = new BehaviorSubject<MarkerImage<MobileMarkerImageData>[]>([]);
             public fileOperator = { isLoading$: new BehaviorSubject(false) };
+            protected restoreManualRoute = async () => false;
         },
     };
 });

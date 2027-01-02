@@ -27,6 +27,14 @@ const de: TranslationTable<CartomancerTranslationKey>['de'] = {
     "show-compass-button": 'Kompass-Schaltfläche anzeigen',
     "show-green-screen": 'Greenscreen anzeigen',
     "style": 'Stil',
+    "draw-line": 'Linie zeichnen',
+    "select-point": 'Punkt auswählen',
+    "finish-editing": 'Fertig',
+    "map-edit-tool": 'Werkzeug zur Kartenbearbeitung',
+    "draw-point-hint": 'Klicke oder tippe auf die Karte, um einen Punkt hinzuzufügen.',
+    "delete-point": 'Punkt löschen',
+    "undo-edit": 'Rückgängig',
+    "redo-edit": 'Wiederholen',
 };
 
 export default de;

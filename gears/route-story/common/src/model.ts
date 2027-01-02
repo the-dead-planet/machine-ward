@@ -22,6 +22,7 @@ export interface RoutePlaybackReadoutValues {
 }
 
 export interface RouteTimes {
+    generated?: boolean;
     startTime: string;
     endTime: string;
     startTimeEpoch: number;
@@ -168,6 +169,10 @@ export interface RouteStoryFile {
 export type TrackImportChoice = 'stitch' | 'replace' | 'cancel';
 
 export enum RouteStoryTranslationKey {
+    DrawRoute = 'draw-route',
+    IncompleteRoute = 'incomplete-route',
+    IncompleteRouteImages = 'incomplete-route-images',
+    EditRoute = 'edit-route',
     AddImages = 'add-images',
     AcquireTarget = 'acquire-target',
     UploadGps = 'upload-gps',

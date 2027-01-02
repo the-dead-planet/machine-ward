@@ -24,6 +24,7 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
     public description = "The Dead Planet's Machine Ward"
 
     private readonly isDev: boolean;
+    protected media: MediaSubscriptionDefinition;
     public readonly namespace = 'machine-ward';
     public readonly translations: TranslationTable<MachineTranslationKey> = Translations;
     public readonly translationKey = MachineTranslationKey;
@@ -37,7 +38,7 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
     public readonly cartomancer: Cartomancer<TMap>;
     public readonly chronoLens: TChronoLens;
     public readonly toolsStation = new ToolsStation<TMap>();
-    public readonly keysmith = new Keysmith();
+    public readonly keysmith: Keysmith;
     /**
      * Hides main-area controls, not canvas content, attribution labels or the application top bar.
      */
@@ -50,20 +51,26 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
 
     public constructor(
         gears: MachineGear<TMap, TChronoLens>[],
-        chronoLens: new (individuator: Individuator, canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility>) => TChronoLens,
-        storage: StorageLike,
+        platform: {
+            cartomancer: new () => Cartomancer<TMap>;
+            chronoLens: new (individuator: Individuator, canvasInterfaceVisibility$: BehaviorSubject<CanvasInterfaceVisibility>) => TChronoLens;
+            storage: StorageLike;
+            media: MediaSubscriptionDefinition;
+            primaryShortcutModifier?: Keysmith["primaryModifier"];
+            supportsBackdropBlur?: boolean;
+        },
         isDev: boolean,
-        protected media: MediaSubscriptionDefinition,
-        { supportsBackdropBlur = true }: { supportsBackdropBlur?: boolean } = {},
     ) {
-        this.supportsBackdropBlur = supportsBackdropBlur;
+        this.media = platform.media;
+        this.supportsBackdropBlur = platform.supportsBackdropBlur ?? true;
         this.isDev = isDev;
         this.translatron.register(this.namespace, this.translations);
 
-        this.storageKeeper = new StorageKeeper(storage);
+        this.storageKeeper = new StorageKeeper(platform.storage);
         this.individuator = new Individuator(isDev);
-        this.cartomancer = new Cartomancer();
-        this.chronoLens = new chronoLens(this.individuator, this.canvasInterfaceVisibility$);
+        this.cartomancer = new platform.cartomancer();
+        this.chronoLens = new platform.chronoLens(this.individuator, this.canvasInterfaceVisibility$);
+        this.keysmith = new Keysmith(platform.primaryShortcutModifier);
 
         this.engine.addGears(
             gears.reduce<Gear<TMap, TChronoLens>[]>((acc, Gear) => {
@@ -105,12 +112,15 @@ export abstract class MachineWard<TMap = unknown, TChronoLens extends ChronoLens
         this.initializationController = controller;
         const restoration = Promise.all([
             this.individuator.initialize(this.storageKeeper, this.translatron, controller.signal),
-            this.cartomancer.initialize(this.storageKeeper, this.translatron, this.toolsStation, controller.signal),
+            this.cartomancer.initialize(this.storageKeeper, this.translatron, this.toolsStation, controller.signal, {
+                keysmith: this.keysmith,
+                signaliumBureau: this.signaliumBureau,
+            }),
         ]);
         this.attributionVaultSubscription = this.subscribeAttributionVault();
         this.initializeValves();
         this.keysmithHintsSubscription = this.keysmith.shortcuts$
-            .pipe(map(getActiveShortcutHints))
+            .pipe(map(shortcuts => getActiveShortcutHints(shortcuts, this.keysmith.primaryModifier === "meta" ? "Cmd" : undefined)))
             .subscribe((hints) => this.publishKeysmithHints(hints));
         return restoration
             .catch((error: unknown) => glitchmitter.transmit('Error restoring startup settings', error))

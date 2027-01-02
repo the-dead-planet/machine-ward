@@ -4,6 +4,10 @@ import { RouteStoryTranslationKey } from "../model";
 const en: TranslationTable<GearTranslationKey | RouteStoryTranslationKey>['en'] = {
     "playback-preset": 'Camera preset',
     'add-images': 'Add images',
+    'draw-route': 'Draw route',
+    'incomplete-route': 'Add another point to play or record.',
+    'incomplete-route-images': 'Image markers will return when the route has a line.',
+    'edit-route': 'Edit route',
     'acquire-target': 'Acquire target',
     'upload-gps': 'Upload GPS',
     'upload-images': 'Upload Images',
